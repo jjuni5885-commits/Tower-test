@@ -2929,6 +2929,7 @@ function tfClone(o) { return JSON.parse(JSON.stringify(o)); }
   totem.br[1].name = '정령 토템'; totem.br[1].ult = '조상신 토템'; totem.br[1].desc = '정령의 빛이 주변 적을 태우고 느리게 한다.';
   TOWERS.totem = totem;
 })();
+var TF_WEAK_MUL = 1.2;   // v1.6 약점 탑 피해 배율(logic.js hurt)
 var TF_ERA_TOWERS = { 1: ['sling', 'spear', 'bonfire', 'totem'] };
 var TF_START = ['sling', 'spear'];
 // 기존 탑의 시대(시대 고증 모드에서 그 장 시대까지의 탑만 씀). 없는 탑은 99(쓰려면 시간 초월)
@@ -3283,6 +3284,29 @@ if (!EL_NATURAL.bonfire) EL_NATURAL.bonfire = 'fire';
 for (var tk in TOWERS) { var tp = TOWERS[tk].tfTpl; if (tp && EL_NATURAL[tp] && !EL_NATURAL[tk]) EL_NATURAL[tk] = EL_NATURAL[tp]; }
 // 이무기가 변하는 먹구름 용(판에는 직접 나오지 않음, 우두머리 변신 전용)
 tfE('jo_yong', 'yong', 8, { name: '먹구름 용', hp: 16000, desc: '먹구름을 타고 번개로 탑을 멈춘다.', acts: [{ k: 'stun', cd: 6, r: 4, n: 2, sec: 2, rand: 1, fx: 'bolt' }, { k: 'summon', cd: 12, type: 'jo_crow', n: 3 }] });
+
+// ---------- v1.6 상성 안내: 2~15장 적에도 '약점 탑'을 (새 적 창, 판 창, 도감의 약점 아이콘). 그 장까지 쓸 수 있는 탑에서 고름 ----------
+// 역할별: basic 떼(범위 탑), fast 빠름(연사, 느리게), air 하늘(대공), armor 갑옷(관통, 마법), stealth 은신(탐지), healer 치유(멀리서 한 방), tank 큰 적, sea 바다(물 탑), boss 우두머리
+(function () {
+  var T = {
+    2: { basic: ['chariot', 'bonfire'], fast: ['spear', 'chariot'], air: ['chariot', 'sling'], armor: ['obelisk'], stealth: ['totem', 'chariot'], healer: ['chariot', 'spear'], tank: ['bonfire', 'obelisk'], sea: ['chariot', 'sling'], boss: ['obelisk', 'spear'], x1: ['bonfire'] },
+    3: { basic: ['onager', 'obelisk'], fast: ['barracks', 'scorpio'], air: ['chariot', 'scorpio'], armor: ['scorpio', 'obelisk'], stealth: ['totem'], healer: ['scorpio', 'chariot'], tank: ['scorpio', 'onager'], sea: ['chariot', 'scorpio'], boss: ['scorpio', 'obelisk'] },
+    4: { basic: ['repeater', 'onager'], fast: ['repeater', 'barracks'], air: ['repeater', 'chariot'], armor: ['obelisk', 'scorpio'], stealth: ['totem', 'repeater'], healer: ['repeater', 'scorpio'], tank: ['firecart', 'scorpio'], sea: ['firecart', 'chariot'], boss: ['scorpio', 'firecart'] },
+    5: { basic: ['runestone', 'onager'], fast: ['winterhorn', 'repeater'], air: ['repeater', 'runestone'], armor: ['obelisk', 'runestone'], stealth: ['totem'], healer: ['repeater', 'scorpio'], tank: ['firecart', 'scorpio'], sea: ['firecart', 'chariot'], boss: ['winterhorn', 'scorpio'] },
+    6: { basic: ['trebuchet', 'runestone'], fast: ['crossbow', 'winterhorn'], air: ['repeater', 'crossbow'], armor: ['crossbow', 'obelisk'], stealth: ['totem'], healer: ['crossbow'], tank: ['trebuchet', 'crossbow'], sea: ['firecart', 'chariot'], boss: ['crossbow', 'winterhorn'] },
+    7: { basic: ['fort', 'runestone'], fast: ['repeater', 'winterhorn'], air: ['repeater', 'runestone'], armor: ['crossbow', 'obelisk'], stealth: ['totem'], healer: ['crossbow'], tank: ['fort', 'trebuchet'], sea: ['galleon', 'fort'], boss: ['galleon', 'crossbow'] },
+    8: { basic: ['singijeon', 'fort'], fast: ['jangseung', 'winterhorn'], air: ['singijeon', 'shrine'], armor: ['shrine', 'obelisk'], stealth: ['jangseung', 'totem'], healer: ['singijeon'], tank: ['shrine', 'crossbow'], sea: ['turtle', 'galleon'], boss: ['turtle', 'shrine'] },
+    9: { basic: ['gatling', 'fort'], fast: ['gatling', 'winterhorn'], air: ['flak', 'gatling'], armor: ['crossbow', 'fort'], stealth: ['totem', 'jangseung'], healer: ['gatling'], tank: ['fort', 'trebuchet'], sea: ['galleon', 'turtle'], boss: ['fort', 'crossbow'] },
+    10: { basic: ['gatling', 'rocket'], fast: ['gatling', 'sniper'], air: ['flak', 'airbase'], armor: ['sniper', 'rocket'], stealth: ['sniper', 'totem'], healer: ['sniper'], tank: ['rocket', 'sniper'], sea: ['warship', 'galleon'], boss: ['rocket', 'sniper'] },
+    11: { basic: ['mortar', 'gatling'], fast: ['gatling', 'winterhorn'], air: ['flak', 'airbase'], armor: ['sniper', 'rocket'], stealth: ['sniper'], healer: ['sniper'], tank: ['rocket', 'mortar'], sea: ['warship'], boss: ['flak', 'airbase'] },
+    12: { basic: ['mortar', 'gatling'], fast: ['gatling'], air: ['sam', 'flak'], armor: ['sniper', 'rocket'], stealth: ['sniper', 'totem'], healer: ['sniper'], tank: ['rocket', 'mortar'], sea: ['warship'], boss: ['warship', 'sniper'] },
+    13: { basic: ['mlrs', 'gatling'], fast: ['gatling'], air: ['sam', 'flak'], armor: ['sniper', 'mlrs'], stealth: ['sniper'], healer: ['sniper'], tank: ['mlrs', 'rocket'], sea: ['warship'], boss: ['mlrs', 'sniper'] },
+    14: { basic: ['tesla', 'mlrs'], fast: ['laser', 'gatling'], air: ['tesla', 'sam'], armor: ['laser', 'sniper'], stealth: ['sniper'], healer: ['laser'], tank: ['laser', 'mlrs'], sea: ['warship'], boss: ['laser', 'sniper'] },
+    15: { basic: ['plasma', 'tesla'], fast: ['laser'], air: ['plasma', 'sam'], armor: ['plasma', 'tesla'], stealth: ['sniper'], healer: ['orbital'], tank: ['orbital', 'laser'], sea: ['warship'], boss: ['orbital', 'sam'] }
+  };
+  for (var ch in TF_ROSTER) { var R = TF_ROSTER[ch], W = T[ch]; if (!W) continue;
+    for (var role in R) R[role].forEach(function (k) { var E = ENEMIES[k]; if (!E || (E.weak && E.weak.length)) return; var w = W[role] || (E.fly ? W.air : E.dom === 's' ? W.sea : W.basic); if (w) E.weak = w.filter(function (q) { return TOWERS[q]; }); }); }
+})();
 
 // ---- stages_t1.js ----
 // ===== stages_t1.js : 타임플렉스 1장 원시의 들판 (tools/tf_stage.js가 tools/tf_st1.js에서 만듦, 직접 고치지 말 것) =====
@@ -3936,11 +3960,12 @@ function hurt(g, e, amt, kind, src, quiet, opt) {
   if (e.frozen && e.shatter) a *= 1 + e.shatter;
   if (e.markT > 0) a *= 1 + e.markA;
   if (e.boss && g.buffs.g_boss) a *= 1 + 0.2 * g.buffs.g_boss;
+  var wkHit = 0; if (src && src.tw && e.E && e.E.weak && e.E.weak.indexOf(src.tw.k) >= 0) { a *= TF_WEAK_MUL; wkHit = 1; }   // v1.6 상성: 약점 탑이 때리면 피해 +20%
   // 적 능력 고리: 갑옷, 상성, 표식까지 셈한 피해를 넘기고 바뀐 피해를 받음(0 이하면 안 맞음). 보호막 깎기 전
   var AB = EN_AB[e.k]; if (AB && AB.hurt) { a = AB.hurt(g, e, a, { kind: kind, el: el, src: src, opt: opt, raw: amt, quiet: !!quiet }); if (!(a > 0)) return 0; }
   if (e.shield > 0) { var s = Math.min(e.shield, a); e.shield -= s; a -= s; if (e.shield <= 0) emit(g, 'shieldBreak', { x: e.x, y: e.y }); }
   e.hp -= a;
-  if (!quiet) { e.hitT = 0.09; emit(g, 'dmg', { en: e, a: a, kind: kind, el: el }); }
+  if (!quiet) { e.hitT = 0.09; emit(g, 'dmg', { en: e, a: a, kind: kind, el: el, wk: wkHit }); }
   if (src && src.tw) src.tw.dmg += a;
   meterAdd(g, src, a, 0);   // v2.2 딜미터
   if (e.k === 'barkan' && e.hp <= e.mhp * 0.02 && !g.D.endless) { e.hp = e.mhp * 0.02; if (!e.kneel) { e.kneel = 1; g.finale = 1; g.sk.last.cd = 0; emit(g, 'kneel', { x: e.x, y: e.y }); } return a; }
@@ -22515,11 +22540,17 @@ function dmgFx(e) {
   fxJelly(en, -(en.dirx || 0), -(en.diry || 0), e.kind === 'expl' ? 1 : en.boss ? clamp(e.a / Math.max(1, en.mhp) * 30, 0.55, 0.9) : clamp(e.a / Math.max(1, en.mhp) * 6, 0.32, 0.8));
   if (en.boss) fxBossHit(en, e.a);
   if (e.kind === 'true') (RD.fxTrue || (RD.fxTrue = [])).push(en);
+  // v1.6 상성 적중: 약점 탑이 때리면 금빛 반짝, 적마다 처음 한 번 '약점!' 딱지와 소리
+  if (e.wk) {
+    var nowT = RD.time || 0;
+    if (!(en.wkFx > nowT)) { en.wkFx = nowT + 0.3; addP({ k: 'twk', x: en.x, y: en.y, z: fxBodyZ(en), size: 0.2, col: '#ffd23a', life: 0.2, rot: Math.random(), vr: 5 }); }
+    if (!en.wkSeen && fxWordsOn() && (RD.wkN || 0) < 3) { en.wkSeen = 1; RD.wkN = (RD.wkN || 0) + 1; setTimeout(function () { RD.wkN = Math.max(0, (RD.wkN || 1) - 1); }, 900); sfx('crit', 0.25); addP({ k: 'stk', img: fxSticker(T('약점') + '!', Math.round(RD.view.S * 0.42), 'rain', RD.view.S * 3), x: en.x, y: en.y, z: fxTopZ(en) + 0.55, rot: -0.05, life: 0.8, rise: 0.6, dl: 0 }); }
+  }
   if (!fxWordsOn()) return;
   var p = NUM_BY[en.id];
   if (p && p.t < 0.28 && !p.dead) { p.v += e.a; p.t = Math.min(p.t, 0.08); p.pop = 1; return; }
   if (NUM_N > 46 && e.a < en.mhp * 0.08) return;
-  p = addP({ k: 'num', x: en.x + (Math.random() - 0.5) * 0.3, y: en.y, z: fxTopZ(en) + 0.3, v: e.a, sty: DMG_COL[e.kind] || 'peach', life: 0.85, pop: 0, vx: (Math.random() - 0.5) * 0.5, id: en.id, rot0: (Math.random() - 0.5) * 0.24 });
+  p = addP({ k: 'num', x: en.x + (Math.random() - 0.5) * 0.3, y: en.y, z: fxTopZ(en) + 0.3, v: e.a, sty: e.wk ? 'lemon' : DMG_COL[e.kind] || 'peach', life: 0.85, pop: 0, vx: (Math.random() - 0.5) * 0.5, id: en.id, rot0: (Math.random() - 0.5) * 0.24 });
   NUM_BY[en.id] = p; NUM_N++;
 }
 // 처치 때 솜구름에 살짝 섞는 적별 빛깔

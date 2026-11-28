@@ -239,3 +239,26 @@ if (!EL_NATURAL.bonfire) EL_NATURAL.bonfire = 'fire';
 for (var tk in TOWERS) { var tp = TOWERS[tk].tfTpl; if (tp && EL_NATURAL[tp] && !EL_NATURAL[tk]) EL_NATURAL[tk] = EL_NATURAL[tp]; }
 // 이무기가 변하는 먹구름 용(판에는 직접 나오지 않음, 우두머리 변신 전용)
 tfE('jo_yong', 'yong', 8, { name: '먹구름 용', hp: 16000, desc: '먹구름을 타고 번개로 탑을 멈춘다.', acts: [{ k: 'stun', cd: 6, r: 4, n: 2, sec: 2, rand: 1, fx: 'bolt' }, { k: 'summon', cd: 12, type: 'jo_crow', n: 3 }] });
+
+// ---------- v1.6 상성 안내: 2~15장 적에도 '약점 탑'을 (새 적 창, 판 창, 도감의 약점 아이콘). 그 장까지 쓸 수 있는 탑에서 고름 ----------
+// 역할별: basic 떼(범위 탑), fast 빠름(연사, 느리게), air 하늘(대공), armor 갑옷(관통, 마법), stealth 은신(탐지), healer 치유(멀리서 한 방), tank 큰 적, sea 바다(물 탑), boss 우두머리
+(function () {
+  var T = {
+    2: { basic: ['chariot', 'bonfire'], fast: ['spear', 'chariot'], air: ['chariot', 'sling'], armor: ['obelisk'], stealth: ['totem', 'chariot'], healer: ['chariot', 'spear'], tank: ['bonfire', 'obelisk'], sea: ['chariot', 'sling'], boss: ['obelisk', 'spear'], x1: ['bonfire'] },
+    3: { basic: ['onager', 'obelisk'], fast: ['barracks', 'scorpio'], air: ['chariot', 'scorpio'], armor: ['scorpio', 'obelisk'], stealth: ['totem'], healer: ['scorpio', 'chariot'], tank: ['scorpio', 'onager'], sea: ['chariot', 'scorpio'], boss: ['scorpio', 'obelisk'] },
+    4: { basic: ['repeater', 'onager'], fast: ['repeater', 'barracks'], air: ['repeater', 'chariot'], armor: ['obelisk', 'scorpio'], stealth: ['totem', 'repeater'], healer: ['repeater', 'scorpio'], tank: ['firecart', 'scorpio'], sea: ['firecart', 'chariot'], boss: ['scorpio', 'firecart'] },
+    5: { basic: ['runestone', 'onager'], fast: ['winterhorn', 'repeater'], air: ['repeater', 'runestone'], armor: ['obelisk', 'runestone'], stealth: ['totem'], healer: ['repeater', 'scorpio'], tank: ['firecart', 'scorpio'], sea: ['firecart', 'chariot'], boss: ['winterhorn', 'scorpio'] },
+    6: { basic: ['trebuchet', 'runestone'], fast: ['crossbow', 'winterhorn'], air: ['repeater', 'crossbow'], armor: ['crossbow', 'obelisk'], stealth: ['totem'], healer: ['crossbow'], tank: ['trebuchet', 'crossbow'], sea: ['firecart', 'chariot'], boss: ['crossbow', 'winterhorn'] },
+    7: { basic: ['fort', 'runestone'], fast: ['repeater', 'winterhorn'], air: ['repeater', 'runestone'], armor: ['crossbow', 'obelisk'], stealth: ['totem'], healer: ['crossbow'], tank: ['fort', 'trebuchet'], sea: ['galleon', 'fort'], boss: ['galleon', 'crossbow'] },
+    8: { basic: ['singijeon', 'fort'], fast: ['jangseung', 'winterhorn'], air: ['singijeon', 'shrine'], armor: ['shrine', 'obelisk'], stealth: ['jangseung', 'totem'], healer: ['singijeon'], tank: ['shrine', 'crossbow'], sea: ['turtle', 'galleon'], boss: ['turtle', 'shrine'] },
+    9: { basic: ['gatling', 'fort'], fast: ['gatling', 'winterhorn'], air: ['flak', 'gatling'], armor: ['crossbow', 'fort'], stealth: ['totem', 'jangseung'], healer: ['gatling'], tank: ['fort', 'trebuchet'], sea: ['galleon', 'turtle'], boss: ['fort', 'crossbow'] },
+    10: { basic: ['gatling', 'rocket'], fast: ['gatling', 'sniper'], air: ['flak', 'airbase'], armor: ['sniper', 'rocket'], stealth: ['sniper', 'totem'], healer: ['sniper'], tank: ['rocket', 'sniper'], sea: ['warship', 'galleon'], boss: ['rocket', 'sniper'] },
+    11: { basic: ['mortar', 'gatling'], fast: ['gatling', 'winterhorn'], air: ['flak', 'airbase'], armor: ['sniper', 'rocket'], stealth: ['sniper'], healer: ['sniper'], tank: ['rocket', 'mortar'], sea: ['warship'], boss: ['flak', 'airbase'] },
+    12: { basic: ['mortar', 'gatling'], fast: ['gatling'], air: ['sam', 'flak'], armor: ['sniper', 'rocket'], stealth: ['sniper', 'totem'], healer: ['sniper'], tank: ['rocket', 'mortar'], sea: ['warship'], boss: ['warship', 'sniper'] },
+    13: { basic: ['mlrs', 'gatling'], fast: ['gatling'], air: ['sam', 'flak'], armor: ['sniper', 'mlrs'], stealth: ['sniper'], healer: ['sniper'], tank: ['mlrs', 'rocket'], sea: ['warship'], boss: ['mlrs', 'sniper'] },
+    14: { basic: ['tesla', 'mlrs'], fast: ['laser', 'gatling'], air: ['tesla', 'sam'], armor: ['laser', 'sniper'], stealth: ['sniper'], healer: ['laser'], tank: ['laser', 'mlrs'], sea: ['warship'], boss: ['laser', 'sniper'] },
+    15: { basic: ['plasma', 'tesla'], fast: ['laser'], air: ['plasma', 'sam'], armor: ['plasma', 'tesla'], stealth: ['sniper'], healer: ['orbital'], tank: ['orbital', 'laser'], sea: ['warship'], boss: ['orbital', 'sam'] }
+  };
+  for (var ch in TF_ROSTER) { var R = TF_ROSTER[ch], W = T[ch]; if (!W) continue;
+    for (var role in R) R[role].forEach(function (k) { var E = ENEMIES[k]; if (!E || (E.weak && E.weak.length)) return; var w = W[role] || (E.fly ? W.air : E.dom === 's' ? W.sea : W.basic); if (w) E.weak = w.filter(function (q) { return TOWERS[q]; }); }); }
+})();

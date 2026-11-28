@@ -62,6 +62,7 @@ function tfClone(o) { return JSON.parse(JSON.stringify(o)); }
   totem.br[1].name = '정령 토템'; totem.br[1].ult = '조상신 토템'; totem.br[1].desc = '정령의 빛이 주변 적을 태우고 느리게 한다.';
   TOWERS.totem = totem;
 })();
+var TF_WEAK_MUL = 1.2;   // v1.6 약점 탑 피해 배율(logic.js hurt)
 var TF_ERA_TOWERS = { 1: ['sling', 'spear', 'bonfire', 'totem'] };
 var TF_START = ['sling', 'spear'];
 // 기존 탑의 시대(시대 고증 모드에서 그 장 시대까지의 탑만 씀). 없는 탑은 99(쓰려면 시간 초월)

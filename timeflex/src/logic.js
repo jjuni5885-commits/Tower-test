@@ -255,11 +255,12 @@ function hurt(g, e, amt, kind, src, quiet, opt) {
   if (e.frozen && e.shatter) a *= 1 + e.shatter;
   if (e.markT > 0) a *= 1 + e.markA;
   if (e.boss && g.buffs.g_boss) a *= 1 + 0.2 * g.buffs.g_boss;
+  var wkHit = 0; if (src && src.tw && e.E && e.E.weak && e.E.weak.indexOf(src.tw.k) >= 0) { a *= TF_WEAK_MUL; wkHit = 1; }   // v1.6 상성: 약점 탑이 때리면 피해 +20%
   // 적 능력 고리: 갑옷, 상성, 표식까지 셈한 피해를 넘기고 바뀐 피해를 받음(0 이하면 안 맞음). 보호막 깎기 전
   var AB = EN_AB[e.k]; if (AB && AB.hurt) { a = AB.hurt(g, e, a, { kind: kind, el: el, src: src, opt: opt, raw: amt, quiet: !!quiet }); if (!(a > 0)) return 0; }
   if (e.shield > 0) { var s = Math.min(e.shield, a); e.shield -= s; a -= s; if (e.shield <= 0) emit(g, 'shieldBreak', { x: e.x, y: e.y }); }
   e.hp -= a;
-  if (!quiet) { e.hitT = 0.09; emit(g, 'dmg', { en: e, a: a, kind: kind, el: el }); }
+  if (!quiet) { e.hitT = 0.09; emit(g, 'dmg', { en: e, a: a, kind: kind, el: el, wk: wkHit }); }
   if (src && src.tw) src.tw.dmg += a;
   meterAdd(g, src, a, 0);   // v2.2 딜미터
   if (e.k === 'barkan' && e.hp <= e.mhp * 0.02 && !g.D.endless) { e.hp = e.mhp * 0.02; if (!e.kneel) { e.kneel = 1; g.finale = 1; g.sk.last.cd = 0; emit(g, 'kneel', { x: e.x, y: e.y }); } return a; }

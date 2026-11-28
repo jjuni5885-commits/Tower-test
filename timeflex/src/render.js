@@ -342,11 +342,17 @@ function dmgFx(e) {
   fxJelly(en, -(en.dirx || 0), -(en.diry || 0), e.kind === 'expl' ? 1 : en.boss ? clamp(e.a / Math.max(1, en.mhp) * 30, 0.55, 0.9) : clamp(e.a / Math.max(1, en.mhp) * 6, 0.32, 0.8));
   if (en.boss) fxBossHit(en, e.a);
   if (e.kind === 'true') (RD.fxTrue || (RD.fxTrue = [])).push(en);
+  // v1.6 상성 적중: 약점 탑이 때리면 금빛 반짝, 적마다 처음 한 번 '약점!' 딱지와 소리
+  if (e.wk) {
+    var nowT = RD.time || 0;
+    if (!(en.wkFx > nowT)) { en.wkFx = nowT + 0.3; addP({ k: 'twk', x: en.x, y: en.y, z: fxBodyZ(en), size: 0.2, col: '#ffd23a', life: 0.2, rot: Math.random(), vr: 5 }); }
+    if (!en.wkSeen && fxWordsOn() && (RD.wkN || 0) < 3) { en.wkSeen = 1; RD.wkN = (RD.wkN || 0) + 1; setTimeout(function () { RD.wkN = Math.max(0, (RD.wkN || 1) - 1); }, 900); sfx('crit', 0.25); addP({ k: 'stk', img: fxSticker(T('약점') + '!', Math.round(RD.view.S * 0.42), 'rain', RD.view.S * 3), x: en.x, y: en.y, z: fxTopZ(en) + 0.55, rot: -0.05, life: 0.8, rise: 0.6, dl: 0 }); }
+  }
   if (!fxWordsOn()) return;
   var p = NUM_BY[en.id];
   if (p && p.t < 0.28 && !p.dead) { p.v += e.a; p.t = Math.min(p.t, 0.08); p.pop = 1; return; }
   if (NUM_N > 46 && e.a < en.mhp * 0.08) return;
-  p = addP({ k: 'num', x: en.x + (Math.random() - 0.5) * 0.3, y: en.y, z: fxTopZ(en) + 0.3, v: e.a, sty: DMG_COL[e.kind] || 'peach', life: 0.85, pop: 0, vx: (Math.random() - 0.5) * 0.5, id: en.id, rot0: (Math.random() - 0.5) * 0.24 });
+  p = addP({ k: 'num', x: en.x + (Math.random() - 0.5) * 0.3, y: en.y, z: fxTopZ(en) + 0.3, v: e.a, sty: e.wk ? 'lemon' : DMG_COL[e.kind] || 'peach', life: 0.85, pop: 0, vx: (Math.random() - 0.5) * 0.5, id: en.id, rot0: (Math.random() - 0.5) * 0.24 });
   NUM_BY[en.id] = p; NUM_N++;
 }
 // 처치 때 솜구름에 살짝 섞는 적별 빛깔
