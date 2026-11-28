@@ -3,6 +3,7 @@
 지인 테스트용 저장소이자 타임플렉스 원본 저장소입니다. GitHub Pages로 바로 플레이할 수 있습니다.
 
 - 첫 화면(지인에게 이 링크 하나만 보내면 됨): https://jjuni5885-commits.github.io/Tower-test/
+- 어디서 무엇을 고치는지: 게임 운영 지도 https://claude.ai/artifact/NmaBEALPoR8VcQ5hTCxPkZ
 - 몽글 목장 대탈출: https://jjuni5885-commits.github.io/mongle-farm/ (원본은 저장소 mongle-farm)
 - 타임플렉스: https://jjuni5885-commits.github.io/Tower-test/timeflex/
 - 타워플렉스: https://jjuni5885-commits.github.io/Tower-test/towerflex/
@@ -28,7 +29,7 @@
 1. 고칠 내용은 `timeflex/src/` 안의 파일을 고칩니다. 빌드본(`timeflex/index.html`)을 직접 고치지 않습니다.
 2. 빌드: `cd timeflex/src && node tools/build.js` → `timeflex/out/index.html`(커밋하지 않음). 글꼴은 `src/font.css`(잘라 둔 것). 새 한글 글자를 넣었으면 글꼴을 다시 잘라 `src/font.css`를 바꿈(`tools/font_subset.py.txt`, npm @fontsource 필요)
 3. 시험: `src/tools/README.txt`의 시험 명령(checkmaps, balprof, touchflow 등)
-4. `timeflex/out/index.html`을 `timeflex/index.html`로 덮어쓰고 커밋, 푸시. 1~2분 뒤 같은 링크에 반영됨
+4. `timeflex/out/index.html`을 `timeflex/index.html`로 덮어쓰고 main에 커밋, 푸시. 1~2분 뒤 같은 링크에 반영되고, 첫 화면 카드의 업데이트 시각이 자동으로 바뀜
 5. 커밋 메시지에 버전과 바뀐 점을 적음(예: `타임플렉스 v1.5: 처치 효과 정리`)
 6. 안드로이드 APK가 필요할 때만 Claude 작업 공간에서 서명해 따로 보냄(키는 이 저장소에 없음)
 

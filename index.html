@@ -23,6 +23,8 @@ a.card:active { transform:scale(0.99); }
 .c3 .go { color:#f29bb8; }
 .note { background:var(--card); border-radius:12px; padding:14px; font-size:15px; }
 .note b { color:var(--ink); }
+.upd { font-size:14px; }
+.upd:empty { display:none; }
 </style>
 </head>
 <body>
@@ -33,25 +35,29 @@ a.card:active { transform:scale(0.99); }
   <a class="card c1" href="timeflex/">
     <span class="name">타임플렉스: 시간 전쟁</span>
     <span>원시 시대부터 우주까지, 15개 시대를 막아 내는 타워 디펜스</span>
+    <span class="upd" data-repo="Tower-test" data-path="timeflex/index.html"></span>
     <span class="go">플레이하기</span>
   </a>
 
   <a class="card c2" href="towerflex/">
     <span class="name">타워플렉스: 차원전쟁</span>
     <span>땅, 바다, 하늘로 몰려오는 적을 막는 타워 디펜스</span>
+    <span class="upd" data-repo="Tower-test" data-path="towerflex/index.html"></span>
     <span class="go">플레이하기</span>
   </a>
 
   <a class="card c3" href="https://jjuni5885-commits.github.io/mongle-farm/">
     <span class="name">몽글 목장 대탈출</span>
     <span>얼굴이 향한 쪽으로 목장 친구를 톡! 눌러 헛간으로 내보내는 3D 퍼즐</span>
+    <span class="upd" data-repo="mongle-farm" data-path="index.html"></span>
     <span class="go">플레이하기</span>
   </a>
 
   <div class="note">
     <b>해 보고 알려 주세요</b><br>
     어느 장, 몇 판에서 막혔는지 / 너무 쉬웠는지 / 이상하게 보이거나 멈춘 화면이 있었는지. 링크를 보내 준 사람에게 편하게 말해 주면 됩니다.<br>
-    진행 기록은 이 휴대폰 크롬에 저장됩니다. 새 버전이 올라와도 같은 링크로 들어오면 이어서 할 수 있습니다.
+    진행 기록은 이 휴대폰 크롬에 저장됩니다. 새 버전이 올라와도 같은 링크로 들어오면 이어서 할 수 있습니다.<br>
+    각 게임 아래 <b>업데이트</b> 날짜가 바뀌었으면 새 버전입니다. 게임을 다시 열면 바로 새 버전으로 열립니다.
   </div>
 
   <div class="note">
@@ -59,5 +65,15 @@ a.card:active { transform:scale(0.99); }
     게임을 연 뒤 크롬 오른쪽 위 점 세 개(⋮) → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 누르면 바탕화면에 아이콘이 생기고, 그다음부터는 주소창 없이 전체 화면으로 열립니다.
   </div>
 </main>
+<script>
+// 각 게임 원본 파일의 마지막 커밋 시각을 깃허브에서 읽어 카드에 표시(실패하면 줄을 숨김)
+document.querySelectorAll('.upd').forEach(function(el){
+  fetch('https://api.github.com/repos/jjuni5885-commits/'+el.dataset.repo+'/commits?per_page=1&path='+encodeURIComponent(el.dataset.path))
+    .then(function(r){return r.ok?r.json():[];})
+    .then(function(a){if(!a.length)return;var d=new Date(a[0].commit.committer.date);
+      el.textContent='업데이트 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);})
+    .catch(function(){});
+});
+</script>
 </body>
 </html>
