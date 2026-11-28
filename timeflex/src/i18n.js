@@ -6,7 +6,7 @@
 // 한국어(ko)면 아무것도 감싸지 않음. 언어 고르기 창(i18nPicker)과 설정 줄(i18nRow)은 모든 언어에서 씀
 // 언어 정하기: 주소 ?lang=xx → 저장(SAVE.set.lang, 없으면 localStorage 'lastarrow.lang') → 자동 시험 브라우저는 ko → navigator.languages → en
 // 개발: window.__i18nMissing(번역 없는 한글), __i18n.audit('fr')(데이터 전체 점검), python3 tools/i18ncheck.py
-var I18N_LANGS = [['ko', '한국어', 'ko'], ['en', 'English', 'en'], ['zh', '简体中文', 'zh-CN'], ['ja', '日本語', 'ja'], ['hi', 'हिन्दी', 'hi'], ['th', 'ไทย', 'th'], ['vi', 'Tiếng Việt', 'vi'], ['id', 'Bahasa Indonesia', 'id'], ['es', 'Español', 'es'], ['fr', 'Français', 'fr'], ['pt', 'Português (Brasil)', 'pt-BR'], ['ar', 'العربية', 'ar'], ['sw', 'Kiswahili', 'sw']];
+var I18N_LANGS = [['ko', '한국어', 'ko'], ['en', 'English', 'en']];   // 포털판: 타임플렉스 문구가 다 옮겨진 언어만(한국어, 영어)
 var I18N_KEY = 'lastarrow.lang';
 var I18N = { lang: 'ko', on: false, ex: null, tp: null, tk: null, cache: null, sep: ', ', miss: {}, empty: [] };
 var I18N_HAN = /[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]/;
@@ -52,14 +52,9 @@ function i18nDetect() {
   var q, l, i, list;
   try { q = /[?&#]lang=([a-z]{2})\b/.exec(location.search + location.hash); if (q && i18nInfo(q[1])) return q[1]; } catch (e) { }
   try { l = (typeof SAVE !== 'undefined' && SAVE && SAVE.set && SAVE.set.lang) || localStorage.getItem(I18N_KEY); if (l && i18nInfo(l)) return l; } catch (e) { }
-  try { if (navigator.webdriver) return 'ko'; } catch (e) { } // 자동 시험 브라우저: 기존 시험 도구(shot.py, touchflow.py 등)가 그대로 한국어로 돌게
-  return 'ko';   // 타임플렉스 v1.0: 새 시대 문구가 아직 한국어뿐이라 처음에는 한국어. 설정에서 고르면 그 언어
+  // 포털판: 사용자 언어가 한국어면 한국어, 나머지는 모두 영어(CrazyGames 요건: 사용자 언어, 없으면 영어)
   try { list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']; } catch (e) { list = []; }
-  for (i = 0; i < list.length; i++) {
-    l = String(list[i] || '').toLowerCase().split(/[-_]/)[0];
-    if (l === 'ms' || l === 'in') l = 'id'; // 말레이어, 옛 안드로이드 인도네시아어 코드
-    if (i18nInfo(l)) return l;
-  }
+  for (i = 0; i < list.length; i++) { l = String(list[i] || '').toLowerCase().split(/[-_]/)[0]; if (i18nInfo(l)) return l; }
   return 'en';
 }
 function i18nSet(code) {

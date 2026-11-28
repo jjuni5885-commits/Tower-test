@@ -77,7 +77,7 @@ function loOpen(mi, back) {
     b.onclick = function () {
       var k = b.getAttribute('data-k'), T = TOWERS[k], own = gcOwns(k) || SAVE.admin, i = LO.list.indexOf(k), eb = typeof tfEraBlock === 'function' && tfEraBlock(k, LO.mi);
       LO.cur = k;
-      if (own && eb && i < 0) { sfx('warn', 0.4); toast(T.name + '은(는) ' + tfEraTag(k) + ' 시대 무기라 시대가 맞지 않아 이 판(' + (TF_ERA_NAME[tfEraOfMap(LO.mi)] || '') + ')에 가지고 들어갈 수 없습니다. 아래 \'다른 시대 무기 고르기\'를 켜면 쓸 수 있고, 성능은 이 시대에 맞게 바뀝니다', 3400); }
+      if (own && eb && i < 0) { sfx('warn', 0.4); toast(T.name + ': 시대가 맞지 않습니다. 아래 \'다른 시대 무기 고르기\'를 켜면 쓸 수 있고, 성능은 이 시대에 맞게 바뀝니다', 3400); }
       else if (!own) { sfx('click', 0.3); toast(T.name + ': 아직 없는 탑입니다. 판 첫 승리 보상이나 소환으로 얻습니다', 2000); }
       else if (i >= 0) { LO.list.splice(i, 1); sfx('click', 0.35); }
       else if (LO.list.length >= LO_MAX) { sfx('warn', 0.4); toast(LO_MAX + '종이 모두 찼습니다. 위 칸의 탑을 눌러 먼저 빼 주세요', 2000); }

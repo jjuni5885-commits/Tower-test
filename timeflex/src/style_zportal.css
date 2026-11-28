@@ -1,0 +1,5 @@
+/* ===== style_zportal.css : 포털판 (PC 가로 화면 기둥, 광고 줄 숨김) ===== */
+html { background: #07091a; }
+body.pcol { background: radial-gradient(ellipse at 50% 42%, #2b3a78 0%, #151c44 42%, #07091a 100%); }
+body.pcol #app { left: calc(50% - var(--colW) / 2); right: auto; width: var(--colW); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 64px rgba(0, 0, 0, 0.65); }
+.adRow { display: none !important; }

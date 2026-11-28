@@ -1,0 +1,381 @@
+241	갑판	Deck Raider
+243	갑판	Boatswain
+247	강 	River Speedboat
+251	강 	River Patrol Boat
+263	강을	A small warship sailing upriver.
+264	강을	Races down the river.
+270	강철	Steel Giant Knight
+273	강철	Steel crossbow bolts pierce armor.
+284	갤리	Galley
+285	갤리	Galleon
+288	거대	Giant Scorpion
+290	거대	Giant Trebuchet
+292	거대	A huge tank. Its shells stun towers.
+293	거대	A tank with two massive turrets.
+298	검투	Gladiator
+300	겨울	Winter Horn
+303	경고	Flies straight in after a warning.
+324	공성	Siege Cart
+327	공성	Siege Tower
+334	광속	Lightspeed Bike
+338	광학	Optic Camo Soldier
+341	구급	Ambulance
+344	군단	Legion Ballista
+345	군단	Legion Eagle
+349	군의	Field Medic
+350	굽은	A pirate with a curved blade.
+354	궤도	Orbital Battery
+358	궤도	Orbital Cannon
+367	그림	Shadow Spy
+369	극야	Polar Night Horn
+371	극초	Hypersonic Missile
+373	기름	Sprays oil and sets it ablaze. Reaches ships on the river too.
+374	기마	Horseman
+376	기병	Cavalry
+378	기사	Knight Cavalry
+382	긴 	Longship
+384	긴 	The front line of a vast army with long spears.
+395	나일	Sails down the Nile.
+401	노 	An oared warship rows up the river.
+402	노포	Ballista Battery
+410	눈보	Blizzard Horn
+412	눈보	Pushes through the blizzard.
+414	늑대	Wolfskin Warrior
+421	늪 	Swamp Crocodile
+431	다친	Heals wounded soldiers.
+446	대포	Cannon Cart
+448	대포	Bigger cannons.
+450	대포	Fires cannons to stun towers.
+454	더 	Slows a wider area.
+455	더 	Breathes fire farther.
+457	더 	Bigger stones.
+458	더 	Hits a wide area with bigger stones.
+459	더 	Hits a wide area with bigger shells.
+467	독 	Poison Repeater
+468	독가	Gas Troop
+471	독수	Vulture Flock
+474	돌 	Stone Gargoyle
+478	돌 	Cannons on stone walls. Hits sea and land.
+481	돌격	Assault Infantry
+485	돌을	Lobs stones high to hit ground enemies all at once.
+491	돛을	A big sailing ship crosses the river.
+493	두 	Two archers shoot nonstop.
+494	두 	Two guns fire in turns.
+499	둥근	A northern raider with a round helmet and an axe.
+506	드론	Unleashes drones and drops bombs.
+511	등패	Rattan Shieldman
+518	땅굴	Tunnel Fighter
+526	때때	Sometimes scatters into a swarm of scarabs and regroups. Use area attacks when it scatters.
+527	떼로	Comes in swarms.
+528	라의	Eye of Ra
+530	레일	Railgun Tank
+533	룬 	Rune Stone
+547	만 	Myriad Repeater
+552	맞은	Hit enemies are slowed by 25% for 1.5 seconds
+561	먹구	Storm Cloud Dragon
+562	먹구	Rides dark clouds and stuns towers with lightning.
+565	멀리	Heavy long-range arrows land critical hits and reveal hidden enemies.
+574	모래	Infantry in a sandstorm.
+576	모래	Mortars behind sandbags fire high to hit ground enemies all at once.
+579	무거	Heavy Onager
+583	무인	Drone Speedboat
+585	무적	Invincible Armada
+587	물 	A sailing ship built on water. Fires cannons broadside.
+591	물을	Strikes the water to stun towers and summons crows. At half health it turns into a Storm Cloud Dragon and takes to the sky.
+596	바다	Sea Raider
+600	바다	A band of raiders from across the sea.
+602	바다	A big ship from across the sea.
+603	바다	Queen of the Seas
+604	바닷	Swims swiftly through the sea lane.
+608	바퀴	Archers on a wheeled chariot. Also hits the sky and the river.
+609	박격	Mortar
+610	박격	Mortar Nest
+611	반궤	Half-track
+619	방어	Alternates shields and shells. Weak to electricity.
+622	방패	Shield Legionary
+624	방패	Shield Wall Warrior
+629	번개	Lightning chains to more targets.
+632	별빛	Starlight Storm
+639	복엽	Biplane
+643	북 	War Drummer
+645	북소	Drumbeats speed up nearby enemies. Take it out first.
+648	분산	Scatter Orbital Cannon
+651	분열	A split-off slime.
+655	불 	Fire Rain
+656	불 	Fire Cart
+657	불 	Fire Kite
+659	불 	Fire Trebuchet
+660	불 	Fire Pot
+661	불 	Fire Pot Cart
+666	불붙	Hurls burning stones.
+667	불붙	Hurls burning pots.
+670	불의	Onager of Flame
+672	불화	Fire Arrow Repeater
+673	불화	Rains fire arrows.
+678	비행	Airship
+680	비행	Flying Saucer
+683	비행	Unleashes flying saucers and drops bombs. It is after the last Time Gate.
+686	빛나	An alien soldier with a glowing gun.
+690	빛의	Swims down the river of light.
+692	빛이	The light bursts and burns the area around it.
+696	빠르	Fires fast.
+697	빠르	Fires rapidly with critical hits.
+698	빠르	Fires in quick bursts.
+702	뿔나	Horn
+703	뿔나	The horn's call spreads frost, slowing nearby enemies.
+704	뿔나	Horn Warrior
+705	뿔나	Blows a horn to speed up nearby enemies. Take it out first.
+709	사막	Desert Wraith
+711	사막	Desert Infantry
+712	사막	Desert Tank
+714	사막	Desert Spearman
+717	사막	Steel King of the Desert
+720	사슬	Infantry in chain mail.
+733	상륙	Landing Infantry
+735	상륙	Landing Craft
+736	상어	Shark
+739	새긴	Lightning rises from carved runes and leaps from enemy to enemy.
+741	서리	Frost Giant King
+745	서리	Frost Wolf
+747	서리	Frost Rune
+748	서리	Frost Horn
+749	서리	Frost Troll
+751	석궁	Crossbow
+752	석궁	Crossbow Line
+753	석궁	Crossbow Turret
+756	선상	Ship's Cook
+757	설상	Snow Scout
+760	설원	Snowfield Ambusher
+762	설원	Snowfield Infantry
+763	설원	Snow Tank
+772	성 	Castle Breaker
+777	성벽	Rampart Crossbow
+778	성벽	Wall Infiltrator
+785	수도	Monk
+786	수리	Repair Robot
+787	수리	Repair Truck
+790	수풀	Bursts out of the bushes.
+796	스코	Scorpio Ballista
+797	스핑	Sphinx Statue
+820	신전	Temple Pillar
+823	쌍두	Twin Chariot
+824	쌍포	Twin Gun Battery
+826	쓰러	Releases four infantry when destroyed.
+829	쓰러	Splits into two small slimes when defeated.
+835	아주	A swarm of very fast little bugs.
+838	안개	Sinks into the fog and resurfaces. Hit it when it surfaces.
+844	앵무	Parrot Flock
+848	야습	Night Raiders
+850	약탈	Raider Ship
+855	언 	Speeds through channels in the frozen river.
+856	얼려	Freezes enemies in place.
+861	얼음	A giant in icy armor. Freezes nearby towers. Weak to magic.
+863	얼음	Slams the ground with an ice axe to stun towers and summons raiders.
+870	여러	Splits into several beams.
+872	연노	Repeater Nest
+874	연사	Rapid Crossbow
+878	연속	Rapid Ballista
+880	연속	Rapid Mortar
+881	오나	Onager
+882	오로	Aurora Stone
+883	오로	Aurora Spirit
+884	오벨	Obelisk
+888	오토	Motorcycle Squad
+894	왕의	Royal Mummy
+898	외계	Alien Mothership
+899	외계	Alien Soldier
+900	외계	Alien Walker
+903	외계	Alien Crusher
+905	외계	Alien Hound
+907	외계	Alien Cruiser
+909	요새	Fortress Gun
+910	용머	A dragon-headed longship sails up the fjord.
+917	우주	Space Ray
+931	유령	Ghost Ship
+945	자폭	Kamikaze Drone
+948	작은	Small Slime
+952	잠수	Dives and resurfaces.
+962	저주	Curse Priest
+963	저주	Cursed Pharaoh
+964	적벽	Fire of Red Cliffs
+970	전령	Courier Rider
+972	전선	Warship
+974	전열	Ship of the Line
+977	전차	Chariot Legion
+978	전차	Chariot Archer
+979	전차	Chariot Archers
+983	전차	The emperor rides a chariot and summons his legion. When he roars, nearby enemies speed up.
+984	전투	Battle Robot
+986	전투	War Elephant
+994	정글	Jungle Infantry
+1003	정비	Service Truck
+1007	정찰	Scout Jeep
+1021	주변	Speeds up nearby enemies.
+1022	주변	Heals nearby enemies. Take it out first.
+1024	주변	Feeds nearby pirates to heal them.
+1025	주변	Spreads a ring of fire around it.
+1026	주변	Repairs nearby units.
+1027	주변	Wraps the area in lightning.
+1028	주변	Heals nearby enemies and curses towers.
+1029	줄무	Spearmen in striped headdresses. They come in swarms.
+1030	중박	Heavy Mortar
+1031	중석	Heavy Crossbow
+1039	집속	Focused Orbital Cannon
+1047	참호	Charges over the trenches.
+1048	참호	A giant steel vehicle crushing the trenches. Its shells stun towers.
+1052	창 	Spear Infantry
+1055	창병	Spearman
+1060	천둥	Thunder Rune
+1064	천하	Invincible General
+1074	초기	Early Tank
+1079	촉수	Slams the sea with its tentacles to stun towers.
+1089	쾌속	Clipper
+1091	크라	Kraken
+1096	큰 	Blocks the front with a big shield. Arrows are blocked; magic and area attacks get through.
+1099	큰 	Slams the ground with a great blade to stun towers and summons spearmen. When the target area glows, spread your towers out.
+1100	큰 	Giant bolts pierce in a straight line.
+1110	태양	Focuses sunlight into a beam. Magic damage that ignores armor and shields.
+1111	태양	Sun Temple
+1112	태양	Sun Obelisk
+1113	태양	Sun Disk
+1114	태양	Chariot of the Sun
+1127	트레	Trebuchet
+1131	파성	Battering Ram
+1134	파피	Papyrus Boat
+1139	평형	Uses a counterweight to hurl big stones very far.
+1144	포대	Battery
+1145	포대	Gun Emplacement
+1146	포병	Artillery Tractor
+1148	포병	Artillery Nest
+1150	포함	Gunboat
+1152	폭군	Tyrant Emperor
+1153	폭탄	Drops bombs that stun towers.
+1159	폭풍	Storm Stone
+1169	하늘	A small flying light.
+1172	하늘	A satellite in the sky strikes with beams of light.
+1177	한 	Each shot pierces armor.
+1178	한 	Each shot pierces a whole line.
+1179	한 	Every hit is heavy.
+1180	한 	Focuses intense light on a single point.
+1181	한 	Focuses its power into a single beam.
+1192	항구	Harbor Battery
+1199	항성	Star Lance
+1201	해안	Coastal Gun
+1209	해안	Infantry swarming ashore.
+1210	해안	Rushes toward the shore.
+1213	해자	Moat Raft
+1215	해자	A big raft crossing the moat.
+1216	해적	Pirate
+1218	해적	Pirate Ship
+1222	헬기	Launches helicopters and fires its guns.
+1223	혹한	Deep Freeze Horn
+1224	화공	Fire Attack
+1225	화공	Fire Attack Cart
+1228	화살	A crossbow that pours out arrows in succession.
+1233	황금	Golden Chariot
+1234	황금	Golden Scarab
+1237	황제	Emperor's Ballista
+1238	흑기	Black Knight
+54	19	1910s
+56	19	1910s: barbed wire, trenches and airships
+57	19	1940s
+58	19	1940s: tanks, bombers and landing craft
+60	19	1950s
+61	19	1950s: snowy mountains and rivers
+63	19	1960s
+65	19	1960s: helicopters, tunnels and swamps
+66	19	1990s
+235	가까	Burns nearby enemies with flames. Beasts fear fire, so their burns last longer.
+265	강을	Floats down the river. Build towers on the riverbank to hit it.
+286	갤리	Galleons, pirate ships, and a sea monster awakens
+287	거대	Giant Mammoth King
+291	거대	A great river and pyramids, where a sleeping king's curse has awakened
+296	거인	Giant-Hunter Javelin
+297	검치	Sabertooth
+312	고대	Ancient Rome
+313	고대	Ancient Egypt
+328	공성	Siege towers, catapults, and steel knights storming the walls
+356	궤도	Orbital batteries, an alien fleet, and the last Time Gate
+360	그림	Shadow Hunter
+407	눈 	Keen-Eyed Thrower
+427	다른	You can also pick towers from other eras. Their stats adjust to this era (towers from later eras get weaker, towers from earlier eras get stronger). Up to 2 stars.
+440	대리	Marble Empire
+451	대항	Age of Sail
+452	대항	Seas of the Age of Sail
+453	더 	Breathes longer, hotter flames.
+480	돌 	Stone Shower
+483	돌길	Shield legions and war elephants march on stone roads
+486	돌팔	Sling
+488	돌팔	Sling Post
+489	동굴	Cave Shaman
+497	두꺼	Thick fur blocks 60% of stone damage. Pierce it with javelins or burn it with fire.
+501	드론	Drone swarms, lasers, and invisible enemies
+521	땅을	Its earth-shaking bellow speeds up nearby enemies. When you hear it, interrupt it with a stun skill.
+553	매머	Mammoth
+555	매머	Mammoth Spear
+566	모닥	Bonfire
+567	모닥	A ring of flame bursts all around the bonfire.
+568	모닥	Bonfire Pit
+607	바이	Vikings
+633	별의	Star War
+646	북소	Drumbeats make nearby towers fire faster.
+654	불 	Ring of Fire
+675	붉은	Battle of the Red River
+701	뼈 	Heals nearby enemies with a bone staff. Take it out first.
+718	사막	Desert missiles and the first drones
+726	산불	Wildfire
+732	삼국	Three Kingdoms
+781	성벽	Age of Walls
+800	시간	Rift Tribesman
+801	시간	Time War
+802	시간	Time Warp
+810	시간	Tribal warriors pouring out of the time rift. They charge in packs, clubs raised.
+815	시대	Era Accurate
+819	신기	Fire-arrow carts, turtle ships, and invaders from across the sea
+821	싸고	Cheap and fast stone-slinging. Can hit pterosaurs in the sky.
+822	쌍 	Twin Javelin
+832	아주	One heavy stone from very far away. Lands critical hits and spots hidden enemies.
+834	아주	Very fast. Once burned by a bonfire it panics, and the burn lasts longer.
+858	얼어	Frozen Highlands
+868	얼음	Raiders of the Ice Sea
+869	얼음	A thawing land where beasts and tribes pour out of the time rift
+879	연속	Rapid Sling
+916	우주	Space
+918	원시	Prehistoric
+920	원시	Prehistoric Plains
+936	이 	Only towers up to this era can enter. 3 stars, +5 gems on the first win.
+941	익룡	Pterosaur
+976	전쟁	War Drum
+992	정글	Jungle River
+1001	정령	Spirit Totem
+1002	정령	Spirit light burns and slows nearby enemies.
+1013	조상	Ancestor Totem
+1014	조선	Joseon
+1015	조선	Seas and Fortresses of Joseon
+1023	주변	Boosts nearby towers and reveals hidden hunters.
+1032	중세	Medieval
+1051	참호	Age of Trenches
+1053	창 	Spear Storm
+1058	창잡	Two spearmen take turns throwing fast.
+1059	천 	Far-Reaching Sling
+1061	천둥	Thunder Drum
+1062	천하	Great armies vying for the realm, flames on the river
+1066	철의	Iron Coast
+1071	체력	Enormous health. When it falls, the three warriors on its back jump off.
+1083	최첨	Cutting Edge
+1084	최첨	Cutting-Edge Front
+1098	큰 	A big spear pierces several enemies in a line. Strong against woolly rhino hide.
+1102	타임	Time Flex
+1115	털가	Hides under fur camouflage. Only towers near a totem, tier Ⅴ towers, or the Keen-Eyed Thrower can target it.
+1116	털코	Woolly Rhino
+1119	토템	Totem
+1120	토템	Totem Pole
+1121	통나	Log Raft
+1124	투창	Javelin
+1125	투창	Javelin Post
+1126	투척	A group of throwers pours out stones nonstop.
+1164	피오	Fjords and longships, axes and shield walls
+1167	하늘	Flies straight through the sky. Bring it down with slings or javelins. Bonfire flames can't reach it.
+1176	한 	Each throw pierces a line and tears through hide.
+1226	화산	Volcano Ring
+1232	황금	River of the Golden Desert

@@ -1,0 +1,43 @@
+K	타임플렉스: 시간 전쟁	Time Flex: Time War
+K	시간 수비 전략 디펜스	Time Defense Strategy
+K	{s} 시대까지 탑만, 별 3	Towers up to the {s} era only, 3 stars
+K	{s} 시대까지, 별 3	Up to the {s} era, 3 stars
+K	{0}종	{0} types
+K	확인 ({0} / {1})	OK ({0} / {1})
+K	소환권 {0}	{0} Tickets
+K	도전: {s}	Challenge: {s}
+K	대함대 상륙	Grand Fleet Landing
+K	전격전	Blitzkrieg
+K	탑을 누르면 변신 나무(1 → 6단계, 갈래 A와 B, 궁극)와 합체 조합이 보입니다. 가진 탑 {0} / {1}종	Tap a tower to see its evolution tree (tiers 1 → 6, branches A and B, ultimate) and fusion combos. Towers owned: {0} / {1}
+K	{0}장 {s}	Ch. {0} {s}
+K	{s} + {t}, 둘 다 {0}단계 이상	{s} + {t}, both tier {0}+
+K	궁수	Archer
+K	노포	Ballista
+K	투석	Catapult
+K	마법	Magic
+K	전격	Lightning
+K	서리	Frost
+K	화염	Flame
+K	대공	Anti-Air
+K	유도탄	Missile
+K	기관포	Autocannon
+K	로켓	Rocket
+K	전함	Battleship
+K	비행장	Airfield
+K	거북선	Turtle Ship
+K	신기전	Fire Arrow Cart
+K	{0}단계 이상인 두 탑을 이웃한 칸에 세우면 합체할 수 있습니다. 만든 합체 {1} / {2}	Place two towers of tier {0}+ on adjacent tiles to fuse them. Fusions made: {1} / {2}
+K	생명 3 회복하고 이어하기	Restore 3 lives and continue
+K	적마다 약한 무기가 있습니다. 판 창에서 나오는 적을 누르면 약점이 보입니다.	Every enemy has a weakness. Tap an enemy in the stage window to see it.
+K	하늘의 적은 길을 따르지 않습니다. 하늘을 맞히는 탑을 시간의 문 가까이에 두세요.	Flying enemies ignore the path. Keep towers that can hit the sky near the Time Gate.
+K	숨은 적은 그 적을 드러내는 탑 곁에서만 겨눌 수 있습니다.	Hidden enemies can only be targeted near towers that reveal them.
+K	느리게 하는 탑을 화력 탑 사이에 두면 적이 오래 머뭅니다.	Put slowing towers between your damage towers so enemies linger longer.
+O	성 생명 +3	Time Gate lives +3
+O	성에 닿으면 생명 3. 대공 무기로 격추하라.	Costs 3 lives if it reaches the Time Gate. Shoot it down with anti-air weapons.
+O	성에서 쏜 거대한 화살이 일직선으로 모든 적을 꿰뚫는다.	A giant arrow fired from the Time Gate pierces every enemy in a straight line.
+K	{s} 시대 탑 {t} 획득	{s} era towers acquired: {t}
+K	이 시대에서 공격력 {0}%	Attack in this era {0}%
+K	{s}: 시대가 맞지 않습니다. 아래 '다른 시대 무기 고르기'를 켜면 쓸 수 있고, 성능은 이 시대에 맞게 바뀝니다	{s}: wrong era. Turn on 'Pick Weapons from Other Eras' below to use it; its stats adjust to this era.
+K	최고 {0}	Best {0}
+K	{0}점 이상이면 보상을 받습니다	Score {0}+ to earn the reward
+K	제한 시간 {0}초	Time limit {0}s

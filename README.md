@@ -1,8 +1,9 @@
-# 타워 디펜스 테스트 (Tower-test)
+# 게임 테스트 (Tower-test)
 
-지인 테스트용 저장소입니다. GitHub Pages로 바로 플레이할 수 있습니다.
+지인 테스트용 저장소이자 타임플렉스 원본 저장소입니다. GitHub Pages로 바로 플레이할 수 있습니다.
 
-- 첫 화면: https://jjuni5885-commits.github.io/Tower-test/
+- 첫 화면(지인에게 이 링크 하나만 보내면 됨): https://jjuni5885-commits.github.io/Tower-test/
+- 몽글 목장 대탈출: https://jjuni5885-commits.github.io/mongle-farm/ (원본은 저장소 mongle-farm)
 - 타임플렉스: https://jjuni5885-commits.github.io/Tower-test/timeflex/
 - 타워플렉스: https://jjuni5885-commits.github.io/Tower-test/towerflex/
 
@@ -12,7 +13,8 @@
 |---|---|
 | `index.html` | 첫 화면(게임 고르기) |
 | `timeflex/index.html` | 타임플렉스: 시간 전쟁 빌드본(한 파일). Pages가 이 파일을 보여 줌 |
-| `timeflex/src/` | 타임플렉스 원본 소스. 개발 메모는 `src/docs/TIMEFLEX.md`, 엔진은 `src/docs/ENGINE.md` |
+| `timeflex/src/` | 타임플렉스 원본 소스(지인 판, 포털판 공통). 개발 메모는 `src/docs/TIMEFLEX.md`, 엔진은 `src/docs/ENGINE.md` |
+| `timeflex/portal/` | 포털(CrazyGames) 제출용: 빌드 방법, 요건 점검, 표지, 번역 도구. `portal/README.md` |
 | `towerflex/index.html` | 타워플렉스: 차원전쟁 빌드본(한 파일) |
 | `towerflex/src/` | 타워플렉스 원본 소스. 난이도 기록은 `src/docs/BALANCE.md` |
 
@@ -36,7 +38,15 @@
 - 제미나이로 만든 원화 원본은 `타임플렉스_적_<적키>.png` 이름 규칙을 따릅니다.
 - 진행 기록은 브라우저 localStorage(타임플렉스 `timeflex.v1`, 타워플렉스 `ironhold.v1`)에 있으므로 저장 키를 바꾸면 지인들 진행이 사라집니다.
 
+## 역할 (2026-11-28 정리)
+
+- 게임 만들기, 고치기: 이 저장소의 원본(`timeflex/src/`)만 고친다. 지인 판과 포털판이 같이 바뀐다
+- 포털 제출, 수익화: `node tools/build.js portal`로 포털판을 만들어 제출한다. 원본을 따로 복사해 고치지 않는다
+- PC에만 있는 사본을 원본으로 쓰지 않는다
+
 ## 버전
+
+- 타임플렉스 v1.5 (2026-11-28): 영어 추가(사용자 언어가 한국어면 한국어, 아니면 영어), PC 가로 화면은 가운데 기둥, 처음 온 사람은 1-1 바로 시작, 광고 없음(이어하기 무료), 패배 도움말, PC 키보드(Space, P, 1 2 3, Q W E). 포털판과 원본 합침
 
 - 타임플렉스 v1.4 (2026-11-14): 15장 전체 적(약 140종, 탈것, 배, 하늘, 괴물 포함)을 같은 화풍으로, 처치 효과와 콤보 글자를 시대풍으로, 편성은 그 시대 이하 무기만(다른 시대 무기 고르기 모드), 관리자 모드 전체 탑
 - 타임플렉스 v1.3 (2026-11-14): 적 60종을 탑, 맵과 같은 화풍의 코드 그림으로 새로 그림(앞/뒤/옆, 무릎 굽혀 걷기). 제미나이 원화는 꺼 둠
