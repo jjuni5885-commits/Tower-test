@@ -3264,11 +3264,16 @@ var TF_ROSTER = {};
   C('fort', 'cannon', 7, '항구 포대', '포대', '#4a4a5a', '돌 성벽 위 대포. 바다와 땅을 친다.', '해안 거포', '요새 거포', '한 방이 무겁다.', '쌍포 포대', '포대 진지', '두 문이 번갈아 쏜다.');
   C('galleon', 'warship', 7, '갤리온', '갤리온', '#8a5a2a', '물 위에 세우는 범선. 옆으로 대포를 쏜다.', '전열함', '무적 함대', '대포가 더 크다.', '쾌속 범선', '바다의 여왕', '빠르게 쏜다.');
   C('mortar', 'catapult', 12, '박격포 진지', '박격포', '#6a7a4a', '모래주머니 뒤 박격포가 높이 쏘아 땅의 적을 한꺼번에 친다.', '중박격포', '포병 진지', '더 큰 포탄으로 넓게 친다.', '연속 박격포', '탄막', '빠르게 연달아 쏜다.');
+  // v1.6: 시대 탑이 하나뿐이던 13, 15장에 하나씩 더
+  C('mlrs', 'rocket', 13, '다연장 로켓 포대', '다연장', '#b8986a', '사막 위에서 로켓을 줄줄이 쏟아 넓게 친다.', '집중 사격', '강철 비', '한 곳에 로켓을 모은다.', '일제 사격', '로켓 폭풍', '더 넓게 쏟는다.');
+  C('plasma', 'tesla', 15, '플라스마 코일', '플라스마', '#b07bff', '뜨거운 빛 번개가 적에서 적으로 튄다.', '별빛 사슬', '초신성', '번개가 더 많이 튄다.', '전류 고리', '태양 고리', '주변을 빛 번개로 감싼다.');
   C('orbital', 'laser', 15, '궤도 포대', '궤도포', '#a07bff', '하늘의 위성이 빛줄기를 내리꽂는다.', '집속 궤도포', '항성 창', '한 줄기에 힘을 모은다.', '분산 궤도포', '별빛 폭풍', '여러 줄기로 나눈다.');
 })();
 TF_ERA_TOWERS[2] = ['chariot', 'obelisk']; TF_ERA_TOWERS[3] = ['scorpio', 'onager', 'barracks']; TF_ERA_TOWERS[4] = ['repeater', 'firecart']; TF_ERA_TOWERS[5] = ['runestone', 'winterhorn'];
 TF_ERA_TOWERS[6] = ['crossbow', 'trebuchet']; TF_ERA_TOWERS[7] = ['fort', 'galleon']; TF_ERA_TOWERS[8] = ['singijeon', 'turtle', 'jangseung', 'shrine']; TF_ERA_TOWERS[9] = ['gatling', 'flak'];
-TF_ERA_TOWERS[10] = ['rocket', 'airbase', 'warship']; TF_ERA_TOWERS[11] = ['sniper']; TF_ERA_TOWERS[12] = ['mortar']; TF_ERA_TOWERS[13] = ['sam']; TF_ERA_TOWERS[14] = ['laser', 'tesla']; TF_ERA_TOWERS[15] = ['orbital'];
+TF_ERA_TOWERS[10] = ['rocket', 'airbase', 'warship', 'sniper']; TF_ERA_TOWERS[11] = ['mortar']; TF_ERA_TOWERS[12] = ['sam']; TF_ERA_TOWERS[13] = ['mlrs']; TF_ERA_TOWERS[14] = ['laser', 'tesla']; TF_ERA_TOWERS[15] = ['orbital', 'plasma'];
+// v1.6 시대 맞춤: 저격탑 1940년대, 박격포 1950년대, 유도탄 1960년대 (먼저 쓰게 앞당기기만 함, 이미 받은 탑은 그대로)
+TF_ERA.sniper = 10; TF_ERA.sam = 12; if (TOWERS.mortar) TOWERS.mortar.era = 11;
 // 귀여운 옛 탑은 시대 고증에서 빼고(시간 초월 전용), 남은 기존 탑은 시대에 맞춤
 ['archer', 'catapult', 'ballista', 'flame', 'arcane', 'frost', 'alchemy', 'cannon', 'bell', 'mint'].forEach(function (k) { TF_ERA[k] = 99; });
 TF_ERA.barracks = 3; TF_ERA.warship = 10;
@@ -20764,6 +20769,34 @@ TF_PJ.spear = function (x, p, tw, S) {
   return true;
 };
 
+// ---------- v1.6 근현대 탑(대공포, 유도탄, 기관포, 저격, 로켓, 레이저, 테슬라 등 art_tower2 그림) 색: 장난감 라벤더 강철 → 군용 쇳빛 ----------
+// 받침 콘크리트는 회색, 강철은 국방색, 그늘은 보라 대신 짙은 녹회색. 탑 대표색(t2Viv)은 그대로 둬서 탑끼리 구별은 유지
+(function () {
+  var M = { conc: '#bcb6a4', concD: '#948d7a', steel: '#7f8a72', steelD: '#5c6654', gun: '#596452', dark: '#363c30', white: '#ebe6d4', cyan: '#a8e0c8' };
+  for (var k in M) T2C[k] = M[k];
+  T2_TONE = {};
+  t2Tone = function (c) { var t = T2_TONE[c]; if (!t) t = T2_TONE[c] = [mixc(c, '#fffbe8', 0.32), c, mixc(c, '#2a3024', 0.38), mixc(c, '#1c1e18', 0.78)]; return t; };
+})();
+// 계급장 색도 분홍, 하늘색 대신 시대 기 색(붉은 기, 쪽빛 기)
+t2Badge = function (x, cx, cy, sz, L, B) {
+  var w = sz * 0.19, h = sz * 0.21, base = L >= 4 ? (B ? '#2f6f8f' : '#b0402a') : L === 3 ? '#ffc93c' : L === 2 ? '#a8a898' : '#eea55e', tn = t2Tone(base);
+  x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(cx - w / 2, cy - h / 2); x.lineTo(cx + w / 2, cy - h / 2); x.lineTo(cx + w / 2, cy + h * 0.08); x.quadraticCurveTo(cx + w * 0.44, cy + h * 0.38, cx, cy + h / 2); x.quadraticCurveTo(cx - w * 0.44, cy + h * 0.38, cx - w / 2, cy + h * 0.08); x.closePath();
+  x.fillStyle = base; x.fill(); x.strokeStyle = tn[3]; x.lineWidth = Math.max(1.1, sz * 0.022); x.stroke();
+  if (L <= 3) {
+    x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1, sz * 0.03);
+    for (var i = 0; i < L; i++) { var yy = cy - h * 0.2 + i * h * 0.2 - (L - 1) * h * 0.06; x.beginPath(); x.moveTo(cx - w * 0.28, yy); x.lineTo(cx, yy + h * 0.13); x.lineTo(cx + w * 0.28, yy); x.stroke(); }
+  } else {
+    var n = L - 3; x.fillStyle = '#fff3b0';
+    for (var j = 0; j < n; j++) { var sx = cx + (j - (n - 1) / 2) * w * 0.31, r0 = w * (n === 1 ? 0.3 : n === 2 ? 0.22 : 0.17); x.beginPath(); twStarP(x, sx, cy - h * 0.04, r0, r0 * 0.48); x.fill(); }
+  }
+  x.restore();
+};
+['flak', 'sam', 'sniper', 'rocket'].forEach(function (k, i) { if (TOWERS[k]) TOWERS[k].col = ['#76865a', '#b8b49a', '#66784a', '#9a8460'][i]; });
+// v1.6 새 시대 탑 그림: 다연장 로켓 포대(로켓 포대 틀, 모래색), 플라스마 코일(테슬라 틀, 보랏빛). 모양 틀은 같고 대표색과 받침이 시대 색
+['mlrs', 'plasma'].forEach(function (k) { var tp = { mlrs: 'rocket', plasma: 'tesla' }[k]; if (!T2_LOOK[tp]) return; T2_LOOK[k] = T2_LOOK[tp]; TW_EXT[k] = { spr: function (L, B, S) { return t2Spr(k, L, B, S); }, parts: t2Parts }; });
+if (TOWERS.laser) TOWERS.laser.col = '#4a9ac0';
+
 // ---- tf_art_tower2.js ----
 // ===== tf_art_tower2.js : 타임플렉스 2~15장 시대 탑 그림 =====
 // art_tower3.js의 틀(t3Reg, 단위 좌표: 1 = 탑 크기, 원점 = 발밑, 위가 음수)을 쓴다. 모든 탑은 '받침 + 시대 구조물(정지 그림)' + '겨누는 무기(조각)' + '사수(조각 두 장)'로 나뉜다
@@ -33026,6 +33059,24 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["군의관", "Field Medic"],
   ["굽은 칼을 든 해적.", "A pirate with a curved blade."],
   ["궤도 포대", "Orbital Battery"],
+  ["다연장 로켓 포대", "Rocket Artillery"],
+  ["다연장", "MLRS"],
+  ["사막 위에서 로켓을 줄줄이 쏟아 넓게 친다.", "Rains rows of rockets across the desert, hitting a wide area."],
+  ["집중 사격", "Focused Barrage"],
+  ["강철 비", "Steel Rain"],
+  ["한 곳에 로켓을 모은다.", "Concentrates rockets on one spot."],
+  ["일제 사격", "Full Salvo"],
+  ["로켓 폭풍", "Rocket Storm"],
+  ["더 넓게 쏟는다.", "Covers an even wider area."],
+  ["플라스마 코일", "Plasma Coil"],
+  ["플라스마", "Plasma"],
+  ["뜨거운 빛 번개가 적에서 적으로 튄다.", "Searing light-lightning leaps from enemy to enemy."],
+  ["별빛 사슬", "Starlight Chain"],
+  ["초신성", "Supernova"],
+  ["번개가 더 많이 튄다.", "Lightning jumps to more enemies."],
+  ["전류 고리", "Current Ring"],
+  ["태양 고리", "Solar Ring"],
+  ["주변을 빛 번개로 감싼다.", "Wraps the area in light-lightning."],
   ["궤도포", "Orbital Cannon"],
   ["그림자 첩자", "Shadow Spy"],
   ["극야의 나팔", "Polar Night Horn"],

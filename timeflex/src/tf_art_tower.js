@@ -261,3 +261,31 @@ TF_PJ.spear = function (x, p, tw, S) {
   x.restore();
   return true;
 };
+
+// ---------- v1.6 근현대 탑(대공포, 유도탄, 기관포, 저격, 로켓, 레이저, 테슬라 등 art_tower2 그림) 색: 장난감 라벤더 강철 → 군용 쇳빛 ----------
+// 받침 콘크리트는 회색, 강철은 국방색, 그늘은 보라 대신 짙은 녹회색. 탑 대표색(t2Viv)은 그대로 둬서 탑끼리 구별은 유지
+(function () {
+  var M = { conc: '#bcb6a4', concD: '#948d7a', steel: '#7f8a72', steelD: '#5c6654', gun: '#596452', dark: '#363c30', white: '#ebe6d4', cyan: '#a8e0c8' };
+  for (var k in M) T2C[k] = M[k];
+  T2_TONE = {};
+  t2Tone = function (c) { var t = T2_TONE[c]; if (!t) t = T2_TONE[c] = [mixc(c, '#fffbe8', 0.32), c, mixc(c, '#2a3024', 0.38), mixc(c, '#1c1e18', 0.78)]; return t; };
+})();
+// 계급장 색도 분홍, 하늘색 대신 시대 기 색(붉은 기, 쪽빛 기)
+t2Badge = function (x, cx, cy, sz, L, B) {
+  var w = sz * 0.19, h = sz * 0.21, base = L >= 4 ? (B ? '#2f6f8f' : '#b0402a') : L === 3 ? '#ffc93c' : L === 2 ? '#a8a898' : '#eea55e', tn = t2Tone(base);
+  x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(cx - w / 2, cy - h / 2); x.lineTo(cx + w / 2, cy - h / 2); x.lineTo(cx + w / 2, cy + h * 0.08); x.quadraticCurveTo(cx + w * 0.44, cy + h * 0.38, cx, cy + h / 2); x.quadraticCurveTo(cx - w * 0.44, cy + h * 0.38, cx - w / 2, cy + h * 0.08); x.closePath();
+  x.fillStyle = base; x.fill(); x.strokeStyle = tn[3]; x.lineWidth = Math.max(1.1, sz * 0.022); x.stroke();
+  if (L <= 3) {
+    x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1, sz * 0.03);
+    for (var i = 0; i < L; i++) { var yy = cy - h * 0.2 + i * h * 0.2 - (L - 1) * h * 0.06; x.beginPath(); x.moveTo(cx - w * 0.28, yy); x.lineTo(cx, yy + h * 0.13); x.lineTo(cx + w * 0.28, yy); x.stroke(); }
+  } else {
+    var n = L - 3; x.fillStyle = '#fff3b0';
+    for (var j = 0; j < n; j++) { var sx = cx + (j - (n - 1) / 2) * w * 0.31, r0 = w * (n === 1 ? 0.3 : n === 2 ? 0.22 : 0.17); x.beginPath(); twStarP(x, sx, cy - h * 0.04, r0, r0 * 0.48); x.fill(); }
+  }
+  x.restore();
+};
+['flak', 'sam', 'sniper', 'rocket'].forEach(function (k, i) { if (TOWERS[k]) TOWERS[k].col = ['#76865a', '#b8b49a', '#66784a', '#9a8460'][i]; });
+// v1.6 새 시대 탑 그림: 다연장 로켓 포대(로켓 포대 틀, 모래색), 플라스마 코일(테슬라 틀, 보랏빛). 모양 틀은 같고 대표색과 받침이 시대 색
+['mlrs', 'plasma'].forEach(function (k) { var tp = { mlrs: 'rocket', plasma: 'tesla' }[k]; if (!T2_LOOK[tp]) return; T2_LOOK[k] = T2_LOOK[tp]; TW_EXT[k] = { spr: function (L, B, S) { return t2Spr(k, L, B, S); }, parts: t2Parts }; });
+if (TOWERS.laser) TOWERS.laser.col = '#4a9ac0';

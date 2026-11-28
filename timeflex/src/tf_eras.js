@@ -220,11 +220,16 @@ var TF_ROSTER = {};
   C('fort', 'cannon', 7, '항구 포대', '포대', '#4a4a5a', '돌 성벽 위 대포. 바다와 땅을 친다.', '해안 거포', '요새 거포', '한 방이 무겁다.', '쌍포 포대', '포대 진지', '두 문이 번갈아 쏜다.');
   C('galleon', 'warship', 7, '갤리온', '갤리온', '#8a5a2a', '물 위에 세우는 범선. 옆으로 대포를 쏜다.', '전열함', '무적 함대', '대포가 더 크다.', '쾌속 범선', '바다의 여왕', '빠르게 쏜다.');
   C('mortar', 'catapult', 12, '박격포 진지', '박격포', '#6a7a4a', '모래주머니 뒤 박격포가 높이 쏘아 땅의 적을 한꺼번에 친다.', '중박격포', '포병 진지', '더 큰 포탄으로 넓게 친다.', '연속 박격포', '탄막', '빠르게 연달아 쏜다.');
+  // v1.6: 시대 탑이 하나뿐이던 13, 15장에 하나씩 더
+  C('mlrs', 'rocket', 13, '다연장 로켓 포대', '다연장', '#b8986a', '사막 위에서 로켓을 줄줄이 쏟아 넓게 친다.', '집중 사격', '강철 비', '한 곳에 로켓을 모은다.', '일제 사격', '로켓 폭풍', '더 넓게 쏟는다.');
+  C('plasma', 'tesla', 15, '플라스마 코일', '플라스마', '#b07bff', '뜨거운 빛 번개가 적에서 적으로 튄다.', '별빛 사슬', '초신성', '번개가 더 많이 튄다.', '전류 고리', '태양 고리', '주변을 빛 번개로 감싼다.');
   C('orbital', 'laser', 15, '궤도 포대', '궤도포', '#a07bff', '하늘의 위성이 빛줄기를 내리꽂는다.', '집속 궤도포', '항성 창', '한 줄기에 힘을 모은다.', '분산 궤도포', '별빛 폭풍', '여러 줄기로 나눈다.');
 })();
 TF_ERA_TOWERS[2] = ['chariot', 'obelisk']; TF_ERA_TOWERS[3] = ['scorpio', 'onager', 'barracks']; TF_ERA_TOWERS[4] = ['repeater', 'firecart']; TF_ERA_TOWERS[5] = ['runestone', 'winterhorn'];
 TF_ERA_TOWERS[6] = ['crossbow', 'trebuchet']; TF_ERA_TOWERS[7] = ['fort', 'galleon']; TF_ERA_TOWERS[8] = ['singijeon', 'turtle', 'jangseung', 'shrine']; TF_ERA_TOWERS[9] = ['gatling', 'flak'];
-TF_ERA_TOWERS[10] = ['rocket', 'airbase', 'warship']; TF_ERA_TOWERS[11] = ['sniper']; TF_ERA_TOWERS[12] = ['mortar']; TF_ERA_TOWERS[13] = ['sam']; TF_ERA_TOWERS[14] = ['laser', 'tesla']; TF_ERA_TOWERS[15] = ['orbital'];
+TF_ERA_TOWERS[10] = ['rocket', 'airbase', 'warship', 'sniper']; TF_ERA_TOWERS[11] = ['mortar']; TF_ERA_TOWERS[12] = ['sam']; TF_ERA_TOWERS[13] = ['mlrs']; TF_ERA_TOWERS[14] = ['laser', 'tesla']; TF_ERA_TOWERS[15] = ['orbital', 'plasma'];
+// v1.6 시대 맞춤: 저격탑 1940년대, 박격포 1950년대, 유도탄 1960년대 (먼저 쓰게 앞당기기만 함, 이미 받은 탑은 그대로)
+TF_ERA.sniper = 10; TF_ERA.sam = 12; if (TOWERS.mortar) TOWERS.mortar.era = 11;
 // 귀여운 옛 탑은 시대 고증에서 빼고(시간 초월 전용), 남은 기존 탑은 시대에 맞춤
 ['archer', 'catapult', 'ballista', 'flame', 'arcane', 'frost', 'alchemy', 'cannon', 'bell', 'mint'].forEach(function (k) { TF_ERA[k] = 99; });
 TF_ERA.barracks = 3; TF_ERA.warship = 10;
