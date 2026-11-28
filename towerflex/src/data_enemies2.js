@@ -69,7 +69,7 @@
   put('heli', { name: '공격 헬기', ch: 3, dom: 'a', fly: 1, kin: 'machine', mech: 1, hp: 800, spd: 1.0, armor: 0.4, gold: 36, leak: 2, size: 0.9, weak: ['sam', 'flak', 'gatling'], die: 'boom', desc: '하늘의 장갑. 대공 무기가 필요하다.' });
   put('jet', { name: '전투기', ch: 3, dom: 'a', fly: 1, lane: 1, kin: 'machine', mech: 1, hp: 320, spd: 3.4, gold: 20, leak: 1, size: 0.9, aaOnly: 0.5, cap: 6, weak: ['sam', 'flak', 'airbase'], die: 'boom',
     desc: '항로를 따라 눈 깜짝할 새 지나간다. 대공 전용 무기가 아니면 잘 맞지 않는다.' });
-  put('bomber', { name: '폭격기', ch: 3, dom: 'a', fly: 1, lane: 1, kin: 'machine', mech: 1, hp: 1400, spd: 1.1, armor: 0.3, gold: 80, leak: 3, size: 1.15, aaOnly: 0.6, cap: 3, acts: [{ k: 'bomb', cd: 3.2, r: 1.7, stun: 2.2, br: 0.8 }], thr: 1.2, weak: ['sam', 'flak', 'airbase'], die: 'boom',
+  put('bomber', { name: '폭격기', ch: 3, dom: 'a', fly: 1, lane: 1, kin: 'machine', mech: 1, hp: 1400, spd: 1.1, armor: 0.3, gold: 80, leak: 2, size: 1.15, aaOnly: 0.6, cap: 3, acts: [{ k: 'bomb', cd: 3.2, r: 1.7, stun: 2.2, br: 0.8 }], thr: 1.2, weak: ['sam', 'flak', 'airbase'], die: 'boom',
     desc: '느리지만 지나가는 길의 탑에 폭탄을 떨어뜨려 멈춘다. 항로 초입에서 격추하라.' });
   put('missile', { name: '순항 미사일', ch: 3, dom: 'a', fly: 1, lane: 1, kin: 'machine', mech: 1, hp: 90, spd: 4.0, gold: 6, leak: 2, size: 0.6, warn: 1, cap: 4, thr: 2.2, weak: ['flak', 'sam'], die: 'boom',
     desc: '성에 닿으면 생명 3. 대공 무기로 격추하라.' });

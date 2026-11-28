@@ -54,14 +54,14 @@ MAPS.push({ id: 'c3s08', ch: 3, no: 8, name: '구름 위의 요새', region: '�
   grid: ['...d.....c', '.....##...', '#a........', '#bb......b', '...=====..', '..a=a.b=..', '...=...=..', '...=..a=c.', '...=...=..', '========..', '...=......', '...=....a.', '...=...#..', '.ac=.a....', '...====...', '......=...', '......G...'],
   paths: [[[-2, 9], [7, 9], [7, 4], [3, 4], [3, 14], [6, 14], [6, 16]]],
   air: [[-2, 2, 11, 2], [11, 12, -2, 12], [11, -2, 6, 16]],
-  waves: 24, gold: 920, hpMul: 0.21, bud: 1.48, pool: ['soldier', 'jeep', 'apc', 'mech', 'drone', 'heli', 'jet', 'bomber'], intro: { bomber: 6 }, boss: 'fortress',
+  waves: 24, gold: 1060, hpMul: 0.21, bud: 1.48, pool: ['soldier', 'jeep', 'apc', 'mech', 'drone', 'heli', 'jet', 'bomber'], intro: { bomber: 6 }, boss: 'fortress',
   rule: { id: 'rush' }, ruleName: '전격전', ruleDesc: '웨이브 사이 쉬는 시간이 짧다.',
   need: ['sam', 'airbase', 'flak'], reward: { gems: 60 }, desc: '길이 고리처럼 한 바퀴 돌고, 폭격기가 가로질러 지나간다. 하늘의 요새가 온다.' });
 MAPS.push({ id: 'c3s09', ch: 3, no: 9, name: '한밤의 해협', region: '검은 해협', theme: 'harbor', cols: 10, rows: 17,
   grid: ['bd...=..a.', 'c.a..====.', '........=a', '.========.', '.=....#..#', '.=~~~~~~~~', '.=~~~~~~~~', '.=~~~~~~~~', '.G~~~~~~~~', '.=~~~~~~~~', '.=~~~~~~~~', '.=~~~~~~~~', '.=......c.', '.========.', 'b.....a.=.', '.....====.', '...#.=....'],
   paths: [[[5, -2], [5, 1], [8, 1], [8, 3], [1, 3], [1, 8]], [[5, 18], [5, 15], [8, 15], [8, 13], [1, 13], [1, 8]]],
   sea: [[[11, 6], [8, 6], [8, 10], [5, 10], [5, 6], [3, 6], [3, 8], [2, 8]], [[11, 11], [2, 11], [2, 9]]],
-  waves: 24, gold: 960, hpMul: 0.41, bud: 1.33, pool: ['soldier', 'biker', 'apc', 'mech', 'drone', 'boat', 'destroyer', 'submarine'], intro: { submarine: 4 }, boss: null,
+  waves: 24, gold: 1100, hpMul: 0.41, bud: 1.33, pool: ['soldier', 'biker', 'apc', 'mech', 'drone', 'boat', 'destroyer', 'submarine'], intro: { submarine: 4 }, boss: null,
   rule: { id: 'night' }, ruleName: '등화관제', ruleDesc: '탑 사거리 밖의 적은 보이지 않는다. 조명이 되는 탑 근처만 밝다.',
   need: ['sniper', 'warship'], reward: { tower: 'cannon' }, desc: '해협이 판을 가로지른다. 북쪽 길과 남쪽 길이 서쪽 성문에서 만나고, 잠수함은 해협 한가운데로 숨어든다.' });
 MAPS.push({ id: 'c3s10', ch: 3, no: 10, name: '항모 전단', region: '검은 해협', theme: 'harbor', cols: 10, rows: 17,
