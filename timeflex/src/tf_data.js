@@ -62,6 +62,7 @@ function tfClone(o) { return JSON.parse(JSON.stringify(o)); }
   totem.br[1].name = '정령 토템'; totem.br[1].ult = '조상신 토템'; totem.br[1].desc = '정령의 빛이 주변 적을 태우고 느리게 한다.';
   TOWERS.totem = totem;
 })();
+var TF_CH_HP = { 10: 0.86 };   // v1.6 장별 적 체력 보정: 10장(1940년대)이 앞뒤 장보다 눈에 띄게 어려웠음(봇 4/7 승)
 var TF_WEAK_MUL = 1.2;   // v1.6 약점 탑 피해 배율(logic.js hurt)
 var TF_ERA_TOWERS = { 1: ['sling', 'spear', 'bonfire', 'totem'] };
 var TF_START = ['sling', 'spear'];

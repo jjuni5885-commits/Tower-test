@@ -191,7 +191,7 @@ function refreshStats(g) {
 
 // ---------- 적 ----------
 function spawnEnemy(g, type, pathIdx, d, extra) {
-  var E = ENEMIES[type], sc = (g.D.endless ? endlessHp(g) : hpScale(g.mi, Math.max(0, g.wave - 1), g.dk)) * (g.tfHp || 1);   // 타임플렉스: 시간 초월 모드 체력 배수
+  var E = ENEMIES[type], sc = (g.D.endless ? endlessHp(g) : hpScale(g.mi, Math.max(0, g.wave - 1), g.dk)) * (g.tfHp || 1) * (g.M && TF_CH_HP[g.M.ch] || 1);   // 타임플렉스: 시간 초월 모드 체력 배수, v1.6 장별 체력 보정
   if (E.boss) sc = Math.pow(sc, 0.6) * (g.D.endless ? 1 + g.wave * 0.02 : 1);
   var lq = !E.boss && typeof tfLateQ === 'function' ? tfLateQ(g.M, Math.max(0, g.wave - 1), g.N, g.dk) : 0;   // v1.2 중반 이후 단단한 적
   if (lq > 0) sc *= tfLateBig(E) ? 1 + TF_LATE.tot * lq : tfLateHp(lq, E);
