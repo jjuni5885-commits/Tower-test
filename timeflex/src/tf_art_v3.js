@@ -601,17 +601,50 @@ function x3Boat(x, H, p, view, o) {
     if (o.crew) { x.save(); x.translate(-L * 0.18, deck); x3Rider(x, U * 0.8, o.crew, p, 's'); x.restore(); }
     x.restore(); return;
   }
-  // 앞, 뒤 모습: 뱃머리(또는 고물) 정면
-  var W = U * (o.wide || 0.24);
-  var hb = k === 'raft' ? e4Po([[-W * 1.4, 0], [W * 1.4, 0], [W * 1.4, -hh * 0.6], [-W * 1.4, -hh * 0.6]]) : back ? e4Bl([[-W, -hh * 1.1], [W, -hh * 1.1], [W * 0.8, hh * 0.05], [-W * 0.8, hh * 0.05]]) : e4Bl([[-W, -hh * 1.0], [0, -hh * 1.2], [W, -hh * 1.0], [W * 0.35, hh * 0.05], [0, hh * 0.15], [-W * 0.35, hh * 0.05]]);
-  e4F(x, hb, k === 'gunboat' || k === 'carrier' ? (o.c || '#6a7a8a') : c, { d: U * 0.03 });
-  if (k === 'gunboat' || k === 'carrier') e4F(x, e4Bl([[-W * 0.5, -hh], [-W * 0.4, -hh * 2.2], [W * 0.4, -hh * 2.2], [W * 0.5, -hh]]), x3c(o.c || '#6a7a8a', 0.1), { d: U * 0.02 });
-  else if (k !== 'raft' || o.sail) {
-    var mt2 = -hh - U * (o.mast || 0.5), sc3 = o.sail || '#efe6d0';
-    e4Line(x, [[0, -hh], [0, mt2]], U * 0.025, '#6a4a2a');
-    e4F(x, e4Po([[-W * 1.1, mt2 + U * 0.05], [W * 1.1, mt2 + U * 0.05], [W * 1.2, (mt2 - hh) / 2], [W * 1.05, -hh - U * 0.1], [-W * 1.05, -hh - U * 0.1], [-W * 1.2, (mt2 - hh) / 2]]), sc3, { d: U * 0.02 }); e4Line(x, [[-W * 1.2, mt2 + U * 0.05], [W * 1.2, mt2 + U * 0.05]], U * 0.02, '#6a4a2a');
-    if (o.mark === 'skull' && !back && !enMode) { e4Ov(x, 0, (mt2 - hh) / 2, U * 0.05, U * 0.045, '#f3eee4', 0, { d: 0, lw: 0.7 }); }
+  // 앞, 뒤 모습(v1.6): 돛을 먼저 그리고 배를 그 앞에 겹쳐 '돛 판자'가 아니라 배로 읽히게. 뱃머리 V, 물살, 노, 방패, 용머리
+  var W = U * (o.wide || 0.26), rimY = -hh * 1.2;
+  if (k === 'raft') {
+    if (o.sail) { var rm = -hh * 0.5 - U * (o.mast || 0.5) * 0.8; e4Line(x, [[0, -hh * 0.4], [0, rm]], U * 0.025, '#6a4a2a'); e4F(x, e4Bl([[-W * 0.7, rm + U * 0.04], [W * 0.7, rm + U * 0.04], [W * 0.78, -hh * 0.75], [-W * 0.78, -hh * 0.75]]), o.sail, { d: U * 0.02, hi: 0.35 }); e4Line(x, [[-W * 0.78, rm + U * 0.04], [W * 0.78, rm + U * 0.04]], U * 0.02, '#6a4a2a'); }
+    e4F(x, e4Po([[-W * 1.3, -hh * 0.62], [W * 1.3, -hh * 0.62], [W * 1.22, -hh * 0.15], [-W * 1.22, -hh * 0.15]]), x3c(c, 0.12), { d: U * 0.02 });
+    for (var lgi = 0; lgi < 4; lgi++) { var lx = -W * 0.96 + lgi * W * 0.64; e4Ov(x, lx, -hh * 0.12, W * 0.32, hh * 0.3, c, 0, { d: U * 0.015 }); if (!enMode) { x.strokeStyle = x3c(c, 0.3); x.lineWidth = 0.8; x.beginPath(); x.ellipse(lx, -hh * 0.12, W * 0.16, hh * 0.15, 0, 0, 7); x.stroke(); } }
+    if (!enMode) e4Line(x, [[-W * 1.25, -hh * 0.4], [W * 1.25, -hh * 0.4]], U * 0.014, '#5a3a20');
+    x.restore(); return;
   }
+  var mil = k === 'gunboat' || k === 'carrier', hc = mil ? (o.c || '#6a7a8a') : c;
+  // 돛과 돛대(배 뒤에 있으니 먼저)
+  if (!mil) {
+    var mt2 = rimY - U * Math.min(0.5, (o.mast || 0.5) * 0.62), sb = rimY + hh * 0.3, sc3 = o.sail || '#efe6d0', bl = Math.sin(a) * U * 0.012, SW = W * (k === 'junk' ? 0.78 : 0.86);
+    e4Line(x, [[0, sb], [0, mt2 - U * 0.08]], U * 0.028, '#6a4a2a');
+    var sail = k === 'junk' ? e4Bl([[-SW * 0.8, mt2], [0, mt2 - U * 0.04], [SW * 0.8, mt2], [SW * 1.05, sb], [-SW * 1.05, sb]])
+      : e4Bl([[-SW, mt2 + U * 0.02], [0, mt2 + U * 0.05], [SW, mt2 + U * 0.02], [SW * 1.08 + bl, (mt2 + sb) / 2], [SW * 0.95, sb], [0, sb + U * 0.04], [-SW * 0.95, sb], [-SW * 1.08 + bl, (mt2 + sb) / 2]]);
+    e4F(x, sail, back ? x3c(sc3, -0.12) : sc3, { d: U * 0.03, hi: back ? 0.15 : 0.45, gx: 0.5 });
+    if (!enMode) {
+      x.save(); x.clip(sail.p); x.strokeStyle = x3c(sc3, -0.3); x.lineWidth = 0.8;
+      var nb = k === 'junk' ? 5 : 3; for (var sm = 1; sm < nb; sm++) { var sy = mt2 + (sb - mt2) * sm / nb; x.beginPath(); x.moveTo(-SW * 1.2, sy); x.quadraticCurveTo(0, sy + U * (k === 'junk' ? 0.005 : 0.03), SW * 1.2, sy); x.stroke(); }
+      if (o.mark && o.mark !== 'skull') { x.fillStyle = o.mark; x.fillRect(-SW * 1.2, (mt2 + sb) / 2 - U * 0.03, SW * 2.4, U * 0.06); }
+      x.restore();
+      if (o.mark === 'skull' && !back) { var ky = (mt2 + sb) / 2; e4Ov(x, 0, ky, U * 0.055, U * 0.05, '#f3eee4', 0, { d: 0, lw: 0.7 }); e4Dot(x, -U * 0.018, ky, U * 0.011, TFI); e4Dot(x, U * 0.018, ky, U * 0.011, TFI); e4Line(x, [[-U * 0.07, ky + U * 0.07], [U * 0.07, ky + U * 0.035]], U * 0.014, '#f3eee4'); e4Line(x, [[U * 0.07, ky + U * 0.07], [-U * 0.07, ky + U * 0.035]], U * 0.014, '#f3eee4'); }
+    }
+    if (k !== 'junk') e4Line(x, [[-SW * 1.12, mt2 + U * 0.02], [SW * 1.12, mt2 + U * 0.02]], U * 0.022, '#6a4a2a');
+    var fc = o.flag || x3c(sc3, -0.2), fw = Math.sin(a * 2) * U * 0.02; e4F(x, e4Po([[0, mt2 - U * 0.08], [U * 0.13, mt2 - U * 0.05 + fw], [0, mt2 - U * 0.02]]), fc, { d: 0, lw: 0.8 });
+  }
+  // 노(갤리선, 긴 배): 양옆으로 저어 나간다
+  if ((k === 'galley' || k === 'longship') && !enMode) for (var on = 0; on < 3; on++) { var sw2 = Math.sin(a * 2 + on * 0.7) * U * 0.04; [-1, 1].forEach(function (s) { e4Line(x, [[s * W * 0.7, -hh * (0.75 - on * 0.15)], [s * (W * 1.45 + sw2), hh * 0.15 - on * U * 0.02]], U * 0.016, '#7a5a3a'); }); }
+  // 배 몸: 앞은 V 뱃머리, 뒤는 둥근 고물
+  var hb = back ? e4Bl([[-W, rimY], [W, rimY], [W * 0.92, -hh * 0.3], [W * 0.6, hh * 0.08], [-W * 0.6, hh * 0.08], [-W * 0.92, -hh * 0.3]])
+    : e4Bl([[-W, rimY], [-W * 0.45, rimY - hh * 0.12], [0, rimY - hh * 0.32], [W * 0.45, rimY - hh * 0.12], [W, rimY], [W * 0.62, -hh * 0.35], [0, hh * 0.22], [-W * 0.62, -hh * 0.35]]);
+  e4F(x, hb, hc, { d: U * 0.035, gx: 0.4 });
+  if (!enMode) {
+    x.save(); x.clip(hb.p); x.fillStyle = o.c2 || x3c(hc, -0.28); x.fillRect(-W * 1.2, -hh * 0.62, W * 2.4, hh * 0.2); x.fillStyle = x3c(hc, 0.22); x.fillRect(-W * 1.2, rimY - hh * 0.4, W * 2.4, hh * 0.32); x.restore();
+    if (!back) e4Line(x, [[0, rimY - hh * 0.3], [0, hh * 0.18]], U * 0.014, x3c(hc, -0.35));
+    else { x.fillStyle = '#ffe08a'; [-1, 1].forEach(function (s) { x.fillRect(s * W * 0.45 - U * 0.025, -hh * 0.9, U * 0.05, U * 0.04); }); }
+  }
+  if (mil) { e4F(x, e4Bl([[-W * 0.5, rimY + hh * 0.05], [-W * 0.4, rimY - hh * 1.1], [W * 0.4, rimY - hh * 1.1], [W * 0.5, rimY + hh * 0.05]]), x3c(hc, 0.1), { d: U * 0.02 }); if (!enMode) { x.fillStyle = '#bfe0f0'; x.fillRect(-W * 0.3, rimY - hh * 0.9, W * 0.6, hh * 0.22); } if (!back) e4Pill(x, [0, rimY - hh * 0.2], [0, rimY + hh * 0.45], U * 0.03, U * 0.025, '#3a3a3a'); }
+  // 방패 줄(긴 배, 갤리선), 용머리(긴 배), 선원 머리
+  if ((k === 'galley' || k === 'longship') && !enMode) [-1, 1].forEach(function (s) { for (var si = 0; si < 2; si++) e4Ov(x, s * W * (0.55 + si * 0.28), rimY + hh * 0.18 + si * hh * 0.05, U * 0.045, U * 0.045, si ? '#e8b83a' : (o.mark || '#c8352a'), 0, { d: 0, lw: 0.8 }); });
+  if (k === 'longship' && !back) { e4F(x, e4Bl([[-U * 0.04, rimY - hh * 0.2], [-U * 0.05, rimY - hh * 1.4], [U * 0.06, rimY - hh * 1.75], [U * 0.1, rimY - hh * 1.4], [U * 0.04, rimY - hh * 0.2]]), x3c(c, 0.12), { d: U * 0.01 }); if (!enMode) e4Dot(x, U * 0.05, rimY - hh * 1.5, U * 0.012, '#ffd84a'); }
+  if (!mil && !enMode) [-0.4, 0.4].forEach(function (s, i) { var hx = s * W, hy = rimY - hh * 0.05 + Math.sin(a + i) * U * 0.006; e4Ov(x, hx, hy, U * 0.04, U * 0.04, '#e8b890', 0, { d: 0, lw: 0.8 }); e4F(x, enEl(hx, hy - U * 0.02, U * 0.042, U * 0.022, 0), o.crewC || x3c(hc, -0.3), { d: 0, lw: 0.8 }); });
+  if (!enMode) { x.save(); x.globalAlpha = 0.7; x.strokeStyle = '#ffffff'; x.lineWidth = U * 0.018; [-1, 1].forEach(function (s) { x.beginPath(); x.moveTo(0, hh * 0.18); x.quadraticCurveTo(s * W * 0.5, hh * 0.12, s * W * (1.0 + 0.12 * Math.sin(a * 2)), hh * 0.28); x.stroke(); }); x.restore(); }
   x.restore();
 }
 // 하늘: kind bird(새, 익룡, 가고일), plane, bomber, heli, drone, missile, saucer, zep, kite(연)
@@ -631,9 +664,22 @@ function x3Fly(x, H, p, view, o) {
       if (!enMode) e4Dot(x, L * 0.34, z - U * 0.06, U * 0.016, '#ffd84a');
       e4F(x, e4Bl([[-L * 0.02, z], [-L * 0.2, z - wl * (0.45 + 0.6 * flap)], [L * 0.2, z - wl * (0.2 + 0.4 * flap)], [L * 0.15, z]]), c, { d: U * 0.02 });
     } else {
-      [-1, 1].forEach(function (s) { e4F(x, e4Bl([[s * L * 0.05, z - U * 0.02], [s * wl * 1.1, z - wl * 0.5 * flap - U * 0.06], [s * wl * 1.0, z - wl * 0.5 * flap + U * 0.03], [s * L * 0.08, z + U * 0.05]]), back ? x3c(c, -0.1) : c, { d: U * 0.02 }); });
-      e4F(x, enEl(0, z, U * 0.07, U * 0.1, 0), c, { d: U * 0.02 });
-      if (!back) { e4F(x, enEl(0, z - U * 0.1, U * 0.06, U * 0.06, 0), o.hc || c, { d: 0 }); e4F(x, e4Po([[-U * 0.02, z - U * 0.08], [0, z - U * 0.02], [U * 0.02, z - U * 0.08]]), o.bk || '#e8b83a', { d: 0, lw: 0.7 }); if (!enMode) { e4Dot(x, -U * 0.025, z - U * 0.11, U * 0.012, '#ffd84a'); e4Dot(x, U * 0.025, z - U * 0.11, U * 0.012, '#ffd84a'); } }
+      // 앞, 뒤 모습(v1.6): 깃털 끝이 보이는 넓은 날개, 통통한 몸, 머리, 꼬리깃 (전엔 막대 두 개처럼 보였음)
+      var spn = wl * 0.95, mem = !!o.mem, wc = back ? x3c(c, -0.1) : c;
+      if (back) e4F(x, e4Po([[-U * 0.05, z + U * 0.06], [-U * 0.1, z + U * 0.2], [-U * 0.03, z + U * 0.17], [0, z + U * 0.22], [U * 0.03, z + U * 0.17], [U * 0.1, z + U * 0.2], [U * 0.05, z + U * 0.06]]), x3c(c, -0.15), { d: 0, lw: 0.9 });
+      [-1, 1].forEach(function (s) {
+        var tipY = z - wl * 0.42 * flap - U * 0.05, midY = z - wl * 0.2 * flap - U * 0.06;
+        var pts = mem ? [[s * U * 0.05, z - U * 0.07], [s * spn * 0.5, midY - U * 0.04], [s * spn, tipY], [s * spn * 0.78, tipY + U * 0.09], [s * spn * 0.55, midY + U * 0.05], [s * spn * 0.32, midY + U * 0.1], [s * U * 0.06, z + U * 0.07]]
+          : [[s * U * 0.05, z - U * 0.07], [s * spn * 0.5, midY - U * 0.035], [s * spn, tipY], [s * spn * 0.9, tipY + U * 0.06], [s * spn * 0.82, tipY + U * 0.035], [s * spn * 0.72, midY + U * 0.1], [s * spn * 0.62, midY + U * 0.065], [s * spn * 0.5, midY + U * 0.12], [s * spn * 0.38, midY + U * 0.075], [s * spn * 0.24, midY + U * 0.11], [s * U * 0.06, z + U * 0.07]];
+        e4F(x, e4Po(pts), wc, { d: U * 0.025, lw: 1 });
+        e4F(x, e4Bl([[s * U * 0.06, z - U * 0.06], [s * spn * 0.45, midY - U * 0.02], [s * spn * 0.5, midY + U * 0.035], [s * U * 0.08, z + U * 0.02]]), x3c(c, back ? 0.05 : 0.2), { d: 0, lw: 0.8 });
+        if (!enMode && !mem) { x.strokeStyle = x3c(c, -0.3); x.lineWidth = 0.8; for (var fi = 0; fi < 3; fi++) { var fx0 = s * spn * (0.5 + fi * 0.13); x.beginPath(); x.moveTo(fx0, midY + U * 0.03); x.lineTo(fx0 + s * U * 0.02, midY + U * 0.09); x.stroke(); } }
+      });
+      e4F(x, enEl(0, z + U * 0.01, U * 0.085, U * 0.12, 0), c, { d: U * 0.025 });
+      if (!back) e4F(x, enEl(0, z + U * 0.03, U * 0.05, U * 0.07, 0), x3c(o.hc || c, 0.18), { d: 0, lw: 0.8 });
+      e4F(x, enEl(0, z - U * 0.11, U * 0.07, U * 0.065, 0), o.hc || c, { d: U * 0.015 });
+      if (o.crest) e4F(x, e4Po([[-U * 0.02, z - U * 0.16], [0, z - U * 0.25], [U * 0.03, z - U * 0.16]]), o.crest, { d: 0, lw: 0.8 });
+      if (!back) { e4F(x, e4Po([[-U * 0.025, z - U * 0.1], [0, z - U * (0.02 + 0.06 * (o.beak ? (o.beak - 0.5) * 3 : 0.3))], [U * 0.025, z - U * 0.1]]), o.bk || '#e8b83a', { d: 0, lw: 0.8 }); if (!enMode) { e4Dot(x, -U * 0.03, z - U * 0.12, U * 0.014, '#ffd84a'); e4Dot(x, U * 0.03, z - U * 0.12, U * 0.014, '#ffd84a'); } }
     }
     return;
   }

@@ -47,3 +47,45 @@ function tfGateSpr(S, th) {
   return (PROP_CACHE[key] = trimSpr(spr(o.c, gx, gy)));
 }
 (function () { var base = gateSpr; gateSpr = function (S, th) { var T = THEME[th]; return T && T.tfBase ? tfGateSpr(S, th) : base(S, th); }; })();
+
+// ---------- v1.6 시대 나무: 모든 시대에 같던 둥근 소나무(mwPine) 대신 시대에 맞는 나무 ----------
+// 야자(이집트 강가, 대항해 섬), 측백(로마), 전나무(바이킹, 중세, 설원; 눈 얹은 것 따로)
+function tfTrunk(x, gx, gy, x1, y1, w, tc) {
+  x.save(); x.lineCap = 'round'; x.strokeStyle = mixc(tc, '#3a2636', 0.66); x.lineWidth = w + TW_IW * 2; x.beginPath(); x.moveTo(gx, gy); x.quadraticCurveTo((gx + x1) / 2 + (x1 - gx) * 0.6, (gy + y1) / 2, x1, y1); x.stroke();
+  x.strokeStyle = tc; x.lineWidth = w; x.stroke(); x.restore();
+}
+function tfPalmAt(x, gx, gy, sz, rnd) {
+  var lean = (rnd() < 0.5 ? -1 : 1) * sz * (0.18 + rnd() * 0.18), tx = gx + lean, ty = gy - sz * 1.25, i;
+  tfTrunk(x, gx, gy, tx, ty, sz * 0.11, '#b08a5a');
+  x.save(); x.strokeStyle = rgba('#5a3a26', 0.7); x.lineWidth = Math.max(0.8, sz * 0.02);
+  for (i = 1; i < 8; i++) { var t = i / 8, px = gx + (tx - gx) * (t * t * 0.4 + t * 0.6) , py = gy + (ty - gy) * t; x.beginPath(); x.moveTo(px - sz * 0.06, py + sz * 0.015); x.lineTo(px + sz * 0.06, py - sz * 0.015); x.stroke(); }
+  x.restore();
+  var fr = [[-2.9, 0.62], [-2.3, 0.7], [-1.75, 0.6], [-1.15, 0.7], [-0.55, 0.62], [-0.05, 0.55], [-3.3, 0.5]];
+  fr.forEach(function (f) { var an = f[0] + (rnd() - 0.5) * 0.2, L = sz * f[1]; mwLeaf(x, tx + Math.cos(an) * L * 0.5, ty + Math.sin(an) * L * 0.35 + L * 0.12, L, sz * 0.11, an + (Math.cos(an) > 0 ? 0.35 : -0.35), mixc('#2e7a3a', '#3a2636', 0.45)); });
+  fr.forEach(function (f, j) { var an = f[0] + (rnd() - 0.5) * 0.2, L = sz * f[1] * 0.92; mwLeaf(x, tx + Math.cos(an) * L * 0.5, ty + Math.sin(an) * L * 0.35 + L * 0.1, L, sz * 0.085, an + (Math.cos(an) > 0 ? 0.35 : -0.35), j % 2 ? '#4ea24a' : '#6cbc58'); });
+  [[-0.05, 0.05], [0.06, 0.06], [0, 0.1]].forEach(function (c) { x.fillStyle = '#6a4a2a'; x.strokeStyle = '#2a1a20'; x.lineWidth = 0.8; x.beginPath(); x.arc(tx + c[0] * sz, ty + c[1] * sz, sz * 0.05, 0, 7); x.fill(); x.stroke(); });
+}
+function tfFirAt(x, gx, gy, sz, rnd, snow) {
+  var h = sz * (1.35 + rnd() * 0.3), w = sz * 0.5, i, pal = ['#1e4a3a', '#2a6048', '#3e7a58'];
+  tfTrunk(x, gx, gy, gx, gy - sz * 0.25, sz * 0.1, '#6a4a32');
+  for (i = 0; i < 4; i++) {
+    var t0 = 0.12 + i * 0.2, by = gy - h * t0, ty = by - h * 0.36, ww = w * (1 - i * 0.2);
+    x.save(); x.lineJoin = 'round'; x.fillStyle = pal[i % 3]; x.strokeStyle = '#1a2a2a'; x.lineWidth = TW_IW * 1.6;
+    x.beginPath(); x.moveTo(gx - ww, by); x.quadraticCurveTo(gx - ww * 0.4, by - h * 0.12, gx, ty); x.quadraticCurveTo(gx + ww * 0.4, by - h * 0.12, gx + ww, by);
+    for (var z = 4; z >= 0; z--) x.lineTo(gx - ww + ww * 2 * z / 4 + (z % 2 ? 0 : 0), by + (z % 2 ? sz * 0.04 : 0));
+    x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = rgba('#a8e0a0', 0.35); x.beginPath(); x.moveTo(gx - ww * 0.15, ty + h * 0.08); x.quadraticCurveTo(gx - ww * 0.5, by - h * 0.06, gx - ww * 0.75, by - sz * 0.02); x.lineTo(gx - ww * 0.35, by - sz * 0.03); x.closePath(); x.fill();
+    if (snow) { x.fillStyle = '#f4f8ff'; x.beginPath(); x.moveTo(gx - ww * 0.55, by - h * 0.1); x.quadraticCurveTo(gx, ty - h * 0.02, gx + ww * 0.55, by - h * 0.1); x.quadraticCurveTo(gx + ww * 0.2, by - h * 0.04, gx, by - h * 0.08); x.quadraticCurveTo(gx - ww * 0.2, by - h * 0.03, gx - ww * 0.55, by - h * 0.1); x.fill(); }
+    x.restore();
+  }
+}
+function tfCypressAt(x, gx, gy, sz, rnd) {
+  var h = sz * (1.7 + rnd() * 0.3), pal = ['#24543e', '#2e6a48', '#4a8a5a', '#8ac08a'];
+  tfTrunk(x, gx, gy, gx, gy - sz * 0.2, sz * 0.09, '#6a4a32');
+  var B = [], i; for (i = 0; i < 6; i++) { var t = i / 5, R = sz * 0.22 * (1 - t * 0.55); B.push([gx + (rnd() - 0.5) * sz * 0.05, gy - sz * 0.3 - h * 0.75 * t, R, 0.55]); }
+  mpBlobs(x, B, pal, sz * 0.25);
+}
+PROPS.tfPalm = function (S, T, rnd) { var o = canvasFor(S, 2.0, 2.3, 0.92), sz = S * (0.95 + rnd() * 0.2); twShadow(o.x, o.gx + sz * 0.15, o.gy, sz * 0.5, sz * 0.15, 0.35); tfPalmAt(o.x, o.gx, o.gy, sz, rnd); return spr(o.c, o.gx, o.gy); };
+PROPS.tfFir = function (S, T, rnd) { var o = canvasFor(S, 1.5, 2.3, 0.94), sz = S * (0.9 + rnd() * 0.2); twShadow(o.x, o.gx + sz * 0.1, o.gy, sz * 0.45, sz * 0.14, 0.4); tfFirAt(o.x, o.gx, o.gy, sz, rnd, 0); return spr(o.c, o.gx, o.gy); };
+PROPS.tfFirSnow = function (S, T, rnd) { var o = canvasFor(S, 1.5, 2.3, 0.94), sz = S * (0.9 + rnd() * 0.2); twShadow(o.x, o.gx + sz * 0.1, o.gy, sz * 0.45, sz * 0.14, 0.35); tfFirAt(o.x, o.gx, o.gy, sz, rnd, 1); return spr(o.c, o.gx, o.gy); };
+PROPS.tfCypress = function (S, T, rnd) { var o = canvasFor(S, 1.2, 2.5, 0.94), sz = S * (0.9 + rnd() * 0.2); twShadow(o.x, o.gx + sz * 0.1, o.gy, sz * 0.35, sz * 0.12, 0.4); tfCypressAt(o.x, o.gx, o.gy, sz, rnd); return spr(o.c, o.gx, o.gy); };

@@ -80,7 +80,7 @@
 // ---- v1.3 2차: 탈것, 배, 하늘, 유령, 특수 괴물 ----
 (function () {
   function B(o) { return Object.assign({ rig: 'fly', kind: 'bird' }, o); }
-  X3.ptero = B({ c: '#8a6a4a', hc: '#8a6a4a', bk: '#d8b070', crest: '#c8352a', beak: 0.72, wing: 0.95, len: 0.95 });
+  X3.ptero = B({ mem: 1, c: '#8a6a4a', hc: '#8a6a4a', bk: '#d8b070', crest: '#c8352a', beak: 0.72, wing: 0.95, len: 0.95 });
   X3.eg_vulture = B({ c: '#5a4a3a', hc: '#e0b8a0', bk: '#e8d0a0' });
   X3.ro_eagle = B({ c: '#6a4a2a', hc: '#f3eee4', bk: '#e8b83a' });
   X3.sa_parrot = B({ c: '#2fae6a', hc: '#e8433a', bk: '#3a3a3a', len: 0.7 });
