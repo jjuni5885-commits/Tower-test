@@ -175,7 +175,9 @@ function rdEvents(g) {
         if (ast.spr === 'arrowS') { sfx('snipe', 0.38); sfx('bow', 0.25); } else if (e.n > 1) sfx('bowS', 0.3); else sfx('bow', 0.2 + (e.lvl || 1) * 0.04);
       } else {
         var sl = e.lvl || 1, mo2 = e.tw ? mountOf(e.tw, RD.view.S) : { xs: 0, zs: 0.6 };
-        if (e.k === 'catapult') { sfx('creak', 0.5); smoke(e.x, e.y + 0.3, 1 + sl, '#fff6ee', 0.26, 0.5, 0.15); }
+        var stoneK = e.tw && e.tw.st && e.tw.st.kind === 'stone';   // v1.6: 시대 투석기(오나거, 트레뷰셋)와 박격포도 소리와 연기
+        if (e.k === 'mortar') { sfx('cannon', 0.28 + sl * 0.02); sfx('creak', 0.12); smoke(e.x, e.y + 0.1, 2 + sl, '#e8e2d2', 0.26, 0.6, 0.3); fxShake(0.006 * sl); }
+        else if (e.k === 'catapult' || stoneK) { sfx('creak', 0.5); smoke(e.x, e.y + 0.3, 1 + sl, '#fff6ee', 0.26, 0.5, 0.15); }
         else if (e.k === 'ballista') { sfx('thunk', 0.42 + sl * 0.03); addP({ k: 'twk', x: e.x, y: e.y, z: mo2.zs, size: 0.15 + sl * 0.04, col: '#ffe066', life: 0.16, rot: 0, vr: 4 }); }
         else if (e.k === 'arcane') { sfx('magic', 0.3); addP({ k: 'twk', x: e.x, y: e.y, z: mo2.zs + 0.1, size: 0.17 + sl * 0.05, col: '#c8b0ff', life: 0.2, rot: 0, vr: 4 }); }
         else if (e.k === 'alchemy') sfx('toss', 0.35);

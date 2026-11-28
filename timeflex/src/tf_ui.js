@@ -256,3 +256,14 @@ function tfMapProp(x, M, X, Y, S, k, D) {
   else if (M === 'dune') { if (k < 0.3) uiRock(x, X, Y, S * 0.9, '#c8a878'); else if (k < 0.55) tfMapBags(x, X, Y, S); else if (k < 0.75) uiCrate(x, X, Y, S * 0.7, '#a88a5a'); else tfMapPalm(x, X, Y, S); }
   else { if (k < 0.4) uiInkPine(x, X, Y, S); else uiRock(x, X, Y, S * 0.8, '#a8a092'); }
 }
+
+// ---------- v1.6 소리와 타격감 ----------
+// 1) 맞을 때, 쏠 때 튀는 사탕색(분홍, 민트, 라일락) 반짝이를 불똥과 금빛으로 (배열을 그대로 바꿔 모든 효과에 적용)
+(function () { var W = ['#ffd23a', '#ffb040', '#ff7a2e', '#fff0c0', '#ffe066', '#ff9a3a', '#ffffff']; FX_CANDY.length = 0; W.forEach(function (c) { FX_CANDY.push(c); }); })();
+// 2) 시대 적이 나타날 때 소리: 비행기, 폭격기, 헬기, 미사일, 비행접시 (옛 적 키에만 있던 소리를 시대 적에게도)
+(function () {
+  if (typeof SND_EN === 'undefined') return;
+  var BY = [[/fighter|plane|jet/, ['jet', 0.22, 1400, 1]], [/bomber|fortress|cruiser|mother|zep/, ['bomber', 0.3, 3500, 1]], [/heli|gunship/, ['heli', 0.22, 2500, 1]], [/missile/, ['alarm', 0.22, 2600, 1, 'mslFly']], [/saucer|drone|swarm/, ['jet', 0.16, 2000, 0.7]]];
+  for (var k in ENEMIES) { var E = ENEMIES[k]; if (!E.tf || SND_EN[k]) continue; if (E.tpl && SND_EN[E.tpl]) { SND_EN[k] = SND_EN[E.tpl]; continue; }
+    for (var i = 0; i < BY.length; i++) if (BY[i][0].test(k) && (E.fly || /missile|zep/.test(k))) { SND_EN[k] = BY[i][1]; break; } }
+})();
