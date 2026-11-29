@@ -19,7 +19,7 @@
 | `timeflex/portal/` | 포털(CrazyGames) 제출용: 빌드 방법, 요건 점검, 표지, 번역 도구. `portal/README.md` |
 | `towerflex/index.html` | 타워플렉스: 차원전쟁 빌드본(한 파일) |
 | `towerflex/src/` | 타워플렉스 원본 소스. 난이도 기록은 `src/docs/BALANCE.md` |
-| `knockalley/index.html` | KNOCK ALLEY 원본(한 파일, 빌드 없음, 그림과 소리 모두 코드). 저장 키 `knockalley.v1` |
+| `knockalley/index.html` | KNOCK ALLEY 원본(빌드 없음, 소리는 코드). 그림은 `knockalley/art/`(제미나이 원화를 잘라 만든 스프라이트, 칸 142x105). 저장 키 `knockalley.v1` |
 
 ## 앱처럼 열기
 
@@ -48,6 +48,8 @@
 - PC에만 있는 사본을 원본으로 쓰지 않는다
 
 ## 버전
+
+- KNOCK ALLEY v0.2 (2026-11-29): 그림을 제미나이 원화로 만든 도트 스프라이트(주인공, 불량배 각 8동작, 적 5종은 색 바꿈)와 뒷골목 배경으로 바꿈(`knockalley/art/`), 볼링 문구 뺌, 병 던지는 적이 계속 도망가던 문제 고침
 
 - KNOCK ALLEY v0.1 (2026-11-29): 첫 시험판. 콤보, 점프킥, 대시, 잡기/던지기, 필살, 볼링과 벽 튕김, 적 5종(대장 포함), 5개 무대, 판 사이 강해지기 고르기, 한국어/영어
 
