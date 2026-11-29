@@ -1,6 +1,6 @@
 // 전투 화면: 3단 패럴랙스 배경, 파괴 지형, 위험 구역, 탱크, 포탄, 이펙트, 시네마틱 카메라
 import type { Match, Unit, Ev } from '../sim/match';
-import { TerrainRenderer } from './terrainRender';
+import { TerrainRenderer, texFromImage } from './terrainRender';
 import { Fx, type Banner } from './fx';
 import { drawTank, type TankLook } from './tankArt';
 import { INK, shade, outlineText, rr, celFill } from './style';
@@ -32,7 +32,7 @@ export class BattleView {
 
   constructor(m: Match) {
     this.m = m;
-    this.tr = new TerrainRenderer(m.t, m.map);
+    this.tr = new TerrainRenderer(m.t, m.map, texFromImage(assets.sprite('tex_' + m.map.id)));
     this.tr.update();
     this.cam = { x: m.t.w / 2, y: m.t.h * 0.55, z: 0.6, tx: m.t.w / 2, ty: m.t.h * 0.55, tz: 0.6, shake: 0 };
   }

@@ -12,7 +12,7 @@ export const MAPS: MapDef[] = [
     hazard: 'void', hazardColor: ['#e9eef8', '#b9c8e6'], gravity: 1, wind: 6,
   },
   {
-    id: 'magma', bg: 'magma', gen: 'canyon', music: 1, updraft: true,
+    id: 'magma', bg: 'magma', texGain: 1.5, gen: 'canyon', music: 1, updraft: true,
     name: { ko: '마그마 협곡', en: 'Magma Canyon' },
     desc: { ko: '용암이 흐르는 협곡. 상승 기류가 포탄을 띄운다', en: 'A lava canyon where hot updrafts lift shells' },
     gimmick: { ko: '용암 위 상승 기류, 바닥은 용암', en: 'Updrafts over lava; the floor is lava' },
@@ -48,7 +48,7 @@ export const MAPS: MapDef[] = [
     hazard: 'void', hazardColor: ['#f6d29a', '#d9a066'], gravity: 1, wind: 10,
   },
   {
-    id: 'jungle', bg: 'jungle', gen: 'swamp', music: 5, spores: true,
+    id: 'jungle', bg: 'jungle', texGain: 1.4, gen: 'swamp', music: 5, spores: true,
     name: { ko: '맹독 정글 늪지', en: 'Toxic Jungle' },
     desc: { ko: '독 포자 구름과 무너지는 늪 지반', en: 'Spore clouds and crumbling swamp ground' },
     gimmick: { ko: '포자 구름 속은 턴마다 피해, 지반 침식', en: 'Spore clouds hurt each turn; ground erodes' },

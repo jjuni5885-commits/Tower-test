@@ -22,12 +22,28 @@ function makeNoise(period: number, seed: number): Float32Array {
 }
 function hash(x: number, y: number): number { let h = (x * 374761393 + y * 668265263) >>> 0; h = ((h ^ (h >>> 13)) * 1274126177) >>> 0; return (h & 0xffff) / 65536; }
 
+export interface TexData { w: number; h: number; d: Uint8ClampedArray }
+const texCache = new Map<HTMLImageElement, TexData>();
+/** 제미나이 지형 질감 그림을 픽셀 배열로(한 번만) */
+export function texFromImage(img: HTMLImageElement | null): TexData | null {
+  if (!img) return null;
+  const hit = texCache.get(img); if (hit) return hit;
+  try {
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0);
+    const t = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
+    texCache.set(img, t); return t;
+  } catch { return null; }
+}
+
 export class TerrainRenderer {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   img: ImageData;
   private pal: Record<string, [number, number, number]>;
-  constructor(private t: Terrain, map: MapDef) {
+  private gain: number;
+  constructor(private t: Terrain, map: MapDef, private tex: TexData | null = null) {
+    this.gain = map.texGain ?? 1;
     if (!noiseA) { noiseA = makeNoise(32, 7); noiseB = makeNoise(8, 99); }
     this.canvas = document.createElement('canvas');
     this.canvas.width = t.w; this.canvas.height = t.h;
@@ -97,6 +113,14 @@ export class TerrainRenderer {
             break;
           }
           case ROCK: {
+            if (this.tex) {
+              const T = this.tex, pw = T.w * 2, ph = T.h * 2;
+              let u = (x + 97) % pw, w2 = (y + 53) % ph; if (u >= T.w) u = pw - 1 - u; if (w2 >= T.h) w2 = ph - 1 - w2;
+              const q = (w2 * T.w + u) * 4, k = rim ? 1.15 : 0.7;
+              const gr = (T.d[q] + T.d[q + 1] + T.d[q + 2]) / 3;
+              c = [Math.min(255, (T.d[q] * 0.5 + gr * 0.5) * k + (P.rock[0] - 128) * 0.3), Math.min(255, (T.d[q + 1] * 0.5 + gr * 0.5) * k + (P.rock[1] - 128) * 0.3), Math.min(255, (T.d[q + 2] * 0.5 + gr * 0.5) * k + (P.rock[2] - 128) * 0.3)];
+              break;
+            }
             const crack = Math.abs(lo - 0.5) < 0.012 || (hi > 0.86 && lo > 0.5);
             c = crack ? [P.rock[0] * 0.55, P.rock[1] * 0.55, P.rock[2] * 0.55] : rim ? [Math.min(255, P.rock[0] * 1.3 + 20), Math.min(255, P.rock[1] * 1.3 + 20), Math.min(255, P.rock[2] * 1.3 + 20)] : lo > 0.52 ? [P.rock[0] * 0.82, P.rock[1] * 0.82, P.rock[2] * 0.82] : P.rock;
             break;
@@ -106,6 +130,14 @@ export class TerrainRenderer {
               // 표면 띠(풀, 눈, 모래): 아래 경계에 셀 그림자 한 줄
               if (depth > topBand - 2.5) c = [P.top2[0] * 0.7, P.top2[1] * 0.7, P.top2[2] * 0.7];
               else c = rim ? [Math.min(255, P.top[0] + 45), Math.min(255, P.top[1] + 45), Math.min(255, P.top[2] + 45)] : hi > 0.66 ? P.top2 : P.top;
+            } else if (this.tex) {
+              // 질감 그림(거울 반복이라 이음매 없음), 깊을수록 어둡게
+              const T = this.tex, pw = T.w * 2, ph = T.h * 2;
+              let u = x % pw, w2 = y % ph; if (u >= T.w) u = pw - 1 - u; if (w2 >= T.h) w2 = ph - 1 - w2;
+              const q = (w2 * T.w + u) * 4;
+              const k = (depth > 170 ? 0.72 : 1 - Math.min(1, depth / 170) * 0.22) * this.gain;
+              c = [Math.min(255, T.d[q] * k), Math.min(255, T.d[q + 1] * k), Math.min(255, T.d[q + 2] * k)];
+              if (rim) c = [Math.min(255, c[0] * 1.2 + 14), Math.min(255, c[1] * 1.2 + 14), Math.min(255, c[2] * 1.2 + 14)];
             } else if (depth > 170) {
               c = lo > 0.5 ? P.deep : [P.deep[0] * 0.85, P.deep[1] * 0.85, P.deep[2] * 0.85];
             } else {

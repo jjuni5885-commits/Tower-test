@@ -126,7 +126,8 @@ export interface ItemDef {
 
 export type MapHazard = 'void' | 'lava' | 'water' | 'acid';
 export interface MapDef {
-  bgCrop?: number;   // 배경 그림 위에서부터 쓸 비율(아래가 밋밋한 그림)
+  bgCrop?: number;
+  texGain?: number;  // 지형 질감 밝기 배수(어두운 질감 맵)   // 배경 그림 위에서부터 쓸 비율(아래가 밋밋한 그림)
   id: string;
   name: T2;
   desc: T2;

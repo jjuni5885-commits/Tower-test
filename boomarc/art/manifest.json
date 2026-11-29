@@ -82,6 +82,46 @@
     0.5,
     1
    ]
+  },
+  "tex_sky": {
+   "file": "tex_sky.jpg",
+   "w": 296,
+   "h": 330
+  },
+  "tex_magma": {
+   "file": "tex_magma.jpg",
+   "w": 296,
+   "h": 330
+  },
+  "tex_glacier": {
+   "file": "tex_glacier.jpg",
+   "w": 296,
+   "h": 330
+  },
+  "tex_neon": {
+   "file": "tex_neon.jpg",
+   "w": 296,
+   "h": 330
+  },
+  "tex_desert": {
+   "file": "tex_desert.jpg",
+   "w": 296,
+   "h": 330
+  },
+  "tex_jungle": {
+   "file": "tex_jungle.jpg",
+   "w": 296,
+   "h": 330
+  },
+  "tex_orbit": {
+   "file": "tex_orbit.jpg",
+   "w": 296,
+   "h": 330
+  },
+  "tex_citadel": {
+   "file": "tex_citadel.jpg",
+   "w": 296,
+   "h": 330
   }
  }
 }

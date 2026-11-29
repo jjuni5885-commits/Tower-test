@@ -58,6 +58,8 @@ function contentBox(data, w, h) {
 
 // 탱크 시트: 4열 2줄, 제미나이는 왼쪽을 보게 그렸으므로 좌우를 뒤집어 오른쪽을 보게 한다
 const SHEETS = {
+  // 지형 질감 8칸(맵 순서). 칸 사이 검은 틈을 피해 안쪽만 쓴다
+  sheet_tex: { cols: 4, rows: 2, key: 'none', inset: 0.07, names: ['sky', 'magma', 'glacier', 'neon', 'desert', 'jungle', 'orbit', 'citadel'], prefix: 'tex_' },
   sheet_tanks: { cols: 4, rows: 2, key: 'magenta', flip: true, names: ['vulcan', 'swarm', 'inferno', 'arc', 'drill', 'frost', 'bounce', 'shadow'], prefix: 'tank_' },
 };
 
@@ -99,6 +101,13 @@ for (const f of fs.readdirSync(RAW).sort()) {
     const cw = Math.floor(info.width / sh.cols), ch = Math.floor(info.height / sh.rows);
     for (let i = 0; i < sh.names.length; i++) {
       const cx = (i % sh.cols) * cw, cy = Math.floor(i / sh.cols) * ch;
+      if (sh.key === 'none') {
+        const ix = Math.round(cw * sh.inset), iy = Math.round(ch * sh.inset);
+        const out = sh.prefix + sh.names[i] + '.jpg';
+        await sharp(src).extract({ left: cx + ix, top: cy + iy, width: cw - ix * 2, height: ch - iy * 2 }).jpeg({ quality: 88 }).toFile(path.join(OUT, out));
+        manifest.sprites[sh.prefix + sh.names[i]] = { file: out, w: cw - ix * 2, h: ch - iy * 2 };
+        continue;
+      }
       const cell = Buffer.alloc(cw * ch * 4);
       for (let y = 0; y < ch; y++) data.copy(cell, y * cw * 4, ((cy + y) * info.width + cx) * 4, ((cy + y) * info.width + cx + cw) * 4);
       keyOut(cell, cw, ch, sh.key === 'magenta' ? magentaKey : greenKey);
