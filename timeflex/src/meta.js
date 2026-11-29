@@ -342,7 +342,7 @@ function metaCodexClaim(k) { if (!metaCodexCan(k)) return false; SAVE.codexGot[k
 // ---------- [재방문] 일일 임무: 기기 날짜로 3개를 정하고, 날짜가 바뀌면 새로 뽑음 ----------
 var metaQuests = [
   { id: 'clear', goal: 3, name: '웨이브 3번 막기', ic: 'skull' },
-  { id: 'rain', goal: 5, name: '화살비 5번 쓰기', ic: 'rain' },
+  { id: 'rain', goal: 5, name: '역행 5번 쓰기', ic: 'rain' },
   { id: 'kill', goal: 100, name: '적 100마리 처치', ic: 'en:goblin' },
   { id: 'upgrade', goal: 5, name: '탑 5번 강화', ic: 'tw:archer:3' },
   { id: 'win', goal: 1, name: '지역 1번 이기기', ic: 'crown' },
@@ -402,7 +402,7 @@ function metaOnEvent(g, e) {
   var t = e.t;
   if (t === 'kill') { metaSlain(e.k); if (e.form && e.form !== e.k) metaSlain(e.form); metaCount('kill', 1); }   // 변신한 적(용 등)은 변신 모습도 도감에
   else if (t === 'crown') { metaSlain('barkan'); metaCount('kill', 1); }   // 바르칸은 최후의 화살로 끝냄 ('kill' 사건 없음)
-  else if (t === 'rain') metaCount('rain', 1);
+  else if (t === 'rain' || t === 'rewind') metaCount('rain', 1);   // v1.7: 역행(옛 화살비 칸)
   else if (t === 'upgrade') metaCount('upgrade', 1);
   else if (t === 'build') { if (!e.free) metaCount('build', 1); }
   else if (t === 'obsDie') metaCount('obs', 1);

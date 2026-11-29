@@ -24,6 +24,7 @@ function boot() {
       e.stopPropagation(); if (!G) return;
       if (!G.unlockedSkills[k]) { toast(SKILLS[k].name + '은(는) ' + (SKILLS[k].unlock + 1) + '번째 지역부터 쓸 수 있습니다'); return; }
       if (G.sk[k].cd > 0) { toast(SKILLS[k].name + ' 준비 중: ' + Math.ceil(G.sk[k].cd) + '초'); sfx('warn', 0.3); return; }
+      if (k === 'wall') { trayClose(); UIS.aim = null; if (castWall(G)) vib(25); return; }   // v1.7 가속: 겨누지 않고 바로
       trayClose(); UIS.aim = UIS.aim === k ? null : k; sfx('click', 0.4);
       if (UIS.aim) toast(SKILLS[k].desc + ' 전장을 누르세요', 2200);
     };
@@ -34,7 +35,7 @@ function boot() {
   // [UIB] 빈 click 듣개: 폰 브라우저의 터치 보정이 판 가장자리 탭을 바로 옆 단추(다음 웨이브, 속도)로 끌어가지 않게, 캔버스도 '누를 수 있는 것'으로 알림
   cv.addEventListener('click', function () { });
   cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (UIS.aim) aimAt(e); });
-  cv.addEventListener('pointermove', function (e) { if (UIS.aim && down) aimAt(e); });
+  cv.addEventListener('pointermove', function (e) { if (UIS.aim && (down || e.pointerType === 'mouse')) aimAt(e); });   // v1.7: PC 마우스는 누르기 전에도 겨눔 원이 따라옴
   cv.addEventListener('pointerup', function (e) {
     if (!down || !G) { down = null; return; }
     var moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
@@ -132,6 +133,7 @@ function loop(ts) {
 }
 // 시험용
 window.__td = {
+  ui: function () { return UI; }, uis: function () { return UIS; }, rd: function () { return RD; }, save: function () { return SAVE; }, logText: function () { return typeof tfLogText === 'function' ? tfLogText() : ''; }, autoPick: function () { if (G && G.pickWait) tdAutoPick(G); if (UI.modalOpen) closeModal(); UI.paused = false; },   // v1.7 시험, 영상
   skillIc: function (k, ch, px) { return ch >= 2 ? uiSkillIc(k, ch, px || 64) : icon(k, px || 64); },
   G: function () { return G; }, view: function () { return RD.view; }, closeModal: function () { closeModal(); }, last: function (x, y) { return castLast(G, x, y); }, start: function (mi, dk) { SAVE.story[MAPS[mi].id] = 1; startBattle(mi, dk || 'normal', false); },
   bot: function (sk) { BOT = makeBot(G, { skill: sk == null ? 1 : sk }); }, speed: function (s) { UI.speed = s; },

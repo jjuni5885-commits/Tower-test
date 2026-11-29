@@ -105,7 +105,7 @@ function sk2RowHtml() {
 function sk2RowBind(back) { var b = $('stSk'); if (b) b.onclick = function () { sfx('ui', 0.5); sk2Pick(back); }; }
 function sk2Pick(back) {
   var cur = sk2Chosen();
-  var h = '<div class="pt">특수 기술 고르기</div><div class="loSub">화살비, 방책, 최후의 화살에 더해 ' + SK2_SLOTS + '개까지 들고 나갑니다</div><div class="skList">';
+  var h = '<div class="pt">특수 기술 고르기</div><div class="loSub">역행, 가속, 시간 균열에 더해 ' + SK2_SLOTS + '개까지 들고 나갑니다</div><div class="skList">';
   SK2_ORDER.forEach(function (k) {
     var S = SK2[k], op = sk2Open(k), on = cur.indexOf(k) >= 0;
     h += '<button class="skC' + (on ? ' on' : '') + (op ? '' : ' off') + '" data-k="' + k + '"><img src="' + sk2Icon(k, 72) + '" alt=""><div class="skT"><b>' + esc(S.name) + '</b><span>' + esc(S.desc) + '</span>' +

@@ -1,0 +1,29 @@
+/* ===== style_v17.css : v1.7 시간 기술 단추, 우두머리 등장 카드, 키보드 안내, 기록 창 ===== */
+/* 키 글자(Q W E)는 마우스를 쓰는 화면에서만(터치 감지가 아니라 포인터 종류로 판단) */
+.sk .kk { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .sk .kk { display: block; position: absolute; left: -4px; top: -6px; z-index: 2; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 5px; background: #2a2450; color: #fff; font: 400 12px/17px 'CUTE', 'PRT', sans-serif; text-align: center; text-decoration: none; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); pointer-events: none; }
+  .tfKeys { display: block !important; }
+}
+body.uibC .sk .kk { top: -4px; left: -4px; }
+/* 가속이 도는 동안 금빛 고리 */
+.sk.tfAct .face { box-shadow: 0 4px 0 var(--rd), 0 0 0 3px #fff, 0 0 0 6px #ffcf2e, 0 0 22px rgba(255, 207, 46, 0.95); animation: tfActP 0.45s ease-in-out infinite alternate; }
+@keyframes tfActP { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+/* 처음 배운 기술: 통통 뛰며 빛남 */
+.sk.tfNew .face { animation: tfNewP 1s ease-in-out infinite; }
+@keyframes tfNewP { 0%, 100% { transform: scale(1); box-shadow: 0 4px 0 var(--rd), 0 0 0 2px #fff, 0 0 0 4px #5fd8ff; } 50% { transform: scale(1.1); box-shadow: 0 4px 0 var(--rd), 0 0 0 3px #fff, 0 0 0 7px #5fd8ff, 0 0 22px rgba(95, 216, 255, 0.9); } }
+/* 우두머리 등장 카드 */
+.ecard.tfBoss { animation: tfBossIn 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.ecard.tfBoss .etag { background: linear-gradient(180deg, #ff6a5a, #c8281e); box-shadow: 0 2px 0 #8a1810; font-size: 16px; padding: 3px 18px; animation: tfBossTag 0.9s ease-in-out infinite alternate; }
+.ecard.tfBoss > img { width: 150px; height: 150px; background: radial-gradient(circle, #fff3e0 0%, #ffd0b0 40%, rgba(255, 106, 90, 0.35) 66%, rgba(255, 106, 90, 0) 71%); filter: drop-shadow(0 6px 0 rgba(120, 20, 10, 0.25)); animation: tfBossImg 1.6s ease-in-out infinite; }
+.ecard.tfBoss .enm { color: #c8281e; }
+@keyframes tfBossIn { 0% { transform: scale(1.5); opacity: 0; } 35% { transform: scale(0.94) rotate(-1.5deg); opacity: 1; } 55% { transform: scale(1.03) rotate(1.2deg); } 75% { transform: scale(0.99) rotate(-0.5deg); } 100% { transform: none; } }
+@keyframes tfBossTag { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes tfBossImg { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.03); } }
+@media (max-height: 640px) { .ecard.tfBoss > img { width: 112px; height: 112px; } }
+/* 일시 정지 창 키보드 안내(마우스 화면만) */
+.tfKeys { display: none; margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink2); text-align: center; }
+/* 기록 글 상자: 길게 눌러 복사할 수 있게 글자 고르기 허용 */
+.tfLogTa { display: block; width: 100%; height: 230px; margin: 4px 0 12px; padding: 8px; box-sizing: border-box; border: 2px solid #e2d6f4; border-radius: 12px; background: #fff; color: #2a2450; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; resize: none; -webkit-user-select: text; user-select: text; }
+/* 길잡이 말풍선이 오른쪽 위 딜미터 단추에 가리지 않게 살짝 왼쪽, 폭 줄임 */
+#app #tut { width: min(calc(100% - 84px), 340px); left: calc(50% - 22px); }

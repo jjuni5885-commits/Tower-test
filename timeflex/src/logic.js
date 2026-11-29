@@ -260,6 +260,7 @@ function hurt(g, e, amt, kind, src, quiet, opt) {
   var AB = EN_AB[e.k]; if (AB && AB.hurt) { a = AB.hurt(g, e, a, { kind: kind, el: el, src: src, opt: opt, raw: amt, quiet: !!quiet }); if (!(a > 0)) return 0; }
   if (e.shield > 0) { var s = Math.min(e.shield, a); e.shield -= s; a -= s; if (e.shield <= 0) emit(g, 'shieldBreak', { x: e.x, y: e.y }); }
   e.hp -= a;
+  if (e.riftZ && e.riftZ.t > 0) e.riftZ.sum += a;   // v1.7 시간 균열: 안에서 맞은 피해를 모아 끝날 때 큰 숫자로(tf_skills.js)
   if (!quiet) { e.hitT = 0.09; emit(g, 'dmg', { en: e, a: a, kind: kind, el: el, wk: wkHit }); }
   if (src && src.tw) src.tw.dmg += a;
   meterAdd(g, src, a, 0);   // v2.2 딜미터
@@ -750,6 +751,7 @@ function updateZones(g, dt) {
     var z = g.zones[i];
     z.t -= dt;
     if (z.kind === 'sk2ice') { if (z.t > 0) keep.push(z); continue; }   // v2.2 얼음 폭풍: 효과는 sk2Tick
+    if (z.kind === 'rift') { if (z.t > 0) { if (typeof tfRiftTick === 'function') tfRiftTick(g, z, dt); keep.push(z); } else if (typeof tfRiftEnd === 'function') tfRiftEnd(g, z); continue; }   // v1.7 시간 균열(tf_skills.js)
     if (z.kind === 'rain') {
       while (z.q.length && z.q[0].at <= z.T - z.t) {
         var a = z.q.shift();
@@ -1152,7 +1154,8 @@ function stepGame(g, dt) {
   waveFlow(g, dt);
   while (g.spawnQ.length && g.spawnQ[0].at <= g.t) { var s = g.spawnQ.shift(); spawnEnemy(g, s.type, s.path, 0); }
   updateEnemies(g, dt);
-  for (var i = 0; i < g.towers.length; i++) towerAct(g, g.towers[i], dt);
+  var tdt = dt; if (g.hasteT > 0) { g.hasteT -= dt; tdt = dt * (g.hasteMul || 2); }   // v1.7 가속: 탑의 시간만 빠르게(tf_skills.js castWall)
+  for (var i = 0; i < g.towers.length; i++) towerAct(g, g.towers[i], tdt);
   updateProj(g, dt);
   updateZones(g, dt);
   if (g.units.length) updateUnits(g, dt);

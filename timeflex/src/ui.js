@@ -536,7 +536,7 @@ function uiEvent(g, e) {
     if (e.i === 1 && UI.tutStep >= 1 && UI.tutStep <= 2) tutGo(3);
   } else if (t === 'boss') { banner(ENEMIES[e.k].name, '우두머리 출현', 2400, 'boss'); if (SAVE.set.music) MUSIC.play('boss'); vib(60); }
   else if (t === 'bossDie') { if (SAVE.set.music && !g.over) MUSIC.play('battle'); banner('우두머리 처치', ENEMIES[e.k].name, 1800); }
-  else if (t === 'newEnemy') { if (!SAVE.seen[e.k]) { SAVE.seen[e.k] = 1; saveNow(); if (!ENEMIES[e.k].boss && e.k !== 'golemM' && e.k !== 'golemS' && e.k !== 'spider') { if (UI.modalKind === 'pick' || UI_PK.q) UI_PK.cardQ.push(e.k); else enemyCard(e.k); } } }
+  else if (t === 'newEnemy') { if (!SAVE.seen[e.k]) { SAVE.seen[e.k] = 1; saveNow(); if (e.k !== 'golemM' && e.k !== 'golemS' && e.k !== 'spider') { if (UI.modalKind === 'pick' || UI_PK.q) UI_PK.cardQ.push(e.k); else enemyCard(e.k); } } }
   else if (t === 'pick') uiPkQueue(g, e);   // v1.3 능력 카드 (gacha.js)
   else if (t === 'picked') { if (UI.tray) { if (UI.tray.kind === 'tower') trayTower(UI.tray.t); else trayBuild(UI.tray.c, UI.tray.r); } }
   else if (t === 'combo') uiComboFx(e);
@@ -676,7 +676,7 @@ function tutGo(n) { UI.tutStep = n; UI.tutT = 0; tutShow(); }
 function tutNext() { tutGo(UI.tutStep + 1); }
 function tutShow() {
   var s = UI.tutStep, el = $('tut');
-  var msg = { 1: '빛나는 빈 땅을 눌러 탑을 세우세요', 2: '탑을 하나 더 세우고 아래 [전투 시작]을 누르세요', 3: '탑을 눌러 강화해 보세요. 금화는 적을 쓰러뜨리면 생깁니다', 4: '나무, 바위 같은 장애물을 누르면 탑들이 집중해서 부숩니다. 금화가 나오고 숨은 탑이 나오기도 해요', 5: '화살비: 버튼을 누르고 적이 몰린 곳을 누르세요', 6: '[다음 웨이브]는 준비되면 누르세요. 일찍 누를수록 금화를 더 받습니다' }[s];
+  var msg = { 1: '빛나는 빈 땅을 눌러 탑을 세우세요', 2: '탑을 하나 더 세우고 아래 [전투 시작]을 누르세요', 3: '탑을 눌러 강화해 보세요. 금화는 적을 쓰러뜨리면 생깁니다', 4: '나무, 바위 같은 장애물을 누르면 탑들이 집중해서 부숩니다. 금화가 나오고 숨은 탑이 나오기도 해요', 5: '역행: 단추를 누르고 적이 몰린 곳을 누르면 적이 뒤로 되감깁니다', 6: '[다음 웨이브]는 준비되면 누르세요. 일찍 누를수록 금화를 더 받습니다' }[s];
   if (!msg) { el.classList.add('hide'); if (s > 6) { SAVE.tut.done = 1; saveNow(); UI.tutStep = 0; } return; }
   el.textContent = msg; el.classList.remove('hide');
 }

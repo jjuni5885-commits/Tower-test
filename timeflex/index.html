@@ -1654,6 +1654,37 @@ body { --ub-acc: var(--ch-accent, #c8402e); --ub-line: var(--ch-line, #e3d6bd); 
 .loMB b { font-size: 13px; } .loMB i { font-style: normal; font-size: 11px; color: #6a4a2a; }
 .loMB.on { background: linear-gradient(180deg, #f2c860, #d89a20); border-color: #8a5a10; color: #2a1a08; }
 
+/* ---- style_v17.css ---- */
+/* ===== style_v17.css : v1.7 시간 기술 단추, 우두머리 등장 카드, 키보드 안내, 기록 창 ===== */
+/* 키 글자(Q W E)는 마우스를 쓰는 화면에서만(터치 감지가 아니라 포인터 종류로 판단) */
+.sk .kk { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .sk .kk { display: block; position: absolute; left: -4px; top: -6px; z-index: 2; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 5px; background: #2a2450; color: #fff; font: 400 12px/17px 'CUTE', 'PRT', sans-serif; text-align: center; text-decoration: none; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); pointer-events: none; }
+  .tfKeys { display: block !important; }
+}
+body.uibC .sk .kk { top: -4px; left: -4px; }
+/* 가속이 도는 동안 금빛 고리 */
+.sk.tfAct .face { box-shadow: 0 4px 0 var(--rd), 0 0 0 3px #fff, 0 0 0 6px #ffcf2e, 0 0 22px rgba(255, 207, 46, 0.95); animation: tfActP 0.45s ease-in-out infinite alternate; }
+@keyframes tfActP { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+/* 처음 배운 기술: 통통 뛰며 빛남 */
+.sk.tfNew .face { animation: tfNewP 1s ease-in-out infinite; }
+@keyframes tfNewP { 0%, 100% { transform: scale(1); box-shadow: 0 4px 0 var(--rd), 0 0 0 2px #fff, 0 0 0 4px #5fd8ff; } 50% { transform: scale(1.1); box-shadow: 0 4px 0 var(--rd), 0 0 0 3px #fff, 0 0 0 7px #5fd8ff, 0 0 22px rgba(95, 216, 255, 0.9); } }
+/* 우두머리 등장 카드 */
+.ecard.tfBoss { animation: tfBossIn 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.ecard.tfBoss .etag { background: linear-gradient(180deg, #ff6a5a, #c8281e); box-shadow: 0 2px 0 #8a1810; font-size: 16px; padding: 3px 18px; animation: tfBossTag 0.9s ease-in-out infinite alternate; }
+.ecard.tfBoss > img { width: 150px; height: 150px; background: radial-gradient(circle, #fff3e0 0%, #ffd0b0 40%, rgba(255, 106, 90, 0.35) 66%, rgba(255, 106, 90, 0) 71%); filter: drop-shadow(0 6px 0 rgba(120, 20, 10, 0.25)); animation: tfBossImg 1.6s ease-in-out infinite; }
+.ecard.tfBoss .enm { color: #c8281e; }
+@keyframes tfBossIn { 0% { transform: scale(1.5); opacity: 0; } 35% { transform: scale(0.94) rotate(-1.5deg); opacity: 1; } 55% { transform: scale(1.03) rotate(1.2deg); } 75% { transform: scale(0.99) rotate(-0.5deg); } 100% { transform: none; } }
+@keyframes tfBossTag { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes tfBossImg { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.03); } }
+@media (max-height: 640px) { .ecard.tfBoss > img { width: 112px; height: 112px; } }
+/* 일시 정지 창 키보드 안내(마우스 화면만) */
+.tfKeys { display: none; margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink2); text-align: center; }
+/* 기록 글 상자: 길게 눌러 복사할 수 있게 글자 고르기 허용 */
+.tfLogTa { display: block; width: 100%; height: 230px; margin: 4px 0 12px; padding: 8px; box-sizing: border-box; border: 2px solid #e2d6f4; border-radius: 12px; background: #fff; color: #2a2450; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; resize: none; -webkit-user-select: text; user-select: text; }
+/* 길잡이 말풍선이 오른쪽 위 딜미터 단추에 가리지 않게 살짝 왼쪽, 폭 줄임 */
+#app #tut { width: min(calc(100% - 84px), 340px); left: calc(50% - 22px); }
+
 /* ---- style_v22.css ---- */
 /* ===== v2.2: 업그레이드 단추 초록, 딜미터, 특수 기술, 무한 차원전 ===== */
 
@@ -1812,9 +1843,9 @@ body.pcol #app { left: calc(50% - var(--colW) / 2); right: auto; width: var(--co
   <div id="tut" class="hide"></div>
   <div id="bottom" class="hide">
     <div class="skills">
-      <button class="sk" id="sk_rain"><span class="face"><img data-ic="rain" alt=""><i class="cd"></i><b></b></span><em>화살비</em></button>
-      <button class="sk" id="sk_wall"><span class="face"><img data-ic="wall" alt=""><i class="cd"></i><b></b></span><em>방책</em></button>
-      <button class="sk" id="sk_last"><span class="face"><img data-ic="last" alt=""><i class="cd"></i><b></b></span><em>최후의 화살</em></button>
+      <button class="sk" id="sk_rain"><span class="face"><img data-ic="rain" alt=""><i class="cd"></i><b></b></span><em>역행</em><u class="kk">Q</u></button>
+      <button class="sk" id="sk_wall"><span class="face"><img data-ic="wall" alt=""><i class="cd"></i><b></b></span><em>가속</em><u class="kk">W</u></button>
+      <button class="sk" id="sk_last"><span class="face"><img data-ic="last" alt=""><i class="cd"></i><b></b></span><em>시간 균열</em><u class="kk">E</u></button>
     </div>
     <button id="bWave"><svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" class="rbg"></circle><circle cx="24" cy="24" r="22" id="waveRing" class="rfg"></circle></svg><span class="wn" id="waveNum"></span><div class="wl" id="waveLbl"></div><div class="wi" id="waveIcons"></div></button>
   </div>
@@ -1857,7 +1888,7 @@ body.pcol #app { left: calc(50% - var(--colW) / 2); right: auto; width: var(--co
 <script>(function(){"use strict";
 // ---- util.js ----
 // ===== util.js : 수학, 난수, 노이즈, 색 =====
-var VERSION = 'v1.5';
+var VERSION = 'v1.7';
 // ---------- v2.0 등록 고리 (docs/ENGINE.md). 어느 파일에서든 끼울 수 있게 맨 앞 파일에 둠. 등록돼 있으면 그것을 쓰고 없으면 기존 동작 ----------
 // 논리: TW_ACT[kind](g, t, dt), TW_INIT[kind](g, t), TW_SOLD[kind](g, t), EN_AB[적 키] = { spawn, tick, hurt, die }, PROJ_UPD[p.kind](g, p, dt) → true면 끝, UNIT_UPD[u.kind](g, u, dt) → true면 없앰, RULES[규칙 키] = { init, tick, ... }
 // 그리기: PROJ_DRAW[p.kind](x, g, p, S, time), UNIT_DRAW[u.kind](x, g, u, S, time), FX_EV[사건 이름](g, ev). 덮개는 함수 EN_OVER, TW_OVER를 정의하면 불림
@@ -3966,6 +3997,7 @@ function hurt(g, e, amt, kind, src, quiet, opt) {
   var AB = EN_AB[e.k]; if (AB && AB.hurt) { a = AB.hurt(g, e, a, { kind: kind, el: el, src: src, opt: opt, raw: amt, quiet: !!quiet }); if (!(a > 0)) return 0; }
   if (e.shield > 0) { var s = Math.min(e.shield, a); e.shield -= s; a -= s; if (e.shield <= 0) emit(g, 'shieldBreak', { x: e.x, y: e.y }); }
   e.hp -= a;
+  if (e.riftZ && e.riftZ.t > 0) e.riftZ.sum += a;   // v1.7 시간 균열: 안에서 맞은 피해를 모아 끝날 때 큰 숫자로(tf_skills.js)
   if (!quiet) { e.hitT = 0.09; emit(g, 'dmg', { en: e, a: a, kind: kind, el: el, wk: wkHit }); }
   if (src && src.tw) src.tw.dmg += a;
   meterAdd(g, src, a, 0);   // v2.2 딜미터
@@ -4456,6 +4488,7 @@ function updateZones(g, dt) {
     var z = g.zones[i];
     z.t -= dt;
     if (z.kind === 'sk2ice') { if (z.t > 0) keep.push(z); continue; }   // v2.2 얼음 폭풍: 효과는 sk2Tick
+    if (z.kind === 'rift') { if (z.t > 0) { if (typeof tfRiftTick === 'function') tfRiftTick(g, z, dt); keep.push(z); } else if (typeof tfRiftEnd === 'function') tfRiftEnd(g, z); continue; }   // v1.7 시간 균열(tf_skills.js)
     if (z.kind === 'rain') {
       while (z.q.length && z.q[0].at <= z.T - z.t) {
         var a = z.q.shift();
@@ -4858,7 +4891,8 @@ function stepGame(g, dt) {
   waveFlow(g, dt);
   while (g.spawnQ.length && g.spawnQ[0].at <= g.t) { var s = g.spawnQ.shift(); spawnEnemy(g, s.type, s.path, 0); }
   updateEnemies(g, dt);
-  for (var i = 0; i < g.towers.length; i++) towerAct(g, g.towers[i], dt);
+  var tdt = dt; if (g.hasteT > 0) { g.hasteT -= dt; tdt = dt * (g.hasteMul || 2); }   // v1.7 가속: 탑의 시간만 빠르게(tf_skills.js castWall)
+  for (var i = 0; i < g.towers.length; i++) towerAct(g, g.towers[i], tdt);
   updateProj(g, dt);
   updateZones(g, dt);
   if (g.units.length) updateUnits(g, dt);
@@ -6837,6 +6871,77 @@ function botLoadout(mi, dk, owned, n) {
     if (typeof TW2_LEAP !== 'undefined' && TW2_LEAP[t]) E.leap = 1;
   }
 })();
+
+// ---- tf_skills.js ----
+// ===== tf_skills.js : v1.7 시간 기술 3종 (Q 역행, W 가속, E 시간 균열) =====
+// 방향 문서 docs/타임플렉스_업데이트_방향.md v1.7 1번. 화면 없는 계산만(시험 도구 fdload.js도 읽음). 그림, 소리, 단추는 tf_v17.js
+// 단추 칸 이름(rain, wall, last), 연구 id, 임무 id, 저장 키는 그대로 두고 내용만 바꾼다(지인 저장이 그대로 맞게)
+//   rain 칸 = 역행(방어): 고른 곳 둘레의 적을 길 뒤로 3칸 되감기(우두머리는 절반)
+//   wall 칸 = 가속(화력): 6초 동안 모든 탑의 시간이 2배로 흐름(공격 속도 x2)
+//   last 칸 = 시간 균열(집중): 6초 동안 균열 안 적이 받는 피해 +30%, 감속 없음. 표식 엔진(markT, markA) 재사용, 끝날 때 쌓인 피해를 큰 숫자로
+// 해금: 1장 1판 역행, 2판 가속, 3판 시간 균열 (ui.js skillsFor: c1s01, c1s02를 이기면)
+var TF_SK = { rwR: 1.6, rwD: 3, rwBoss: 0.5, haT: 6, haMul: 2, rfR: 1.8, rfT: 6, rfA: 0.3 };
+SKILLS.rain = { name: '역행', cd: 24, unlock: 0, desc: '고른 곳의 적을 길 뒤로 3칸 되감는다.' };
+SKILLS.wall = { name: '가속', cd: 36, unlock: 1, desc: '6초 동안 모든 탑의 공격 속도가 2배가 된다.' };
+SKILLS.last = { name: '시간 균열', cd: 40, unlock: 2, desc: '6초 동안 균열 안의 적이 받는 피해가 30% 늘어난다.' };
+// 연구: 같은 id와 효과 칸을 새 기술 뜻으로 읽음 (rainN 되감는 거리, barHp 가속 지속, lastDmg 균열 지속)
+RESEARCH.forEach(function (r) {
+  if (r.id === 'rain') { r.name = '역행 숙련'; r.desc = '역행 재사용 -20%, 되감는 거리 +30%'; }
+  else if (r.id === 'barr') { r.name = '가속 숙련'; r.desc = '가속 지속 시간 +50%'; }
+  else if (r.id === 'last') { r.name = '시간 균열 숙련'; r.desc = '시간 균열 재사용 -25%, 지속 시간 +30%'; }
+});
+function tfRewindDist(g) { return TF_SK.rwD * (1 + (g.R.rainN || 0)); }
+function tfHasteDur(g) { return TF_SK.haT * (1 + (g.R.barHp || 0)); }
+function tfRiftDur(g) { return TF_SK.rfT * (1 + (g.R.lastDmg || 0)); }
+
+// Q 역행: 원 안의 적(하늘, 바다, 숨은 적 포함)을 길 뒤로. 되감긴 적은 잠깐 푸른 잔상(e.rwT)
+castRain = function (g, x, y) {
+  var s = g.sk.rain; if (s.cd > 0 || !g.unlockedSkills.rain) return false;
+  s.cd = skillCd(g, 'rain');
+  var D = tfRewindDist(g), R = TF_SK.rwR, hit = [];
+  for (var i = 0; i < g.enemies.length; i++) {
+    var e = g.enemies[i]; if (e.dead || e.kneel || !e.P) continue;
+    var rr = R + (e.size || 0.5) * 0.2; if (d2(e.x, e.y, x, y) > rr * rr) continue;
+    var back = e.boss ? D * TF_SK.rwBoss : D, x0 = e.x, y0 = e.y;
+    e.d = Math.max(0, e.d - back); e.blocked = null; placeEnemy(e); e.rwT = 0.7;
+    hit.push({ x0: x0, y0: y0, x1: e.x, y1: e.y, boss: e.boss ? 1 : 0 });
+  }
+  emit(g, 'rewind', { x: x, y: y, r: R, hit: hit });
+  return true;
+};
+// W 가속: 겨누지 않고 바로. stepGame이 g.hasteT 동안 탑에 dt x g.hasteMul을 넘김
+castWall = function (g) {
+  var s = g.sk.wall; if (s.cd > 0 || !g.unlockedSkills.wall) return false;
+  s.cd = skillCd(g, 'wall');
+  g.hasteT = tfHasteDur(g); g.hasteMax = g.hasteT; g.hasteMul = TF_SK.haMul;
+  emit(g, 'haste', { T: g.hasteT });
+  return true;
+};
+// E 시간 균열: 바닥에 균열 구역(zone kind 'rift'). 옛 마지막 장면(무릎 꿇은 바르칸)이 있으면 옛 최후의 화살 그대로
+var tfCastLast0 = castLast;
+castLast = function (g, x, y) {
+  if (g.finale === 1) return tfCastLast0(g, x, y);
+  var s = g.sk.last; if (s.cd > 0 || !g.unlockedSkills.last) return false;
+  s.cd = skillCd(g, 'last');
+  var T = tfRiftDur(g);
+  g.zones.push({ kind: 'rift', x: x, y: y, r: TF_SK.rfR, t: T, T: T, sum: 0, n: 0 });
+  emit(g, 'rift', { x: x, y: y, r: TF_SK.rfR, T: T });
+  return true;
+};
+// 균열 한 걸음(updateZones가 부름): 안에 든 적에게 표식 +30%를 짧게 계속 걸고, 맞은 피해를 z.sum에 모음(hurt가 e.riftZ로 더함)
+function tfRiftTick(g, z, dt) {
+  var rr = z.r * z.r;
+  for (var i = 0; i < g.enemies.length; i++) {
+    var e = g.enemies[i]; if (e.dead) continue;
+    var dx = e.x - z.x, dy = e.y - z.y, inside = dx * dx + dy * dy <= rr + (e.size || 0.5) * 0.3;
+    if (inside) { e.markT = Math.max(e.markT || 0, 0.2); e.markA = Math.max(e.markA || 0, TF_SK.rfA); if (e.riftZ !== z) { e.riftZ = z; z.n++; } }
+    else if (e.riftZ === z) e.riftZ = null;
+  }
+}
+function tfRiftEnd(g, z) {
+  for (var i = 0; i < g.enemies.length; i++) if (g.enemies[i].riftZ === z) g.enemies[i].riftZ = null;
+  emit(g, 'riftEnd', { x: z.x, y: z.y, r: z.r, sum: Math.round(z.sum), n: z.n });
+}
 
 // ---- art_core.js ----
 // ===== art_core.js : 캔버스 그림 도구 (빛, 그림자, 질감) =====
@@ -22770,6 +22875,7 @@ PT('zones');
   // 장판: 귀여운 불꽃, 방울 퐁퐁 물약 웅덩이
   for (var zi = 0; zi < g.zones.length; zi++) {
     var z = g.zones[zi]; if (z.kind === 'rain') continue;
+    if (z.kind === 'rift') { if (typeof tfRiftDraw === 'function') tfRiftDraw(x, g, z, S, time); continue; }   // v1.7 시간 균열(tf_v17.js)
     if (z.kind === 'sk2ice') { var ia = Math.min(1, z.t / 0.6, (z.T - z.t) / 0.25 + 0.2), IR = z.r * S; x.globalAlpha = 0.45 * ia; x.drawImage(softSpr('#bfefff', 48), WX(z.x) - IR, WY(z.y) - IR * 0.62, IR * 2, IR * 1.24); x.globalAlpha = 1; if (Math.random() < 0.6) addP({ k: 'bubble', x: z.x + (Math.random() - 0.5) * z.r * 1.6, y: z.y + (Math.random() - 0.5) * z.r, z: 0, vz: 0.25, life: 0.9, size: 0.035, col: '#e8fbff', ph: Math.random() * 6 }); continue; }
     var za = Math.min(1, z.t / 0.5, (z.T - z.t) / 0.3 + 0.2), X = WX(z.x), Y = WY(z.y), R = z.r * S;
     if (z.kind === 'fire') {
@@ -27753,7 +27859,7 @@ function uiEvent(g, e) {
     if (e.i === 1 && UI.tutStep >= 1 && UI.tutStep <= 2) tutGo(3);
   } else if (t === 'boss') { banner(ENEMIES[e.k].name, '우두머리 출현', 2400, 'boss'); if (SAVE.set.music) MUSIC.play('boss'); vib(60); }
   else if (t === 'bossDie') { if (SAVE.set.music && !g.over) MUSIC.play('battle'); banner('우두머리 처치', ENEMIES[e.k].name, 1800); }
-  else if (t === 'newEnemy') { if (!SAVE.seen[e.k]) { SAVE.seen[e.k] = 1; saveNow(); if (!ENEMIES[e.k].boss && e.k !== 'golemM' && e.k !== 'golemS' && e.k !== 'spider') { if (UI.modalKind === 'pick' || UI_PK.q) UI_PK.cardQ.push(e.k); else enemyCard(e.k); } } }
+  else if (t === 'newEnemy') { if (!SAVE.seen[e.k]) { SAVE.seen[e.k] = 1; saveNow(); if (e.k !== 'golemM' && e.k !== 'golemS' && e.k !== 'spider') { if (UI.modalKind === 'pick' || UI_PK.q) UI_PK.cardQ.push(e.k); else enemyCard(e.k); } } }
   else if (t === 'pick') uiPkQueue(g, e);   // v1.3 능력 카드 (gacha.js)
   else if (t === 'picked') { if (UI.tray) { if (UI.tray.kind === 'tower') trayTower(UI.tray.t); else trayBuild(UI.tray.c, UI.tray.r); } }
   else if (t === 'combo') uiComboFx(e);
@@ -27893,7 +27999,7 @@ function tutGo(n) { UI.tutStep = n; UI.tutT = 0; tutShow(); }
 function tutNext() { tutGo(UI.tutStep + 1); }
 function tutShow() {
   var s = UI.tutStep, el = $('tut');
-  var msg = { 1: '빛나는 빈 땅을 눌러 탑을 세우세요', 2: '탑을 하나 더 세우고 아래 [전투 시작]을 누르세요', 3: '탑을 눌러 강화해 보세요. 금화는 적을 쓰러뜨리면 생깁니다', 4: '나무, 바위 같은 장애물을 누르면 탑들이 집중해서 부숩니다. 금화가 나오고 숨은 탑이 나오기도 해요', 5: '화살비: 버튼을 누르고 적이 몰린 곳을 누르세요', 6: '[다음 웨이브]는 준비되면 누르세요. 일찍 누를수록 금화를 더 받습니다' }[s];
+  var msg = { 1: '빛나는 빈 땅을 눌러 탑을 세우세요', 2: '탑을 하나 더 세우고 아래 [전투 시작]을 누르세요', 3: '탑을 눌러 강화해 보세요. 금화는 적을 쓰러뜨리면 생깁니다', 4: '나무, 바위 같은 장애물을 누르면 탑들이 집중해서 부숩니다. 금화가 나오고 숨은 탑이 나오기도 해요', 5: '역행: 단추를 누르고 적이 몰린 곳을 누르면 적이 뒤로 되감깁니다', 6: '[다음 웨이브]는 준비되면 누르세요. 일찍 누를수록 금화를 더 받습니다' }[s];
   if (!msg) { el.classList.add('hide'); if (s > 6) { SAVE.tut.done = 1; saveNow(); UI.tutStep = 0; } return; }
   el.textContent = msg; el.classList.remove('hide');
 }
@@ -28253,7 +28359,7 @@ function metaCodexClaim(k) { if (!metaCodexCan(k)) return false; SAVE.codexGot[k
 // ---------- [재방문] 일일 임무: 기기 날짜로 3개를 정하고, 날짜가 바뀌면 새로 뽑음 ----------
 var metaQuests = [
   { id: 'clear', goal: 3, name: '웨이브 3번 막기', ic: 'skull' },
-  { id: 'rain', goal: 5, name: '화살비 5번 쓰기', ic: 'rain' },
+  { id: 'rain', goal: 5, name: '역행 5번 쓰기', ic: 'rain' },
   { id: 'kill', goal: 100, name: '적 100마리 처치', ic: 'en:goblin' },
   { id: 'upgrade', goal: 5, name: '탑 5번 강화', ic: 'tw:archer:3' },
   { id: 'win', goal: 1, name: '지역 1번 이기기', ic: 'crown' },
@@ -28313,7 +28419,7 @@ function metaOnEvent(g, e) {
   var t = e.t;
   if (t === 'kill') { metaSlain(e.k); if (e.form && e.form !== e.k) metaSlain(e.form); metaCount('kill', 1); }   // 변신한 적(용 등)은 변신 모습도 도감에
   else if (t === 'crown') { metaSlain('barkan'); metaCount('kill', 1); }   // 바르칸은 최후의 화살로 끝냄 ('kill' 사건 없음)
-  else if (t === 'rain') metaCount('rain', 1);
+  else if (t === 'rain' || t === 'rewind') metaCount('rain', 1);   // v1.7: 역행(옛 화살비 칸)
   else if (t === 'upgrade') metaCount('upgrade', 1);
   else if (t === 'build') { if (!e.free) metaCount('build', 1); }
   else if (t === 'obsDie') metaCount('obs', 1);
@@ -30474,7 +30580,7 @@ function sk2RowHtml() {
 function sk2RowBind(back) { var b = $('stSk'); if (b) b.onclick = function () { sfx('ui', 0.5); sk2Pick(back); }; }
 function sk2Pick(back) {
   var cur = sk2Chosen();
-  var h = '<div class="pt">특수 기술 고르기</div><div class="loSub">화살비, 방책, 최후의 화살에 더해 ' + SK2_SLOTS + '개까지 들고 나갑니다</div><div class="skList">';
+  var h = '<div class="pt">특수 기술 고르기</div><div class="loSub">역행, 가속, 시간 균열에 더해 ' + SK2_SLOTS + '개까지 들고 나갑니다</div><div class="skList">';
   SK2_ORDER.forEach(function (k) {
     var S = SK2[k], op = sk2Open(k), on = cur.indexOf(k) >= 0;
     h += '<button class="skC' + (on ? ' on' : '') + (op ? '' : ' off') + '" data-k="' + k + '"><img src="' + sk2Icon(k, 72) + '" alt=""><div class="skT"><b>' + esc(S.name) + '</b><span>' + esc(S.desc) + '</span>' +
@@ -31042,6 +31148,326 @@ function tfMapProp(x, M, X, Y, S, k, D) {
   var BY = [[/fighter|plane|jet/, ['jet', 0.22, 1400, 1]], [/bomber|fortress|cruiser|mother|zep/, ['bomber', 0.3, 3500, 1]], [/heli|gunship/, ['heli', 0.22, 2500, 1]], [/missile/, ['alarm', 0.22, 2600, 1, 'mslFly']], [/saucer|drone|swarm/, ['jet', 0.16, 2000, 0.7]]];
   for (var k in ENEMIES) { var E = ENEMIES[k]; if (!E.tf || SND_EN[k]) continue; if (E.tpl && SND_EN[E.tpl]) { SND_EN[k] = SND_EN[E.tpl]; continue; }
     for (var i = 0; i < BY.length; i++) if (BY[i][0].test(k) && (E.fly || /missile|zep/.test(k))) { SND_EN[k] = BY[i][1]; break; } }
+})();
+
+// ---- tf_v17.js ----
+// ===== tf_v17.js : v1.7 포털 제출판 화면 =====
+// 방향 문서 docs/타임플렉스_업데이트_방향.md v1.7. 계산은 tf_skills.js, 여기는 그림, 연출, 안내, 기록
+// 1) 시간 기술 그림(단추, 겨누기, 바닥 균열, 가속 덮개)  2) 기술 연출과 화이트 플래시  3) 1~3판 기술 안내
+// 4) 우두머리 등장 카드  5) 웹 탭 이탈 음소거  6) 판별 기록과 '기록 복사'  7) PC 키보드 안내와 마우스 겨누기
+var TFV = { clock: null, hb: '', tip: null };
+
+// ---------- 1) 기술 단추 그림: 역행(거꾸로 도는 시계), 가속(금빛 시계와 겹화살), 시간 균열(보라 소용돌이와 갈라진 틈) ----------
+var TFV_IC = {};
+function tfSkIc(name, px) {
+  px = px || 64; var key = name + px; if (TFV_IC[key]) return TFV_IC[key];
+  var c = mkC(px, px), x = cx2(c), m = px / 2, s = px / 64, L = '#1c1640', p, i, a;
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  function tri(px0, py0, dx, dy, w, col) { var nx = -dy, ny = dx, q = new Path2D(); q.moveTo(px0 + dx * w * 1.15, py0 + dy * w * 1.15); q.lineTo(px0 + nx * w, py0 + ny * w); q.lineTo(px0 - nx * w, py0 - ny * w); q.closePath(); x.lineWidth = 3 * s; x.strokeStyle = L; x.stroke(q); x.fillStyle = col; x.fill(q); }
+  if (name === 'rain') {
+    x.save(); x.globalCompositeOperation = 'lighter'; glowAt(x, m, m, 31 * s, '#5fe0ff', 0.5); x.restore();
+    // 거꾸로 도는 굵은 화살표(아래가 트인 고리)
+    var R = 23 * s, A0 = Math.PI * 0.28, A1 = Math.PI * 0.8;
+    x.strokeStyle = L; x.lineWidth = 9 * s; x.beginPath(); x.arc(m, m, R, A0, A1, true); x.stroke();
+    var gr = x.createLinearGradient(0, m - R, 0, m + R); gr.addColorStop(0, '#d8fbff'); gr.addColorStop(0.5, '#5fd8ff'); gr.addColorStop(1, '#2a8fd8');
+    x.strokeStyle = gr; x.lineWidth = 5.6 * s; x.beginPath(); x.arc(m, m, R, A0, A1, true); x.stroke();
+    tri(m + Math.cos(A1) * R, m + Math.sin(A1) * R, Math.sin(A1), -Math.cos(A1), 7.5 * s, '#5fd8ff');
+    // 시계
+    p = uiCircle(m, m, 15 * s); uiCandy(x, p, m - 15 * s, m + 15 * s, ['#ffffff', '#e6f7ff', '#a8d6f2'], L, 2.2 * s);
+    x.fillStyle = L; for (i = 0; i < 12; i++) { a = i / 12 * Math.PI * 2; var tr = i % 3 ? 0.9 : 1.5; x.beginPath(); x.arc(m + Math.cos(a) * 11.2 * s, m + Math.sin(a) * 11.2 * s, tr * s, 0, Math.PI * 2); x.fill(); }
+    x.strokeStyle = L; x.lineWidth = 3 * s; x.beginPath(); x.moveTo(m, m); x.lineTo(m - 6.5 * s, m - 4.5 * s); x.moveTo(m, m); x.lineTo(m, m - 10 * s); x.stroke();
+    x.fillStyle = '#ff6a8a'; x.beginPath(); x.arc(m, m, 2.4 * s, 0, Math.PI * 2); x.fill();
+    uiGloss(x, m - 6 * s, m - 8 * s, 5 * s, 2.4 * s, -0.5, 0.7);
+    uiSpark(x, m + 21 * s, m - 19 * s, 4.5 * s, '#ffffff');
+  } else if (name === 'wall') {
+    x.save(); x.globalCompositeOperation = 'lighter'; glowAt(x, m, m, 31 * s, '#ffc23a', 0.55); x.restore();
+    // 달리는 줄
+    x.lineWidth = 3.2 * s; [[-9, 16], [0, 20], [9, 14]].forEach(function (q) { x.strokeStyle = L; x.lineWidth = 5.4 * s; x.beginPath(); x.moveTo(m - 29 * s, m + q[0] * s); x.lineTo(m - 29 * s + q[1] * s, m + q[0] * s); x.stroke(); x.strokeStyle = '#ffe680'; x.lineWidth = 2.6 * s; x.stroke(); });
+    // 금빛 회중시계
+    p = uiRR(m - 1.5 * s, m - 26 * s, 9 * s, 6 * s, 2 * s); uiCandy(x, p, m - 26 * s, m - 20 * s, ['#fff3a0', '#ffc425', '#d98a00'], L, 1.8 * s);
+    p = uiCircle(m + 3 * s, m - 2 * s, 19 * s); uiCandy(x, p, m - 21 * s, m + 17 * s, ['#fff6b8', '#ffcf2e', '#e08600'], L, 2.4 * s);
+    p = uiCircle(m + 3 * s, m - 2 * s, 13.5 * s); uiCandy(x, p, m - 15 * s, m + 12 * s, ['#ffffff', '#fff6dc', '#f3dca0'], '#b86a00', 1.4 * s);
+    x.strokeStyle = L; x.lineWidth = 3 * s; x.beginPath(); x.moveTo(m + 3 * s, m - 2 * s); x.lineTo(m + 3 * s, m - 12 * s); x.moveTo(m + 3 * s, m - 2 * s); x.lineTo(m + 10.5 * s, m + 2.5 * s); x.stroke();
+    x.fillStyle = '#e8483a'; x.beginPath(); x.arc(m + 3 * s, m - 2 * s, 2.4 * s, 0, Math.PI * 2); x.fill();
+    // 앞으로 겹화살(>>)
+    [0, 10].forEach(function (o) { var q = new Path2D(), bx = m + (2 + o) * s, by = m + 20 * s; q.moveTo(bx, by - 9 * s); q.lineTo(bx + 9 * s, by); q.lineTo(bx, by + 9 * s); q.lineTo(bx + 3.5 * s, by); q.closePath(); uiCandy(x, q, by - 9 * s, by + 9 * s, ['#ffb3a0', '#ff6a3a', '#d8401e'], L, 2 * s); });
+    uiGloss(x, m - 4 * s, m - 12 * s, 5 * s, 2.4 * s, -0.5, 0.75);
+    uiSpark(x, m + 23 * s, m - 21 * s, 4.5 * s, '#ffffff');
+  } else {
+    x.save(); x.globalCompositeOperation = 'lighter'; glowAt(x, m, m, 31 * s, '#a85cff', 0.6); x.restore();
+    // 소용돌이 구멍
+    p = uiCircle(m, m, 24 * s); var rg = x.createRadialGradient(m, m, 2 * s, m, m, 24 * s); rg.addColorStop(0, '#120628'); rg.addColorStop(0.55, '#3a1478'); rg.addColorStop(1, '#8a4cf0');
+    x.fillStyle = rg; x.fill(p); x.lineWidth = 2.4 * s; x.strokeStyle = L; x.stroke(p);
+    for (i = 0; i < 3; i++) { a = i / 3 * Math.PI * 2; x.strokeStyle = i ? '#c9a8ff' : '#efe2ff'; x.lineWidth = 3 * s; x.beginPath(); for (var k = 0; k <= 14; k++) { var u = k / 14, rr = (21 - u * 17) * s, aa = a + u * 2.4; if (!k) x.moveTo(m + Math.cos(aa) * rr, m + Math.sin(aa) * rr); else x.lineTo(m + Math.cos(aa) * rr, m + Math.sin(aa) * rr); } x.stroke(); }
+    // 갈라진 틈
+    var Z = [[19, -25], [9, -10], [15, -6], [3, 6], [9, 9], [-6, 26]];
+    x.strokeStyle = L; x.lineWidth = 7.5 * s; x.beginPath(); Z.forEach(function (q, n) { if (!n) x.moveTo(m + q[0] * s, m + q[1] * s); else x.lineTo(m + q[0] * s, m + q[1] * s); }); x.stroke();
+    x.strokeStyle = '#9ff0ff'; x.lineWidth = 4.4 * s; x.stroke(); x.strokeStyle = '#ffffff'; x.lineWidth = 1.8 * s; x.stroke();
+    uiSpark(x, m - 18 * s, m - 14 * s, 4.5 * s, '#ffffff'); uiSpark(x, m + 19 * s, m + 14 * s, 3.5 * s, '#e6d4ff');
+  }
+  return (TFV_IC[key] = c.toDataURL());
+}
+uiSkillArt = function () {
+  ['rain', 'wall', 'last'].forEach(function (k) { var b = document.getElementById('sk_' + k), im = b && b.querySelector('img'); if (!im) return; var src = tfSkIc(k, 64); if (im.getAttribute('src') !== src) im.src = src; });
+};
+var tfSkIcon0 = icon;
+icon = function (name, px) { if (name === 'rain' || name === 'wall' || name === 'last') return tfSkIc(name, px || 64); return tfSkIcon0(name, px); };
+
+// ---------- 2) 연출 ----------
+function tfFlash(a, col) { if (fxScreenOk()) { RD.flash = Math.max(RD.flash || 0, a); RD.flashCol = col || '#ffffff'; } }
+ruHook('rewind', function (g, ev) {
+  ringFx(ev.x, ev.y, ev.r, '#5fd8ff', 0.6, 0.08); ringFx(ev.x, ev.y, ev.r * 0.6, '#ffffff', 0.45, 0.05, 0.08);
+  fxSRing(ev.x, ev.y, 0.05, ev.r * 1.1, '#5fd8ff', 0.7, 1);
+  (ev.hit || []).forEach(function (h, j) {
+    for (var i = 0; i < 6; i++) { var u = i / 5; addP({ k: 'twk', x: h.x0 + (h.x1 - h.x0) * u, y: h.y0 + (h.y1 - h.y0) * u, z: 0.45, vz: 0.2, life: 0.45 + u * 0.35, dl: u * 0.14, size: 0.05 + 0.04 * u, col: i % 2 ? '#d8fbff' : '#5fd8ff', rot: 0, vr: 3 }); }
+    if (j < 14) { fxPop(h.x1, h.y1, 0.45, 0.5, '#d8fbff', 0.16, 0.14); ringFx(h.x1, h.y1, 0.55, '#5fd8ff', 0.4, 0.05, 0.14); }
+  });
+  TFV.clock = { x: ev.x, y: ev.y, r: ev.r, t: 0, T: 1.0 };
+  tfFlash(0.24, '#eafcff'); fxShake(0.05); sfx('blink', 0.7); sfx('magic', 0.4); vib(30);
+  return true;
+});
+ruHook('haste', function (g, ev) {
+  g.towers.forEach(function (t, i) { if (i > 24) return; ringFx(t.x, t.y + 0.25, 0.7, '#ffcf2e', 0.5, 0.06, i * 0.015); fxStars(t.x, t.y, 0.8, 2, ['#ffe680', '#ffffff'], 1.6, 0.08, 0.5, i * 0.015); });
+  banner('가속', '6초 동안 모든 탑이 2배 빠르게', 1200);
+  tfFlash(0.2, '#fff6d6'); sfx('powerup', 0.6); sfx('tick', 0.5); vib(30);
+  return true;
+});
+ruHook('rift', function (g, ev) {
+  ringFx(ev.x, ev.y, ev.r, '#a85cff', 0.6, 0.09); fxSRing(ev.x, ev.y, 0.05, ev.r * 1.15, '#c9a8ff', 0.6, 1);
+  fxTwinkles(ev.x, ev.y, 0.3, 8, ['#c9a8ff', '#9ff0ff', '#ffffff'], 2.4, 0.08, 0.6);
+  tfFlash(0.16, '#f0e6ff'); fxShake(0.06); sfx('summon', 0.55); sfx('glass', 0.3); vib(30);
+  return true;
+});
+ruHook('riftEnd', function (g, ev) {
+  fxSRing(ev.x, ev.y, 0.1, ev.r * 1.4, '#a85cff', 0.8, 1); ringFx(ev.x, ev.y, ev.r * 1.2, '#ffffff', 0.5, 0.08);
+  fxStarRing(ev.x, ev.y, 0.4, fxN(12), 2.2, 0.13, ['#c9a8ff', '#9ff0ff', '#ffffff']);
+  for (var i = 0; i < fxN(10); i++) { var a = i / 10 * Math.PI * 2; addP({ k: 'twk', x: ev.x + Math.cos(a) * ev.r * 0.4, y: ev.y + Math.sin(a) * ev.r * 0.3, z: 0.3, vz: 1.4, life: 0.8, size: 0.09, col: i % 2 ? '#c9a8ff' : '#ffffff', rot: 0, vr: 4 }); }
+  if (ev.sum > 0 && fxWordsOn()) { FX_NSTK++; addP({ k: 'stk', img: fxSticker(Number(ev.sum).toLocaleString('en-US'), Math.round(RD.view.S * 0.9), 'lav', RD.view.S * 5), x: clamp(ev.x, 1.5, RD.cols - 1.5), y: ev.y, z: 0.9, rot: -0.05, life: 1.7, rise: 0.7, big: 1 }); }
+  tfFlash(0.4, '#ffffff'); fxShake(0.14); RD.hitStop = Math.max(RD.hitStop || 0, 0.06); sfx('boomBig', 0.45); sfx('glass', 0.45); vib([40, 30, 60]);
+  return true;
+});
+// 우두머리 등장: 화이트 플래시
+ruHook('boss', function () { tfFlash(0.45, '#ffffff'); });
+
+// 바닥의 시간 균열(render.js 장판 차례에서 부름)
+function tfRiftDraw(x, g, z, S, time) {
+  var X = WX(z.x), Y = WY(z.y), R = z.r * S, za = Math.max(0, Math.min(1, z.t / 0.4, (z.T - z.t) / 0.25 + 0.15)), i;
+  if (!z.crk) {   // 갈라진 틈: 들쭉날쭉한 줄기 하나와 잔가지 둘(구역 반지름 기준 좌표)
+    var ang = Math.PI / 2 + (Math.random() - 0.5) * 0.9, ca = Math.cos(ang), sa = Math.sin(ang), n = 9, main = [], br = [];
+    for (i = 0; i <= n; i++) { var u = i / n - 0.5, w = (i === 0 || i === n) ? 0 : (Math.random() - 0.5) * 0.36; main.push([ca * u * 1.5 - sa * w, (sa * u * 1.5 + ca * w) * 0.7]); }
+    [3, 6].forEach(function (j, q) { var p0 = main[j], d = q ? 1 : -1, L = 0.32 + Math.random() * 0.12; br.push([p0, [p0[0] + (-sa * d * 0.6 + ca * 0.3) * L, p0[1] + (ca * d * 0.6 + sa * 0.3) * L * 0.7], [p0[0] + (-sa * d + ca * 0.2) * L * 1.6, p0[1] + (ca * d + sa * 0.2) * L * 1.6 * 0.7]]); });
+    z.crk = [main].concat(br);
+  }
+  x.save();
+  var rg = x.createRadialGradient(X, Y, R * 0.05, X, Y, R); rg.addColorStop(0, 'rgba(26,8,60,' + 0.5 * za + ')'); rg.addColorStop(0.7, 'rgba(90,40,180,' + 0.22 * za + ')'); rg.addColorStop(1, 'rgba(168,92,255,0)');
+  x.fillStyle = rg; x.beginPath(); x.ellipse(X, Y, R, R * 0.7, 0, 0, Math.PI * 2); x.fill();
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.3 * za; x.drawImage(glowSpr('#a85cff', 64), X - R, Y - R * 0.75, R * 2, R * 1.5); x.globalCompositeOperation = 'source-over';
+  // 도는 소용돌이 팔
+  x.lineCap = 'round';
+  for (i = 0; i < 3; i++) { var a0 = time * 1.8 + i * 2.094; x.globalAlpha = 0.65 * za; x.strokeStyle = i ? '#c9a8ff' : '#efe2ff'; x.lineWidth = Math.max(1.5, S * 0.05); x.beginPath(); x.ellipse(X, Y, R * 0.62, R * 0.62 * 0.7, 0, a0, a0 + 1.3); x.stroke(); }
+  // 갈라진 틈(깜빡임)
+  x.lineJoin = 'miter'; x.miterLimit = 3;
+  var fl = 0.8 + 0.2 * Math.sin(time * 17);
+  z.crk.forEach(function (line, li) {
+    x.beginPath(); line.forEach(function (q, n) { var px = X + q[0] * R * 0.62, py = Y + q[1] * R * 0.62; if (!n) x.moveTo(px, py); else x.lineTo(px, py); });
+    var k = li ? 0.55 : 1;
+    x.globalAlpha = za; x.strokeStyle = '#0c0420'; x.lineWidth = Math.max(2.5, S * 0.16 * k); x.stroke();
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = za * fl * 0.8; x.strokeStyle = '#7a3cff'; x.lineWidth = Math.max(2, S * 0.12 * k); x.stroke();
+    x.globalAlpha = za * fl; x.strokeStyle = '#9ff0ff'; x.lineWidth = Math.max(1.5, S * 0.06 * k); x.stroke(); x.globalCompositeOperation = 'source-over';
+    x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1, S * 0.022 * k); x.stroke();
+  });
+  x.lineJoin = 'round';
+  // 테두리와 남은 시간
+  x.globalAlpha = 0.85 * za; x.setLineDash([S * 0.16, S * 0.1]); x.lineDashOffset = -time * S * 0.6; x.strokeStyle = '#c9a8ff'; x.lineWidth = Math.max(1.5, S * 0.04); x.beginPath(); x.ellipse(X, Y, R, R * 0.7, 0, 0, Math.PI * 2); x.stroke();
+  x.setLineDash([]); x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(2, S * 0.06); x.beginPath(); x.ellipse(X, Y, R * 1.04, R * 0.73, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, z.t / z.T)); x.stroke();
+  x.restore();
+  if (!RD.lowFx && Math.random() < 0.3) addP({ k: 'twk', x: z.x + (Math.random() - 0.5) * z.r * 1.5, y: z.y + (Math.random() - 0.5) * z.r, z: 0.05, vz: 0.7, life: 0.7, size: 0.05, col: fxPick(['#c9a8ff', '#9ff0ff', '#ffffff']), rot: 0, vr: 2 });
+}
+// 겨누기 원, 가속 덮개, 역행 시계: 화면 효과 바로 앞(drawAimOverlay 차례)에 그림
+var tfAim0 = drawAimOverlay;
+drawAimOverlay = function (x, g, S, time) {
+  tfHasteOver(x, g, S, time); tfClockOver(x, S, time);
+  var k = UIS.aim;
+  if (k !== 'rain' && !(k === 'last' && g.finale !== 1)) return tfAim0(x, g, S, time);
+  var X = WX(UIS.aimX), Y = WY(UIS.aimY), rw = k === 'rain', R = (rw ? TF_SK.rwR : TF_SK.rfR) * S, C = rw ? [95, 216, 255] : [168, 92, 255], i;
+  if (!isFinite(X) || !isFinite(Y)) return;
+  x.save();
+  // 원 안에 든 적 표시
+  g.enemies.forEach(function (e) { if (e.dead) return; var rr = (rw ? TF_SK.rwR : TF_SK.rfR) + (e.size || 0.5) * 0.2; if (d2(e.x, e.y, UIS.aimX, UIS.aimY) > rr * rr) return; x.strokeStyle = 'rgba(' + C + ',0.95)'; x.lineWidth = Math.max(1.5, S * 0.035); x.beginPath(); x.ellipse(WX(e.x), WY(e.y), S * 0.3, S * 0.18, 0, 0, Math.PI * 2); x.stroke(); });
+  x.fillStyle = 'rgba(' + C + ',0.15)'; x.beginPath(); x.arc(X, Y, R, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,0.9)'; x.lineWidth = Math.max(1.5, S * 0.03); x.setLineDash([S * 0.12, S * 0.09]); x.lineDashOffset = (rw ? 1 : -1) * time * S * 0.5; x.stroke(); x.setLineDash([]);
+  x.strokeStyle = 'rgba(' + C + ',0.95)'; x.lineWidth = Math.max(2, S * 0.07); x.lineCap = 'round';
+  for (i = 0; i < 3; i++) {
+    var a0 = (rw ? -time * 2.2 : time * 1.6) + i * 2.094, a1 = a0 + (rw ? -1.1 : 1.1), r1 = R * 0.72;
+    x.beginPath(); x.arc(X, Y, r1, a0, a1, rw); x.stroke();
+    if (rw) { var hx = X + Math.cos(a1) * r1, hy = Y + Math.sin(a1) * r1, dx = Math.sin(a1), dy = -Math.cos(a1), w = S * 0.13; x.fillStyle = 'rgba(' + C + ',0.95)'; x.beginPath(); x.moveTo(hx + dx * w * 1.2, hy + dy * w * 1.2); x.lineTo(hx - dy * w, hy + dx * w); x.lineTo(hx + dy * w, hy - dx * w); x.closePath(); x.fill(); }
+  }
+  x.restore();
+};
+function tfHasteOver(x, g, S, time) {
+  var on = g.hasteT > 0, b = document.getElementById('sk_wall');
+  if (b && TFV.hb !== (on ? '1' : '')) { TFV.hb = on ? '1' : ''; b.classList.toggle('tfAct', on); }
+  if (!on) return;
+  var f = Math.min(1, g.hasteT / 0.4, (g.hasteMax - g.hasteT) / 0.2 + 0.2);
+  x.save(); x.lineCap = 'round';
+  for (var i = 0; i < g.towers.length; i++) {
+    var t = g.towers[i], X = WX(t.x), Y = WY(t.y + 0.36), a0 = time * 6 + i;
+    x.globalAlpha = 0.75 * f; x.strokeStyle = '#ffcf2e'; x.lineWidth = Math.max(1.5, S * 0.05);
+    x.beginPath(); x.ellipse(X, Y, S * 0.44, S * 0.2, 0, a0, a0 + 1.6); x.stroke(); x.beginPath(); x.ellipse(X, Y, S * 0.44, S * 0.2, 0, a0 + 3.14, a0 + 4.74); x.stroke();
+    if (!RD.lowFx && Math.random() < 0.06) addP({ k: 'twk', x: t.x + (Math.random() - 0.5) * 0.6, y: t.y + 0.2, z: 0.3, vz: 1.2, life: 0.6, size: 0.05, col: fxPick(['#ffe680', '#ffffff', '#ffcf2e']), rot: 0, vr: 3 });
+  }
+  x.restore();
+  x.globalAlpha = (0.2 + 0.06 * Math.sin(time * 8)) * f; x.drawImage(fxVig('#ffcf2e'), 0, 0, RD.view.W, RD.view.H); x.globalAlpha = 1;
+}
+function tfClockOver(x, S, time) {
+  var c = TFV.clock; if (!c) return;
+  c.t += 1 / 60; if (c.t >= c.T) { TFV.clock = null; return; }
+  var u = c.t / c.T, X = WX(c.x), Y = WY(c.y), R = c.r * S * (0.9 + 0.15 * u);
+  x.save(); x.globalAlpha = 0.55 * (1 - u); x.strokeStyle = '#d8fbff'; x.lineWidth = Math.max(2, S * 0.06);
+  x.beginPath(); x.arc(X, Y, R, 0, Math.PI * 2); x.stroke();
+  for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2; x.beginPath(); x.moveTo(X + Math.cos(a) * R * 0.86, Y + Math.sin(a) * R * 0.86); x.lineTo(X + Math.cos(a) * R * 0.97, Y + Math.sin(a) * R * 0.97); x.stroke(); }
+  var h = -Math.PI / 2 - u * Math.PI * 4; x.lineWidth = Math.max(2, S * 0.08); x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(h) * R * 0.75, Y + Math.sin(h) * R * 0.75); x.stroke();
+  x.restore();
+}
+
+// ---------- 3) 1~3판 기술 안내: 처음 쓰는 기술마다 한 번(쓰면 끝). 첫 판 길잡이가 도는 동안에는 쉼 ----------
+var TFV_TIPS = {
+  rain: '새 시간 기술 역행: 적이 몰린 곳에 쓰면 적이 길 뒤로 3칸 되감깁니다',
+  wall: '새 시간 기술 가속: 누르면 6초 동안 모든 탑이 2배 빠르게 쏩니다',
+  last: '새 시간 기술 시간 균열: 그 안의 적은 6초 동안 피해를 30% 더 받습니다'
+};
+function tfTipNext(g) {
+  if (!g || g.D.arena || UI.tutStep) return null;
+  var ks = ['rain', 'wall', 'last']; for (var i = 0; i < ks.length; i++) { var k = ks[i]; if (g.unlockedSkills[k] && !(SAVE.tut && SAVE.tut['sk_' + k])) return k; }
+  return null;
+}
+function tfTipShow(k) {
+  TFV.tip = k ? { k: k, t: 0 } : null;
+  ['rain', 'wall', 'last'].forEach(function (q) { var b = document.getElementById('sk_' + q); if (b) b.classList.toggle('tfNew', q === k); });
+  var el = $('tut'); if (!el) return;
+  if (k) { el.textContent = TFV_TIPS[k]; el.classList.remove('hide'); } else if (!UI.tutStep) el.classList.add('hide');
+}
+function tfTipDone(k) { if (!SAVE.tut) SAVE.tut = {}; if (SAVE.tut['sk_' + k]) return; SAVE.tut['sk_' + k] = 1; saveNow(); if (TFV.tip && TFV.tip.k === k) tfTipShow(null); }
+var tfTutTick0 = tutTick;
+tutTick = function (g, dt) {
+  tfTutTick0(g, dt);
+  if (UI.tutStep) return;
+  if (!TFV.tip) { if (!TFV.tipWait) return; TFV.tipWait -= dt; if (TFV.tipWait > 0) return; TFV.tipWait = 0; var k = tfTipNext(g); if (k) tfTipShow(k); return; }
+  TFV.tip.t += dt; if (TFV.tip.t > 16) { tfTipShow(null); }
+};
+// 첫 판 길잡이 5번째(역행)를 거치면 역행 안내는 끝난 것으로
+var tfTutGo0 = tutGo;
+tutGo = function (n) { tfTutGo0(n); if (n === 6) tfTipDone('rain'); };
+
+// ---------- 4) 우두머리 등장 카드: 처음 만나는 우두머리를 '새로운 적' 카드로(크게, 붉은 띠, 흔들리며 등장) ----------
+var tfEnemyCard0 = enemyCard;
+enemyCard = function (k) {
+  tfEnemyCard0(k);
+  var E = ENEMIES[k]; if (!E || !E.boss) return;
+  var c = $('modal') && $('modal').querySelector('.ecard'); if (!c) return;
+  c.classList.add('tfBoss'); var tg = c.querySelector('.etag'); if (tg) tg.textContent = '우두머리 등장';
+  if ($('bOk')) $('bOk').textContent = '맞서기';
+  sfx('roar', 0.5); sfx('horn', 0.4); vib([60, 40, 90]);
+};
+
+// ---------- 5) 웹 탭 이탈 음소거(앱 전용 __appPause와 같은 일을 웹에서도). 일시 정지 창은 main.js가 엶 ----------
+document.addEventListener('visibilitychange', function () {
+  try {
+    if (document.hidden) { if (MUSIC.audio) MUSIC.audio.pause(); if (AC && AC.state === 'running') AC.suspend(); }
+    else if (typeof window.__appResume === 'function') window.__appResume();
+  } catch (e) { }
+});
+
+// ---------- 6) 판별 기록과 '기록 복사' (저장 키 timeflex.v1 그대로, 칸 plog, phist만 더함) ----------
+// plog[판 id] = { n 시도, w 승, l 패, r 마지막 [결과, 난이도, 남은 생명, 최대 생명, 걸린 초, 웨이브, 총 웨이브], b 가장 빠른 승리 초 }
+// phist = 최근 판 50개 [판 id, 난이도, 'W'|'L', 남은 생명, 걸린 초, 웨이브, 총 웨이브, 날짜 MMDD]
+function tfPlog() { if (!SAVE.plog || typeof SAVE.plog !== 'object') SAVE.plog = {}; return SAVE.plog; }
+function tfPhist() { if (!Array.isArray(SAVE.phist)) SAVE.phist = []; return SAVE.phist; }
+function tfPrec(id) { var L = tfPlog(); return L[id] || (L[id] = { n: 0, w: 0, l: 0 }); }
+// 처음 온 사람이 지도를 거치지 않고 1-1로 바로 가면(portal.js) 장에 들어갈 때 받는 시대 탑(tfGrantEra)을 못 받아 건설 창이 비었음(v1.5~v1.6). 전투 전에 조용히 채움
+function tfEnsureEra(mi) {
+  var M = MAPS[mi]; if (!M || typeof TF_ERA_TOWERS === 'undefined') return;
+  var ch = M.ch || 1, C = fdChapter(ch), list = (C && TF_ERA_TOWERS[C.era]) || [], got = 0;
+  list.forEach(function (k) { if (TOWERS[k] && !gcOwns(k) && (TF_START.indexOf(k) >= 0 || ch > 1)) { SAVE.towers[k] = { n: 1, star: 0 }; got = 1; } });
+  if (got) saveNow();
+}
+var tfStartBattle0 = startBattle;
+startBattle = function (mi, dk, resume) {
+  var M = MAPS[mi];
+  try { tfEnsureEra(mi); } catch (e) { }
+  if (!resume && M && DIFFS[dk] && !DIFFS[dk].arena) { tfPrec(M.id).n++; saveNow(); }
+  tfTipShow(null); TFV.tipWait = 1.6;   // 판 이름 띠가 지나간 뒤 기술 안내
+  return tfStartBattle0.apply(this, arguments);
+};
+function tfLogEnd(g) {
+  if (!g || !g.M || !g.D || g.D.arena || !g.over || g.tfLog === g.over) return;
+  var r = tfPrec(g.M.id), win = g.over === 1, sec = Math.round(g.t), h = tfPhist(), d = new Date();
+  if (g.tfLog === -1 && win) { r.l = Math.max(0, r.l - 1); if (h.length && h[0][0] === g.M.id && h[0][2] === 'L') h.shift(); }   // 이어하기로 이김: 패를 승으로
+  if (win) { r.w++; if (!r.b || sec < r.b) r.b = sec; } else r.l++;
+  r.r = [win ? 'W' : 'L', g.dk, g.lives, g.maxLives, sec, g.wave, g.N];
+  h.unshift([g.M.id, g.dk, win ? 'W' : 'L', g.lives, sec, g.wave, g.N, ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2)]);
+  if (h.length > 50) h.length = 50;
+  g.tfLog = g.over; saveNow();
+}
+var tfShowResult0 = showResult;
+showResult = function (g) { try { tfLogEnd(g); } catch (e) { } return tfShowResult0.apply(this, arguments); };
+function tfLogText() {
+  var en = typeof I18N !== 'undefined' && I18N.lang !== 'ko';
+  var tr = function (s) { try { var v = en && window.__i18n ? window.__i18n.tr(s) : null; return v == null ? s : v; } catch (e) { return s; } };
+  var mmss = function (s) { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+  var dn = function (dk) { return DIFFS[dk] ? tr(DIFFS[dk].name) : dk; };
+  var L = tfPlog(), d = new Date(), out = [];
+  out.push((en ? 'TIMEFLEX stats ' : '타임플렉스 기록 ') + VERSION + ' (' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ')');
+  var mid = {}; MAPS.forEach(function (M, i) { mid[M.id] = i; });
+  MAPS.forEach(function (M, i) {
+    var r = L[M.id]; if (!r || !r.n) return;
+    var nm = (M.ch || 1) + '-' + (M.no != null ? M.no : i + 1), q = r.r, last = '';
+    if (q) last = q[0] === 'W' ? (en ? 'won ' : '승 ') + dn(q[1]) + (en ? ', lives ' : ', 생명 ') + q[2] + '/' + q[3] + ', ' + mmss(q[4])
+      : (en ? 'lost ' : '패 ') + dn(q[1]) + (en ? ', wave ' : ', 웨이브 ') + q[5] + '/' + q[6] + ', ' + mmss(q[4]);
+    out.push(nm + ' ' + tr(M.name) + (en ? ': tries ' : ': 시도 ') + r.n + (en ? ', W ' : ', 승 ') + r.w + (en ? ' L ' : ' 패 ') + r.l + (r.b ? (en ? ', best ' : ', 최고 ') + mmss(r.b) : '') + (last ? (en ? ' / last ' : ' / 최근 ') + last : ''));
+  });
+  var h = tfPhist();
+  if (h.length) {
+    out.push(en ? '--- recent (newest first)' : '--- 최근 판(새 것부터)');
+    h.slice(0, 20).forEach(function (q) { var i = mid[q[0]], M = MAPS[i]; if (!M) return; out.push(q[7].slice(0, 2) + '/' + q[7].slice(2) + ' ' + (M.ch || 1) + '-' + (M.no != null ? M.no : i + 1) + ' ' + dn(q[1]) + ' ' + (q[2] === 'W' ? (en ? 'W lives ' : '승 생명 ') + q[3] : (en ? 'L wave ' : '패 웨이브 ') + q[5] + '/' + q[6]) + ' ' + mmss(q[4])); });
+  }
+  if (out.length < 2) out.push(en ? '(no stages played yet)' : '(아직 기록이 없습니다)');
+  return out.join('\n');
+}
+function tfCopyText(txt, done) {
+  function old() { var ok = false, ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); try { ta.select(); ta.setSelectionRange(0, txt.length); ok = document.execCommand('copy'); } catch (e) { } document.body.removeChild(ta); done(ok); }
+  try { if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) { navigator.clipboard.writeText(txt).then(function () { done(true); }, old); return; } } catch (e) { }
+  old();
+}
+function tfLogShow(fromPause) {
+  var txt = tfLogText();
+  openModal('<div class="pt">기록</div><p class="snote">아래 글을 길게 눌러 모두 고르고 복사하세요.</p><textarea class="tfLogTa" readonly translate="no">' + esc(txt) + '</textarea><button class="xbtn" id="tfLogBack">돌아가기</button>', 'settings');
+  var ta = document.querySelector('.tfLogTa'); if (ta) { try { ta.focus(); ta.select(); } catch (e) { } }
+  $('tfLogBack').onclick = function () { openSettings(fromPause); };
+}
+var tfOpenSettings0 = openSettings;
+openSettings = function (fromPause) {
+  tfOpenSettings0(fromPause);
+  var rs = $('sReset'); if (!rs || $('tfLog')) return;
+  var b = document.createElement('button'); b.className = 'btn'; b.id = 'tfLog'; b.textContent = '기록 복사';
+  rs.parentNode.insertBefore(b, rs);
+  b.onclick = function () { sfx('click', 0.4); tfCopyText(tfLogText(), function (ok) { if (ok) toast('기록을 복사했습니다. 메시지 창에 붙여 넣어 보내 주세요', 2600); else tfLogShow(fromPause); }); };
+};
+
+// ---------- 7) PC: 키보드 안내(일시 정지 창), 마우스를 따라오는 겨누기 원 ----------
+var tfOpenPause0 = openPause;
+openPause = function () {
+  tfOpenPause0.apply(this, arguments);
+  var pb = $('modal') && $('modal').querySelector('.pbtns'); if (!pb || $('tfKeys')) return;
+  var p = document.createElement('p'); p.id = 'tfKeys'; p.className = 'tfKeys'; p.textContent = '키보드: Space 다음 웨이브, P 일시 정지, 1 2 3 속도, Q W E 시간 기술';
+  pb.parentNode.insertBefore(p, pb.nextSibling);
+};
+document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && G && RD.cv && e.target === RD.cv) aimAt(e); }, true);
+// 기술을 쓰면 그 기술 안내는 끝
+(function () {
+  var prev = typeof uiEvent === 'function' ? uiEvent : null;
+  if (!prev) return;
+  uiEvent = function (g, e) { var r = prev.apply(this, arguments); try { var t = e && e.t; if (t === 'rewind') tfTipDone('rain'); else if (t === 'haste') tfTipDone('wall'); else if (t === 'rift') tfTipDone('last'); } catch (er) { } return r; };
 })();
 
 // ---- i18n_data.js ----
@@ -33077,6 +33503,34 @@ I18N_ROWS.push.apply(I18N_ROWS, [
 // ===== i18n_tf_en.js : 타임플렉스 포털판 영어 사전 (한국어 원문 → 영어) =====
 // 다른 언어 칸은 비워 둠(포털판은 한국어와 영어만). 만든 곳: work/scan/gen.py
 I18N_ROWS.push.apply(I18N_ROWS, [
+  // v1.7 시간 기술, 안내, 우두머리 카드, 기록 복사, 키보드 안내
+  ["역행", "Rewind"],
+  ["가속", "Haste"],
+  ["시간 균열", "Time Rift"],
+  ["시간 균열@기술", "Rift"],
+  ["고른 곳의 적을 길 뒤로 3칸 되감는다.", "Rewinds enemies in the chosen area 3 tiles back along the path."],
+  ["6초 동안 모든 탑의 공격 속도가 2배가 된다.", "Doubles the attack speed of every tower for 6 seconds."],
+  ["6초 동안 균열 안의 적이 받는 피해가 30% 늘어난다.", "Enemies inside the rift take 30% more damage for 6 seconds."],
+  ["역행 숙련", "Rewind Mastery"],
+  ["역행 재사용 -20%, 되감는 거리 +30%", "Rewind cooldown -20%, rewind distance +30%"],
+  ["가속 숙련", "Haste Mastery"],
+  ["가속 지속 시간 +50%", "Haste duration +50%"],
+  ["시간 균열 숙련", "Time Rift Mastery"],
+  ["시간 균열 재사용 -25%, 지속 시간 +30%", "Time Rift cooldown -25%, duration +30%"],
+  ["역행 {0}번 쓰기", "Use Rewind {0} times"],
+  ["역행, 가속, 시간 균열에 더해 {0}개까지 들고 나갑니다", "Take up to {0} on top of Rewind, Haste and Time Rift"],
+  ["역행: 단추를 누르고 적이 몰린 곳을 누르면 적이 뒤로 되감깁니다", "Rewind: tap the button, then tap a crowd of enemies to send them back"],
+  ["새 시간 기술 역행: 적이 몰린 곳에 쓰면 적이 길 뒤로 3칸 되감깁니다", "New time skill Rewind: use it on a crowd to send enemies 3 tiles back"],
+  ["새 시간 기술 가속: 누르면 6초 동안 모든 탑이 2배 빠르게 쏩니다", "New time skill Haste: every tower fires twice as fast for 6 seconds"],
+  ["새 시간 기술 시간 균열: 그 안의 적은 6초 동안 피해를 30% 더 받습니다", "New time skill Time Rift: enemies inside take 30% more damage for 6 seconds"],
+  ["6초 동안 모든 탑이 2배 빠르게", "All towers 2x faster for 6 seconds"],
+  ["우두머리 등장", "Boss Incoming"],
+  ["맞서기", "Fight!"],
+  ["기록 복사", "Copy Stats"],
+  ["기록", "Stats"],
+  ["기록을 복사했습니다. 메시지 창에 붙여 넣어 보내 주세요", "Stats copied to the clipboard"],
+  ["아래 글을 길게 눌러 모두 고르고 복사하세요.", "Select all the text below and copy it."],
+  ["키보드: Space 다음 웨이브, P 일시 정지, 1 2 3 속도, Q W E 시간 기술", "Keyboard: Space next wave, P pause, 1 2 3 speed, Q W E time skills"],
   ["갑판 돌격대", "Deck Raider"],
   ["갑판장", "Boatswain"],
   ["강 고속정", "River Speedboat"],
@@ -34379,6 +34833,7 @@ function boot() {
       e.stopPropagation(); if (!G) return;
       if (!G.unlockedSkills[k]) { toast(SKILLS[k].name + '은(는) ' + (SKILLS[k].unlock + 1) + '번째 지역부터 쓸 수 있습니다'); return; }
       if (G.sk[k].cd > 0) { toast(SKILLS[k].name + ' 준비 중: ' + Math.ceil(G.sk[k].cd) + '초'); sfx('warn', 0.3); return; }
+      if (k === 'wall') { trayClose(); UIS.aim = null; if (castWall(G)) vib(25); return; }   // v1.7 가속: 겨누지 않고 바로
       trayClose(); UIS.aim = UIS.aim === k ? null : k; sfx('click', 0.4);
       if (UIS.aim) toast(SKILLS[k].desc + ' 전장을 누르세요', 2200);
     };
@@ -34389,7 +34844,7 @@ function boot() {
   // [UIB] 빈 click 듣개: 폰 브라우저의 터치 보정이 판 가장자리 탭을 바로 옆 단추(다음 웨이브, 속도)로 끌어가지 않게, 캔버스도 '누를 수 있는 것'으로 알림
   cv.addEventListener('click', function () { });
   cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (UIS.aim) aimAt(e); });
-  cv.addEventListener('pointermove', function (e) { if (UIS.aim && down) aimAt(e); });
+  cv.addEventListener('pointermove', function (e) { if (UIS.aim && (down || e.pointerType === 'mouse')) aimAt(e); });   // v1.7: PC 마우스는 누르기 전에도 겨눔 원이 따라옴
   cv.addEventListener('pointerup', function (e) {
     if (!down || !G) { down = null; return; }
     var moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
@@ -34487,6 +34942,7 @@ function loop(ts) {
 }
 // 시험용
 window.__td = {
+  ui: function () { return UI; }, uis: function () { return UIS; }, rd: function () { return RD; }, save: function () { return SAVE; }, logText: function () { return typeof tfLogText === 'function' ? tfLogText() : ''; }, autoPick: function () { if (G && G.pickWait) tdAutoPick(G); if (UI.modalOpen) closeModal(); UI.paused = false; },   // v1.7 시험, 영상
   skillIc: function (k, ch, px) { return ch >= 2 ? uiSkillIc(k, ch, px || 64) : icon(k, px || 64); },
   G: function () { return G; }, view: function () { return RD.view; }, closeModal: function () { closeModal(); }, last: function (x, y) { return castLast(G, x, y); }, start: function (mi, dk) { SAVE.story[MAPS[mi].id] = 1; startBattle(mi, dk || 'normal', false); },
   bot: function (sk) { BOT = makeBot(G, { skill: sk == null ? 1 : sk }); }, speed: function (s) { UI.speed = s; },

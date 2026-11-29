@@ -571,6 +571,7 @@ PT('zones');
   // 장판: 귀여운 불꽃, 방울 퐁퐁 물약 웅덩이
   for (var zi = 0; zi < g.zones.length; zi++) {
     var z = g.zones[zi]; if (z.kind === 'rain') continue;
+    if (z.kind === 'rift') { if (typeof tfRiftDraw === 'function') tfRiftDraw(x, g, z, S, time); continue; }   // v1.7 시간 균열(tf_v17.js)
     if (z.kind === 'sk2ice') { var ia = Math.min(1, z.t / 0.6, (z.T - z.t) / 0.25 + 0.2), IR = z.r * S; x.globalAlpha = 0.45 * ia; x.drawImage(softSpr('#bfefff', 48), WX(z.x) - IR, WY(z.y) - IR * 0.62, IR * 2, IR * 1.24); x.globalAlpha = 1; if (Math.random() < 0.6) addP({ k: 'bubble', x: z.x + (Math.random() - 0.5) * z.r * 1.6, y: z.y + (Math.random() - 0.5) * z.r, z: 0, vz: 0.25, life: 0.9, size: 0.035, col: '#e8fbff', ph: Math.random() * 6 }); continue; }
     var za = Math.min(1, z.t / 0.5, (z.T - z.t) / 0.3 + 0.2), X = WX(z.x), Y = WY(z.y), R = z.r * S;
     if (z.kind === 'fire') {
