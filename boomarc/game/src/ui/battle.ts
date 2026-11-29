@@ -167,6 +167,27 @@ export class BattleScene implements Scene {
     } else if (this.charging) { this.charging = false; this.fire(); }
   }
   touchMove = 0;
+  dialDrag: { y: number; a: number } | null = null;
+  barDrag: { x: number; p: number } | null = null;
+  drag0: { x: number; y: number; a: number; p: number } | null = null;
+  private holdT: Record<string, number> = {};
+  /** 누르고 있으면 계속 바뀌는 미세 조정 단추(처음 한 번, 0.35초 뒤부터 빠르게 반복) */
+  private stepBtn(id: string, x: number, y: number, w: number, h: number, label: string, color: string, step: () => void) {
+    const ui = this.app.ui;
+    const tapped = ui.button(id, x, y, w, h, label, { color, size: 26 });
+    const holding = ui.down && ui.downX >= x && ui.downX <= x + w && ui.downY >= y && ui.downY <= y + h;
+    if (holding) {
+      const t0 = this.holdT[id];
+      if (t0 === undefined) { this.holdT[id] = 0; step(); }
+      else {
+        const t = t0 + 1 / 60; this.holdT[id] = t;
+        if (t > 0.35 && Math.floor(t / 0.07) !== Math.floor(t0 / 0.07)) step();
+      }
+    } else {
+      if (tapped && this.holdT[id] === undefined) step();
+      delete this.holdT[id];
+    }
+  }
 
   private fire() {
     const u = this.human; if (!u) return;
@@ -199,11 +220,24 @@ export class BattleScene implements Scene {
   private pointerAim() {
     const ui = this.app.ui, m = this.m, u = this.human;
     if (this.paused) return;
+    if (!ui.down) { this.dialDrag = null; this.barDrag = null; }
     if (!u) { this.aiming = false; return; }
     const W = this.app.W, H = this.app.H;
     // HUD 영역 밖에서 누르면 조준 시작
-    const inHud = ui.downY > H - 150 || ui.downY < 70 || (ui.downX > W - 250 && ui.downY < 200);
+    const inHud = ui.downY > H - 150 || (ui.touchUI && ui.downY > H - 128 - 190 && ui.downX > W - 250) || ui.downY < 70 || (ui.downX > W - 250 && ui.downY < 200);
     if (ui.down && !inHud) {
+      if (ui.touchUI) {
+        // 손가락: 누른 곳 기준으로 조금씩(위아래 = 각도, 앞뒤 = 힘). 손가락이 가려도 미세 조정 가능
+        if (!this.aiming) {
+          const [tx] = this.view.toScreen(u.x, m.unitCy(u), W, H);
+          if (Math.abs(ui.downX - tx) > 40) u.facing = ui.downX > tx ? 1 : -1;
+          this.drag0 = { x: ui.mx, y: ui.my, a: u.angle, p: u.power };
+        }
+        this.aiming = true;
+        const d = this.drag0!;
+        m.setAim(d.a + (d.y - ui.my) * 0.09, d.p + (ui.mx - d.x) * u.facing * 0.08);
+        return;
+      }
       this.aiming = true;
       const [wx, wy] = this.view.toWorld(ui.mx, ui.my, W, H);
       const [px, py] = [u.x, m.unitCy(u) - 6 * u.scale];
@@ -324,8 +358,24 @@ export class BattleScene implements Scene {
     // 이전 샷 메모리 표시(힘)
     if (u.hasShot) { const lx = px + (u.lastPower / 100) * pw; ctx.fillStyle = '#9fe3ff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(lx, hy + 36); ctx.lineTo(lx - 7, hy + 26); ctx.lineTo(lx + 7, hy + 26); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillRect(lx - 1.5, hy + 38, 3, 28); }
     // 힘 막대를 눌러 조절
-    if (human && ui.down && ui.downY > hy + 30 && ui.downY < hy + 72 && ui.downX > px - 10 && ui.downX < px + pw + 10) m.setAim(u.angle, ((ui.mx - px) / pw) * 100);
-    outlineText(ctx, this.app.ui.touchUI ? tr('화면을 끌어 조준', 'Drag the field to aim') : tr('끌기/↑↓ 각도, Q/E 힘, ←→ 이동, Space 꾹 눌러 발사', 'Drag or ↑↓ angle, Q/E power, ←→ move, hold Space to fire'), px, hy + 86, 12, '#cfc4e6', { align: 'left', lw: 3, maxW: pw });
+    const onBar = human && ui.down && ui.downY > hy + 30 && ui.downY < hy + 68 && ui.downX > px - 10 && ui.downX < px + pw + 10;
+    if (onBar && ui.touchUI) {
+      if (!this.barDrag) this.barDrag = { x: ui.mx, p: u.power };
+      m.setAim(u.angle, this.barDrag.p + (ui.mx - this.barDrag.x) * 0.3);
+    } else if (onBar) m.setAim(u.angle, ((ui.mx - px) / pw) * 100);
+    else this.barDrag = null;
+    if (ui.touchUI && human) {
+      // 손가락용 미세 조정: 패널 위 오른쪽에 큰 단추 2x2(누르고 있으면 계속). 각도 1도, 힘 1씩
+      const bw2 = 100, bh = 66, gx = 8, x0 = W - 14 - bw2 * 2 - gx, y0 = hy - 8 - bh * 2 - gx;
+      ctx.fillStyle = 'rgba(26,20,35,0.55)'; rr(ctx, x0 - 8, y0 - 30, bw2 * 2 + gx + 16, bh * 2 + gx + 38, 16); ctx.fill();
+      outlineText(ctx, tr(`각도 ${Math.round(u.angle)}°`, `ANGLE ${Math.round(u.angle)}°`), x0 + bw2 / 2, y0 - 14, 16, '#cfe4ff', { lw: 4 });
+      outlineText(ctx, tr(`힘 ${Math.round(u.power)}`, `POWER ${Math.round(u.power)}`), x0 + bw2 * 1.5 + gx, y0 - 14, 16, '#ffe9a8', { lw: 4 });
+      this.stepBtn('an+', x0, y0, bw2, bh, '▲', '#3a8ad8', () => m.setAim(Math.round(u.angle) + 1, u.power));
+      this.stepBtn('an-', x0, y0 + bh + gx, bw2, bh, '▼', '#3a6aa8', () => m.setAim(Math.round(u.angle) - 1, u.power));
+      this.stepBtn('pw+', x0 + bw2 + gx, y0, bw2, bh, '+', '#c48a1a', () => m.setAim(u.angle, Math.round(u.power) + 1));
+      this.stepBtn('pw-', x0 + bw2 + gx, y0 + bh + gx, bw2, bh, '−', '#8a6a2a', () => m.setAim(u.angle, Math.round(u.power) - 1));
+    }
+    outlineText(ctx, this.app.ui.touchUI ? tr('화면 끌기: 위아래 각도, 좌우 힘', 'Drag: up/down angle, sideways power') : tr('끌기/↑↓ 각도, Q/E 힘, ←→ 이동, Space 꾹 눌러 발사', 'Drag or ↑↓ angle, Q/E power, ←→ move, hold Space to fire'), px, hy + 86, 12, '#cfc4e6', { align: 'left', lw: 3, maxW: pw });
     // 남은 시간
     if (human && !this.cfg.tutorial) {
       const tt = Math.max(0, Math.ceil(m.turnTimer));
@@ -371,7 +421,10 @@ export class BattleScene implements Scene {
     outlineText(ctx, `${Math.round(u.angle)}°`, cx, cy - 14, 20, '#fff', { lw: 5 });
     // 다이얼을 끌어 각도 조절
     const ui = this.app.ui;
-    if (human && ui.down && Math.hypot(ui.downX - cx, ui.downY - cy) < r + 10 && ui.downY <= cy + 6) {
+    if (human && ui.down && ui.touchUI && Math.hypot(ui.downX - cx, ui.downY - cy) < r + 10 && ui.downY <= cy + 6) {
+      if (!this.dialDrag) this.dialDrag = { y: ui.my, a: u.angle };
+      this.m.setAim(this.dialDrag.a + (this.dialDrag.y - ui.my) * 0.2, u.power);
+    } else if (human && ui.down && Math.hypot(ui.downX - cx, ui.downY - cy) < r + 10 && ui.downY <= cy + 6) {
       const dx = ui.mx - cx, dy = ui.my - cy;
       u.facing = dx >= 0 ? 1 : -1;
       this.m.setAim((Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI, u.power);
