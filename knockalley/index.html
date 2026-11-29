@@ -18,7 +18,7 @@ canvas{display:block;position:fixed;left:0;top:0}
 /* KNOCK ALLEY: 벨트스크롤 격투. 그림은 단순하게, 손맛(히트스톱, 흔들림, 날려 보내기, 벽 튕김)에 집중 */
 (function(){
 'use strict';
-var VERSION='v1.3';
+var VERSION='v1.4';
 var cv=document.getElementById('c'),cx=cv.getContext('2d');
 var W=640,H=360,FL=226,DP=124;
 var KO=/^ko/i.test(navigator.language||'ko');
@@ -533,14 +533,14 @@ function drawWpnShape(w,ang,x,y,g){var W0=WPN[w];cx.save();cx.translate(x,y);cx.
 /* 들고 있는 무기: hero.png 칸마다 앞손(주먹) 위치와 무기 각도(오른쪽 볼 때 기준, 0=앞, -1.57=위). 몸 그림과 같은 변환 안에서 그려 손에 붙어 움직임 */
 var HAND={0:[97,53,-1.35],1:[97,72,-1.2],2:[97,72,-1.2],3:[112,53,-0.5],4:[87,41,-1.5],5:[113,67,-0.75],8:[94,54,-1.35],9:[94,61,-1.28],10:[94,52,-1.4],11:[95,52,-1.4],12:[94,54,-1.35],13:[95,61,-1.28],14:[94,52,-1.4],15:[94,52,-1.4],
  16:[106,54,-0.6],17:[108,57,-0.3],18:[88,81,-0.8],19:[77,5,-1.57],20:[103,55,-0.9],21:[91,27,-2.5],22:[102,75,0.05],23:[99,57,-1.3],24:[100,69,-0.6],25:[96,59,-0.9],26:[94,66,-1.0],27:[111,86,-0.3],28:[93,109,-0.15],31:[94,41,-1.3]};
-var WGRIP={pipe:6,bat:7,bottle:3,knife:3};
+var WGRIP={pipe:6,bat:7,bottle:3,knife:1};
 /* 제미나이 감독 의견 반영: 휘두를 때와 칼은 몸 앞, 달릴 때와 점프킥은 뒷손에 쥐고 뒤로, 맞을 때는 축 처짐, 걸을 때 진자 흔들림 */
 var RHAND={24:[47,68],25:[74,59],27:[47,86]};
 function heldPose(o,f){var h=HAND[f];if(!h)return null;var x=h[0],y=h[1],a=h[2],fr0=false,w=o.wpn.w;
   if(w==='knife'){a=1.45;fr0=true;}else if(w==='bottle'){a=-1.0;fr0=true;}
   if(o.st==='atk'&&o.atk==='wp'){var A=ATK.wp,t=o.t;
-    if(t<A.act)a=-2.0-0.4*Math.min(1,t/5);
-    else{var k=Math.min(1,(t-A.act)/3);k=1-(1-k)*(1-k);a=-2.4+k*3.0;fr0=true;if(t>=A.act+6)a=0.6-Math.min(1,(t-A.act-6)/6)*0.35;}}
+    if(t<A.act)a=-2.1-0.45*Math.min(1,t/5);
+    else{var k=Math.min(1,(t-A.act+1)/2);k=1-(1-k)*(1-k);a=-2.55+k*2.75;fr0=true;if(t>A.act+1)a=0.2+0.4*Math.min(1,(t-A.act-1)/4)-0.3*Math.max(0,Math.min(1,(t-A.act-7)/6));}}
   else if(o.st==='slam'){a=0.9;fr0=true;}
   else if(o.st==='rush'||o.st==='dash'||o.st==='da'||(o.st==='jump'&&f===27)){if(RHAND[f]){x=RHAND[f][0];y=RHAND[f][1];a=f===27?-2.45:-2.7;fr0=false;}else a=-0.2;}
   else if(o.st==='hurt'||o.st==='caught')a=w==='knife'?1.45:1.05;
@@ -553,7 +553,7 @@ function drawHeldLocal(o,f,cw,chh,front,img){var hp=heldPose(o,f);if(!hp||hp[3]!
   var bs=w==='knife'?1.35:1;if(bs!==1){cx.save();cx.translate(x,y);cx.scale(bs,bs);cx.translate(-x,-y);}
   drawWpnShape(w,hp[2],x,y,WGRIP[w]);if(bs!==1)cx.restore();
   /* 몸 앞에 그릴 때: 그 칸의 주먹 부분을 다시 덮어 그려 손잡이를 쥔 것처럼 */
-  if(front&&img){var hx=Math.round(hp[0]),hy=Math.round(hp[1]),r=6;cx.imageSmoothingEnabled=false;cx.drawImage(img,(f%8)*cw+hx-r,Math.floor(f/8)*chh+hy-r,r*2,r*2,x-r,y-r,r*2,r*2);}}
+  if(front&&img){var hx=Math.round(hp[0]),hy=Math.round(hp[1]),r=w==='knife'?4:6;cx.imageSmoothingEnabled=false;cx.drawImage(img,(f%8)*cw+hx-r,Math.floor(f/8)*chh+hy-r,r*2,r*2,x-r,y-r,r*2,r*2);}}
 function drawHeld(o){}
 function doHit(a){
   var any=false,S=G.S;
