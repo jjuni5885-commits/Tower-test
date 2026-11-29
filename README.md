@@ -20,6 +20,7 @@
 | `towerflex/index.html` | 타워플렉스: 차원전쟁 빌드본(한 파일) |
 | `towerflex/src/` | 타워플렉스 원본 소스. 난이도 기록은 `src/docs/BALANCE.md` |
 | `knockalley/index.html` | KNOCK ALLEY 원본(빌드 없음, 소리는 코드). 그림은 `knockalley/art/`(제미나이 원화를 잘라 만든 스프라이트, 칸 142x105). 저장 키 `knockalley.v1` |
+| `knockalley/portal/` | KNOCK ALLEY 포털(CrazyGames) 제출용: 빌드, 요건 점검, 표지, 영상, 제출 문구. `portal/README.md` |
 
 ## 앱처럼 열기
 
