@@ -615,7 +615,7 @@ PT('entities');
     else if (it.k === 2) drawEnemy(x, g, it.e, S, time);
     else if (it.k === 3) drawGate(x, g, S, time);
     else if (it.k === 4) drawSpr(x, it.r.spr, WX(it.r.x), WY(it.r.y));
-    else if (it.k === 5) { drawSpr(x, fxSpr('barricade', S), WX(it.b.x), WY(it.b.y)); drawBar(x, WX(it.b.x), WY(it.b.y) - S * 0.62, S * 0.6, it.b.hp / it.b.mhp, '#ffd23a'); }
+    else if (it.k === 5) { var bwt = it.b.tfHitAt != null ? RD.time - it.b.tfHitAt : 9, bwo = bwt < 0.3 ? Math.sin(bwt * 45) * (1 - bwt / 0.3) * S * 0.05 : 0; drawSpr(x, fxSpr('barricade', S), WX(it.b.x) + bwo, WY(it.b.y)); /* v1.8 들이받히면 흔들림 */ drawBar(x, WX(it.b.x), WY(it.b.y) - S * 0.62, S * 0.6, it.b.hp / it.b.mhp, '#ffd23a'); }
   }
 PT('fly');
   // 하늘
@@ -715,7 +715,14 @@ function rtTowerBody(x, g, t, S, time, rq) {
   if (age < 0.4) { var sc = 0.65 + 0.35 * easeBack(age / 0.4); sx = sc; sy = Math.min(1.15, 2 - sc); }
   var ua = t.upAt != null ? RD.time - t.upAt : 9;
   if (ua < 0.7) { var pu = ua / 0.7, bo = Math.sin(pu * Math.PI * 3) * (1 - pu); sx *= 1 - bo * 0.12; sy *= 1 + bo * 0.2; }
-  if (t.fireT > 0 && KICK[t.k]) { var fk = Math.max(0, Math.sin(Math.min(1, t.fireT / 0.35) * Math.PI)) * KICK[t.k]; sx *= 1 + fk * 0.035; sy *= 1 - fk * 0.045; }
+  if (t.fireT > 0 && KICK[t.k]) {
+    // v1.8 발사 반동: 쏘는 순간 꾹 눌렸다가 위로 튕겨 오르며 가라앉음(빔처럼 계속 쏘는 탑은 예전처럼 잔잔히)
+    if (t.fireT >= 0.2 && t.fireT > (t.fPrev || 0) + 0.001) t.f0 = t.fireT;
+    var fk;
+    if (t.f0) { var fu = 1 - t.fireT / t.f0; fk = Math.exp(-fu * 4.5) * Math.cos(fu * 10) * Math.min(1.2, KICK[t.k]); sx *= 1 + fk * 0.06; sy *= 1 - fk * 0.085; }
+    else { fk = Math.max(0, Math.sin(Math.min(1, t.fireT / 0.35) * Math.PI)) * KICK[t.k]; sx *= 1 + fk * 0.035; sy *= 1 - fk * 0.045; }
+  } else t.f0 = 0;
+  t.fPrev = t.fireT;
   if (rq && rq.sx) { sx *= rq.sx; sy *= rq.sy; }
   var scaled = sx !== 1 || sy !== 1;
   // 갈래 단계 기운 (5단계는 더 밝고 반짝이 입자)

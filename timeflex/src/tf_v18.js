@@ -1,0 +1,185 @@
+// ===== tf_v18.js : v1.8 그래픽(제미나이 그림) 바닥 질감, PC 양옆 배경 =====
+// 그림 자료: tf_art18_data.js의 TF_ART(tools/tf_art.py가 ../art_raw에서 만듦). 그림이 없거나 덜 풀렸으면 예전 코드 그림 그대로
+// 바닥: 세 배경 함수(art_map.js, art_map2.js, art_map3.js)가 땅 바탕을 칠한 바로 뒤 tfGroundTex를 부름 → 그 위에 길, 물, 소품이 올라감
+var TF_IMG = {};
+function tfImg(k) {
+  if (typeof TF_ART === 'undefined' || !TF_ART[k]) return null;
+  var o = TF_IMG[k];
+  if (!o) { o = TF_IMG[k] = new Image(); o.onload = function () { o.ok = 1; }; o.src = TF_ART[k]; }
+  return o.ok ? o : null;
+}
+// 테마 → [질감, 진하기]. 진하기 1이면 그림 그대로, 낮을수록 아래 테마 색이 비침
+var TF_GT = {
+  prim_steppe: ['meadow', 0.92], prim_canyon: ['canyon', 0.92], prim_forest: ['forest', 0.9], prim_ice: ['snow', 0.9], prim_lava: ['ash', 0.92],
+  eg_dune: ['sand', 0.92], eg_nile: ['nile', 0.88],
+  ro_road: ['farm', 0.85], ro_arena: ['sand', 0.88],
+  tk_bamboo: ['bamboo', 0.9], tk_river: ['yard', 0.85],
+  nr_fjord: ['meadow', 0.72], nr_village: ['meadow', 0.8],
+  ca_keep: ['farm', 0.88], ca_field: ['farm', 0.9],
+  sa_port: ['beach', 0.88], sa_isle: ['beach', 0.9],
+  hanok: ['yard', 0.85], palace: ['yard', 0.8], sansa: ['forest', 0.8], pogu: ['yard', 0.85], bamboo: ['bamboo', 0.88],
+  tr_mud: ['mud', 0.92], st_beach: ['beach', 0.9], st_port: ['dock', 0.85],
+  wi_ridge: ['snow', 0.9], ju_jungle: ['jungle', 0.92], du_sand: ['hardpan', 0.92], cy_city: ['concrete', 0.9], sp_moon: ['moon', 0.92]
+};
+var TF_GT_CELLS = 3.4;   // 질감 한 장이 덮는 칸 수
+function tfGroundTex(x, g, view) {
+  var gt = TF_GT[g && g.M && g.M.theme]; if (!gt) return;
+  var im = tfImg('tex_' + gt[0]); if (!im) return;
+  var S = view.S, k = S * TF_GT_CELLS / im.width, p = x.createPattern(im, 'repeat'); if (!p) return;
+  var ox = view.ox % (S * TF_GT_CELLS), oy = view.oy % (S * TF_GT_CELLS);
+  if (p.setTransform && typeof DOMMatrix !== 'undefined') p.setTransform(new DOMMatrix([k, 0, 0, k, ox, oy]));
+  x.save(); x.globalAlpha = gt[1]; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.fillStyle = p; x.fillRect(0, 0, view.W, view.H); x.restore();
+  return true;
+}
+// 그림이 늦게 풀리면 다음 배경 굽기에 들어가게 미리 부름
+function tfArtPreload() { for (var th in TF_GT) tfImg('tex_' + TF_GT[th][0]); }
+tfArtPreload();
+
+// ---------- PC 양옆 배경: 가로 화면 기둥(body.pcol) 뒤에 장마다 제미나이 풍경 ----------
+var TF_SIDE = { cur: null };
+function tfSideArt(ch) {
+  var b = document.body; if (!b) return;
+  var k = typeof TF_ART !== 'undefined' && TF_ART['side_' + ch] ? 'side_' + ch : (TF_ART && TF_ART.side_0 ? 'side_0' : null);
+  if (TF_SIDE.cur === k) return; TF_SIDE.cur = k;
+  if (!k) { b.style.backgroundImage = ''; return; }
+  // 가운데(기둥 쪽)는 어둡게, 바깥은 그림이 살아 보이게
+  b.style.backgroundImage = 'radial-gradient(ellipse 60% 95% at 50% 50%, rgba(8,8,20,0.78) 0%, rgba(8,8,20,0.5) 45%, rgba(8,8,20,0.12) 100%), url(' + TF_ART[k] + ')';
+  b.style.backgroundSize = 'cover, cover'; b.style.backgroundPosition = 'center, center'; b.style.backgroundRepeat = 'no-repeat';
+}
+if (typeof chSetTheme === 'function') {
+  var tfChSet0 = chSetTheme;
+  chSetTheme = function (ch) { tfChSet0(ch); try { tfSideArt(ch || 0); } catch (e) { } };
+}
+tfSideArt(0);
+
+// ---------- 지을 수 있는 칸 표시: 칸 전체 네모 대신 둥근 받침과 모서리 표시(질감 위에서 모눈종이처럼 보이지 않게) ----------
+ruBuildHint = function (x, g, S) {
+  var sel = UIS.sel, type = UIS.preview && UIS.preview.type, want = type ? fdSite(type) : sel && sel.kind === 'cell' ? fdCellSite(g, sel.c, sel.r) : null;
+  var pu = 0.5 + 0.5 * Math.sin(RD.time * 3), r, c, st, a = want ? S * 0.14 : S * 0.09, w = S * 0.78, lw = Math.max(1.5, S * 0.045), rr = S * 0.16;
+  x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
+  for (r = 0; r < g.rows; r++) for (c = 0; c < g.cols; c++) {
+    st = fdCellSite(g, c, r); if (!st) continue;
+    var on = !want || st === want, wat = st === 'water', X = WX(c) + S * 0.11, Y = WY(r) + S * 0.11;
+    if (!on) continue;
+    // 은은한 받침(가운데가 밝은 둥근 네모)
+    x.fillStyle = wat ? 'rgba(190,245,255,' + (want ? 0.16 + 0.08 * pu : 0.1).toFixed(3) + ')' : 'rgba(255,246,200,' + (want ? 0.14 + 0.08 * pu : 0.08).toFixed(3) + ')';
+    x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, w, rr); else x.rect(X, Y, w, w); x.fill();
+    // 모서리 표시 4개(그림자 한 겹 + 흰 선)
+    for (var s = want ? 0 : 1; s < 2; s++) {   // 고른 것 없을 때(전투 시작 안내)는 그림자 없이 옅게
+      x.strokeStyle = s ? (wat ? 'rgba(200,248,255,' + (want ? 0.85 : 0.4) + ')' : 'rgba(255,255,255,' + (want ? 0.7 + 0.25 * pu : 0.34).toFixed(3) + ')') : 'rgba(30,20,40,0.35)';
+      x.lineWidth = s ? (want ? lw : lw * 0.7) : lw + Math.max(1, S * 0.03);
+      var o = s ? 0 : S * 0.01;
+      x.beginPath();
+      x.moveTo(X + o, Y + a + o); x.lineTo(X + o, Y + o); x.lineTo(X + a + o, Y + o);
+      x.moveTo(X + w - a + o, Y + o); x.lineTo(X + w + o, Y + o); x.lineTo(X + w + o, Y + a + o);
+      x.moveTo(X + w + o, Y + w - a + o); x.lineTo(X + w + o, Y + w + o); x.lineTo(X + w - a + o, Y + w + o);
+      x.moveTo(X + a + o, Y + w + o); x.lineTo(X + o, Y + w + o); x.lineTo(X + o, Y + w - a + o);
+      x.stroke();
+    }
+  }
+  x.restore();
+};
+
+// ---------- 우두머리 15종 제미나이 그림: 한 장(옆모습, 오른쪽을 봄)을 tf_spr.js 움직임 엔진(tfSprBake)으로 걸음 프레임 ----------
+// TF_ART['boss_<적 키>']가 있으면 그 우두머리만 그림으로. 없으면 코드 그림 그대로. 왼쪽으로 갈 때는 뒤집음(옆모습 하나로 세 방향)
+var TF_BOSS = {   // 움직임(mo), 몸 높이 배율(h), 발 중심(fx)
+  mammothKing: { mo: 'heavy', h: 1.25 }, eg_pharaoh: { mo: 'walk', h: 1.3 }, ro_tyrant: { mo: 'drive', h: 1.2 }, tk_general: { mo: 'heavy', h: 1.3 },
+  nr_giant: { mo: 'heavy', h: 1.3 }, ca_giant: { mo: 'heavy', h: 1.3 }, sa_kraken: { mo: 'crawl', h: 1.2 }, jo_imugi: { mo: 'crawl', h: 1.15 }, jo_yong: { mo: 'fly', h: 1.2 },
+  tr_landship: { mo: 'drive', h: 1.0 }, st_super: { mo: 'drive', h: 1.0 }, wi_fortress: { mo: 'fly', h: 1.0 }, ju_gunship: { mo: 'drive', h: 1.0 },
+  du_king: { mo: 'drive', h: 1.0 }, cy_titan: { mo: 'heavy', h: 1.3 }, sp_mother: { mo: 'fly', h: 0.95 }
+};
+var TF_BIMG = {};
+function tfBossImg(k) {
+  if (!TF_BOSS[k] || typeof TF_ART === 'undefined' || !TF_ART['boss_' + k]) return null;
+  var o = TF_BIMG[k];
+  if (!o) {
+    o = TF_BIMG[k] = new Image();
+    o.onload = function () { o.ok = 1; if (typeof tfSprReady === 'function') tfSprReady(k); };   // 코드 그림으로 만들어 둔 프레임, 아이콘을 지움
+    o.src = TF_ART['boss_' + k];
+  }
+  return o.ok ? o : null;
+}
+function tfBossFrames(k, S) {
+  var im = tfBossImg(k); if (!im || typeof tfSprBake !== 'function') return null;
+  var E = ENEMIES[k], B = TF_BOSS[k], vis = enVis(E), asp = im.width / im.height, H = vis * S * B.h * (asp > 1.3 ? Math.sqrt(1.3 / asp) : 1), n = TF_SPR_NF;   // 옆으로 긴 그림(전차, 비행선)은 길을 덜 가리게 조금 작게
+  var V = tfSprBake(im, H, B.fx || 0.5, 1, n, B.mo);
+  return { fr: V.fr, wh: V.wh, n: n, h: vis * S, views: { s: V, f: V, b: V }, img: 1, icon: V.fr[0] };
+}
+(function () {
+  if (typeof enemyFrames !== 'function') return;
+  var f0 = enemyFrames;
+  enemyFrames = function (k, S) {
+    if (TF_BOSS[k]) { var key = k + ':' + Math.round(S); if (EN_SPR[key]) return EN_SPR[key]; var b = tfBossFrames(k, S); if (b) return (EN_SPR[key] = b); }
+    return f0(k, S);
+  };
+  for (var k in TF_BOSS) tfBossImg(k);
+})();
+
+// ---------- 장 고르기 카드: 코드 실루엣 대신 장 풍경 그림(가운데 띠를 잘라 쓰고 왼쪽은 글자가 읽히게 어둡게) ----------
+var TF_CHART = {};
+if (typeof chArt === 'function') {
+  var tfChArt0 = chArt;
+  chArt = function (ch, w, h) {
+    var key = ch + ':' + w + 'x' + h; if (TF_CHART[key]) return TF_CHART[key];
+    var im = tfImg('side_' + ch); if (!im) return tfChArt0(ch, w, h);
+    try {
+      var c = mkC(w, h), x = cx2(c), sw = im.width, sh = Math.min(im.height, sw * h / w), sy = (im.height - sh) * 0.42;
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(im, 0, sy, sw, sh, 0, 0, w, h);
+      var g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(10,8,24,0.82)'); g.addColorStop(0.45, 'rgba(10,8,24,0.45)'); g.addColorStop(0.75, 'rgba(10,8,24,0.05)'); g.addColorStop(1, 'rgba(10,8,24,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      return (TF_CHART[key] = c.toDataURL('image/jpeg', 0.86));
+    } catch (e) { return tfChArt0(ch, w, h); }
+  };
+  for (var tfc = 1; tfc <= 15; tfc++) tfImg('side_' + tfc);
+}
+
+// ---------- 움직임과 타격감(팀장 11/30 "이동시 타격시 방어시 움직임과 타격감") ----------
+// 1) 막힐 때: 방책이나 병사에 막힌 땅 적은 뒤로 움츠렸다 들이받음. 부딪는 순간 먼지, 별, 작은 흔들림, 나무, 쇠 소리
+// 2) 무거운 우두머리 그림은 걸음마다 땅이 울림
+// 그림 위치만 잠깐 옮기고(판정 위치 그대로) 그린 뒤 되돌림
+var TF_FEEL = { sndT: 0 };
+function tfFeelSnd(k, v) { if (RD.time - TF_FEEL.sndT < 0.14) return; TF_FEEL.sndT = RD.time; sfx(k, v); }
+function tfLunge(e, time) {
+  var per = e.boss ? 1.05 : 0.72, ph = ((time + e.anim * 3) % per) / per, o;
+  if (ph < 0.5) o = -0.07 * Math.sin(ph / 0.5 * Math.PI / 2);   // 움츠림
+  else if (ph < 0.62) { var u = (ph - 0.5) / 0.12; o = -0.07 + 0.25 * u * u; }   // 들이받음(점점 빠르게)
+  else o = 0.18 * Math.pow(1 - (ph - 0.62) / 0.38, 2);   // 되밀려 돌아옴
+  return { o: o, ph: ph };
+}
+(function () {
+  if (typeof drawEnemy !== 'function') return;
+  var d0 = drawEnemy;
+  drawEnemy = function (x, g, e, S, time) {
+    var b = e.blocked;
+    if (!b || e.dead || e.fly || e.stunT > 0 || e.kneel) { e.lgP = 0; return d0(x, g, e, S, time); }
+    var L = tfLunge(e, time), k = Math.min(1.6, 0.7 + (e.size || 0.6) * 0.5), dx = (e.dirx || 0) * L.o * k, dy = (e.diry || 0) * L.o * k;
+    if (e.lgP && e.lgP < 0.62 && L.ph >= 0.62 && ruLive() && !RD.lowFx) {
+      // 부딪는 순간: 맞닿은 자리에 먼지와 별, 우두머리는 화면이 쿵
+      var cx = e.x + (e.dirx || 0) * 0.3 * k, cy = e.y + (e.diry || 0) * 0.3 * k, wall = b.mhp != null && b.d != null;
+      fxPuffs(cx, cy, 0.15, e.boss ? 6 : 3, ['#e8d8b8', '#cbb48c', '#fff4dc'], 1.4, 0.07 + 0.03 * k, 0.45, 0);
+      fxTwinkles(cx, cy, 0.35, e.boss ? 4 : 2, ['#ffffff', '#ffe066'], 1.8, 0.05, 0.3, 0);
+      if (e.boss) fxShake(0.07); else if ((e.size || 0) > 0.9) fxShake(0.02);
+      tfFeelSnd(wall ? 'wood' : 'clash', e.boss ? 0.5 : 0.22);
+      b.tfHitAt = RD.time;
+    }
+    e.lgP = L.ph;
+    var ox = e.x, oy = e.y; e.x += dx; e.y += dy;
+    try { d0(x, g, e, S, time); } finally { e.x = ox; e.y = oy; }
+  };
+})();
+(function () {
+  if (typeof tfStepDust !== 'function') return;
+  var s0 = tfStepDust;
+  tfStepDust = function (g, e, idx, n, S) {
+    var was = e._dIdx; s0(g, e, idx, n, S);
+    if (e.boss && e._dIdx !== was && e._dIdx >= 0 && TF_BOSS[e.k] && TF_BOSS[e.k].mo === 'heavy' && EN_SPR[e.k + ':' + Math.round(S)] && EN_SPR[e.k + ':' + Math.round(S)].img) {
+      fxShake(0.035); tfFeelSnd('stomp', 0.18);
+      fxPuffs(e.x, e.y, 0.02, 3, ['#d8c8a8', '#bfa880'], 1.1, 0.12, 0.5, 0);
+    }
+  };
+})();
+
+// ---------- 외곽선 통일(방향 문서 v1.8 6번): 탑과 적의 테두리 먹색을 한 색으로. 굵기는 art_tower3.js olr ----------
+var TF_OL = '#22182a';
+T3_OL = TF_OL; TF_INK = TF_OL;

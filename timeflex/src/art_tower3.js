@@ -117,7 +117,7 @@ function t3Badge(x, L, B, y) { // 계급장: 기존 탑과 같은 방패(1~3 갈
 // fn(D): D.g 바닥(테두리 없음), D.b 뒤 몸체, D.f 앞 몸체(둘 다 실루엣 테두리), D.part(이름, [x0, y0, x1, y1], 그리기, 테두리 0|1) → 움직이는 조각
 function t3Make(key, L, B, S, fn) {
   var k = (T3_KS[L] || 1) * (T3_MUL[key] || 1), W = Math.ceil(S * 3.2), H = Math.ceil(S * 4), gx = W / 2, gy = Math.round(H * 0.86), u = S * 0.98 * k, water = TOWERS[key] && TOWERS[key].site === 'water';
-  var cg = mkC(W, H), cb = mkC(W, H), cf = mkC(W, H), rnd = rngOf(hashStr(key) + L * 31 + B * 7), info = { p: {}, u: u, k: k }, sk0 = TW_SK, w0 = T3W, olr = Math.max(0.9, u * 0.017);
+  var cg = mkC(W, H), cb = mkC(W, H), cf = mkC(W, H), rnd = rngOf(hashStr(key) + L * 31 + B * 7), info = { p: {}, u: u, k: k }, sk0 = TW_SK, w0 = T3W, olr = Math.max(1.2, u * 0.034);   // v1.8 외곽선 통일: 적, 우두머리 그림과 같은 굵기 쪽으로
   var ctx = function (c, oy) { var x = cx2(c); x.setTransform(u, 0, 0, u, gx, gy + oy); x.lineJoin = 'round'; x.lineCap = 'round'; return x; };
   TW_SK = null; T3W = Math.max(1.15, u * 0.026) / u;
   try {

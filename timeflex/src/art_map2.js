@@ -644,10 +644,11 @@ function mqBackground(g, view) {
   }
   lx.putImageData(id, 0, 0); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   x.drawImage(lc, 0, 0, GW, GH, ox + E.wx0 * S, oy + E.wy0 * S, GW / gr * S, GH / gr * S);
+  var tfTx = typeof tfGroundTex === 'function' && tfGroundTex(x, g, view);   // v1.8 제미나이 바닥 질감(tf_v18.js)
   x.lineCap = 'round'; x.lineJoin = 'round';
   mk('base');
-  // 2) 땅 무늬
-  MQ_GND[T.gnd](E); mk('ground');
+  // 2) 땅 무늬 (질감 그림을 깔았으면 모눈처럼 보이는 판석, 포장 무늬는 건너뜀)
+  if (!(tfTx && (T.gnd === 'flag' || T.gnd === 'pave' || T.gnd === 'dock'))) MQ_GND[T.gnd](E); mk('ground');
   // 바위 칸('#') 바닥: 살짝 어두운 판(건설 불가가 읽히게) + 빛나는 소품의 빛 자리
   for (var rr = 0; rr < ROWS; rr++) for (var cc = 0; cc < COLS; cc++) if (g.kind[rr * COLS + cc] === 'rock') {
     var pd = shp().rrect(E.X(cc) + S * 0.06, E.Y(rr) + S * 0.06, S * 0.88, S * 0.88, S * 0.12); x.fillStyle = rgba(T.ch === 2 ? '#05040c' : '#101216', T.ch === 2 ? 0.3 : 0.2); x.fill(pd.p);

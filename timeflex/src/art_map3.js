@@ -803,6 +803,7 @@ function mwBackground(g, view) {
   }
   lx.putImageData(id, 0, 0); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   x.drawImage(lc, 0, 0, GW, GH, ox + wx0 * S, oy + wy0 * S, GW / gr * S, GH / gr * S);
+  if (typeof tfGroundTex === 'function') tfGroundTex(x, g, view);   // v1.8 제미나이 바닥 질감(tf_v18.js)
   // 2) 땅 장식
   var inG = function (wx, wy) { return wx >= 0 && wy >= 0 && wx < COLS && wy < ROWS; };
   var kAt = function (wx, wy) { return inG(wx, wy) ? g.kind[Math.floor(wy) * COLS + Math.floor(wx)] : ''; };

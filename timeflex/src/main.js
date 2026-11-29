@@ -135,6 +135,8 @@ function loop(ts) {
 window.__td = {
   ui: function () { return UI; }, uis: function () { return UIS; }, rd: function () { return RD; }, save: function () { return SAVE; }, logText: function () { return typeof tfLogText === 'function' ? tfLogText() : ''; }, autoPick: function () { if (G && G.pickWait) tdAutoPick(G); if (UI.modalOpen) closeModal(); UI.paused = false; },   // v1.7 시험, 영상
   skillIc: function (k, ch, px) { return ch >= 2 ? uiSkillIc(k, ch, px || 64) : icon(k, px || 64); },
+  mi: function (id) { for (var i = 0; i < MAPS.length; i++) if (MAPS[i].id === id) return i; return -1; },   // v1.8 시험 캡처
+  wall: function (x, y) { return castWall(G, x, y); },   // v1.8 시험: 막힐 때 연출
   G: function () { return G; }, view: function () { return RD.view; }, closeModal: function () { closeModal(); }, last: function (x, y) { return castLast(G, x, y); }, start: function (mi, dk) { SAVE.story[MAPS[mi].id] = 1; startBattle(mi, dk || 'normal', false); },
   bot: function (sk) { BOT = makeBot(G, { skill: sk == null ? 1 : sk }); }, speed: function (s) { UI.speed = s; },
   st: function () { return { endT: UI.endT, err: LOOP.errShown, paused: UI.paused, modal: UI.modalOpen, kind: UI.modalKind, hs: RD.hitStop, scr: UI.scr, speed: UI.speed, story: !$('story').classList.contains('hide'), lowFx: RD.lowFx, dprCap: RD.dprCap, coins: COINS.length, pend: RD.coinPend, hGold: $('hGold').textContent }; },

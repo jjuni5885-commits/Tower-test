@@ -494,6 +494,7 @@ function renderBackground(g, view) {
   lx.putImageData(id, 0, 0);
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   x.drawImage(lc, 0, 0, GW, GH, ox + wx0 * S, oy + wy0 * S, GW / gr * S, GH / gr * S);
+  if (typeof tfGroundTex === 'function') tfGroundTex(x, g, view);   // v1.8 제미나이 바닥 질감(tf_v18.js)
   // 2) 땅 장식: 귀여운 풀포기, 꽃, 반짝이, 조약돌
   var area = (wx1 - wx0) * (wy1 - wy0), isPathCell = function (wx, wy) { var cc = Math.floor(wx), rr = Math.floor(wy); return cc >= 0 && rr >= 0 && cc < g.cols && rr < g.rows && g.kind[rr * g.cols + cc] === 'p'; };
   var liqAt = function (wx, wy) { var cc = Math.floor(wx), rr = Math.floor(wy); if (cc < 0 || rr < 0 || cc >= g.cols || rr >= g.rows) return false; var kk = g.kind[rr * g.cols + cc]; return kk === 'water' || kk === 'lava'; };
