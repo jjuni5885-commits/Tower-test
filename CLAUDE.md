@@ -2,6 +2,7 @@
 
 - 원본: timeflex/src. 빌드는 README.md "고치는 방법", 포털판은 timeflex/portal/README.md
 - KNOCK ALLEY 원본: knockalley/index.html과 knockalley/art/(빌드 없음). 포털판은 knockalley/portal/README.md
+- BOOMARC 원본: boomarc/game/(TS + Vite). `cd boomarc/game && npm run build` → boomarc/index.html, boomarc/art/. 포털판은 `npm run portal`(out_portal, 커밋하지 않음). 저장 키 boomarc.v1
 - 지인 판: `node tools/build.js` → out/index.html을 timeflex/index.html로 덮어써 올림
 - 포털판: `node tools/build.js portal` → out_portal/index.html(커밋하지 않음)
 - 저장 키(localStorage timeflex.v1)를 바꾸지 않는다(지인 진행이 사라짐)
@@ -51,7 +52,7 @@
 - 배경을 좌우로 뒤집어 이어 붙이면 간판 글자가 거꾸로 보인다. 글자 있는 배경은 뒤집지 않는다
 
 ### 수익사업 프로젝트와 맞출 것
-- 포털판은 원본에서 빌드만 한다: 타임플렉스 `node tools/build.js portal`, KNOCK ALLEY `python3 knockalley/portal/build.py <출력>`, 몽글목장 `portal/build.py`. 빌드 스크립트는 원본의 특정 줄(카카오 전환 스크립트, manifest, 서비스 워커 등록, 시험용 손잡이 등)을 찾아 뺀다. 그런 줄을 바꾸거나 옮기면 빌드 스크립트도 같이 고치고 한 번 돌려 확인한다
+- 포털판은 원본에서 빌드만 한다: 타임플렉스 `node tools/build.js portal`, KNOCK ALLEY `python3 knockalley/portal/build.py <출력>`, BOOMARC `cd boomarc/game && npm run build && npm run portal`, 몽글목장 `portal/build.py`. 빌드 스크립트는 원본의 특정 줄(카카오 전환 스크립트, manifest, 서비스 워커 등록, 시험용 손잡이 등)을 찾아 뺀다. 그런 줄을 바꾸거나 옮기면 빌드 스크립트도 같이 고치고 한 번 돌려 확인한다
 - 포털에 낼 만한 판이 되면 커밋 메시지 첫 줄 끝에 "(포털 후보)"를 붙인다. 수익사업 프로젝트는 이 표시가 붙은 판을 제출, 재제출한다
 - 새 게임은 이 기준으로 시작하고 첫 판부터 영어, PC 키보드, 저장을 넣는다
 - 포털 성적(플레이 시간, 재방문, 평점)에 따른 고칠 점은 수익사업 프로젝트가 "[게임이름] ... 고쳐서 올려" 요청문으로 넘긴다

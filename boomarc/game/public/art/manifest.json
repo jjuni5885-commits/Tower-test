@@ -1,0 +1,87 @@
+{
+ "bg": {
+  "citadel": "bg_citadel.jpg",
+  "desert": "bg_desert.jpg",
+  "glacier": "bg_glacier.jpg",
+  "jungle": "bg_jungle.jpg",
+  "magma": "bg_magma.jpg",
+  "neon": "bg_neon.jpg",
+  "orbit": "bg_orbit.jpg",
+  "sky": "bg_sky.jpg"
+ },
+ "title": "title.jpg",
+ "sprites": {
+  "tank_vulcan": {
+   "file": "tank_vulcan.png",
+   "w": 274,
+   "h": 224,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "tank_swarm": {
+   "file": "tank_swarm.png",
+   "w": 268,
+   "h": 237,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "tank_inferno": {
+   "file": "tank_inferno.png",
+   "w": 268,
+   "h": 204,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "tank_arc": {
+   "file": "tank_arc.png",
+   "w": 269,
+   "h": 217,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "tank_drill": {
+   "file": "tank_drill.png",
+   "w": 299,
+   "h": 206,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "tank_frost": {
+   "file": "tank_frost.png",
+   "w": 278,
+   "h": 212,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "tank_bounce": {
+   "file": "tank_bounce.png",
+   "w": 276,
+   "h": 206,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "tank_shadow": {
+   "file": "tank_shadow.png",
+   "w": 289,
+   "h": 198,
+   "pivot": [
+    0.5,
+    1
+   ]
+  }
+ }
+}

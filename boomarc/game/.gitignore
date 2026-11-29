@@ -1,0 +1,3 @@
+node_modules
+assets/processed/*.tmp
+out_portal

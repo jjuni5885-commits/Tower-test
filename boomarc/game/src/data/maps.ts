@@ -1,0 +1,78 @@
+import type { MapDef } from './types';
+
+// 테마 맵 8종. 원경은 제미나이 그림(art/bg_<bg>.jpg), 없으면 폴백 렌더러가 같은 색으로 그린다
+export const MAPS: MapDef[] = [
+  {
+    id: 'sky', bg: 'sky', bgCrop: 0.66, gen: 'islands', music: 0,
+    name: { ko: '스카이 아일랜드', en: 'Sky Islands' },
+    desc: { ko: '구름 위 떠 있는 섬. 아래는 끝없는 하늘', en: 'Floating isles above a bottomless sky' },
+    gimmick: { ko: '섬 밖으로 떨어지면 번지', en: 'Fall off an island = bungee' },
+    sky: ['#7fb6ef', '#f6c79a', '#ffe9c4'], far: '#c9d9f0', mid: '#9cc3a0', mid2: '#6f9c7e',
+    ground: { top: '#7fd34e', top2: '#4faa3a', dirt: '#b4794a', dirt2: '#8e5a37', deep: '#6a4230', rock: '#9a8b7c', speck: '#d9a46e' },
+    hazard: 'void', hazardColor: ['#e9eef8', '#b9c8e6'], gravity: 1, wind: 6,
+  },
+  {
+    id: 'magma', bg: 'magma', gen: 'canyon', music: 1, updraft: true,
+    name: { ko: '마그마 협곡', en: 'Magma Canyon' },
+    desc: { ko: '용암이 흐르는 협곡. 상승 기류가 포탄을 띄운다', en: 'A lava canyon where hot updrafts lift shells' },
+    gimmick: { ko: '용암 위 상승 기류, 바닥은 용암', en: 'Updrafts over lava; the floor is lava' },
+    sky: ['#2a1633', '#7a2a3a', '#ff8a4a'], far: '#4a2433', mid: '#5c2a2a', mid2: '#3b1d22',
+    ground: { top: '#d0603a', top2: '#9a3c2a', dirt: '#8a5a4c', dirt2: '#6a4038', deep: '#45282a', rock: '#9a7a72', speck: '#ffb03a' },
+    hazard: 'lava', hazardColor: ['#ffcf3a', '#ff4a1a'], gravity: 1, wind: 5,
+  },
+  {
+    id: 'glacier', bg: 'glacier', gen: 'glacier', music: 2, ice: true, bridges: true,
+    name: { ko: '글레이셔 기지', en: 'Glacier Base' },
+    desc: { ko: '얼음 위에서 미끄러지고 다리가 무너진다', en: 'Slippery ice and collapsing bridges' },
+    gimmick: { ko: '얼음 경사에서 미끄러짐, 무너지는 다리', en: 'Tanks slide on icy slopes; bridges collapse' },
+    sky: ['#9fd4ff', '#d8f1ff', '#ffffff'], far: '#dbefff', mid: '#a9d2ee', mid2: '#7fb2d8',
+    ground: { top: '#ffffff', top2: '#bfe4fb', dirt: '#5f9fd6', dirt2: '#4a84bd', deep: '#33608f', rock: '#4b5a78', speck: '#dff4ff' },
+    hazard: 'water', hazardColor: ['#5fb7ff', '#2a6fc4'], gravity: 1, wind: 7,
+  },
+  {
+    id: 'neon', bg: 'neon', bgCrop: 0.82, gen: 'city', music: 3, emp: true,
+    name: { ko: '네온 메트로폴리스', en: 'Neon Metropolis' },
+    desc: { ko: '다층 빌딩 숲. EMP 띠가 포탄을 휜다', en: 'Tower blocks and EMP bands that bend shells' },
+    gimmick: { ko: 'EMP 띠를 지나면 포탄이 꺾임', en: 'EMP bands deflect shells passing through' },
+    sky: ['#1a1240', '#3d1f6b', '#ff4fa3'], far: '#2a1f5a', mid: '#3a2a7a', mid2: '#241a4f',
+    ground: { top: '#6b7a9c', top2: '#4b5878', dirt: '#3f4766', dirt2: '#30364f', deep: '#20243a', rock: '#596282', speck: '#45e0ff' },
+    hazard: 'acid', hazardColor: ['#57ffcf', '#1fae8f'], gravity: 1, wind: 4,
+  },
+  {
+    id: 'desert', bg: 'desert', gen: 'ruins', music: 4, gust: true,
+    name: { ko: '선셋 사막 유적', en: 'Sunset Ruins' },
+    desc: { ko: '모래 바람 속 고대 기둥', en: 'Ancient pillars in howling sandstorms' },
+    gimmick: { ko: '돌풍(턴마다 바람이 크게 바뀜), 돌기둥', en: 'Gusts (wind swings hard each turn), stone pillars' },
+    sky: ['#ff8a5c', '#ffc27a', '#ffe3a8'], far: '#e8a77a', mid: '#cf8a5f', mid2: '#a86a4a',
+    ground: { top: '#f2c66d', top2: '#d9a04e', dirt: '#c9894e', dirt2: '#a86d3c', deep: '#7c4f2e', rock: '#c2a27a', speck: '#fff0c0' },
+    hazard: 'void', hazardColor: ['#f6d29a', '#d9a066'], gravity: 1, wind: 10,
+  },
+  {
+    id: 'jungle', bg: 'jungle', gen: 'swamp', music: 5, spores: true,
+    name: { ko: '맹독 정글 늪지', en: 'Toxic Jungle' },
+    desc: { ko: '독 포자 구름과 무너지는 늪 지반', en: 'Spore clouds and crumbling swamp ground' },
+    gimmick: { ko: '포자 구름 속은 턴마다 피해, 지반 침식', en: 'Spore clouds hurt each turn; ground erodes' },
+    sky: ['#1f4a3a', '#3f7a4a', '#b8e07a'], far: '#2f5a44', mid: '#2a5a3a', mid2: '#1d4030',
+    ground: { top: '#8ad04a', top2: '#5fa33a', dirt: '#5a4a3a', dirt2: '#463a2e', deep: '#2f2722', rock: '#4a5a3a', speck: '#c6ff5a' },
+    hazard: 'acid', hazardColor: ['#b6ff4a', '#5fae1f'], gravity: 1, wind: 3,
+  },
+  {
+    id: 'orbit', bg: 'orbit', gen: 'station', music: 6,
+    name: { ko: '오비탈 우주 정거장', en: 'Orbital Station' },
+    desc: { ko: '저중력 포물선. 외벽을 뚫으면 우주로', en: 'Low gravity arcs. Breach the hull into space.' },
+    gimmick: { ko: '중력 45%, 바람 없음, 밖은 우주', en: '45% gravity, no wind, space below' },
+    sky: ['#05061a', '#1a1a4a', '#3a2a7a'], far: '#22265a', mid: '#3a3f7a', mid2: '#262a55',
+    ground: { top: '#c7d1e8', top2: '#93a0c4', dirt: '#6b7699', dirt2: '#565f80', deep: '#3a4060', rock: '#8a94b8', speck: '#ffcf4a' },
+    hazard: 'void', hazardColor: ['#0b0c22', '#05061a'], gravity: 0.45, wind: 0,
+  },
+  {
+    id: 'citadel', bg: 'citadel', bgCrop: 0.76, gen: 'citadel', music: 7, turrets: true,
+    name: { ko: '아이언 시타델', en: 'Iron Citadel' },
+    desc: { ko: '보스의 요새. 포탑이 지키는 다층 성벽', en: 'The boss fortress, guarded by turrets' },
+    gimmick: { ko: '부술 수 있는 방어 포탑, 다층 성벽', en: 'Destructible turrets on layered walls' },
+    sky: ['#2b2233', '#5a3a4a', '#d96a4a'], far: '#3a2c3c', mid: '#4a3a48', mid2: '#2e2430',
+    ground: { top: '#a3c063', top2: '#6f8f45', dirt: '#a08c78', dirt2: '#7f6c5c', deep: '#4a3e38', rock: '#8c8496', speck: '#ffd08a' },
+    hazard: 'lava', hazardColor: ['#ff9a3a', '#d9361a'], gravity: 1, wind: 5,
+  },
+];
+export const MAP_BY_ID: Record<string, MapDef> = Object.fromEntries(MAPS.map((m) => [m.id, m]));
