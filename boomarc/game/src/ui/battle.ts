@@ -279,7 +279,7 @@ export class BattleScene implements Scene {
     ctx.fillStyle = 'rgba(255,255,255,0.08)'; rr(ctx, 14, hy + 5, W - 28, 10, 5); ctx.fill();
     // 초상화(반응형 표정)
     drawPortrait(ctx, { shape: u.shape, colors: u.colors, facing: 1, angle: 20, tilt: 0, recoil: 0, crouch: 0, scale: u.scale, face: u.face, time: this.view.time }, 70, hy + 60, 48);
-    outlineText(ctx, u.tank ? L(u.tank.name) : u.boss ? L(u.boss.name) : u.name, 132, hy + 22, 19, '#fff', { align: 'left', lw: 4, maxW: 200 });
+    outlineText(ctx, u.tank && !['Dummy', 'Ally', 'Larva'].includes(u.name) ? L(u.tank.name) : u.boss ? L(u.boss.name) : u.name === 'Dummy' ? tr('허수아비', 'Dummy') : u.name, 132, hy + 22, 19, '#fff', { align: 'left', lw: 4, maxW: 200 });
     ui.bar(132, hy + 42, 200, 14, u.hp / u.maxHp, u.hp < u.maxHp * 0.35 ? '#ffcf3a' : '#5fe05a');
     outlineText(ctx, `${Math.max(0, Math.ceil(u.hp))}/${u.maxHp}${u.shield > 0 ? ' +' + Math.round(u.shield) : ''}`, 232, hy + 49, 12, '#fff', { lw: 3 });
     ui.bar(132, hy + 68, 200, 10, u.gauge / 100, u.gauge >= 100 ? '#45f0ff' : '#c46bff');
@@ -381,7 +381,7 @@ export class BattleScene implements Scene {
   private drawMinimap(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
     const m = this.m;
     ctx.fillStyle = INK; rr(ctx, x - 4, y - 4, w + 8, h + 8, 12); ctx.fill();
-    ctx.fillStyle = shade(m.map.sky[1], -0.3); rr(ctx, x, y, w, h, 9); ctx.fill();
+    ctx.fillStyle = 'rgba(30,24,44,0.92)'; rr(ctx, x, y, w, h, 9); ctx.fill();
     ctx.save(); rr(ctx, x, y, w, h, 9); ctx.clip();
     ctx.globalAlpha = 0.95; ctx.drawImage(this.view.tr.canvas, x, y, w, h); ctx.globalAlpha = 1;
     const sx = w / m.t.w, sy = h / m.t.h;
@@ -405,12 +405,16 @@ export class BattleScene implements Scene {
       else msg = tr('빗나갔어요. 지난 착탄 깃발을 보고 다시!', 'Missed! Use the LAST marker and try again!');
     }
     if (!msg) return;
-    const y = H * 0.2;
-    ctx.font = `800 26px ${FONT}`;
-    const w = Math.min(W - 40, ctx.measureText(msg).width + 60);
-    ctx.fillStyle = INK; rr(ctx, W / 2 - w / 2, y - 30 + 5, w, 60, 18); ctx.fill();
-    ctx.fillStyle = '#fff3dc'; rr(ctx, W / 2 - w / 2, y - 30, w, 60, 18); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
-    this.app.ui.text(msg, W / 2, y, 26, INK, 'center', 800, w - 30);
+    // 화면 가운데를 가리지 않는 얇은 띠(위쪽)
+    const y = 150;
+    ctx.font = `800 22px ${FONT}`;
+    const w = Math.min(W - 40, ctx.measureText(msg).width + 56);
+    const a = Math.min(1, this.tutT * 3);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(26,20,35,0.86)'; rr(ctx, W / 2 - w / 2, y - 22, w, 44, 22); ctx.fill();
+    ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 2.5; ctx.stroke();
+    outlineText(ctx, msg, W / 2, y, 22, '#fff6d8', { lw: 4, maxW: w - 30 });
+    ctx.globalAlpha = 1;
     if (this.tutStep === 1) {
       // 발사 단추 가리키기
       const bx = W - 90, by = H - 160 + Math.sin(this.tutT * 6) * 8;

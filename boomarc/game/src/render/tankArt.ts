@@ -26,7 +26,7 @@ export interface TankLook {
 // ---- 제미나이 탱크 그림(없으면 아래 벡터 그림을 씀) ----
 let spriteSrc: (key: string) => HTMLImageElement | null = () => null;
 export function setSpriteSource(fn: (key: string) => HTMLImageElement | null) { spriteSrc = fn; }
-interface SpriteSpec { key: string; sx: number; sy: number; len: number; wid: number; style: 'std' | 'pod' | 'flame' | 'laser' | 'drill' | 'ice' | 'bounce' | 'sniper' }
+interface SpriteSpec { key: string; sx: number; sy: number; len: number; wid: number; h?: number; style: 'std' | 'pod' | 'flame' | 'laser' | 'drill' | 'ice' | 'bounce' | 'sniper' }
 // sx, sy = 그림 속 포신 구멍 위치(픽셀)
 const SPR: Record<string, SpriteSpec> = {
   vulcan: { key: 'tank_vulcan', sx: 196, sy: 55, len: 30, wid: 9, style: 'std' },
@@ -37,6 +37,13 @@ const SPR: Record<string, SpriteSpec> = {
   frost: { key: 'tank_frost', sx: 210, sy: 60, len: 26, wid: 8, style: 'ice' },
   bounce: { key: 'tank_bounce', sx: 210, sy: 50, len: 24, wid: 10, style: 'bounce' },
   sniper: { key: 'tank_shadow', sx: 214, sy: 66, len: 44, wid: 6, style: 'sniper' },
+  // 보스(로컬 높이 h, 보스 배율이 곱해짐)
+  crab: { key: 'boss_crab', sx: 182, sy: 34, len: 22, wid: 7, h: 40, style: 'std' },
+  dragon: { key: 'boss_dragon', sx: 362, sy: 104, len: 22, wid: 7, h: 48, style: 'flame' },
+  walrus: { key: 'boss_walrus', sx: 160, sy: 48, len: 22, wid: 7, h: 56, style: 'std' },
+  tower: { key: 'boss_tower', sx: 125, sy: 70, len: 22, wid: 7, h: 72, style: 'laser' },
+  beetle: { key: 'boss_beetle', sx: 300, sy: 130, len: 22, wid: 7, h: 46, style: 'std' },
+  fortress: { key: 'boss_fortress', sx: 280, sy: 168, len: 22, wid: 7, h: 60, style: 'std' },
 };
 const tintCache = new Map<string, HTMLCanvasElement>();
 function tinted(img: HTMLImageElement, color: string): HTMLCanvasElement {
@@ -54,11 +61,12 @@ function tinted(img: HTMLImageElement, color: string): HTMLCanvasElement {
 const SPRITE_H = 54;
 function drawSpriteTank(ctx: CanvasRenderingContext2D, L: TankLook, img: HTMLImageElement, sp: SpriteSpec) {
   const c = L.colors, t = L.time;
-  const s = SPRITE_H / img.naturalHeight, w = img.naturalWidth * s;
-  const x0 = -w / 2, y0 = -SPRITE_H + 4;
+  const SH = sp.h ?? SPRITE_H;
+  const s = SH / img.naturalHeight, w = img.naturalWidth * s;
+  const x0 = -w / 2, y0 = -SH + 4;
   // 달릴 때 살짝 흔들림
   const bob = Math.sin(t * 3) * 0.4;
-  ctx.drawImage(L.skin ? tinted(img, L.skin) : img, x0, y0 + bob, w, SPRITE_H);
+  ctx.drawImage(L.skin ? tinted(img, L.skin) : img, x0, y0 + bob, w, SH);
   barrel(ctx, L, x0 + sp.sx * s - 3, y0 + sp.sy * s + bob, sp.len, sp.wid, (len, wid) => {
     switch (sp.style) {
       case 'pod':
@@ -100,7 +108,12 @@ function drawSpriteTank(ctx: CanvasRenderingContext2D, L: TankLook, img: HTMLIma
   // 맞은 순간 흰 번쩍임
   if (L.face === 'hurt') {
     ctx.save(); ctx.globalAlpha = 0.18 + Math.sin(t * 30) * 0.08; ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(L.skin ? tinted(img, L.skin) : img, x0, y0 + bob, w, SPRITE_H); ctx.restore();
+    ctx.drawImage(L.skin ? tinted(img, L.skin) : img, x0, y0 + bob, w, SH); ctx.restore();
+  }
+  // 보스 광폭화: 붉게 깜빡임
+  if ((L.phase ?? 1) >= 2) {
+    ctx.save(); ctx.globalAlpha = 0.22 + Math.sin(t * 6) * 0.12;
+    ctx.drawImage(tinted(img, '#ff3030'), x0, y0 + bob, w, SH); ctx.restore();
   }
 }
 

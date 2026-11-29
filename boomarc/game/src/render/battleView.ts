@@ -393,13 +393,15 @@ export class BattleView {
     if (!u.boss) {
       const w = 64 * Math.max(1, u.scale * 0.9), y = u.y - 66 * u.scale * vs - 4;
       const hpk = Math.max(0, u.hp / u.maxHp);
+      // 이름과 체력바 뒤 어두운 받침(밝은 하늘에서도 읽히게)
+      if (!u.cache) { ctx.fillStyle = 'rgba(15,12,24,0.6)'; rr(ctx, u.x - w / 2 - 8, y - 26, w + 16, 40, 10); ctx.fill(); }
       ctx.fillStyle = INK; rr(ctx, u.x - w / 2 - 3, y - 3, w + 6, 14, 7); ctx.fill();
       const col = u.team === 0 ? (hpk > 0.35 ? '#5fe05a' : '#ffcf3a') : u.team === 1 ? '#ff5f5f' : ['#5fe05a', '#ff5f5f', '#ffa53a', '#c46bff'][u.team % 4];
       ctx.fillStyle = '#4a3f55'; rr(ctx, u.x - w / 2, y, w, 8, 4); ctx.fill();
       ctx.fillStyle = col; rr(ctx, u.x - w / 2, y, Math.max(4, w * hpk), 8, 4); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(u.x - w / 2 + 3, y + 1, Math.max(0, w * hpk - 6), 2);
       if (u.shield > 0) { ctx.fillStyle = '#8fd8ff'; rr(ctx, u.x - w / 2, y - 5, Math.min(w, (u.shield / u.maxHp) * w * 2), 4, 2); ctx.fill(); }
-      if (!u.cache) outlineText(ctx, u.ai < 0 && u.player ? `P${u.player}` : u.name.split(' ')[0], u.x, y - 13, 15, u.team === 0 ? '#e8ffe0' : '#ffe0e0', { lw: 4 });
+      if (!u.cache) outlineText(ctx, u.ai < 0 && u.player ? `P${u.player}` : unitLabel(u), u.x, y - 13, 15, u.team === 0 ? '#e8ffe0' : '#ffe0e0', { lw: 4 });
     }
   }
 
@@ -462,10 +464,11 @@ export class BattleView {
     const n = Math.max(6, Math.floor(total * aim.guide));
     ctx.fillStyle = '#ffffff';
     for (let i = 0; i < Math.min(n, total); i += 3) {
-      const a = 1 - i / n;
-      ctx.globalAlpha = 0.25 + a * 0.75;
-      ctx.beginPath(); ctx.arc(pts[i * 2], pts[i * 2 + 1], 4.2, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
-      ctx.beginPath(); ctx.arc(pts[i * 2], pts[i * 2 + 1], 2.6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      // 멀어질수록 작고 흐리게
+      const a = 1 - i / n, rr0 = 2.2 + a * 3.4;
+      ctx.globalAlpha = 0.2 + a * 0.8;
+      ctx.beginPath(); ctx.arc(pts[i * 2], pts[i * 2 + 1], rr0 + 1.6, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
+      ctx.beginPath(); ctx.arc(pts[i * 2], pts[i * 2 + 1], rr0, 0, Math.PI * 2); ctx.fillStyle = i % 6 === 0 ? '#ffe14d' : '#fff'; ctx.fill();
     }
     ctx.globalAlpha = 1;
     if (aim.guide >= 0.99 && r.hit) {
@@ -525,4 +528,13 @@ export class BattleView {
     if (m.map.hazard === 'lava' && Math.random() < 0.25) this.fx.add({ kind: 'ember', x: left + Math.random() * (right - left), y: y0, vx: 0, vy: -80, r: 4, max: 1.2, color: '#ffcf3a' });
     if (m.map.hazard === 'lava' || m.map.hazard === 'acid') for (let i = 0; i < 6; i++) { const bx = left + ((i * 211 + Math.floor(t * 0.7) * 97) % (right - left)), ph = (t * 1.3 + i * 0.37) % 1; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.fillStyle = c0; ctx.beginPath(); ctx.arc(bx, y0 + 8 - ph * 6, 4 + ph * 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
   }
+}
+
+const SPECIAL: Record<string, [string, string]> = { Dummy: ['허수아비', 'Dummy'], Ally: ['아군', 'Ally'], Larva: ['애벌레', 'Larva'] };
+/** 머리 위 이름(언어에 맞게 짧게) */
+function unitLabel(u: Unit): string {
+  const sp = SPECIAL[u.name];
+  if (sp) return tr(sp[0], sp[1]);
+  if (u.tank) return tr(u.tank.name.ko, u.tank.name.en).split(' ')[0];
+  return u.name.split(' ')[0];
 }

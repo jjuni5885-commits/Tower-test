@@ -92,7 +92,8 @@ export class TerrainRenderer {
         }
         // 좌상단 림 라이트: 왼쪽 위 3~4px에 빈칸이면 밝게
         const rim = (y > 3 && x > 3 && !m[i - 3 * W - 3]) || (y > 3 && !m[i - 3 * W]);
-        const topBand = 9 + lo * 10;
+        // 풀 띠 아래 경계를 들쭉날쭉하게(풀잎이 흙으로 늘어진 모양)
+        const blade = hash(x >> 1, 7) ; const topBand = 9 + lo * 10 + (blade > 0.7 ? (blade - 0.7) * 22 : 0);
         switch (v) {
           case ICE: {
             const stripe = ((x + y * 0.6) % 46) < 5;

@@ -60,6 +60,7 @@ function contentBox(data, w, h) {
 const SHEETS = {
   // 지형 질감 8칸(맵 순서). 칸 사이 검은 틈을 피해 안쪽만 쓴다
   sheet_tex: { cols: 4, rows: 2, key: 'none', inset: 0.07, names: ['sky', 'magma', 'glacier', 'neon', 'desert', 'jungle', 'orbit', 'citadel'], prefix: 'tex_' },
+  sheet_bosses: { cols: 3, rows: 2, key: 'magenta', flip: true, noMark: true, names: ['crab', 'dragon', 'walrus', 'tower', 'beetle', 'fortress'], prefix: 'boss_' },
   sheet_tanks: { cols: 4, rows: 2, key: 'magenta', flip: true, names: ['vulcan', 'swarm', 'inferno', 'arc', 'drill', 'frost', 'bounce', 'shadow'], prefix: 'tank_' },
 };
 
@@ -93,8 +94,8 @@ for (const f of fs.readdirSync(RAW).sort()) {
   } else if (SHEETS[name]) {
     const sh = SHEETS[name];
     const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    // 제미나이 반짝이 표식(오른쪽 아래 회색 별) 지우기
-    for (let y = 600; y < 700; y++) for (let x = info.width - 160; x < info.width - 80; x++) {
+    // 제미나이 반짝이 표식(오른쪽 아래 회색 별) 지우기(그림 위에 겹친 시트는 원본에서 미리 덮음)
+    if (!sh.noMark) for (let y = 600; y < 700; y++) for (let x = info.width - 160; x < info.width - 80; x++) {
       const o = (y * info.width + x) * 4, mx = Math.max(data[o], data[o + 1], data[o + 2]), mn = Math.min(data[o], data[o + 1], data[o + 2]);
       if (mx - mn < 40 && mx > 90) { data[o] = 255; data[o + 1] = 0; data[o + 2] = 255; }
     }

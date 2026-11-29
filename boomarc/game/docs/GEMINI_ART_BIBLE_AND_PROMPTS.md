@@ -37,6 +37,9 @@
 | title | key art: two chunky cute cartoon tanks with big expressive eyes face each other across a destructible floating island battlefield ... leave the upper-center third fairly clear for a title logo. No blood |
 | sheet_tanks | sprite sheet on a perfectly flat pure magenta background (#FF00FF). 8 original cute chunky cartoon tanks, 4 columns x 2 rows, exact side view, WITHOUT any cannon barrel, rounded turret with a small round socket, big expressive eyes. Row 1: red-orange riveted heavy / blue with missile pod / purple flame tanks / teal electric coils. Row 2: yellow mining drill nose / icy white-blue frost crystals / lime-green springs / dark navy stealth visor |
 
+| sheet_bosses | same magenta sheet, 6 cute-but-menacing giant boss war machines, 3x2, no cannon barrels: red mechanical crab / dragon tank with furnace mouth / walrus tank with tusks and mustache / electric tower robot with tesla coils / golden scarab beetle / dark fortress tank with battlements and red core |
+| sheet_tex | texture sheet of 8 square ground material swatches, 4x2, flat front-facing cross-sections that tile (soil, basalt with lava cracks, glacier ice, concrete and metal plates, sandstone strata, swamp mud with roots, asteroid rock, castle bricks) |
+
 ## 다음에 그릴 것(미완)
-- 보스 6종 스프라이트(지금은 벡터)
-- 포탄, 아이템 아이콘 그림(지금은 벡터)
+- 포탄, 아이템, 카드 아이콘 그림(지금은 벡터)
+- 보급 상자, 포탑(지금은 벡터)

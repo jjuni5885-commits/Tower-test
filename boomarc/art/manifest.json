@@ -11,6 +11,60 @@
  },
  "title": "title.jpg",
  "sprites": {
+  "boss_crab": {
+   "file": "boss_crab.png",
+   "w": 376,
+   "h": 193,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "boss_dragon": {
+   "file": "boss_dragon.png",
+   "w": 396,
+   "h": 231,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "boss_walrus": {
+   "file": "boss_walrus.png",
+   "w": 315,
+   "h": 239,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "boss_tower": {
+   "file": "boss_tower.png",
+   "w": 250,
+   "h": 311,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "boss_beetle": {
+   "file": "boss_beetle.png",
+   "w": 343,
+   "h": 217,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
+  "boss_fortress": {
+   "file": "boss_fortress.png",
+   "w": 403,
+   "h": 299,
+   "pivot": [
+    0.5,
+    1
+   ]
+  },
   "tank_vulcan": {
    "file": "tank_vulcan.png",
    "w": 274,
