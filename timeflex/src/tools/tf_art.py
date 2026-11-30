@@ -108,21 +108,42 @@ def boss_cut(p, names, solo=False, tw=0, nc=0, th=320):
         ci = 0
         ncol = (len(names) + 1) // 2
         for r0, r1, want in ((0, H // 2, ncol), (H // 2, H, len(names) - ncol)):
-            colx = big[r0:r1].any(0)
-            for gap in (18, 10, 6, 3):   # 그림끼리 가까워 한 덩어리로 잡히면 빈틈 기준을 줄여 다시 나눔
-                runs = []; x = 0
-                while x < W:
-                    if colx[x]:
-                        x0 = x
-                        while x < W and (colx[x] or colx[x:x + gap].any()): x += 1
-                        runs.append((x0, x))
-                    else: x += 1
-                if len(runs) >= want: break
-            for x0, x1 in runs:
-                for j in okc:
-                    cy, cx = cen[j - 1]
-                    if r0 <= cy < r1 and x0 <= cx < x1: cells.setdefault(ci, []).append(j)
-                ci += 1
+            rowc = [j for j in okc if r0 <= cen[j - 1][0] < r1]   # 무게중심이 이 줄에 있는 그림만(키 큰 아랫줄 그림이 윗줄을 잇지 않게)
+            if len(rowc) >= want:   # 조각들을 묶어 그림 수에 맞춤: 가장 작은 덩어리를 가장 가까운 덩어리에 붙이기를 되풀이
+                bb = nd.find_objects(lab2); cl = [[j] for j in rowc]
+                box = lambda c: (min(bb[j - 1][1].start for j in c), max(bb[j - 1][1].stop for j in c), min(bb[j - 1][0].start for j in c), max(bb[j - 1][0].stop for j in c))
+                sz = lambda c: sum(cnt[j - 1] for j in c)
+                def gapd(p_, q_):
+                    A, B = box(p_), box(q_); dx = max(0, B[0] - A[1], A[0] - B[1]); dy = max(0, B[2] - A[3], A[2] - B[3]); return (dx * dx + dy * dy) ** 0.5
+                while len(cl) > want:
+                    i0 = min(range(len(cl)), key=lambda i: sz(cl[i])); c0 = cl.pop(i0)
+                    i1 = min(range(len(cl)), key=lambda i: gapd(c0, cl[i])); cl[i1] = cl[i1] + c0
+                cl.sort(key=lambda c: sum(cen[j - 1][1] * cnt[j - 1] for j in c) / sz(c))
+                for i, c in enumerate(cl): cells[ci + i] = list(c)
+                runs = cl
+            else:
+                rm = np.isin(lab2, rowc)
+                for op in (0, 4, 8):   # 긴 창, 밧줄처럼 가는 것이 옆 그림과 겹치면 가는 부분을 지우고 다시 나눔
+                    colx = (nd.binary_opening(rm, iterations=op) if op else rm).any(0)
+                    for gap in (18, 10, 6, 3):   # 그림끼리 가까워 한 덩어리로 잡히면 빈틈 기준을 줄여 다시 나눔
+                        runs = []; x = 0
+                        while x < W:
+                            if colx[x]:
+                                x0 = x
+                                while x < W and (colx[x] or colx[x:x + gap].any()): x += 1
+                                runs.append((x0, x))
+                            else: x += 1
+                        if len(runs) >= want: break
+                    if len(runs) >= want: break
+                om = nd.binary_opening(rm, iterations=op) if op else rm
+                for j in rowc:   # 조각은 굵은 부분이 가장 많이 겹치는 그림에(없으면 가장 가까운 그림)
+                    cm = lab2 == j; cols = (cm & om).any(0)
+                    if not cols.any(): cols = cm.any(0)
+                    xs = np.where(cols)[0]; ov = [((xs >= q0) & (xs < q1)).sum() for q0, q1 in runs]
+                    if max(ov) > 0: ri = int(np.argmax(ov))
+                    else: cx = cen[j - 1][1]; ri = min(range(len(runs)), key=lambda q: min(abs(cx - runs[q][0]), abs(cx - runs[q][1])))
+                    cells.setdefault(ci + ri, []).append(j)
+            ci += len(runs)
     for i in range(n2 if not (solo and nc < 0) else 0):
         if cnt[i] < W * H * 0.002: continue
         nc_ = nc or (2 if len(names) == 4 else 3); cy, cx = cen[i]; ci = int(cy // (H / 2)) * nc_ + int(cx // (W / nc_)); cells.setdefault(ci, []).append(i + 1)
