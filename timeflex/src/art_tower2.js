@@ -237,6 +237,8 @@ function t2Spr(key, L, B, S) {
   lk.groups.forEach(function (G) { G.cache = {}; }); lk.id = key + L + ':' + B + ':' + Math.round(U * 8);
   T2_LKS = T2_LKS.filter(function (q) { return q.id !== lk.id; }); T2_LKS.push(lk); // 같은 모습을 다시 만들면(스킨 바꿈 등) 옛 조각은 버림
   xb.translate(gx, gy); xf.translate(gx, gy);
+  var bi = typeof tfT2Base === 'function' ? tfT2Base(L, B) : null;   // v1.8.2 제미나이 받침 그림(tf_v18.js): 윗면 가운데를 코드 받침 윗면 높이에 맞춤
+  if (bi) { var bw = U * bi.w, bh = bw * bi.im.height / bi.im.width; xb.save(); xb.imageSmoothingEnabled = true; xb.imageSmoothingQuality = 'high'; xb.drawImage(bi.im, -bw / 2, -bs.pz * T2_CZ * U - bi.fy * bh, bw, bh); xb.restore(); bs.b = []; bs.f = []; }
   t2Draw(xb, bs.b.concat(lk.sb || []), U); t2Draw(xf, bs.f.concat(lk.sf || []), U);
   t2Badge(xf, 0, U * 0.26, U, L, B);
   var rb = ((Math.round((lk.rest == null ? 0.62 : lk.rest) / 6.2832 * T2_NB) % T2_NB) + T2_NB) % T2_NB; lk.groups.forEach(function (G) { if (!G.spin) t2Bake(lk, G, G.fixed || G.rot ? 0 : rb, 0); }); // 쉬는 자세는 미리 구워 둠

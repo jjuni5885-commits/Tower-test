@@ -361,7 +361,8 @@ var TF_TWX = {
   trebuchet: { gun: [[0.4, 0.08], [0.45, 0.12], [0.42, 0.1]] },
   fort: { gun: [[0.33, 0.3], [0.5, 0.16], [0.32, 0.26]], gun2: [[0.74, 0.2], null, [0.78, 0.14]] },
   galleon: { k: [1.1, 1.15, 1.15] },
-  mortar: { gun: [[0.5, 0.5], [0.5, 0.68], [0.45, 0.55]] }
+  mortar: { gun: [[0.5, 0.5], [0.5, 0.68], [0.45, 0.55]] },
+  shrine: { k: [1.1, 1.15, 1.15], clear: ['strips', 'candles', 'hang', 'flags', 'seal'], drum: [null, null, [0.76, 0.72]], orb: [null, [0.5, 0.8], null] }
 };
 function tfPxBox(c) {
   var w = c.width, h = c.height, d = cx2(c).getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
@@ -388,6 +389,9 @@ function tfTwxSpr(key, L, B, S) {
     if (C.glow) { r.glow = C.glow[ti].map(function (q) { var p = P(q); return [p[0], p[1], q[2], (r.glow && r.glow[0] && r.glow[0][3]) || '#ffd24a']; }); r.mounts = [[r.glow[0][0], r.glow[0][1]]]; }
     if (C.gun && r.gun) { r.gun = P(C.gun[ti]); }
     if (C.gun2 && r.gun2) { r.gun2 = C.gun2[ti] ? P(C.gun2[ti]) : null; }
+    if (C.clear) C.clear.forEach(function (q) { if (r[q] != null) r[q] = Array.isArray(r[q]) ? [] : null; });
+    if (C.drum && r.drum) { var dp = C.drum[ti] ? P(C.drum[ti]) : null; r.drum = dp ? [dp[0], dp[1], r.drum[2]] : null; }
+    if (C.orb && r.orbit && C.orb[ti]) { var op = P(C.orb[ti]); r.orbit.c = op; }
     if (r.flags) r.flags = []; if (r.fires) r.fires = []; r.door = null; r.bug = null;   // 그림에 이미 깃발, 불, 문이 그려져 있음
     if (!r.mounts || C.gun) r.mounts = r.gun ? [[r.gun[0], r.gun[1]]] : (r.mounts || [[cx, yb - h * 0.6]]);
     return r;
@@ -400,6 +404,58 @@ function tfTwxSpr(key, L, B, S) {
     var s0 = TW_EXT[k].spr; TW_EXT[k].spr = function (L, B, S) { return tfTwxSpr(k, L, B, S) || s0(L, B, S); };
     [0, 1, 2].forEach(function (i) { keys.push('tw_' + k + i); });
     if (TF_TWX[k].crew) [0, 1].forEach(function (i) { keys.push('cr_' + TF_TWX[k].crew + i); });
+  });
+  keys.forEach(function (k) { if (!TF_ART[k]) return; left++; tfImg(k); TF_IMG[k].addEventListener('load', function () { if (--left === 0 && typeof twSkinReset === 'function') twSkinReset(); }); });
+})();
+
+// ---------- v1.8.2 현대 포탑(9~15장) 받침 그림: art_tower2.js t2Spr가 부름. 포탑(돌아가는 무기)은 그대로 코드 ----------
+//   i: 1, 2, 3단계 / 갈래 A(4~5) / 갈래 B(4~5) / 6단계. w: 그림 폭(단위), fy: 윗면 가운데 높이(그림 높이 비율)
+var TF_T2B = [{ w: 0.98, fy: 0.52 }, { w: 1.0, fy: 0.435 }, { w: 1.06, fy: 0.384 }, { w: 1.12, fy: 0.4 }, { w: 1.14, fy: 0.386 }, { w: 1.16, fy: 0.392 }];
+function tfT2Base(L, B) {
+  var i = L <= 3 ? L - 1 : L === 6 ? 5 : B ? 4 : 3, im = typeof TF_ART !== 'undefined' && TF_ART['t2b_' + i] ? tfImg('t2b_' + i) : null;
+  if (!im || !im.width) return null;
+  return { im: im, w: TF_T2B[i].w * (L >= 4 ? 1 + (L - 4) * 0.03 : 1), fy: TF_T2B[i].fy };
+}
+(function () {
+  if (typeof TF_ART === 'undefined' || !TF_ART.t2b_0) return;
+  var left = 0; for (var i = 0; i < 6; i++) { var k = 't2b_' + i; if (!TF_ART[k]) continue; left++; tfImg(k); TF_IMG[k].addEventListener('load', function () { if (--left === 0 && typeof twSkinReset === 'function') twSkinReset(); }); }
+})();
+
+// ---------- v1.8.2 8장 탑: 움직이는 몸 조각(신기전 수레, 장승, 거북선 배)과 당산나무 본체를 그림으로 ----------
+//   원래 그리기 함수로 조각과 정보를 얻은 뒤, 몸 조각만 그림으로 바꾸고 눈, 발사틀 축, 용머리 자리는 그림 비율 좌표로 다시 잡음
+function tfPartImg(D, name, im, k) {
+  var s = D.info.p[name]; if (!s || s.empty || !im || !im.width) return null;
+  var u = D.u, bw = s.c.width, bh = s.c.height, asp = im.width / im.height, h = Math.min(bh, bw / asp) * (k || 1), w = h * asp, pad = 2;
+  var c = mkC(Math.ceil(w + pad * 2), Math.ceil(h + pad * 2)), x = cx2(c); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, pad, pad, w, h);
+  var ax = pad + w / 2 - (bw / 2 - s.ax), ay = pad + h - (bh - s.ay);
+  D.info.p[name] = { c: c, ax: ax, ay: ay };
+  return function (q) { return [(pad + q[0] * w - ax) / u, (pad + q[1] * h - ay) / u]; };
+}
+function tfClearBF(D) { [D.b, D.f].forEach(function (x) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, x.canvas.width, x.canvas.height); x.restore(); }); }
+var TF_TW8 = {
+  singijeon: { img: 'singi', part: 'cart', k: [1.15, 1.2, 1.2], pv: [[0.66, 0.14], [0.62, 0.16], [0.56, 0.12]], hide: ['wheel'] },
+  jangseung: { img: 'jang', part: 'body', k: [1.3, 1.3, 1.3], eyes: [[[0.26, 0.27], [0.43, 0.27]], [[0.35, 0.31], [0.52, 0.31]], [[0.31, 0.23], [0.55, 0.23]]] },
+  turtle: { img: 'turtle', part: 'hull', k: [1.0, 1.0, 1.0], head: [[0.97, 0.6], [0.97, 0.42], [0.98, 0.52]] }
+};
+function tfTw8Spr(key, L, B, S) {
+  var C = TF_TW8[key], ti = L >= 4 ? (B ? 2 : 1) : 0, im = tfImg('tw_' + C.img + ti), draw0 = typeof T3_DRAW !== 'undefined' && T3_DRAW[key];
+  if (!im || !im.width || !draw0) return null;
+  return t3Make(key, L, B, S, function (D) {
+    var r = draw0(D) || {}; tfClearBF(D);
+    (C.hide || []).forEach(function (n) { if (D.info.p[n]) D.info.p[n] = { empty: 1 }; });
+    var Q = tfPartImg(D, C.part, im, C.k[ti]); if (!Q) return r;
+    if (C.pv && r.pv) { r.pv = Q(C.pv[ti]); r.flag = null; r.mounts = [[r.pv[0], r.pv[1] - 0.1]]; }
+    if (C.eyes && r.eyes) { r.eyes = C.eyes[ti].map(Q); r.strips = []; r.mounts = [[r.eyes[0][0], r.eyes[0][1]]]; }
+    if (C.head && r.head) { var hp = Q(C.head[ti]); r.head = [hp[0], hp[1], r.head[2]]; r.oars = []; r.ports = []; r.flags = []; r.drum = null; r.seam = null; r.mounts = [[hp[0] + 0.3 * r.head[2], hp[1] - 0.17 * r.head[2] + (r.oy || 0)]]; }
+    return r;
+  });
+}
+(function () {
+  var keys = [], left = 0;
+  Object.keys(TF_TW8).forEach(function (k) {
+    if (!TW_EXT[k] || typeof TF_ART === 'undefined' || !TF_ART['tw_' + TF_TW8[k].img + '0']) return;
+    var s0 = TW_EXT[k].spr; TW_EXT[k].spr = function (L, B, S) { return tfTw8Spr(k, L, B, S) || s0(L, B, S); };
+    [0, 1, 2].forEach(function (i) { keys.push('tw_' + TF_TW8[k].img + i); });
   });
   keys.forEach(function (k) { if (!TF_ART[k]) return; left++; tfImg(k); TF_IMG[k].addEventListener('load', function () { if (--left === 0 && typeof twSkinReset === 'function') twSkinReset(); }); });
 })();
