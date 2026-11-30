@@ -798,7 +798,7 @@ function drawEnemy(x, g, e, S, time) {
   if (!e.fly && !rv.sea) shadowAt(x, X + S * 0.04, Y + S * 0.02 + rv.z * S, vs * S * 0.32 * (1 + 0.1 * jw), vs * S * 0.11, 0.45 * alpha);
   ruUnder(x, g, e, rv, fr, idx, X, Y, S, time);   // 바다 물살, 항로 비행운과 잔상
   sqx *= rv.sc; sqy *= rv.sc;
-  var vfr = vw ? vw.fr : fr.fr, vwh = vw ? vw.wh : fr.wh, side = !vw || vw === fr.views.s;
+  var vfr = vw ? vw.fr : fr.fr, vwh = vw ? vw.wh : fr.wh, side = !vw || vw === fr.views.s || !!vw.flip;
   var s = e.kneel && fr.kneel ? fr.kneel : vfr[idx % vfr.length], w = vwh[idx % vwh.length], fa = Math.min(1, hk * 1.2) * (e.boss ? 0.5 : 0.9);
   if (!e.fly && !rv.sea && !top && typeof tfStepDust === 'function') tfStepDust(g, e, idx, n, S);
   var lean = !fr.img && !e.fly && !rv.sea && !(e.stunT > 0) ? Math.min(0.11, 0.05 + 0.04 * (e.spd || 1)) : 0;   // 코드 그림: 앞으로 숙여 달려듦
