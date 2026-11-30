@@ -45,13 +45,50 @@ function tfWalkFrames(k, S) {
     V.f = V.b = V.s;
   } else {
     var nf = W.f.n, seq2 = [], lift = [], sq = [], heavy = B.mo === 'heavy';
-    for (var i = 0; i < nf * 2; i++) { var p = i / (nf * 2), st = 0.5 - 0.5 * Math.cos(p * Math.PI * 4); seq2.push(Math.floor(i / 2)); lift.push((heavy ? 0.012 : 0.028) * st); sq.push((heavy ? 0.018 : 0.012) * (1 - st)); }
+    for (var i = 0; i < nf * 2; i++) { var p = i / (nf * 2), st = 0.5 - 0.5 * Math.cos(p * Math.PI * 4); seq2.push(Math.floor(i / 2)); lift.push(0); sq.push(0); }   // v1.9.1 뜀, 눌림, 기울임은 tfWalkMo가 그릴 때 걸음마다
     n = seq2.length;
     V.f = tfWalkBake(k, 'f', H, seq2, lift, sq);
     V.b = W.b ? tfWalkBake(k, 'b', H, seq2, lift, sq) : V.f;
     V.s = V.f;
   }
   return { fr: V.s.fr, wh: V.s.wh, n: n, h: vis * S, views: V, img: 1, walk: 1, icon: V.f.fr[0] };
+}
+// ---------- v1.9.1 걸음 몸짓 (팀장 11/30 "움직임이 느껴지지 않고 방향만 바꿔 미끄러지듯 내려와 종이인형 같음") ----------
+//   걸음마다: 디딜 때 쿵 눌리고(가로로 퍼짐) 발을 지날 때 튀어 오르며 늘어남, 걸음 따라 몸이 좌우로 흔들리고 가는 쪽으로 숙임
+//   네발짐승과 말 탄 적은 한 번 도약에 앞뒤로 들썩(머리 들고 내림), 큰 적은 느리고 묵직하게, 기는 적은 낮게 꿈틀
+//   방향을 바꾸면 몸을 한번 움츠렸다 폄. 걸음 길이(칸)가 짧아 발이 바쁘게 움직임. 프레임은 간 거리로 넘어가 발이 미끄러지지 않음
+var TF_WMO = {
+  gallop: 'sabertooth,nr_wolf,jo_fox,jo_tiger,ro_horse,tr_horse,tk_cav,ca_rider',
+  heavy: 'ca_giant,cy_mech,cy_titan,du_mech,eg_pharaoh,eg_sphinx,jo_bulga,mammoth,mammothKing,nr_giant,nr_troll,rhino,ro_eleph,sp_crusher,sp_walker,tk_general',
+  crawl: 'eg_scorp,ju_croc',
+  hop: 'sp_hopper',
+  float: 'wi_ghost'
+};
+var TF_WMK = {}; Object.keys(TF_WMO).forEach(function (m) { TF_WMO[m].split(',').forEach(function (k) { TF_WMK[k] = m; }); });
+//            걸음 길이(칸), 뜀(키 비율), 좌우 흔들(rad), 숙임, 눌림, 앞뒤 들썩
+var TF_WMP = { walk: [0.2, 0.075, 0.075, 0.09, 0.09, 0], gallop: [0.34, 0.1, 0, 0.05, 0.08, 0.11], heavy: [0.27, 0.03, 0.04, 0.03, 0.11, 0], crawl: [0.13, 0.012, 0.025, 0, 0.05, 0.03], hop: [0.32, 0.22, 0.02, 0.06, 0.16, 0.06], float: [0.3, 0.05, 0.05, 0.12, 0.02, 0] };
+function tfWalkMo(e, fr, time) {
+  var m = TF_WMK[e.k] || 'walk', P = TF_WMP[m], n = fr.n, still = e.stunT > 0 || e.frozen;
+  var ph = still ? 0 : ((e.d || 0) / (P[0] * 2 * Math.max(0.75, Math.min(1.5, (e.size || 0.6) / 0.6))) + (e.anim || 0)) % 1;
+  if (ph < 0) ph += 1;
+  var steps = m === 'gallop' || m === 'hop' ? 1 : 2, sp = (ph * steps) % 1, up = Math.sin(sp * Math.PI), hit = Math.pow(1 - up, 4);
+  if (m === 'gallop') up = Math.pow(Math.max(0, Math.sin(sp * Math.PI)), 0.7);   // 도약: 오래 떠 있고 짧게 디딤
+  if (m === 'hop') up = sp < 0.75 ? Math.sin(sp / 0.75 * Math.PI) : 0;
+  if (m === 'float') { up = 0.5 + 0.5 * Math.sin(time * 3 + (e.anim || 0) * 6); hit = 0; }
+  var fc = e.face < 0 ? -1 : 1, mvx = Math.abs(e.dirx || 0) > 0.35 ? 1 : 0;
+  if (e._wf !== fc) { if (e._wf != null) e._wt = time; e._wf = fc; }
+  var tk = e._wt != null ? Math.max(0, 1 - (time - e._wt) / 0.16) : 0;   // 돌아설 때 움츠림
+  var o = { i: Math.floor(ph * n) % n, dy: still ? 0 : up * P[1], rot: 0, sx: 1, sy: 1, ox: 0, oy: 0 };
+  // 줄 서듯 겹치지 않게: 적마다 길 가운데에서 옆으로 조금 비켜 걸음(모퉁이에서는 부드럽게 옮겨 감, 판정 위치는 그대로)
+  var lane = ((e.anim || 0) - 0.5) * 0.36, tx = -(e.diry || 0) * lane, ty = (e.dirx || 0) * lane, dt = e._wl != null ? Math.min(0.1, Math.max(0, time - e._wl)) : 1;
+  e._wl = time; if (e._ox == null || dt >= 1) { e._ox = tx; e._oy = ty; } else { var kk = Math.min(1, dt * 5); e._ox += (tx - e._ox) * kk; e._oy += (ty - e._oy) * kk; }
+  o.ox = e._ox; o.oy = e._oy;
+  if (!still) {
+    o.rot = Math.sin(ph * Math.PI * 2) * P[2] + (mvx ? P[3] * fc : 0) - (m === 'gallop' || m === 'hop' ? Math.cos(sp * Math.PI * 2) * P[5] * fc : Math.sin(sp * Math.PI * 2) * P[5]);
+    o.sy = 1 - hit * P[4] + up * P[4] * 0.45; o.sx = 1 + hit * P[4] * 0.75 - up * P[4] * 0.25;
+  }
+  if (tk > 0) { var q = Math.sin(tk * Math.PI); o.sy *= 1 - 0.14 * q; o.sx *= 1 - 0.22 * q; o.dy += 0.04 * q; }
+  return o;
 }
 (function () {
   if (typeof TF_WALK === 'undefined' || typeof enemyFrames !== 'function') return;

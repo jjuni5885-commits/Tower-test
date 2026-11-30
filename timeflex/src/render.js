@@ -779,7 +779,9 @@ function drawEnemy(x, g, e, S, time) {
   if (e.fly || e.k === 'wraith' || e.k === 'wagon' || rv.sea) idx = Math.floor((time * (e.fly ? 9 : 4) * (e.k === 'wyvern' ? 0.7 : 1) + e.anim * n)) % n;
   else idx = Math.floor((e.d / (0.42 + e.size * 0.55) + e.anim) * n) % n;
   if (e.stunT > 0 && !e.fly) idx = 0;
-  var X = WX(e.x) + rv.dx, Y = WY(e.y), alpha = rv.a, vs = EH(e) * rv.sc;
+  var wm = fr.walk && !e.fly && !rv.sea && !rv.top && typeof tfWalkMo === 'function' ? tfWalkMo(e, fr, time) : null;   // v1.9.1 걸음 몸짓(tf_walk.js)
+  if (wm) idx = wm.i;
+  var X = WX(e.x + (wm ? wm.ox : 0)) + rv.dx, Y = WY(e.y + (wm ? wm.oy : 0)), alpha = rv.a, vs = EH(e) * rv.sc;
   if (e.fly) Y -= S * rv.z; else if (rv.sea) Y += rv.bob * S * 0.018; else if (rv.z > 0) Y -= S * rv.z;   // 뛰어넘는 중인 땅 적
   e.fbx = X; e.fby = Y; // 조준 표시가 따라갈 자리 (밀림, 출렁임 전)
   if (e.stealth && !e.revealed) alpha *= 0.28 + 0.1 * Math.sin(time * 4 + e.anim * 6);
@@ -795,7 +797,8 @@ function drawEnemy(x, g, e, S, time) {
   var jk = e.boss ? 1.2 : 1, push = S * (0.03 * hk + 0.16 * kb) * big, sqx = 1 + 0.12 * kb * big + 0.15 * jw * jk, sqy = 1 - 0.1 * kb * big - 0.14 * jw * jk;
   if (push > 0) { X -= (e.dirx || 0) * push; Y -= (e.diry || 0) * push * 0.6; }
   if (jp > 0.02) { var jpx = S * 0.09 * jp * (e.boss ? 0.5 : 1); X += (e.jx || 0) * jpx; Y += (e.jy || 0) * jpx * 0.6; }
-  if (!e.fly && !rv.sea) shadowAt(x, X + S * 0.04, Y + S * 0.02 + rv.z * S, vs * S * 0.32 * (1 + 0.1 * jw), vs * S * 0.11, 0.45 * alpha);
+  var wdy = wm ? wm.dy * vs * S : 0, wsh = 1 - (wm ? Math.min(0.35, wm.dy * 1.6) : 0);
+  if (!e.fly && !rv.sea) shadowAt(x, X + S * 0.04, Y + S * 0.02 + rv.z * S, vs * S * 0.32 * (1 + 0.1 * jw) * wsh, vs * S * 0.11 * wsh, 0.45 * alpha);
   ruUnder(x, g, e, rv, fr, idx, X, Y, S, time);   // 바다 물살, 항로 비행운과 잔상
   sqx *= rv.sc; sqy *= rv.sc;
   var vfr = vw ? vw.fr : fr.fr, vwh = vw ? vw.wh : fr.wh, side = !vw || vw === fr.views.s || !!vw.flip;
@@ -805,7 +808,7 @@ function drawEnemy(x, g, e, S, time) {
   x.save(); x.globalAlpha = alpha; x.translate(X, Y);
   if (rv.mix > 0) x.globalAlpha = alpha * (1 - rv.mix);   // 잠수 중: 물 위 모습은 옅어지고 물속 모습이 진해짐
   if (top) { x.rotate(Math.atan2(e.diry, e.dirx) + rv.rot); x.scale(sqx, sqy); x.drawImage(s.c, -s.ax, -s.ay * 0.75); if (rv.k2) ruSubBody(x, rv, S, idx, alpha, 1); if (fa > 0) { x.globalAlpha = fa * alpha; x.drawImage(w.c, -w.ax, -w.ay * 0.75); } }
-  else { var fc = side ? (e.face < 0 ? -1 : 1) : 1; if (rv.rot) x.rotate(rv.rot); if (lean) x.rotate(lean * fc); x.scale(fc * sqx, sqy); x.drawImage(s.c, -s.ax, -s.ay); if (rv.k2) ruSubBody(x, rv, S, idx, alpha, 0); if (fa > 0 && !e.kneel) { x.globalAlpha = fa * alpha; x.drawImage(w.c, -w.ax, -w.ay); } }
+  else { var fc = side ? (e.face < 0 ? -1 : 1) : 1; if (rv.rot) x.rotate(rv.rot); if (lean) x.rotate(lean * fc); if (wm) { x.translate(0, -wdy); x.rotate(wm.rot); sqx *= wm.sx; sqy *= wm.sy; } x.scale(fc * sqx, sqy); x.drawImage(s.c, -s.ax, -s.ay); if (rv.k2) ruSubBody(x, rv, S, idx, alpha, 0); if (fa > 0 && !e.kneel) { x.globalAlpha = fa * alpha; x.drawImage(w.c, -w.ax, -w.ay); } }
   x.restore();
   // 상태 표시
   var hh = vs * S;
