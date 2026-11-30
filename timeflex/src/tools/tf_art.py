@@ -203,6 +203,13 @@ for fn, names in EN_SHEETS.items():
 TW_SHEETS = {
   'towers_1a.jpg': ['sling0', 'sling1', 'sling2', 'spear0', 'spear1', 'spear2'],
   'towers_1b.jpg': ['bonfire0', 'bonfire1', 'bonfire2', 'totem0', 'totem1', 'totem2'],
+  'towers_2.jpg': ['chariot0', 'chariot1', 'chariot2', 'obelisk0', 'obelisk1', 'obelisk2'],
+  'towers_3a.jpg': ['scorpio0', 'scorpio1', 'scorpio2', 'onager0', 'onager1', 'onager2'],
+  'towers_3b.jpg': ['barracks0', 'barracks1', 'barracks2', 'repeater0', 'repeater1', 'repeater2'],
+  'towers_4.jpg': ['firecart0', 'firecart1', 'firecart2', 'runestone0', 'runestone1', 'runestone2'],
+  'towers_5.jpg': ['winterhorn0', 'winterhorn1', 'winterhorn2', 'crossbow0', 'crossbow1', 'crossbow2'],
+  'towers_6.jpg': ['trebuchet0', 'trebuchet1', 'trebuchet2', 'fort0', 'fort1', 'fort2'],
+  'towers_7.jpg': ['galleon0', 'galleon1', 'galleon2', 'mortar0', 'mortar1', 'mortar2'],
 }
 for fn, names in TW_SHEETS.items():
     p = os.path.join(RAW, fn)
@@ -219,6 +226,8 @@ for fn in sorted(os.listdir(RAW)):
 # 탑 사수(자홍 배경 3x2, 같은 사람 준비/던짐 두 자세): 높이 200px, 발 가운데가 그림 가운데에 오게 좌우를 채움 → cr_<사수><0|1>
 CREW_SHEETS = {
   'crew_1.jpg': ['sling0', 'sling1', 'spear0', 'spear1', 'drum0', 'drum1'],
+  'crew_2.jpg': ['egarcher0', 'egarcher1', 'legion0', 'legion1', 'cone0', 'cone1'],
+  'crew_3.jpg': ['torch0', 'torch1', 'kettle0', 'kettle1'],   # 2 x 2
 }
 def feet_center(im):
     a = np.asarray(im)[..., 3] > 80; H = a.shape[0]; ys = np.where(a.any(1))[0]; band = a[max(0, ys.max() - int(H * 0.1)):ys.max() + 1]
@@ -226,7 +235,7 @@ def feet_center(im):
 for fn, names in CREW_SHEETS.items():
     p = os.path.join(RAW, fn)
     if not os.path.exists(p): continue
-    for k, im in boss_cut(p, names, 0.25, 0, 3, 200).items():
+    for k, im in boss_cut(p, names, 0.25, 0, 2 if len(names) == 4 else 3, 200).items():
         fx = feet_center(im); half = int(max(fx, im.width - fx)) + 2; c = Image.new('RGBA', (half * 2, im.height), (0, 0, 0, 0)); c.paste(im, (int(half - fx), 0)); im = c
         raw = b64(im, 86); data['cr_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['cr_' + k] = len(raw)
         im.save('/tmp/cr_' + k + '.png')

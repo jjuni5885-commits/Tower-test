@@ -54,3 +54,9 @@ node tools/build.js          # 지인 판
 - 게임에서는 정지 그림 한 장 + 코드 걸음(walk, heavy, crawl, fly, drive). 무기 조준과 사수 자세만 코드로 바꿈
 
 일반 적(16:9): 우두머리 틀과 같고 "N original enemy characters ... facing RIGHT (heads, noses, gun barrels, fronts and eyes all point toward the right edge of the image)"를 넣음. "kamikaze" 같은 말은 제미나이가 그리다 멈추니 피함
+
+## v1.8.2 (2026-11-30) 2~7장 시대 탑
+- towers_2 ~ towers_7.jpg: 시대 탑 14종(전차, 오벨리스크, 스코르피오, 오나거, 병영, 연노, 화차, 룬돌, 겨울 뿔피리, 쇠뇌탑, 투석기, 요새, 갤리온, 박격포) 1단계, 갈래 A, 갈래 B. tower_chariot2.jpg는 쌍두 전차 덮어쓰기
+- 제미나이가 무기(쇠뇌, 대포)를 그려 넣으면 코드 무기와 겹치므로 원본 그림에서 그 자리를 자홍(또는 바닥색)으로 지움(towers_3a 스코르피오, towers_3b 연노 3종, towers_6 쌍포 요새). "(1) 이름:" 꼴 프롬프트는 그림 밑에 이름 글자를 써 넣으므로 "no captions or name labels under the items"를 꼭 넣음
+- crew_2.jpg(이집트 궁수, 로마 군단병, 삿갓 병사), crew_3.jpg(횃불 병사, 쇠뇌병, 2 x 2). 삿갓 병사 두 번째 자세는 삿갓이 빠져 첫 자세만 씀(crew1)
+- 게임: tf_v18.js TF_TWX(탑별 그림 크기 k, 사수 자리 men, 무기 자리 gun/gun2, 빛 glow, 사수 crew). 원래 그리기 함수로 조각과 정보를 얻고 몸체만 그림으로 바꿈. 깃발, 불, 문 빛은 그림에 있으므로 끔

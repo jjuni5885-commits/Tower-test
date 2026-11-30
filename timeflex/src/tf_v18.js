@@ -343,3 +343,63 @@ var TF_TWI_FN = {};
   });
   keys.forEach(function (k) { if (!TF_ART[k]) return; left++; tfImg(k); TF_IMG[k].addEventListener('load', function () { if (--left === 0 && typeof twSkinReset === 'function') twSkinReset(); }); });
 })();
+
+// ---------- v1.8.2 2장 이후 시대 탑 본체 그림(tw_<탑><0 기본|1 갈래 A|2 갈래 B>) ----------
+//   원래 그리기 함수를 그대로 돌려 조각(무기, 사수)과 정보(조준점, 빛, 깃발)를 얻은 뒤, 몸체 캔버스(b, f)는 지우고 그 자리(픽셀 상자)에 그림을 맞춰 넣음
+//   k: 상자 대비 크기, dy: 아래로 옮김(단위). men, glow, gun: 그림 비율 좌표(0~1)로 자리를 다시 정할 때
+var TF_TWX = {
+  chariot: { crew: 'egarcher', ch: 0.5, k: [1.25, 1.3, 1.25], men: [[[0.62, 0.42]], [[0.66, 0.6]], [[0.4, 0.32], [0.66, 0.32]]], crewless: [0, 0, 0] },
+  obelisk: { k: [1.05, 1.1, 1.0], glow: [[[0.5, 0.06, 0.16]], [[0.5, 0.12, 0.3]], [[0.27, 0.07, 0.16], [0.79, 0.12, 0.16]]] },
+  scorpio: { crew: 'legion', gun: [[0.42, 0.08], [0.45, 0.32], [0.47, 0.3]], men: [[[0.2, 0.92]], [[0.24, 0.48]], [[0.26, 0.45]]] },
+  onager: { crew: 'legion', gun: [[0.45, 0.5], [0.42, 0.5], [0.45, 0.45]], men: [[[0.84, 0.9]], [[0.1, 0.8]], [[0.12, 0.55]]] },
+  barracks: {},
+  repeater: { crew: 'cone', crew1: 'cone0', gun: [[0.45, 0.3], [0.47, 0.3], [0.47, 0.17]], men: [[[0.66, 0.5]], [[0.68, 0.45]], [[0.68, 0.3]]] },
+  firecart: { crew: 'torch', gun: [[0.5, 0.22], [0.42, 0.35], [0.5, 0.35]], men: [[[0.14, 0.86]], [[0.12, 0.9]], [[0.1, 0.85]]] },
+  runestone: { glow: [[[0.5, 0.42, 0.2]], [[0.55, 0.5, 0.2]], [[0.5, 0.35, 0.2], [0.2, 0.58, 0.12], [0.82, 0.58, 0.12]]] },
+  winterhorn: { glow: [[[0.1, 0.12, 0.18]], [[0.25, 0.12, 0.2]], [[0.04, 0.12, 0.16], [0.96, 0.12, 0.16]]] },
+  crossbow: { crew: 'kettle', gun: [[0.45, 0.16], [0.45, 0.1], [0.76, 0.16]], men: [[[0.25, 0.28]], [[0.3, 0.22]], [[0.25, 0.3]]] },
+  trebuchet: { gun: [[0.4, 0.08], [0.45, 0.12], [0.42, 0.1]] },
+  fort: { gun: [[0.33, 0.3], [0.5, 0.16], [0.32, 0.26]], gun2: [[0.74, 0.2], null, [0.78, 0.14]] },
+  galleon: { k: [1.1, 1.15, 1.15] },
+  mortar: { gun: [[0.5, 0.5], [0.5, 0.68], [0.45, 0.55]] }
+};
+function tfPxBox(c) {
+  var w = c.width, h = c.height, d = cx2(c).getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x1 < 0 ? null : [x0, y0, x1 + 2, y1 + 2];
+}
+function tfTwxSpr(key, L, B, S) {
+  var C = TF_TWX[key], ti = L >= 4 ? (B ? 2 : 1) : 0, im = tfImg('tw_' + key + ti), draw0 = typeof T3_DRAW !== 'undefined' && T3_DRAW[key];
+  if (!im || !draw0) return null;
+  return t3Make(key, L, B, S, function (D) {
+    var r = draw0(D) || {}, m = D.b.getTransform(), u = m.a, ox = m.e, oy = m.f, bb = null;
+    [D.b, D.f].forEach(function (x) { var q = tfPxBox(x.canvas); if (q) bb = bb ? [Math.min(bb[0], q[0]), Math.min(bb[1], q[1]), Math.max(bb[2], q[2]), Math.max(bb[3], q[3])] : q; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, x.canvas.width, x.canvas.height); x.restore(); });
+    if (!bb) bb = [ox - u * 0.4, oy - u * 0.9, ox + u * 0.4, oy];
+    var bx0 = (bb[0] - ox) / u, bx1 = (bb[2] - ox) / u, by0 = (bb[1] - oy) / u, by1 = (bb[3] - oy) / u, bw = bx1 - bx0, bh = by1 - by0;
+    var asp = im.width / im.height, k = (C.k && C.k[ti]) || 1, h = Math.min(bh, bw / asp) * k, w = h * asp, cx = (bx0 + bx1) / 2, yb = Math.min(0.1, by1) + (C.dy || 0);
+    var P = function (q) { return [cx + (q[0] - 0.5) * w, yb - (1 - q[1]) * h]; };
+    D.b.save(); D.b.imageSmoothingEnabled = true; D.b.imageSmoothingQuality = 'high'; D.b.drawImage(im, cx - w / 2, yb - h, w, h); D.b.restore();
+    if (C.men && r.men) { r.men = C.men[ti].map(P); r.mounts = r.men.map(function (q) { return [q[0] + 0.15, q[1] - 0.45]; }); }
+    var c0 = C.crew ? tfImg('cr_' + C.crew + '0') : null, c1 = C.crew ? tfImg('cr_' + (C.crew1 || C.crew + '1')) : null, chh = C.ch || 0.56;
+    if (r.men && c0 && c1 && c0.width && c1.width) {   // 코드 병사 대신 제미나이 사수 그림(준비, 쏨)
+      [c0, c1].forEach(function (ci, n) { var cw = chh * ci.width / ci.height; D.part('man' + n, [-cw * 0.5, -chh, cw * 0.5, 0.01], function (x) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(ci, -cw * 0.5, -chh, cw, chh); }, 0); });
+      r.mounts = r.men.map(function (q) { return [q[0] + 0.1, q[1] - chh * 0.8]; });
+    }
+    if (C.glow) { r.glow = C.glow[ti].map(function (q) { var p = P(q); return [p[0], p[1], q[2], (r.glow && r.glow[0] && r.glow[0][3]) || '#ffd24a']; }); r.mounts = [[r.glow[0][0], r.glow[0][1]]]; }
+    if (C.gun && r.gun) { r.gun = P(C.gun[ti]); }
+    if (C.gun2 && r.gun2) { r.gun2 = C.gun2[ti] ? P(C.gun2[ti]) : null; }
+    if (r.flags) r.flags = []; if (r.fires) r.fires = []; r.door = null; r.bug = null;   // 그림에 이미 깃발, 불, 문이 그려져 있음
+    if (!r.mounts || C.gun) r.mounts = r.gun ? [[r.gun[0], r.gun[1]]] : (r.mounts || [[cx, yb - h * 0.6]]);
+    return r;
+  });
+}
+(function () {
+  var keys = [], left = 0;
+  Object.keys(TF_TWX).forEach(function (k) {
+    if (!TW_EXT[k] || typeof TF_ART === 'undefined' || !TF_ART['tw_' + k + '0']) return;
+    var s0 = TW_EXT[k].spr; TW_EXT[k].spr = function (L, B, S) { return tfTwxSpr(k, L, B, S) || s0(L, B, S); };
+    [0, 1, 2].forEach(function (i) { keys.push('tw_' + k + i); });
+    if (TF_TWX[k].crew) [0, 1].forEach(function (i) { keys.push('cr_' + TF_TWX[k].crew + i); });
+  });
+  keys.forEach(function (k) { if (!TF_ART[k]) return; left++; tfImg(k); TF_IMG[k].addEventListener('load', function () { if (--left === 0 && typeof twSkinReset === 'function') twSkinReset(); }); });
+})();

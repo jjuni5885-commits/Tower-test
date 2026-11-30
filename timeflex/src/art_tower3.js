@@ -148,7 +148,9 @@ function t3Frozen(x, X, Y, S, wide) {
   x.save(); x.globalAlpha = 0.5; x.fillStyle = '#d6f2ff'; x.beginPath(); x.ellipse(X, Y - S * (wide ? 0.34 : 0.5), S * (wide ? 0.66 : 0.42), S * (wide ? 0.46 : 0.62), 0, 0, Math.PI * 2); x.fill();
   x.globalAlpha = 0.9; x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1, S * 0.025); x.stroke(); x.globalAlpha = 0.8; x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(X - S * 0.2, Y - S * (wide ? 0.6 : 0.85), S * 0.06, S * 0.12, -0.4, 0, Math.PI * 2); x.fill(); x.restore();
 }
+var T3_DRAW = {};   // v1.8.1 탑 그림 덮어쓰기(tf_v18.js)가 원래 그리기 함수를 다시 부를 수 있게 기억
 function t3Reg(key, draw, parts, wide) {
+  T3_DRAW[key] = draw;
   TW_EXT[key] = { spr: function (L, B, S) { return t3Make(key, L, B, S, draw); },
     parts: function (x, t, X, Y, S, time, info, g) { if (!info || !info.p) return; parts(x, t, X, Y, S, time, info, g); if (t.frozenT > 0) t3Frozen(x, X, Y, S, wide); } };
 }
