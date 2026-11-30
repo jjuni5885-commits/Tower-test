@@ -159,14 +159,26 @@ export class BattleScene implements Scene {
     if (ui.held('q') || ui.held('Q')) m.setAim(u.angle, u.power - 35 * DT * fine);
     if (ui.held('e') || ui.held('E')) m.setAim(u.angle, u.power + 35 * DT * fine);
     // 스페이스: 누르고 있으면 힘이 차고, 떼면 발사
-    if (ui.held(' ')) {
-      if (!this.charging) { this.charging = true; this.chargeDir = 1; m.setAim(u.angle, 0); audio.sfx('charge'); }
-      let p = u.power + 62 * DT * this.chargeDir;
+    // 손가락: 발사 단추를 누르고 있으면 힘이 차고, 떼면 발사(짧게 톡 치면 취소)
+    const W = this.app.W, hy = this.app.H - 128;
+    const touchCharge = ui.touchUI && ui.down && ui.downX >= W - 160 && ui.downX <= W - 20 && ui.downY >= hy + 14 && ui.downY <= hy + 110;
+    if (ui.held(' ') || touchCharge) {
+      if (!this.charging) { this.charging = true; this.chargeT = 0; this.chargeDir = 1; this.chargePrev = u.power; m.setAim(u.angle, 0); audio.sfx('charge'); }
+      this.chargeT += DT;
+      let p = u.power + (touchCharge ? 42 : 62) * DT * this.chargeDir;
       if (p >= 100) { p = 100; this.chargeDir = -1; } if (p <= 0) { p = 0; this.chargeDir = 1; }
       m.setAim(u.angle, p);
-    } else if (this.charging) { this.charging = false; this.fire(); }
+    } else if (this.charging) {
+      this.charging = false;
+      if (this.chargeT < 0.15) { m.setAim(u.angle, this.chargePrev); this.tapHintT = 2.2; }
+      else this.fire();
+    }
+    if (this.tapHintT > 0) this.tapHintT -= DT;
   }
   touchMove = 0;
+  chargeT = 0;
+  chargePrev = 60;
+  tapHintT = 0;
   dialDrag: { y: number; a: number } | null = null;
   barDrag: { x: number; p: number } | null = null;
   drag0: { x: number; y: number; a: number; p: number } | null = null;
@@ -235,7 +247,7 @@ export class BattleScene implements Scene {
         }
         this.aiming = true;
         const d = this.drag0!;
-        m.setAim(d.a + (d.y - ui.my) * 0.09, d.p + (ui.mx - d.x) * u.facing * 0.08);
+        m.setAim(d.a + (d.y - ui.my) * 0.09, u.power);
         return;
       }
       this.aiming = true;
@@ -365,24 +377,32 @@ export class BattleScene implements Scene {
     } else if (onBar) m.setAim(u.angle, ((ui.mx - px) / pw) * 100);
     else this.barDrag = null;
     if (ui.touchUI && human) {
-      // 손가락용 미세 조정: 패널 위 오른쪽에 큰 단추 2x2(누르고 있으면 계속). 각도 1도, 힘 1씩
-      const bw2 = 100, bh = 66, gx = 8, x0 = W - 14 - bw2 * 2 - gx, y0 = hy - 8 - bh * 2 - gx;
-      ctx.fillStyle = 'rgba(26,20,35,0.55)'; rr(ctx, x0 - 8, y0 - 30, bw2 * 2 + gx + 16, bh * 2 + gx + 38, 16); ctx.fill();
-      outlineText(ctx, tr(`각도 ${Math.round(u.angle)}°`, `ANGLE ${Math.round(u.angle)}°`), x0 + bw2 / 2, y0 - 14, 16, '#cfe4ff', { lw: 4 });
-      outlineText(ctx, tr(`힘 ${Math.round(u.power)}`, `POWER ${Math.round(u.power)}`), x0 + bw2 * 1.5 + gx, y0 - 14, 16, '#ffe9a8', { lw: 4 });
+      // 손가락용 각도 미세 조정: 패널 위 오른쪽에 큰 단추 2개(누르고 있으면 계속, 1도씩)
+      const bw2 = 132, bh = 62, gx = 8, x0 = W - 14 - bw2, y0 = hy - 8 - bh * 2 - gx;
+      ctx.fillStyle = 'rgba(26,20,35,0.55)'; rr(ctx, x0 - 8, y0 - 30, bw2 + 16, bh * 2 + gx + 38, 16); ctx.fill();
+      outlineText(ctx, tr(`각도 ${Math.round(u.angle)}°`, `ANGLE ${Math.round(u.angle)}°`), x0 + bw2 / 2, y0 - 14, 17, '#cfe4ff', { lw: 4 });
       this.stepBtn('an+', x0, y0, bw2, bh, '▲', '#3a8ad8', () => m.setAim(Math.round(u.angle) + 1, u.power));
       this.stepBtn('an-', x0, y0 + bh + gx, bw2, bh, '▼', '#3a6aa8', () => m.setAim(Math.round(u.angle) - 1, u.power));
-      this.stepBtn('pw+', x0 + bw2 + gx, y0, bw2, bh, '+', '#c48a1a', () => m.setAim(u.angle, Math.round(u.power) + 1));
-      this.stepBtn('pw-', x0 + bw2 + gx, y0 + bh + gx, bw2, bh, '−', '#8a6a2a', () => m.setAim(u.angle, Math.round(u.power) - 1));
+      // 힘 모으는 동안 화면 가운데 큰 힘 막대(지난 샷 표시 포함)
+      if (this.charging || this.tapHintT > 0) {
+        const gw = Math.min(620, W - 520), gx0 = W / 2 - gw / 2 - 60, gy = hy - 74;
+        ctx.fillStyle = 'rgba(26,20,35,0.7)'; rr(ctx, gx0 - 14, gy - 34, gw + 28, 76, 16); ctx.fill();
+        if (this.charging) {
+          ui.bar(gx0, gy, gw, 30, u.power / 100, '#ff8a3a');
+          for (let k = 1; k < 10; k++) { ctx.fillStyle = 'rgba(26,20,35,0.5)'; ctx.fillRect(gx0 + (gw * k) / 10 - 1, gy + 4, 2, 22); }
+          if (u.hasShot) { const lx = gx0 + (u.lastPower / 100) * gw; ctx.fillStyle = '#9fe3ff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(lx, gy - 2); ctx.lineTo(lx - 9, gy - 15); ctx.lineTo(lx + 9, gy - 15); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillRect(lx - 2, gy, 4, 30); }
+          outlineText(ctx, tr(`힘 ${Math.round(u.power)}  손을 떼면 발사`, `POWER ${Math.round(u.power)}  release to fire`), W / 2 - 60, gy - 18, 18, '#fff', { lw: 4 });
+        } else outlineText(ctx, tr('발사 단추를 꾹 누르고 있다가 원하는 힘에서 떼세요', 'Hold FIRE to charge, release at the power you want'), W / 2 - 60, gy + 4, 19, '#ffe9a8', { lw: 4, maxW: gw });
+      }
     }
-    outlineText(ctx, this.app.ui.touchUI ? tr('화면 끌기: 위아래 각도, 좌우 힘', 'Drag: up/down angle, sideways power') : tr('끌기/↑↓ 각도, Q/E 힘, ←→ 이동, Space 꾹 눌러 발사', 'Drag or ↑↓ angle, Q/E power, ←→ move, hold Space to fire'), px, hy + 86, 12, '#cfc4e6', { align: 'left', lw: 3, maxW: pw });
+    outlineText(ctx, this.app.ui.touchUI ? tr('발사 꾹: 힘 모으기, 떼면 발사 · 화면 위아래 끌기: 각도', 'Hold FIRE to charge, release to shoot · drag up/down: angle') : tr('끌기/↑↓ 각도, Q/E 힘, ←→ 이동, Space 꾹 눌러 발사', 'Drag or ↑↓ angle, Q/E power, ←→ move, hold Space to fire'), px, hy + 86, 12, '#cfc4e6', { align: 'left', lw: 3, maxW: pw });
     // 남은 시간
     if (human && !this.cfg.tutorial) {
       const tt = Math.max(0, Math.ceil(m.turnTimer));
       outlineText(ctx, String(tt), px + 22, hy + 108, 18, tt <= 5 ? '#ff6a6a' : '#fff', { lw: 4 });
       ui.bar(px + 46, hy + 104, pw - 46, 8, m.turnTimer / m.cfg.turnTime, tt <= 5 ? '#ff6a6a' : '#8fd8ff');
     }
-    if (ui.button('fire', W - 160, hy + 14, 140, 96, tr('발사', 'FIRE'), { color: '#ff4d4d', size: 34, disabled: !human, glow: human, hotkey: 'Enter', key: 'Enter' })) this.fire();
+    if (ui.button('fire', W - 160, hy + 14, 140, 96, tr('발사', 'FIRE'), { color: this.charging && ui.touchUI ? '#ff8a3a' : '#ff4d4d', size: 34, disabled: !human, glow: human, hotkey: 'Enter', key: 'Enter' }) && !(ui.touchUI && ui.downX >= W - 160 && ui.downY >= hy + 14)) this.fire();
     // 손가락 조작일 때만 이동 단추
     this.touchMove = 0;
     if (ui.touchUI && human) {
