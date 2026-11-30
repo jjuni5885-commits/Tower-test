@@ -88,20 +88,56 @@ var TF_BOSS = {   // 움직임(mo), 몸 높이 배율(h), 발 중심(fx)
   tr_landship: { mo: 'drive', h: 1.0 }, st_super: { mo: 'drive', h: 1.0 }, wi_fortress: { mo: 'fly', h: 1.0 }, ju_gunship: { mo: 'drive', h: 1.0 },
   du_king: { mo: 'drive', h: 1.0 }, cy_titan: { mo: 'heavy', h: 1.3 }, sp_mother: { mo: 'fly', h: 0.95 }
 };
+// v1.8.1 일반 적도 제미나이 그림(en_<키>, 4x2 시트). 우두머리와 같은 길(정지 그림 + 코드 걸음)로 그림. 1장부터 차례로
+var TF_ENI = {
+  caveman: { mo: 'walk', h: 1.0 }, cshaman: { mo: 'walk', h: 1.0 }, hunter: { mo: 'walk', h: 1.0 }, mammoth: { mo: 'heavy', h: 0.98 },
+  sabertooth: { mo: 'walk', h: 0.85 }, rhino: { mo: 'heavy', h: 0.85 }, ptero: { mo: 'fly', h: 0.85 }, raft: { mo: 'drive', h: 0.85 },
+  eg_spear: { mo: 'walk', h: 1.0 }, eg_scorp: { mo: 'crawl', h: 0.8 }, eg_vulture: { mo: 'fly', h: 0.85 }, eg_sphinx: { mo: 'heavy', h: 0.95 },
+  eg_ghost: { mo: 'fly', h: 1.0 }, eg_priest: { mo: 'walk', h: 1.05 }, eg_mummy: { mo: 'walk', h: 1.0 }, eg_boat: { mo: 'drive', h: 1.0 },
+  ro_legion: { mo: 'walk', h: 1.0 }, ro_horse: { mo: 'walk', h: 1.0 }, ro_eagle: { mo: 'fly', h: 0.85 }, ro_glad: { mo: 'walk', h: 1.0 },
+  ro_spy: { mo: 'walk', h: 1.0 }, ro_medic: { mo: 'walk', h: 1.0 }, ro_eleph: { mo: 'heavy', h: 1.05 }, ro_galley: { mo: 'drive', h: 1.0 },
+  tk_spear: { mo: 'walk', h: 1.0 }, tk_cav: { mo: 'walk', h: 1.0 }, tk_kite: { mo: 'fly', h: 0.9 }, tk_shield: { mo: 'walk', h: 0.95 },
+  tk_ninja: { mo: 'walk', h: 1.0 }, tk_drum: { mo: 'walk', h: 1.0 }, tk_tower: { mo: 'drive', h: 1.1 }, tk_junk: { mo: 'drive', h: 1.0 },
+  nr_raider: { mo: 'walk', h: 1.0 }, nr_wolf: { mo: 'walk', h: 0.8 }, nr_raven: { mo: 'fly', h: 0.8 }, nr_shield: { mo: 'walk', h: 1.0 },
+  nr_pelt: { mo: 'walk', h: 1.0 }, nr_horn: { mo: 'walk', h: 1.0 }, nr_troll: { mo: 'heavy', h: 1.1 }, nr_ship: { mo: 'drive', h: 1.0 }, nr_wisp: { mo: 'fly', h: 0.7 },
+  ca_foot: { mo: 'walk', h: 1.0 }, ca_rider: { mo: 'walk', h: 1.0 }, ca_gargoyle: { mo: 'fly', h: 0.9 }, ca_knight: { mo: 'walk', h: 1.05 }, ca_thief: { mo: 'walk', h: 1.0 },
+  ca_monk: { mo: 'walk', h: 1.0 }, ca_ram: { mo: 'drive', h: 0.95 }, ca_boat: { mo: 'drive', h: 0.95 }, ca_tower: { mo: 'drive', h: 1.15 },
+  sa_pirate: { mo: 'walk', h: 1.0 }, sa_parrot: { mo: 'fly', h: 0.8 }, sa_runner: { mo: 'walk', h: 1.1 }, sa_cart: { mo: 'drive', h: 0.85 }, sa_brute: { mo: 'walk', h: 1.05 },
+  sa_ghost: { mo: 'fly', h: 1.0 }, sa_cook: { mo: 'walk', h: 1.0 }, sa_ship: { mo: 'drive', h: 1.1 }, sa_ghostship: { mo: 'drive', h: 1.05 }, sa_shark: { mo: 'drive', h: 0.85 },
+  jo_raider: { mo: 'walk', h: 1.0 }, jo_fox: { mo: 'walk', h: 0.85 }, jo_crow: { mo: 'fly', h: 0.8 }, jo_bulga: { mo: 'heavy', h: 0.95 },
+  jo_egg: { mo: 'fly', h: 0.8 }, jo_tal: { mo: 'walk', h: 1.05 }, jo_tiger: { mo: 'walk', h: 0.9 }, jo_ship: { mo: 'drive', h: 1.05 },
+  tr_rifle: { mo: 'walk', h: 1.0 }, tr_horse: { mo: 'walk', h: 1.0 }, tr_plane: { mo: 'fly', h: 0.85 }, tr_mk1: { mo: 'drive', h: 0.95 }, tr_gas: { mo: 'walk', h: 1.0 },
+  tr_medic: { mo: 'drive', h: 0.95 }, tr_tractor: { mo: 'drive', h: 0.95 }, tr_boat: { mo: 'drive', h: 0.95 }, tr_zep: { mo: 'fly', h: 1.0 },
+  st_rifle: { mo: 'walk', h: 1.0 }, st_jeep: { mo: 'drive', h: 0.85 }, st_fighter: { mo: 'fly', h: 0.85 }, st_tank: { mo: 'drive', h: 0.95 }, st_sniper: { mo: 'crawl', h: 0.85 },
+  st_supply: { mo: 'drive', h: 0.95 }, st_ht: { mo: 'drive', h: 0.95 }, st_landing: { mo: 'drive', h: 0.95 }, st_bomber: { mo: 'fly', h: 1.0 }, st_sub: { mo: 'drive', h: 0.95 },
+  wi_rifle: { mo: 'walk', h: 1.0 }, wi_bike: { mo: 'drive', h: 0.85 }, wi_heli: { mo: 'fly', h: 0.9 }, wi_apc: { mo: 'drive', h: 0.95 },
+  wi_ghost: { mo: 'walk', h: 0.9 }, wi_truck: { mo: 'drive', h: 0.95 }, wi_tank: { mo: 'drive', h: 0.95 }, wi_boat: { mo: 'drive', h: 0.9 },
+  ju_rifle: { mo: 'walk', h: 1.0 }, ju_bike: { mo: 'drive', h: 0.85 }, ju_heli: { mo: 'fly', h: 0.9 }, ju_croc: { mo: 'heavy', h: 0.8 },
+  ju_tunnel: { mo: 'crawl', h: 0.9 }, ju_truck: { mo: 'drive', h: 0.95 }, ju_apc: { mo: 'drive', h: 0.95 }, ju_boat: { mo: 'drive', h: 0.95 },
+  du_rifle: { mo: 'walk', h: 1.0 }, du_jeep: { mo: 'drive', h: 0.85 }, du_drone: { mo: 'fly', h: 0.7 }, du_tank: { mo: 'drive', h: 0.95 },
+  du_missile: { mo: 'fly', h: 0.7 }, du_truck: { mo: 'drive', h: 0.95 }, du_mech: { mo: 'heavy', h: 1.05 }, du_boat: { mo: 'drive', h: 0.9 },
+  sp_grunt: { mo: 'walk', h: 1.0 }, sp_hopper: { mo: 'walk', h: 0.85 }, sp_saucer: { mo: 'fly', h: 0.8 }, sp_walker: { mo: 'heavy', h: 1.05 }, sp_cloak: { mo: 'walk', h: 1.0 },
+  sp_blob: { mo: 'crawl', h: 0.85 }, sp_blobS: { mo: 'crawl', h: 0.85 }, sp_crusher: { mo: 'heavy', h: 1.05 }, sp_cruiser: { mo: 'fly', h: 1.0 }, sp_ray: { mo: 'drive', h: 0.85 },
+  cy_drone: { mo: 'fly', h: 0.7 }, cy_bike: { mo: 'drive', h: 0.85 }, cy_swarm: { mo: 'fly', h: 0.8 }, cy_mech: { mo: 'heavy', h: 1.05 }, cy_cloak: { mo: 'walk', h: 1.0 },
+  cy_fixer: { mo: 'drive', h: 0.9 }, cy_boat: { mo: 'drive', h: 0.9 }, cy_tank: { mo: 'drive', h: 0.95 }, cy_missile: { mo: 'fly', h: 0.7 }
+};
+if (typeof TF_ART !== 'undefined' && TF_ART.en_sp_blob && !TF_ART.en_sp_blobS) TF_ART.en_sp_blobS = TF_ART.en_sp_blob;
+if (typeof TF_ART !== 'undefined' && TF_ART.en_du_missile && !TF_ART.en_cy_missile) TF_ART.en_cy_missile = TF_ART.en_du_missile;   // 미래 도시 미사일은 사막 순항 미사일 그림을 같이 쓴다   // 분열한 작은 점액은 같은 그림(크기는 ENEMIES.size)
+for (var tfEk in TF_ENI) if (typeof TF_ART !== 'undefined' && TF_ART['en_' + tfEk] && !TF_BOSS[tfEk]) { TF_BOSS[tfEk] = TF_ENI[tfEk]; TF_BOSS[tfEk].en = 1; }
 var TF_BIMG = {};
 function tfBossImg(k) {
-  if (!TF_BOSS[k] || typeof TF_ART === 'undefined' || !TF_ART['boss_' + k]) return null;
+  var src = TF_BOSS[k] && typeof TF_ART !== 'undefined' && (TF_ART['boss_' + k] || TF_ART['en_' + k]); if (!src) return null;
   var o = TF_BIMG[k];
   if (!o) {
     o = TF_BIMG[k] = new Image();
     o.onload = function () { o.ok = 1; if (typeof tfSprReady === 'function') tfSprReady(k); };   // 코드 그림으로 만들어 둔 프레임, 아이콘을 지움
-    o.src = TF_ART['boss_' + k];
+    o.src = src;
   }
   return o.ok ? o : null;
 }
 function tfBossFrames(k, S) {
   var im = tfBossImg(k); if (!im || typeof tfSprBake !== 'function') return null;
-  var E = ENEMIES[k], B = TF_BOSS[k], vis = enVis(E), asp = im.width / im.height, H = vis * S * B.h * 0.88 * (asp > 1.3 ? Math.sqrt(1.3 / asp) : 1), n = TF_SPR_NF;   // 옆으로 긴 그림(전차, 비행선)은 길을 덜 가리게 조금 작게
+  var E = ENEMIES[k], B = TF_BOSS[k], vis = enVis(E), asp = im.width / im.height, H = vis * S * B.h * (B.en ? 1 : 0.88) * (asp > 1.3 ? Math.sqrt(1.3 / asp) : 1), n = TF_SPR_NF;   // 옆으로 긴 그림(전차, 비행선)은 길을 덜 가리게 조금 작게
   var V = tfSprBake(im, H, B.fx || 0.5, 1, n, B.mo);
   return { fr: V.fr, wh: V.wh, n: n, h: vis * S, views: { s: V, f: V, b: V }, img: 1, icon: V.fr[0] };
 }
@@ -113,6 +149,8 @@ function tfBossFrames(k, S) {
     return f0(k, S);
   };
   for (var k in TF_BOSS) tfBossImg(k);
+  // 그림 적은 옆모습 한 장이라 위에서 본 탈것처럼 진행 방향으로 돌리지 않음(세로 길에서 전차가 물구나무서지 않게)
+  if (typeof ruTopK === 'function') { var rt0 = ruTopK; ruTopK = function (k) { return TF_BOSS[k] && tfBossImg(k) ? false : rt0(k); }; }
 })();
 
 // ---------- 장 고르기 카드: 코드 실루엣 대신 장 풍경 그림(가운데 띠를 잘라 쓰고 왼쪽은 글자가 읽히게 어둡게) ----------
@@ -259,4 +297,49 @@ function tfPedOf(key, L) {
     left++; tfImg('ped_' + k);
     TF_IMG['ped_' + k].addEventListener('load', function () { if (--left === 0 && typeof twSkinReset === 'function') twSkinReset(); });
   });
+})();
+
+// ---------- v1.8.1 탑 본체 그림(제미나이, tw_<탑><0 기본|1 갈래 A|2 갈래 B>)과 사수 그림(cr_<사수><0 준비|1 던짐>) ----------
+//   원래 그리기 함수는 빈 캔버스에 돌려 움직이는 조각(큰 창 등)과 정보만 얻고, 본체는 그림 한 장으로 바꿈. 사수, 불, 눈 자리는 그림 비율 좌표(0~1)
+//   w: 그림 폭(단위), yb: 그림 아래 끝 높이(받침 윗면 기준, 아래로 +)
+var TF_TWI = {
+  sling: { draw: 'tfSlingDraw', w: [0.92, 0.9, 1.02], crew: 'sling', men: [[[0.5, 0.14]], [[0.44, 0.52]], [[0.3, 0.5], [0.68, 0.52]]] },
+  spear: { draw: 'tfSpearDraw', w: [1.0, 1.0, 1.05], crew: 'spear', men: [[[0.46, 0.92]], [[0.12, 0.96]], [[0.36, 0.66], [0.66, 0.66]]], big: [null, [0.47, 0.1], null] },
+  bonfire: { draw: 'tfFireDraw', w: [0.86, 0.86, 1.0], fires: [[[0.5, 0.6, 1.1]], [[0.43, 0.13, 1.15]], [[0.17, 0.22, 0.62], [0.83, 0.22, 0.62], [0.52, 0.8, 0.62]]] },
+  totem: { draw: 'tfTotemDraw', w: [0.72, 0.98, 0.56], eyes: [[[0.45, 0.42], [0.63, 0.42]], [[0.25, 0.17], [0.35, 0.17]], [[0.49, 0.19], [0.69, 0.19]]], drum: [null, [0.72, 0.45], null] }
+};
+var TF_CREW_H = 0.66;
+function tfTwSpr(key, L, B, S) {
+  var C = TF_TWI[key], ti = L >= 4 ? (B ? 2 : 1) : 0, im = tfImg('tw_' + key + ti), draw0 = C && typeof window !== 'undefined' ? TF_TWI_FN[key] : null;
+  if (!im || !draw0) return null;
+  var c0 = C.crew ? tfImg('cr_' + C.crew + '0') : null, c1 = C.crew ? tfImg('cr_' + C.crew + '1') : null;
+  if (C.crew && (!c0 || !c1)) c0 = c1 = null;   // 사수 그림이 아직이면 코드 사수
+  return t3Make(key, L, B, S, function (D) {
+    var dm = cx2(mkC(4, 4)), sv = [D.b, D.f, D.g]; D.b = D.f = D.g = dm;
+    var r; try { r = draw0(D) || {}; } finally { D.b = sv[0]; D.f = sv[1]; D.g = sv[2]; }
+    var w = C.w[ti], h = w * im.height / im.width, yb = 0.1, P = function (q) { return [(q[0] - 0.5) * w, yb - (1 - q[1]) * h]; };
+    D.b.save(); D.b.imageSmoothingEnabled = true; D.b.imageSmoothingQuality = 'high'; D.b.drawImage(im, -w / 2, yb - h, w, h); D.b.restore();
+    if (C.men) {
+      var men = C.men[ti].map(P); if (L >= 6 && ti === 2 && key === 'sling') men.push([0.02 * w, men[0][1] - 0.02]);
+      r.men = men; r.mounts = men.map(function (m) { return [m[0] + 0.12, m[1] - TF_CREW_H * 0.8]; });
+      if (c0) [c0, c1].forEach(function (ci, n) { var cw = TF_CREW_H * ci.width / ci.height; D.part('man' + n, [-cw * 0.5, -TF_CREW_H, cw * 0.5, 0.01], function (x) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(ci, -cw * 0.5, -TF_CREW_H, cw, TF_CREW_H); }, 0); });
+    }
+    if (C.big && C.big[ti] && r.big) { r.big = P(C.big[ti]); r.mounts = [r.big]; }
+    if (C.fires) { r.fires = C.fires[ti].map(function (q) { var p = P(q); return [p[0], p[1], q[2]]; }); r.mounts = r.fires.map(function (q) { return [q[0], q[1] - 0.25]; }); }
+    if (C.eyes) { r.eyes = C.eyes[ti].map(P); r.h = h * 0.85; r.drum = C.drum[ti] ? P(C.drum[ti]) : null; r.mounts = [[0, -h * 0.6]]; }
+    return r;
+  });
+}
+var TF_TWI_FN = {};
+(function () {
+  var fns = { sling: typeof tfSlingDraw === 'function' && tfSlingDraw, spear: typeof tfSpearDraw === 'function' && tfSpearDraw, bonfire: typeof tfFireDraw === 'function' && tfFireDraw, totem: typeof tfTotemDraw === 'function' && tfTotemDraw };
+  var keys = [], left = 0;
+  Object.keys(TF_TWI).forEach(function (k) {
+    if (!fns[k] || !TW_EXT[k] || typeof TF_ART === 'undefined' || !TF_ART['tw_' + k + '0']) return;
+    TF_TWI_FN[k] = fns[k]; var s0 = TW_EXT[k].spr;
+    TW_EXT[k].spr = function (L, B, S) { return tfTwSpr(k, L, B, S) || s0(L, B, S); };
+    [0, 1, 2].forEach(function (i) { keys.push('tw_' + k + i); });
+    if (TF_TWI[k].crew) [0, 1].forEach(function (i) { keys.push('cr_' + TF_TWI[k].crew + i); });
+  });
+  keys.forEach(function (k) { if (!TF_ART[k]) return; left++; tfImg(k); TF_IMG[k].addEventListener('load', function () { if (--left === 0 && typeof twSkinReset === 'function') twSkinReset(); }); });
 })();

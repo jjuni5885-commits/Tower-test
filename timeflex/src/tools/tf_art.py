@@ -89,9 +89,12 @@ BOSS_SHEETS = {
   'bosses_3.jpg': ['ju_gunship', 'du_king', 'cy_titan', 'sp_mother'],
 }
 BOSS_FLIP = {'du_king'}   # 왼쪽을 보고 나온 그림
-def boss_cut(p, names, solo=False, tw=0):
+def boss_cut(p, names, solo=False, tw=0, nc=0, th=320):
     import scipy.ndimage as nd
     a = np.asarray(Image.open(p).convert('RGB')).astype(np.int32); H, W = a.shape[:2]
+    if solo:   # 제미나이 반짝이 표식(오른쪽 아래)을 자홍으로 덮음
+        yy, xx = np.ogrid[:H, :W]; mk = (xx - W * 0.918) ** 2 + (yy - H * 0.847) ** 2 < (W * 0.02) ** 2
+        near = (a[..., 0] > 200) & (a[..., 2] > 200); a[mk & near] = [255, 0, 255]
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     cand = (r > 170) & (b > 170) & (g < 110) & (np.abs(r - b) < 70)
     lab, n = nd.label(cand); edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
@@ -100,13 +103,33 @@ def boss_cut(p, names, solo=False, tw=0):
     fg = nd.binary_opening(~bg, iterations=2)
     lab2, n2 = nd.label(fg); cnt = nd.sum(fg, lab2, range(1, n2 + 1)); cen = nd.center_of_mass(fg, lab2, range(1, n2 + 1))
     cells = {}
-    for i in range(n2):
+    if solo and nc < 0:   # 줄마다 가로 빈틈으로 그림을 나눠 차례로 이름을 붙임(아랫줄 개수가 달라도 됨)
+        okc = [i + 1 for i in range(n2) if cnt[i] >= W * H * 0.0004]; big = np.isin(lab2, okc)
+        ci = 0
+        ncol = (len(names) + 1) // 2
+        for r0, r1, want in ((0, H // 2, ncol), (H // 2, H, len(names) - ncol)):
+            colx = big[r0:r1].any(0)
+            for gap in (18, 10, 6, 3):   # 그림끼리 가까워 한 덩어리로 잡히면 빈틈 기준을 줄여 다시 나눔
+                runs = []; x = 0
+                while x < W:
+                    if colx[x]:
+                        x0 = x
+                        while x < W and (colx[x] or colx[x:x + gap].any()): x += 1
+                        runs.append((x0, x))
+                    else: x += 1
+                if len(runs) >= want: break
+            for x0, x1 in runs:
+                for j in okc:
+                    cy, cx = cen[j - 1]
+                    if r0 <= cy < r1 and x0 <= cx < x1: cells.setdefault(ci, []).append(j)
+                ci += 1
+    for i in range(n2 if not (solo and nc < 0) else 0):
         if cnt[i] < W * H * 0.002: continue
-        nc = 2 if len(names) == 4 else 3; cy, cx = cen[i]; ci = int(cy // (H / 2)) * nc + int(cx // (W / nc)); cells.setdefault(ci, []).append(i + 1)
+        nc_ = nc or (2 if len(names) == 4 else 3); cy, cx = cen[i]; ci = int(cy // (H / 2)) * nc_ + int(cx // (W / nc_)); cells.setdefault(ci, []).append(i + 1)
     out = {}
     for ci, ids in cells.items():
         if ci >= len(names) or not names[ci]: continue
-        if solo: mx = max(cnt[j - 1] for j in ids); ids = [j for j in ids if cnt[j - 1] >= mx * 0.1]   # 표식 같은 작은 조각 빼기
+        if solo: mx = max(cnt[j - 1] for j in ids); ids = [j for j in ids if cnt[j - 1] >= mx * (solo if isinstance(solo, float) else 0.1)]   # 표식 같은 작은 조각 빼기
         m = np.isin(lab2, ids); ys, xs = np.where(m); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         mm = m[y0:y1, x0:x1]; rgb = a[y0:y1, x0:x1].copy()
         # 가장자리 자홍 번짐 줄이기
@@ -114,10 +137,13 @@ def boss_cut(p, names, solo=False, tw=0):
         mn = np.minimum(rgb[..., 0], rgb[..., 2]); sp = np.clip(mn - rgb[..., 1], 0, 255) * band
         rgb[..., 0] -= (sp * 0.8).astype(np.int32); rgb[..., 2] -= (sp * 0.8).astype(np.int32)
         al = np.asarray(Image.fromarray((nd.binary_erosion(mm, iterations=1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)))
+        if solo:   # 남은 자홍, 분홍 번짐(물보라, 배 밑 구멍)을 투명하게
+            rr, gg, bb2 = rgb[..., 0], rgb[..., 1], rgb[..., 2]; pk = (rr > 120) & (bb2 > 110) & (gg < np.minimum(rr, bb2) - 45)
+            al = np.where(nd.binary_dilation(pk, iterations=1), 0, al).astype(np.uint8)
         im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), al]).astype(np.uint8), 'RGBA')
         if names[ci] in BOSS_FLIP: im = im.transpose(Image.FLIP_LEFT_RIGHT)
         if tw: k = tw / im.width; im = im.resize((tw, max(1, round(im.height * k))), Image.LANCZOS)
-        else: k = 320 / im.height; im = im.resize((max(1, round(im.width * k)), 320), Image.LANCZOS)
+        else: k = th / im.height; im = im.resize((max(1, round(im.width * k)), th), Image.LANCZOS)
         out[names[ci]] = im
     return out
 for fn, names in BOSS_SHEETS.items():
@@ -126,6 +152,63 @@ for fn, names in BOSS_SHEETS.items():
     for k, im in boss_cut(p, names).items():
         raw = b64(im, 86); data['boss_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['boss_' + k] = len(raw)
         im.save('/tmp/boss_' + k + '.png')
+# 일반 적(자홍 배경 4x2, 오른쪽을 봄, 걷는 모습): 높이 220px webp → en_<키>. 장마다 한 장(enemies_<장>.jpg)
+EN_SHEETS = {
+  'enemies_1.jpg': ['caveman', 'cshaman', 'hunter', 'mammoth', 'sabertooth', 'rhino', 'ptero', 'raft'],
+  'enemies_2.jpg': ['eg_spear', 'eg_scorp', 'eg_vulture', 'eg_sphinx', 'eg_ghost', 'eg_priest', 'eg_mummy', 'eg_boat'],
+  'enemies_3.jpg': ['ro_legion', 'ro_horse', 'ro_eagle', 'ro_glad', 'ro_spy', 'ro_medic', 'ro_eleph', 'ro_galley'],
+  'enemies_4.jpg': ['tk_spear', 'tk_cav', 'tk_kite', 'tk_shield', 'tk_ninja', 'tk_drum', 'tk_tower', 'tk_junk'],
+  'enemies_5.jpg': ['nr_raider', 'nr_wolf', 'nr_raven', 'nr_shield', 'nr_pelt', 'nr_horn', 'nr_troll', 'nr_ship', 'nr_wisp'],
+  'enemies_6.jpg': ['ca_foot', 'ca_rider', 'ca_gargoyle', 'ca_knight', 'ca_thief', 'ca_monk', 'ca_ram', 'ca_boat', 'ca_tower'],
+  'enemies_7.jpg': ['sa_pirate', 'sa_parrot', 'sa_runner', 'sa_cart', 'sa_brute', 'sa_ghost', 'sa_cook', 'sa_ship', 'sa_ghostship', 'sa_shark'],
+  'enemies_8.jpg': ['jo_raider', 'jo_fox', 'jo_crow', 'jo_bulga', 'jo_egg', 'jo_tal', 'jo_tiger', 'jo_ship'],
+  'enemies_9.jpg': ['tr_rifle', 'tr_horse', 'tr_plane', 'tr_mk1', 'tr_gas', 'tr_medic', 'tr_tractor', 'tr_boat', 'tr_zep'],
+  'enemies_10.jpg': ['st_rifle', 'st_jeep', 'st_fighter', 'st_tank', 'st_sniper', 'st_supply', 'st_ht', 'st_landing', 'st_bomber', 'st_sub'],
+  'enemies_11.jpg': ['wi_rifle', 'wi_bike', 'wi_heli', 'wi_apc', 'wi_ghost', 'wi_truck', 'wi_tank', 'wi_boat'],
+  'enemies_12.jpg': ['ju_rifle', 'ju_bike', 'ju_heli', 'ju_croc', 'ju_tunnel', 'ju_truck', 'ju_apc', 'ju_boat'],
+  'enemies_13.jpg': ['du_rifle', 'du_jeep', 'du_drone', 'du_tank', 'du_missile', 'du_truck', 'du_mech', 'du_boat'],
+  'enemies_14.jpg': ['cy_drone', 'cy_bike', 'cy_swarm', 'cy_mech', 'cy_cloak', 'cy_fixer', 'cy_boat', 'cy_tank'],
+  'enemies_15.jpg': ['sp_grunt', 'sp_hopper', 'sp_saucer', 'sp_walker', 'sp_cloak', 'sp_blob', 'sp_crusher', 'sp_cruiser', 'sp_ray'],
+}
+EN_FLIP = {'enemies_11.jpg'}   # 제미나이가 왼쪽을 보게 그린 시트는 좌우를 뒤집는다
+for fn, names in EN_SHEETS.items():
+    p = os.path.join(RAW, fn)
+    if not os.path.exists(p): continue
+    for k, im in boss_cut(p, names, True, 0, -1, 220).items():
+        if fn in EN_FLIP: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+        raw = b64(im, 84); data['en_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['en_' + k] = len(raw)
+        im.save('/tmp/en_' + k + '.png')
+# 탑 본체(자홍 배경 3x2, 사람 없음): 1~3단계, 갈래 A, 갈래 B 순. 폭 300px → tw_<탑><0|1|2>. 사람(사수)은 TW_CREW 시트
+TW_SHEETS = {
+  'towers_1a.jpg': ['sling0', 'sling1', 'sling2', 'spear0', 'spear1', 'spear2'],
+  'towers_1b.jpg': ['bonfire0', 'bonfire1', 'bonfire2', 'totem0', 'totem1', 'totem2'],
+}
+for fn, names in TW_SHEETS.items():
+    p = os.path.join(RAW, fn)
+    if not os.path.exists(p): continue
+    for k, im in boss_cut(p, names, True, 300).items():
+        raw = b64(im, 84); data['tw_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['tw_' + k] = len(raw)
+        im.save('/tmp/tw_' + k + '.png')
+# 한 장에 하나만 다시 받은 탑 그림(tower_<키>.jpg): 시트 것을 덮어씀. 정령 토템은 글자 같은 룬 대신 소용돌이 무늬로 다시 받음
+for fn in sorted(os.listdir(RAW)):
+    if not (fn.startswith('tower_') and fn.endswith('.jpg')): continue
+    k = fn[6:-4]
+    for _, im in boss_cut(os.path.join(RAW, fn), [k, k], True, 300, 1).items():
+        raw = b64(im, 84); data['tw_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['tw_' + k] = len(raw); im.save('/tmp/tw_' + k + '.png')
+# 탑 사수(자홍 배경 3x2, 같은 사람 준비/던짐 두 자세): 높이 200px, 발 가운데가 그림 가운데에 오게 좌우를 채움 → cr_<사수><0|1>
+CREW_SHEETS = {
+  'crew_1.jpg': ['sling0', 'sling1', 'spear0', 'spear1', 'drum0', 'drum1'],
+}
+def feet_center(im):
+    a = np.asarray(im)[..., 3] > 80; H = a.shape[0]; ys = np.where(a.any(1))[0]; band = a[max(0, ys.max() - int(H * 0.1)):ys.max() + 1]
+    xs = np.where(band.any(0))[0]; return (xs.min() + xs.max()) / 2
+for fn, names in CREW_SHEETS.items():
+    p = os.path.join(RAW, fn)
+    if not os.path.exists(p): continue
+    for k, im in boss_cut(p, names, 0.25, 0, 3, 200).items():
+        fx = feet_center(im); half = int(max(fx, im.width - fx)) + 2; c = Image.new('RGBA', (half * 2, im.height), (0, 0, 0, 0)); c.paste(im, (int(half - fx), 0)); im = c
+        raw = b64(im, 86); data['cr_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['cr_' + k] = len(raw)
+        im.save('/tmp/cr_' + k + '.png')
 # 탑 받침(자홍 배경 3x2): 돌, 사암, 대리석 / 통나무, 강철, 미래 금속. 폭 256px webp → ped_<키>
 PEDS = ['stone', 'sand', 'marble', 'log', 'steel', 'scifi']
 if os.path.exists(os.path.join(RAW, 'pedestals.jpg')):

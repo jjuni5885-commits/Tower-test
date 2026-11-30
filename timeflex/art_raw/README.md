@@ -46,3 +46,11 @@ node tools/build.js          # 지인 판
 > Generate a wide 16:9 image: a sprite sheet on a perfectly flat, pure magenta background (#FF00FF) with 6 original boss characters for a cute time-travel tower defense game, arranged in a 3 x 2 grid with plenty of empty magenta space around each one; no character touches another or the image edge. Every boss is drawn in side view facing RIGHT, full body, with no ground, no shadow and no base. Cute but menacing chunky proportions, big expressive angry cartoon eyes (vehicles have the eyes on their front armor like a cartoon face). Top row, left to right: (1) ... Style: high-end hand-drawn cartoon game art, thick dark ink outlines, cel shading with 2-3 tones, soft top-left rim light, rich saturated colors, crisp clean shapes, toy-like. No blood. Do not use magenta, purple or hot pink on the characters. Absolutely no text, letters, numbers, national insignia, stars, logos or watermarks.
 
 장 풍경(16:9): 그 시대의 넓은 풍경, 같은 화풍, 시간 균열의 푸른 빛 한두 곳, 글자와 국기 없음.
+
+## v1.8.1 일반 적과 1장 탑 (2026-11-30)
+
+- enemies_<장>.jpg: 장마다 일반 적 8~10종(5x2 또는 4x2). tf_art.py EN_SHEETS 순서대로 이름(줄마다 가로 빈틈으로 나눔, 붙어 있으면 빈틈 기준을 줄여 다시 나눔). 높이 220px WebP → en_<적 키>. 왼쪽을 보고 나온 시트는 EN_FLIP
+- towers_1a.jpg, towers_1b.jpg: 1장 탑 본체(사람 없음) 1단계, 갈래 A, 갈래 B. tower_<키>.jpg는 한 장 덮어쓰기. crew_1.jpg: 사수 준비, 던짐 자세
+- 게임에서는 정지 그림 한 장 + 코드 걸음(walk, heavy, crawl, fly, drive). 무기 조준과 사수 자세만 코드로 바꿈
+
+일반 적(16:9): 우두머리 틀과 같고 "N original enemy characters ... facing RIGHT (heads, noses, gun barrels, fronts and eyes all point toward the right edge of the image)"를 넣음. "kamikaze" 같은 말은 제미나이가 그리다 멈추니 피함
