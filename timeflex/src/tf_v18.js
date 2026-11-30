@@ -101,7 +101,7 @@ function tfBossImg(k) {
 }
 function tfBossFrames(k, S) {
   var im = tfBossImg(k); if (!im || typeof tfSprBake !== 'function') return null;
-  var E = ENEMIES[k], B = TF_BOSS[k], vis = enVis(E), asp = im.width / im.height, H = vis * S * B.h * (asp > 1.3 ? Math.sqrt(1.3 / asp) : 1), n = TF_SPR_NF;   // 옆으로 긴 그림(전차, 비행선)은 길을 덜 가리게 조금 작게
+  var E = ENEMIES[k], B = TF_BOSS[k], vis = enVis(E), asp = im.width / im.height, H = vis * S * B.h * 0.88 * (asp > 1.3 ? Math.sqrt(1.3 / asp) : 1), n = TF_SPR_NF;   // 옆으로 긴 그림(전차, 비행선)은 길을 덜 가리게 조금 작게
   var V = tfSprBake(im, H, B.fx || 0.5, 1, n, B.mo);
   return { fr: V.fr, wh: V.wh, n: n, h: vis * S, views: { s: V, f: V, b: V }, img: 1, icon: V.fr[0] };
 }
@@ -183,3 +183,80 @@ function tfLunge(e, time) {
 // ---------- 외곽선 통일(방향 문서 v1.8 6번): 탑과 적의 테두리 먹색을 한 색으로. 굵기는 art_tower3.js olr ----------
 var TF_OL = '#22182a';
 T3_OL = TF_OL; TF_INK = TF_OL;
+
+// ---------- 타이틀 그림: TF_ART.title(세로 9:16 제미나이 그림)이 있으면 코드 그림 대신. 위쪽은 제목 글자 자리 ----------
+if (typeof uiTitleArt2 === 'function') {
+  var tfTitle0 = uiTitleArt2;
+  uiTitleArt2 = function (c) {
+    var im = tfImg('title');
+    if (!im) {
+      tfTitle0(c);
+      var o = TF_IMG.title; if (o && !o.tfHook) { o.tfHook = 1; o.addEventListener('load', function () { var cv = document.getElementById('titleCv'); if (cv) try { uiTitleArt2(cv); } catch (e) { } }); }
+      return;
+    }
+    var W = c.width, H = c.height, x = cx2(c), k = Math.max(W / im.width, H / im.height), dw = im.width * k, dh = im.height * k;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(im, (W - dw) / 2, Math.min(0, (H - dh) * 0.6), dw, dh);
+    var g = x.createLinearGradient(0, 0, 0, H * 0.4); g.addColorStop(0, 'rgba(6,8,26,0.55)'); g.addColorStop(1, 'rgba(6,8,26,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H * 0.4);   // 제목이 읽히게 위를 살짝 어둡게
+    var b = x.createLinearGradient(0, H * 0.72, 0, H); b.addColorStop(0, 'rgba(6,6,16,0)'); b.addColorStop(1, 'rgba(6,6,16,0.6)'); x.fillStyle = b; x.fillRect(0, H * 0.72, W, H * 0.28);   // 아래 단추 자리
+  };
+  tfImg('title');
+}
+
+// ---------- 제미나이 비평 반영(11/30): 땅과 소품을 조금 가라앉혀 탑, 적, 탄이 또렷하게. 질감을 깐 테마만 채도 16% 낮춤 ----------
+var TF_CALM = 0.16;
+(function () {
+  if (typeof renderBackground !== 'function') return;
+  var r0 = renderBackground;
+  renderBackground = function (g, view) {
+    var c = r0(g, view);
+    try { if (TF_GT[g.M.theme] && tfImg('tex_' + TF_GT[g.M.theme][0])) { var x = cx2(c); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'saturation'; x.globalAlpha = TF_CALM; x.fillStyle = '#808080'; x.fillRect(0, 0, c.width, c.height); x.restore(); } } catch (e) { }
+    return c;
+  };
+})();
+
+// ---------- 탑 받침 그림(제미나이, ped_*): 시대와 단계에 맞는 받침. 1단계는 예전처럼 흙자리 ----------
+//   1장(석기) 통나무 / 2~8장과 시대 밖 환상 탑(활, 마법, 연금 등 99) 돌(2~3단계), 사암(4~5), 대리석(6) / 9~12장 강철 / 13~15장 미래 금속
+var TF_PED_KEY = null, TF_PED_ASP = { stone: 1, sand: 1, marble: 1, log: 1, steel: 1, scifi: 1 };
+function tfPedOf(key, L) {
+  var e = typeof tfEraOf === 'function' ? tfEraOf(key) : 99;
+  if (e <= 1) return 'log';
+  if (e <= 8 || e >= 99) return L >= 6 ? 'marble' : L >= 4 ? 'sand' : 'stone';
+  return e <= 12 ? 'steel' : 'scifi';
+}
+(function () {
+  if (typeof t3StageBack !== 'function' || typeof t3Make !== 'function') return;
+  var mk0 = t3Make, sb0 = t3StageBack, left = 0;
+  t3Make = function (key) { var k0 = TF_PED_KEY; TF_PED_KEY = key; try { return mk0.apply(this, arguments); } finally { TF_PED_KEY = k0; } };
+  // 그림 한 장으로 받침: 윗면 가운데(그림 높이의 34% 지점)가 탑 몸체 자리(-ph)에 오게 놓음. 단위 좌표(sz = 1)
+  function pedDraw(x, im, L, ph, f) {
+    var w = 1.04 * f, h = w * im.height / im.width * 1.1, yb = h * 0.66 - ph;
+    x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, -w / 2, yb - h, w, h); x.restore();
+  }
+  function pedFor(L) { return L >= 2 && TF_PED_KEY ? tfImg('ped_' + tfPedOf(TF_PED_KEY, L)) : null; }
+  t3StageBack = function (x, L, B, rnd, col) {
+    var im = pedFor(L); if (!im) return sb0(x, L, B, rnd, col);
+    var ph = T3_PH[L] || 0; pedDraw(x, im, L, ph, L >= 6 ? 1.1 : L >= 4 ? 1.05 : 1);
+    if (L >= 4) { x.beginPath(); x.ellipse(0, -ph, 0.29, 0.145, 0, 0, Math.PI * 2); x.strokeStyle = rgba(BRC[B].flag, 0.6); x.lineWidth = 0.022; x.setLineDash([0.05, 0.035]); x.stroke(); x.setLineDash([]); }   // 갈래 표시(파랑, 분홍)
+    return ph;
+  };
+  // 예전 탑(활, 투석기, 병영, 대포 등 art_tower.js): 크림색 원통 대신 같은 받침 그림. 스킨을 쓰면 예전대로
+  if (typeof twStageBack === 'function' && typeof towerSpr === 'function') {
+    var ts0 = towerSpr, tb0 = twStageBack;
+    towerSpr = function (type) { var k0 = TF_PED_KEY; TF_PED_KEY = type; try { return ts0.apply(this, arguments); } finally { TF_PED_KEY = k0; } };
+    twStageBack = function (xb, gx, gy, sz, L, B, rnd) {
+      var im = TW_SK ? null : pedFor(L); if (!im) return tb0(xb, gx, gy, sz, L, B, rnd);
+      var ph = stagePh(L), ry = 0.52 * 0.56;
+      xb.save(); xb.translate(gx, gy); xb.scale(sz, sz); pedDraw(xb, im, L, ph, L >= 6 ? 1.12 : L >= 4 ? 1.05 : 1);
+      if (L >= 4 && L < 6) { xb.beginPath(); xb.ellipse(0, -ph, 0.29, 0.145, 0, 0, Math.PI * 2); xb.strokeStyle = rgba(BRC[B].flag, 0.6); xb.lineWidth = 0.022; xb.setLineDash([0.05, 0.035]); xb.stroke(); xb.setLineDash([]); }
+      xb.restore();
+      if (L >= 4) [-1, 1].forEach(function (sd) { twPillar(xb, gx + sd * 0.52 * sz * 0.78, gy - ph * sz - ry * sz * 0.5, sz, L, B, rnd, 1); });
+    };
+    if (typeof twStage6Base === 'function') { var t6 = twStage6Base; twStage6Base = function (xb, gx, gy, sz, B, rnd) { if (TW_SK || !pedFor(6)) t6(xb, gx, gy, sz, B, rnd); }; }
+  }
+  Object.keys(TF_PED_ASP).forEach(function (k) {
+    if (typeof TF_ART === 'undefined' || !TF_ART['ped_' + k]) return;
+    left++; tfImg('ped_' + k);
+    TF_IMG['ped_' + k].addEventListener('load', function () { if (--left === 0 && typeof twSkinReset === 'function') twSkinReset(); });
+  });
+})();

@@ -35,7 +35,7 @@ def seamless(im, N=512):
     o = a * w[..., None] + b * (1 - w[..., None])
     return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
 # 질감별 색 손보기: 색상(도, HSV 0~255 기준 환산), 채도 배율, 밝기 배율
-ADJ = {'tundra': (-16, 0.8, 1.04), 'farm': (0, 0.85, 1.0), 'meadow': (0, 1.08, 1.06)}
+ADJ = {'canyon': (0, 0.82, 1.03), 'tundra': (-16, 0.8, 1.04), 'farm': (0, 0.85, 1.0), 'meadow': (0, 1.08, 1.06)}
 def adjust(im, nm):
     if nm not in ADJ: return im
     dh, ks, kv = ADJ[nm]; a = np.asarray(im.convert('HSV')).astype(np.int32)
@@ -65,14 +65,31 @@ for fn in sorted(os.listdir(RAW)):
         for (cx, cy, r, dx) in SIDE_PATCH.get(fn, []): unmark(a, cx, cy, r, dx)
         im = Image.fromarray(a); raw = b64(im, 68)
         k = fn.rsplit('.', 1)[0]; data[k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes[k] = len(raw)
+# 타이틀(세로 9:16, 768x1376): 반짝이 표식과 시계 위 숫자 "12"를 덮음. 표지용으로 지운 그림을 /tmp/title_clean.jpg에도 남김
+TITLE_PATCH = [(648, 1254, 22, 50)]
+if os.path.exists(os.path.join(RAW, 'title.jpg')):
+    a = np.asarray(Image.open(os.path.join(RAW, 'title.jpg')).convert('RGB')).copy()
+    for (cx, cy, r, dx) in TITLE_PATCH: unmark(a, cx, cy, r, dx)
+    im = Image.fromarray(a); from PIL import ImageDraw
+    bl = im.crop((340, 548, 406, 608)).filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(7)); mk = Image.new('L', bl.size, 0); ImageDraw.Draw(mk).ellipse((4, 4, 62, 56), fill=255); mk = mk.filter(ImageFilter.GaussianBlur(4))
+    im.paste(bl, (340, 548), mk); d = ImageDraw.Draw(im)   # 숫자 자리에 다른 눈금과 같은 금빛 막대
+    d.rounded_rectangle((367, 562, 380, 594), 6, fill=(232, 182, 60), outline=(40, 26, 30), width=3)
+    im.save('/tmp/title_clean.jpg', quality=95); raw = b64(im, 74)
+    data['title'] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['title'] = len(raw)
+# 표지 넓은 그림(16:9): 표식 지움 → /tmp/cover_wide_clean.jpg(표지용), PC 양옆 기본 배경 side_0(1075x600)
+if os.path.exists(os.path.join(RAW, 'cover_wide.jpg')):
+    a = np.asarray(Image.open(os.path.join(RAW, 'cover_wide.jpg')).convert('RGB')).copy(); H, W = a.shape[:2]
+    unmark(a, int(W * 0.918), int(H * 0.847), int(W * 0.026), int(W * 0.06))
+    im = Image.fromarray(a); im.save('/tmp/cover_wide_clean.jpg', quality=95); raw = b64(im.resize((1075, 600), Image.LANCZOS), 68)
+    data['side_0'] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['side_0'] = len(raw)
 # 우두머리 시트(자홍 #FF00FF 배경, 3열 2줄, 오른쪽을 봄): 배경 지우기, 칸마다 자르기, 높이 320px webp(투명)
 BOSS_SHEETS = {
   'bosses_1.jpg': ['mammothKing', 'eg_pharaoh', 'ro_tyrant', 'tk_general', 'nr_giant', 'ca_giant'],
   'bosses_2.jpg': ['sa_kraken', 'jo_imugi', 'jo_yong', 'tr_landship', 'st_super', 'wi_fortress'],
   'bosses_3.jpg': ['ju_gunship', 'du_king', 'cy_titan', 'sp_mother'],
 }
-BOSS_FLIP = set()   # 왼쪽을 보고 나온 그림
-def boss_cut(p, names):
+BOSS_FLIP = {'du_king'}   # 왼쪽을 보고 나온 그림
+def boss_cut(p, names, solo=False, tw=0):
     import scipy.ndimage as nd
     a = np.asarray(Image.open(p).convert('RGB')).astype(np.int32); H, W = a.shape[:2]
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -89,6 +106,7 @@ def boss_cut(p, names):
     out = {}
     for ci, ids in cells.items():
         if ci >= len(names) or not names[ci]: continue
+        if solo: mx = max(cnt[j - 1] for j in ids); ids = [j for j in ids if cnt[j - 1] >= mx * 0.1]   # 표식 같은 작은 조각 빼기
         m = np.isin(lab2, ids); ys, xs = np.where(m); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         mm = m[y0:y1, x0:x1]; rgb = a[y0:y1, x0:x1].copy()
         # 가장자리 자홍 번짐 줄이기
@@ -98,7 +116,8 @@ def boss_cut(p, names):
         al = np.asarray(Image.fromarray((nd.binary_erosion(mm, iterations=1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)))
         im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), al]).astype(np.uint8), 'RGBA')
         if names[ci] in BOSS_FLIP: im = im.transpose(Image.FLIP_LEFT_RIGHT)
-        k = 320 / im.height; im = im.resize((max(1, round(im.width * k)), 320), Image.LANCZOS)
+        if tw: k = tw / im.width; im = im.resize((tw, max(1, round(im.height * k))), Image.LANCZOS)
+        else: k = 320 / im.height; im = im.resize((max(1, round(im.width * k)), 320), Image.LANCZOS)
         out[names[ci]] = im
     return out
 for fn, names in BOSS_SHEETS.items():
@@ -107,6 +126,12 @@ for fn, names in BOSS_SHEETS.items():
     for k, im in boss_cut(p, names).items():
         raw = b64(im, 86); data['boss_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['boss_' + k] = len(raw)
         im.save('/tmp/boss_' + k + '.png')
+# 탑 받침(자홍 배경 3x2): 돌, 사암, 대리석 / 통나무, 강철, 미래 금속. 폭 256px webp → ped_<키>
+PEDS = ['stone', 'sand', 'marble', 'log', 'steel', 'scifi']
+if os.path.exists(os.path.join(RAW, 'pedestals.jpg')):
+    for k, im in boss_cut(os.path.join(RAW, 'pedestals.jpg'), PEDS, True, 256).items():
+        raw = b64(im, 84); data['ped_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['ped_' + k] = len(raw)
+        im.save('/tmp/ped_' + k + '.png')
 with open(OUT, 'w') as f:
     f.write('// ===== tf_art18_data.js : v1.8 제미나이 그림 자료(자동 생성: tools/tf_art.py, 원본 ../art_raw) =====\n')
     f.write('var TF_ART = ' + json.dumps(data, separators=(',', ':')) + ';\n')

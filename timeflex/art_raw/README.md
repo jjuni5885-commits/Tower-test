@@ -1,0 +1,48 @@
+# 타임플렉스 제미나이 그림 원본 (v1.8)
+
+여기 있는 jpg가 그림 원본이다. 게임에 들어가는 자료는 `src/tools/tf_art.py`가 이 폴더를 읽어 `src/tf_art18_data.js`(WebP data URL)로 만든다. 그림을 바꾸면 tf_art.py → build.js 순서로 다시 돌린다.
+
+```
+cd timeflex/src
+python3 tools/tf_art.py      # art_raw → tf_art18_data.js (확인용 PNG는 /tmp/tex_*.png, /tmp/boss_*.png)
+node tools/build.js          # 지인 판
+```
+
+## 파일
+
+| 파일 | 크기 | 쓰는 곳 |
+|---|---|---|
+| ground_1~5.jpg | 1024x1024, 2x2 칸 | 바닥 질감 20종(meadow, forest, canyon, snow / ash, sand, nile, arena / bamboo, tundra, farm, beach / yard, mud, jungle, hardpan / concrete, moon, dock, marble). 테마와 짝은 `tf_v18.js` TF_GT |
+| side_1~15.jpg | 1075x600 | 장 풍경: PC 가로 화면 양옆 배경, 장 고르기 카드 |
+| bosses_1~3.jpg | 1376x768, 마젠타 배경 | 우두머리 그림. 칸 순서와 적 키는 tf_art.py BOSS_SHEETS |
+| pedestals.jpg | 1376x768, 마젠타 배경 3x2 | 탑 받침 6종(돌, 사암, 대리석 / 통나무, 강철, 미래 금속) → ped_*. 시대, 단계와 짝은 tf_v18.js tfPedOf |
+| title.jpg | 768x1376 | 타이틀 화면 그림(위쪽은 제목 자리). 시계 숫자 "12"와 표식은 tf_art.py가 덮음. 세로 표지(800x1200)에도 씀 |
+| cover_wide.jpg | 1376x768 | 가로 표지(1920x1080, 800x800)와 PC 타이틀 양옆(side_0). 표지는 `portal/tools/cover18.py <제목 PNG>` |
+
+제미나이 화면에서 큰 그림을 바로 받을 수 없어서, 브라우저에서 원본 크기 그대로 800x600 조각으로 나눠 찍고 `src/tools/gm_grab.py`로 이어 붙였다.
+
+## 그림 규칙 (아트 바이블)
+
+- 화풍: 손으로 그린 고급 카툰 게임 그림, 굵은 어두운 먹선, 2~3단 셀 음영, 왼쪽 위 빛, 채도 높고 깔끔한 모양
+- 바닥 질감: 위에서 똑바로 내려다본 평면, 낮은 대비, 고르게 퍼진 잔무늬(타일로 이어 붙임), 큰 물체, 길, 물, 그림자 없음
+- 장 풍경: 16:9 가로 풍경, 가운데는 게임 기둥에 가려지므로 양쪽에 볼거리
+- 우두머리: 마젠타(#FF00FF) 단색 배경, 옆모습, 오른쪽을 봄, 땅과 그림자 없음, 캐릭터에 마젠타와 분홍 금지, 피 금지
+- 공통 금지: 글자, 숫자, 로고, 국기와 실제 국가 표장, 워터마크. 유명 게임이나 캐릭터를 닮게 하지 않음
+- 게임 안 외곽선 색은 `tf_v18.js` TF_OL(#22182a) 하나. 탑 외곽선 굵기는 art_tower3.js olr
+
+## 처리 (tf_art.py)
+
+- 제미나이 반짝이 표시를 지움(정사각 0.883W, 0.883H / 16:9 0.918W, 0.847H)
+- 바닥: 칸을 잘라 512px, 반쯤 밀어 겹친 복사본과 섞어 이음매 없앰, 질감별 색 보정(ADJ)
+- 장 풍경: 원본 크기 WebP. 국기, 잔글씨 같은 곳은 SIDE_PATCH로 덮음
+- 우두머리: 마젠타를 빼고(가장자리 번짐 정리, 몸 사이 구멍 포함) 높이 320px WebP. 왼쪽을 보고 나온 그림은 BOSS_FLIP
+
+## 프롬프트 틀
+
+바닥 질감(정사각, 2x2):
+> Generate an image: a texture sheet for a cute top-down 2D tower defense game. A 2x2 grid of four square ground textures seen straight from above (orthographic top-down, no perspective, no horizon, no sky). Each texture fills its quarter edge to edge and is separated from the others by thin pure white gutters. Top-left: ... Style: high-end hand-painted cartoon game art, soft painterly brushwork, gentle cel shading, rich but slightly muted colors, LOW contrast and even lighting so towers and enemies placed on top stay readable, evenly distributed detail that can tile, no large objects, no trees, no rocks bigger than a pebble, no paths, no water, no shadows of objects. Absolutely no text, letters, logos, UI, characters or watermarks. Square 1:1 image.
+
+우두머리(16:9, 3x2 또는 2x2):
+> Generate a wide 16:9 image: a sprite sheet on a perfectly flat, pure magenta background (#FF00FF) with 6 original boss characters for a cute time-travel tower defense game, arranged in a 3 x 2 grid with plenty of empty magenta space around each one; no character touches another or the image edge. Every boss is drawn in side view facing RIGHT, full body, with no ground, no shadow and no base. Cute but menacing chunky proportions, big expressive angry cartoon eyes (vehicles have the eyes on their front armor like a cartoon face). Top row, left to right: (1) ... Style: high-end hand-drawn cartoon game art, thick dark ink outlines, cel shading with 2-3 tones, soft top-left rim light, rich saturated colors, crisp clean shapes, toy-like. No blood. Do not use magenta, purple or hot pink on the characters. Absolutely no text, letters, numbers, national insignia, stars, logos or watermarks.
+
+장 풍경(16:9): 그 시대의 넓은 풍경, 같은 화풍, 시간 균열의 푸른 빛 한두 곳, 글자와 국기 없음.
