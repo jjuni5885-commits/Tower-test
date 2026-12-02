@@ -35,6 +35,37 @@ function tfWalkBake(k, v, H, seq, lift, sq) {
   });
   return { fr: fr, wh: wh, flip: 1 };
 }
+// ---------- v1.9.2 다리 움직임 (팀장 12/2 "동물들은 여전히 종이인형, 다리가 움직이면서 정면으로 걸어오고 커브 돌고 자연스럽게") ----------
+//   제미나이 걸음 그림 4장은 다리 차이가 작아서, 그림을 엉덩이 줄에서 나눠 다리 쪽을 두 조각(두 발: 왼쪽, 오른쪽 / 네발: 뒷다리, 앞다리)으로 잘라
+//   엉덩이를 축으로 번갈아 앞뒤로 휘고(기울임) 들어 올림. 엉덩이 위 몸통은 그대로 덮어 그려서 이음매가 안 보임. 한 걸음 주기에 12장
+//   kind: [엉덩이 높이(위에서 비율), 휨, 앞뒤 길이 변화, 들어 올림, 두 조각 위상 차(주기 비율)]
+var TF_LEGK = { walk: [0.64, 0.3, 0.07, 0.16, 0.5], heavy: [0.64, 0.17, 0.04, 0.1, 0.5], gallop: [0.62, 0.4, 0.05, 0.16, 0.38], crawl: [0.55, 0.16, 0.03, 0.08, 0.5] };
+function tfLegBake(k, v, H, mode, N, nf) {
+  var D = TF_WALK[k][v], im = tfWalkImg(k, v), P = TF_LEGK[mode] || TF_LEGK.walk, sc = H / D.h, w = Math.ceil(D.w * sc), h = Math.ceil(D.h * sc), pad = Math.ceil(H * 0.2), fr = [], wh = [];
+  var hy = D.h * P[0], ax = D.ax, back = v === 'b' ? -1 : 1, quad = mode === 'gallop' || mode === 'crawl' || mode === 'heavy' && D.w > D.h * 1.15;
+  for (var i = 0; i < N; i++) {
+    var th = i / N * Math.PI * 2, si = Math.floor(i / N * nf) % nf, cw = w + pad * 2, chh = h + pad * 2, c = mkC(cw, chh), x = cx2(c), ox = pad + ax * sc, oy = pad + h;
+    x.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in x) x.imageSmoothingQuality = 'high';
+    var src = function (cl) { x.save(); x.translate(ox, oy); x.scale(sc, sc); x.translate(-ax, -D.h); cl(); x.restore(); };
+    // 네발짐승: 앞다리와 뒷다리 사이 배(가운데 좁은 띠)는 움직이지 않게 먼저 깔아서 다리가 벌어질 때 틈이 안 보이게
+    if (quad) src(function () { x.beginPath(); x.rect(ax - D.w * 0.09, hy - D.h * 0.04, D.w * 0.18, D.h * 0.3); x.clip(); x.drawImage(im, si * D.w, 0, D.w, D.h, 0, 0, D.w, D.h); });
+    // 다리 두 조각: q 0 = 왼쪽(뒷다리), 1 = 오른쪽(앞다리). 뒤에 있는 조각부터
+    [0, 1].forEach(function (q) {
+      var a = th + Math.PI / 2 + (q ? 0 : P[4] * Math.PI * 2), sw = Math.sin(a), up = Math.max(0, Math.cos(a));   // sw: 앞(+)뒤(-) 휨, up: 발을 앞으로 옮기는 동안 들림
+      var shx = P[1] * sw, syy = 1 + P[2] * sw * (quad ? 0 : back) - P[3] * up;
+      src(function () {
+        x.translate(0, hy); x.transform(1, 0, shx, syy, 0, 0); x.translate(0, -hy);
+        x.beginPath(); if (q) x.rect(ax - 1, hy - D.h * 0.04, D.w + 4 - ax, D.h * 0.6); else x.rect(-4, hy - D.h * 0.04, ax + 1 + 4, D.h * 0.6); x.clip();
+        x.drawImage(im, si * D.w, 0, D.w, D.h, 0, 0, D.w, D.h);
+      });
+    });
+    // 몸통(엉덩이 위)
+    src(function () { x.beginPath(); x.rect(-4, -4, D.w + 8, hy + 4); x.clip(); x.drawImage(im, si * D.w, 0, D.w, D.h, 0, 0, D.w, D.h); });
+    var cwh = mkC(cw, chh), xw = cx2(cwh); xw.drawImage(c, 0, 0); xw.globalCompositeOperation = 'source-in'; xw.fillStyle = '#ffffff'; xw.fillRect(0, 0, cw, chh);
+    fr.push({ c: c, ax: ox, ay: oy }); wh.push({ c: cwh, ax: ox, ay: oy });
+  }
+  return { fr: fr, wh: wh, flip: 1 };
+}
 function tfWalkFrames(k, S) {
   if (!tfWalkReady(k)) return null;
   var E = ENEMIES[k], B = TF_BOSS[k] || {}, W = TF_WALK[k], vis = enVis(E), H = vis * S * (B.h || 1) * (B.en ? 1 : 0.88) * (W.hk || 1), V = {}, n;
@@ -44,11 +75,11 @@ function tfWalkFrames(k, S) {
     n = seq.length; V.s = tfWalkBake(k, 's', H, seq, seq.map(function (q) { return LF[q] || 0; }), null);
     V.f = V.b = V.s;
   } else {
-    var nf = W.f.n, seq2 = [], lift = [], sq = [], heavy = B.mo === 'heavy';
-    for (var i = 0; i < nf * 2; i++) { var p = i / (nf * 2), st = 0.5 - 0.5 * Math.cos(p * Math.PI * 4); seq2.push(Math.floor(i / 2)); lift.push(0); sq.push(0); }   // v1.9.1 뜀, 눌림, 기울임은 tfWalkMo가 그릴 때 걸음마다
-    n = seq2.length;
-    V.f = tfWalkBake(k, 'f', H, seq2, lift, sq);
-    V.b = W.b ? tfWalkBake(k, 'b', H, seq2, lift, sq) : V.f;
+    var mode = (typeof TF_WMK !== 'undefined' && TF_WMK[k]) || 'walk', NL = 12;
+    if (mode === 'hop' || mode === 'float') mode = 'walk';
+    n = NL;
+    V.f = tfLegBake(k, 'f', H, mode, NL, W.f.n);
+    V.b = W.b ? tfLegBake(k, 'b', H, mode, NL, W.b.n) : V.f;
     V.s = V.f;
   }
   return { fr: V.s.fr, wh: V.s.wh, n: n, h: vis * S, views: V, img: 1, walk: 1, icon: V.f.fr[0] };
@@ -66,7 +97,7 @@ var TF_WMO = {
 };
 var TF_WMK = {}; Object.keys(TF_WMO).forEach(function (m) { TF_WMO[m].split(',').forEach(function (k) { TF_WMK[k] = m; }); });
 //            걸음 길이(칸), 뜀(키 비율), 좌우 흔들(rad), 숙임, 눌림, 앞뒤 들썩
-var TF_WMP = { walk: [0.2, 0.075, 0.075, 0.09, 0.09, 0], gallop: [0.34, 0.1, 0, 0.05, 0.08, 0.11], heavy: [0.27, 0.03, 0.04, 0.03, 0.11, 0], crawl: [0.13, 0.012, 0.025, 0, 0.05, 0.03], hop: [0.32, 0.22, 0.02, 0.06, 0.16, 0.06], float: [0.3, 0.05, 0.05, 0.12, 0.02, 0] };
+var TF_WMP = { walk: [0.2, 0.05, 0.04, 0.06, 0.07, 0], gallop: [0.34, 0.1, 0, 0.05, 0.08, 0.11], heavy: [0.27, 0.03, 0.04, 0.03, 0.11, 0], crawl: [0.13, 0.012, 0.025, 0, 0.05, 0.03], hop: [0.32, 0.22, 0.02, 0.06, 0.16, 0.06], float: [0.3, 0.05, 0.05, 0.12, 0.02, 0] };
 function tfWalkMo(e, fr, time) {
   var m = TF_WMK[e.k] || 'walk', P = TF_WMP[m], n = fr.n, still = e.stunT > 0 || e.frozen;
   var ph = still ? 0 : ((e.d || 0) / (P[0] * 2 * Math.max(0.75, Math.min(1.5, (e.size || 0.6) / 0.6))) + (e.anim || 0)) % 1;
@@ -75,14 +106,24 @@ function tfWalkMo(e, fr, time) {
   if (m === 'gallop') up = Math.pow(Math.max(0, Math.sin(sp * Math.PI)), 0.7);   // 도약: 오래 떠 있고 짧게 디딤
   if (m === 'hop') up = sp < 0.75 ? Math.sin(sp / 0.75 * Math.PI) : 0;
   if (m === 'float') { up = 0.5 + 0.5 * Math.sin(time * 3 + (e.anim || 0) * 6); hit = 0; }
-  var fc = e.face < 0 ? -1 : 1, mvx = Math.abs(e.dirx || 0) > 0.35 ? 1 : 0;
+  // 길 모퉁이를 둥글게 도는 화면 위치: 실제 자리를 늦게 따라가는 점 + 늦게 따라가는 속도 x 늦음(곧은 길에서는 실제 자리와 같음). 방향과 앞, 뒤 모습도 이 속도로
+  var TAU = 0.22, dt = e._wl != null ? time - e._wl : -1; e._wl = time;
+  if (dt < 0 || dt > 0.3 || e._sx == null) { e._sx = e.x; e._sy = e.y; e._px = e.x; e._py = e.y; e._vx = (e.dirx || 0) * 0.8; e._vy = (e.diry || 0) * 0.8; }
+  else if (dt > 0) {
+    var kq = 1 - Math.exp(-dt / TAU), vx = (e.x - e._px) / dt, vy = (e.y - e._py) / dt; e._px = e.x; e._py = e.y;
+    if (vx * vx + vy * vy > 36) { vx = e._vx; vy = e._vy; e._sx = e.x - e._vx * TAU; e._sy = e.y - e._vy * TAU; }   // 밀려나거나 순간이동: 따라가는 점도 같이 옮김
+    e._sx += (e.x - e._sx) * kq; e._sy += (e.y - e._sy) * kq; e._vx += (vx - e._vx) * kq; e._vy += (vy - e._vy) * kq;
+  }
+  var vl = Math.hypot(e._vx, e._vy), vdx = vl > 0.05 ? e._vx / vl : (e.dirx || 0), vdy = vl > 0.05 ? e._vy / vl : (e.diry || 0);
+  e._vdx = vdx; e._vdy = vdy;
+  var gx = e._sx + e._vx * TAU - e.x, gy = e._sy + e._vy * TAU - e.y, gl = Math.hypot(gx, gy); if (gl > 0.35) { gx *= 0.35 / gl; gy *= 0.35 / gl; }
+  var fc = Math.abs(vdx) > 0.2 ? (vdx < 0 ? -1 : 1) : (e._wf || (e.face < 0 ? -1 : 1)), mvx = Math.abs(vdx) > 0.35 ? 1 : 0;
   if (e._wf !== fc) { if (e._wf != null) e._wt = time; e._wf = fc; }
   var tk = e._wt != null ? Math.max(0, 1 - (time - e._wt) / 0.16) : 0;   // 돌아설 때 움츠림
   var o = { i: Math.floor(ph * n) % n, dy: still ? 0 : up * P[1], rot: 0, sx: 1, sy: 1, ox: 0, oy: 0 };
-  // 줄 서듯 겹치지 않게: 적마다 길 가운데에서 옆으로 조금 비켜 걸음(모퉁이에서는 부드럽게 옮겨 감, 판정 위치는 그대로)
-  var lane = ((e.anim || 0) - 0.5) * 0.36, tx = -(e.diry || 0) * lane, ty = (e.dirx || 0) * lane, dt = e._wl != null ? Math.min(0.1, Math.max(0, time - e._wl)) : 1;
-  e._wl = time; if (e._ox == null || dt >= 1) { e._ox = tx; e._oy = ty; } else { var kk = Math.min(1, dt * 5); e._ox += (tx - e._ox) * kk; e._oy += (ty - e._oy) * kk; }
-  o.ox = e._ox; o.oy = e._oy;
+  // 줄 서듯 겹치지 않게: 적마다 길 가운데에서 옆으로 조금 비켜 걸음(판정 위치는 그대로)
+  var lane = ((e.anim || 0) - 0.5) * 0.4;
+  o.ox = gx - vdy * lane; o.oy = gy + vdx * lane; o.fc = fc;
   if (!still) {
     o.rot = Math.sin(ph * Math.PI * 2) * P[2] + (mvx ? P[3] * fc : 0) - (m === 'gallop' || m === 'hop' ? Math.cos(sp * Math.PI * 2) * P[5] * fc : Math.sin(sp * Math.PI * 2) * P[5]);
     o.sy = 1 - hit * P[4] + up * P[4] * 0.45; o.sx = 1 + hit * P[4] * 0.75 - up * P[4] * 0.25;
@@ -99,3 +140,11 @@ function tfWalkMo(e, fr, time) {
   };
   for (var k in TF_WALK) for (var v in TF_WALK[k]) if (v !== 'hk') tfWalkImg(k, v);
 })();
+// 시험용: 걷기 프레임(앞, 뒤 모습)을 한 장에. __tfwalk.sheet('caveman,sabertooth', 90) → PNG data URL
+window.__tfwalk = { sheet: function (keys, S) {
+  var rows = []; keys.split(',').forEach(function (k) { var F = tfWalkFrames(k, S || 90); if (F) ['f', 'b'].forEach(function (v) { rows.push(F.views[v].fr); }); });
+  var cw = 0, ch = 0; rows.forEach(function (r) { r.forEach(function (f) { cw = Math.max(cw, f.c.width); ch = Math.max(ch, f.c.height); }); });
+  var n = Math.max.apply(null, rows.map(function (r) { return r.length; })), c = mkC(cw * n, ch * rows.length), x = cx2(c); x.fillStyle = '#6a8a50'; x.fillRect(0, 0, c.width, c.height);
+  rows.forEach(function (r, j) { r.forEach(function (f, i) { x.drawImage(f.c, i * cw + cw / 2 - f.ax, j * ch + ch - 4 - f.ay + (f.c.height - f.c.height)); x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(i * cw, j * ch + ch - 4, cw, 1); }); });
+  return c.toDataURL();
+} };

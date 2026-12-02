@@ -886,6 +886,9 @@ function startWave(g) {
     for (var k = 0; k < gr.n; k++) { var at = t0 + gr.delay + k * gr.gap; g.spawnQ.push({ at: at, type: gr.type, path: gr.path }); end = Math.max(end, at - t0); }   // 길 번호는 spawnEnemy가 그 적 영역의 길 목록에 맞춤
   });
   g.spawnQ.sort(function (a, b) { return a.at - b.at; });
+  // v1.9.2 땅으로 오는 적은 한 덩어리로 겹쳐 나오지 않게 최소 간격(팀장 11/30 "너무 겹쳐서 나오지 않게"). 늦출 뿐 수와 순서는 그대로
+  var lastG = -9; g.spawnQ.forEach(function (q) { var E = ENEMIES[q.type]; if (!E || E.fly) return; if (q.at < lastG + 0.42) q.at = lastG + 0.42; lastG = q.at; });
+  g.spawnQ.sort(function (a, b) { return a.at - b.at; });
   // 조폐소
   g.lastMint = 0;
   g.towers.forEach(function (t) {

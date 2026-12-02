@@ -124,7 +124,7 @@ function tfSprFrames(k, S, E) {
 // 진행 방향으로 모습 고르기. 모퉁이에서 깜빡이지 않게 한쪽이 확실히 클 때만 바꿈
 function tfSprView(e, fr) {
   if (!fr.views) return null;
-  var dx = e.dirx || 0, dy = e.diry || 0, v = e._vw || 's';
+  var dx = e._vdx != null ? e._vdx : e.dirx || 0, dy = e._vdy != null ? e._vdy : e.diry || 0, v = e._vw || 's';   // v1.9.2 걷는 적은 모퉁이를 도는 부드러운 방향(tf_walk.js)
   if (Math.abs(dy) > 0.72) v = dy > 0 ? 'f' : 'b'; else if (Math.abs(dx) > 0.72) v = 's';
   else if (v !== 's') v = dy >= 0 ? 'f' : 'b';
   e._vw = v; return fr.views[v];
