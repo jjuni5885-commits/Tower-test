@@ -178,7 +178,7 @@ function hudBot() { var b = $('bottom'); if (b && !b.classList.contains('hide'))
 function safeTop() { var v = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0; return v; }
 function safeBot() { var v = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0; return v; }
 function applyMid(g, m) {
-  g.wave = m.wave - 1; g.gold = m.gold; g.lives = m.lives; g.waiting = true;
+  g.wave = g.N ? Math.min(m.wave - 1, g.N - 1) : m.wave - 1; g.gold = m.gold; g.lives = m.lives; g.waiting = true;
   m.obs.forEach(function (o, i) { if (g.obs[i]) { g.obs[i].alive = o[1]; g.obs[i].hp = o[0]; } });
   g.stats.obsCleared = g.obs.filter(function (o) { return !o.alive; }).length;
   m.towers.forEach(function (t) { var tw = buildTower(g, t.k, t.c, t.r, true); if (tw) { tw.lvl = t.lvl; tw.br = t.br; tw.mode = t.mode; tw.spent = t.spent; } });
@@ -386,7 +386,7 @@ function trayBuild(c, r) {
       (why[p] ? '<div class="uNo">' + esc(why[p]) + '</div>' : '') + uiBuildMini(g, p);
   } else {
     var allNo = ks.length && ks.every(function (k) { return why[k]; });
-    h += allNo ? '<div class="uNo">' + esc(why[ks[0]]) + '</div>' : '<div class="tinfo">세울 탑을 고르세요. 한 번 누르면 설명, 두 번 누르면 건설</div>';
+    h += allNo ? '<div class="uNo">' + esc(why[ks[0]]) + '</div>' : '<div class="tinfo">' + (UI.tutStep === 1 || UI.tutStep === 2 ? '탑을 누르면 바로 세워집니다' : '세울 탑을 고르세요. 한 번 누르면 설명, 두 번 누르면 건설') + '</div>';
   }
   var t = $('tray'); t.innerHTML = h; t.className = 'build'; document.body.classList.add('trayopen'); trayPos(r, 0);
 }
@@ -482,7 +482,7 @@ function onTrayClick(ev) {
   if (tr.kind === 'build') {
     if (a === 'tpick') {
       var k = el.getAttribute('data-k'), no = uibWhyNot(g, k, tr.c, tr.r);
-      if (UI.pick === k && !no) { sfx('click', 0.4); doBuild(k); return; }
+      if ((UI.pick === k || UI.tutStep === 1 || UI.tutStep === 2) && !no && towerCost(g, k, 0) <= g.gold) { sfx('click', 0.4); UI.pick = k; doBuild(k); return; }   // v1.9.4 첫 판 길잡이 동안은 한 번 누르면 바로 건설
       sfx(no ? 'warn' : 'click', 0.4); UI.pick = k; trayBuild(tr.c, tr.r); if (no) toast(no, 1800);
       return;
     }
@@ -683,7 +683,7 @@ function tutShow() {
 function tutTick(g, dt) {
   if (!UI.tutStep) return;
   UI.tutT += dt;
-  if (UI.tutStep === 1 && !UI.tutCell) { var best = null, bv = -1; var B = makeBot(g, {}); for (var r = 0; r < g.rows; r++) for (var c = 0; c < g.cols; c++) if (canBuildAt(g, c, r)) { var v = botCov(B, c + 0.5, r + 0.5, 2.6, 1); if (v > bv) { bv = v; best = [c, r]; } } UI.tutCell = best; }
+  if (UI.tutStep === 1 && !UI.tutCell) { var best = null, bv = -1; var B = makeBot(g, {}); for (var r = 0; r < g.rows; r++) for (var c = 0; c < g.cols; c++) if (canBuildAt(g, c, r)) { var gb = g.M && g.M.grid && g.M.grid[r + 1]; if (gb && gb.charAt(c) && '.='.indexOf(gb.charAt(c)) < 0) continue; var v = botCov(B, c + 0.5, r + 0.5, 2.6, 1);   /* v1.9.4 아래 칸의 나무, 바위가 표시를 가리지 않게 */ if (v > bv) { bv = v; best = [c, r]; } } UI.tutCell = best; }
   if (UI.tutStep === 1 && UI.tutCell) UIS.tutCell = UI.tutCell; else UIS.tutCell = null;
   if (UI.tutStep === 3 && UI.tutT > 14) tutNext();
   if (UI.tutStep === 4 && UI.tutT > 9) tutNext();

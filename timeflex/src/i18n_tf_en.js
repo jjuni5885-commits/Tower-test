@@ -922,5 +922,7 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["{s}: 시대가 맞지 않습니다. 아래 '다른 시대 무기 고르기'를 켜면 쓸 수 있고, 성능은 이 시대에 맞게 바뀝니다", "{s}: wrong era. Turn on 'Pick Weapons from Other Eras' below to use it; its stats adjust to this era."],
   ["최고 {0}", "Best {0}"],
   ["{0}점 이상이면 보상을 받습니다", "Score {0}+ to earn the reward"],
-  ["제한 시간 {0}초", "Time limit {0}s"]
+  ["제한 시간 {0}초", "Time limit {0}s"],
+  // v1.9.4 첫 판 길잡이
+  ["탑을 누르면 바로 세워집니다", "Tap a tower to build it right away"]
 ]);

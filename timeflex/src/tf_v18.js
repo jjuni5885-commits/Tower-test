@@ -53,21 +53,21 @@ if (typeof chSetTheme === 'function') {
 tfSideArt(0);
 
 // ---------- 지을 수 있는 칸 표시: 칸 전체 네모 대신 둥근 받침과 모서리 표시(질감 위에서 모눈종이처럼 보이지 않게) ----------
-ruBuildHint = function (x, g, S) {
+ruBuildHint = function (x, g, S) {   // v1.9.4 칸만 고른 때는 옅게(판 전체가 모눈종이처럼 보이지 않게), 세울 탑을 고른 때만 또렷하게
   var sel = UIS.sel, type = UIS.preview && UIS.preview.type, want = type ? fdSite(type) : sel && sel.kind === 'cell' ? fdCellSite(g, sel.c, sel.r) : null;
-  var pu = 0.5 + 0.5 * Math.sin(RD.time * 3), r, c, st, a = want ? S * 0.14 : S * 0.09, w = S * 0.78, lw = Math.max(1.5, S * 0.045), rr = S * 0.16;
+  var strong = !!type, pu = 0.5 + 0.5 * Math.sin(RD.time * 3), r, c, st, a = strong ? S * 0.14 : S * 0.09, w = S * 0.78, lw = Math.max(1.5, S * 0.045), rr = S * 0.16;
   x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
   for (r = 0; r < g.rows; r++) for (c = 0; c < g.cols; c++) {
     st = fdCellSite(g, c, r); if (!st) continue;
     var on = !want || st === want, wat = st === 'water', X = WX(c) + S * 0.11, Y = WY(r) + S * 0.11;
     if (!on) continue;
     // 은은한 받침(가운데가 밝은 둥근 네모)
-    x.fillStyle = wat ? 'rgba(190,245,255,' + (want ? 0.16 + 0.08 * pu : 0.1).toFixed(3) + ')' : 'rgba(255,246,200,' + (want ? 0.14 + 0.08 * pu : 0.08).toFixed(3) + ')';
+    x.fillStyle = wat ? 'rgba(190,245,255,' + (strong ? 0.16 + 0.08 * pu : 0.1).toFixed(3) + ')' : 'rgba(255,246,200,' + (strong ? 0.14 + 0.08 * pu : 0.08).toFixed(3) + ')';
     x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, w, rr); else x.rect(X, Y, w, w); x.fill();
     // 모서리 표시 4개(그림자 한 겹 + 흰 선)
-    for (var s = want ? 0 : 1; s < 2; s++) {   // 고른 것 없을 때(전투 시작 안내)는 그림자 없이 옅게
-      x.strokeStyle = s ? (wat ? 'rgba(200,248,255,' + (want ? 0.85 : 0.4) + ')' : 'rgba(255,255,255,' + (want ? 0.7 + 0.25 * pu : 0.34).toFixed(3) + ')') : 'rgba(30,20,40,0.35)';
-      x.lineWidth = s ? (want ? lw : lw * 0.7) : lw + Math.max(1, S * 0.03);
+    for (var s = strong ? 0 : 1; s < 2; s++) {   // 고른 것 없을 때(전투 시작 안내)는 그림자 없이 옅게
+      x.strokeStyle = s ? (wat ? 'rgba(200,248,255,' + (strong ? 0.85 : 0.4) + ')' : 'rgba(255,255,255,' + (strong ? 0.7 + 0.25 * pu : 0.34).toFixed(3) + ')') : 'rgba(30,20,40,0.35)';
+      x.lineWidth = s ? (strong ? lw : lw * 0.7) : lw + Math.max(1, S * 0.03);
       var o = s ? 0 : S * 0.01;
       x.beginPath();
       x.moveTo(X + o, Y + a + o); x.lineTo(X + o, Y + o); x.lineTo(X + a + o, Y + o);

@@ -9,7 +9,8 @@
 var I18N_LANGS = [['ko', '한국어', 'ko'], ['en', 'English', 'en']];   // 포털판: 타임플렉스 문구가 다 옮겨진 언어만(한국어, 영어)
 var I18N_KEY = 'lastarrow.lang';
 var I18N = { lang: 'ko', on: false, ex: null, tp: null, tk: null, cache: null, sep: ', ', miss: {}, empty: [] };
-var I18N_HAN = /[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]/;
+var I18N_MOUSE = (function () { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; } })();   // 마우스가 주 입력인 화면(PC)
+var I18N_HAN =/[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]/;
 var I18N_NUM = '([+-]?\\d+(?:\\.\\d+)?만?|[\\u2160-\\u216B]+)';
 // 좁은 자리용 짧은 번역: 사전의 '원문@자리'를 이 선택자 안 글자에 먼저 씀
 var I18N_CTX = [['상단', '#mTitle'], ['기술', '.sk em'], ['도감칸', '.ci span'], ['타일', '.mbot .btn.tile span']];
@@ -71,6 +72,7 @@ function i18nBuild(code) {
     var k = r[0], v = r[col];
     if (!v && k.indexOf('@') > 0) return; // 좁은 자리용 칸이 비면 보통 번역을 씀
     if (!v) { v = r[en] || k; I18N.empty.push(k); }
+    if (code === 'en' && I18N_MOUSE) v = v.replace(/\bTap\b/g, 'Click').replace(/\btap\b/g, 'click').replace(/\bTaps\b/g, 'Clicks'); // v1.9.4 PC(마우스)에서는 Tap 대신 Click
     if (/\{(\d|s|t)\}/.test(k)) { tp.push(i18nTpl(k, v)); tk[k] = v; } else ex.set(k, v);
   });
   tp.sort(function (a, b) { return b.lit - a.lit; }); // 글자가 많이 맞는 틀부터

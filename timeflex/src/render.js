@@ -1138,6 +1138,13 @@ function drawSelectionGround(x, g, S) {
     var tc = UIS.tutCell, tp = 0.5 + 0.5 * Math.sin(RD.time * 5);
     x.save(); x.fillStyle = 'rgba(255,224,102,' + (0.14 + tp * 0.16) + ')'; x.fillRect(WX(tc[0]) + S * 0.06, WY(tc[1]) + S * 0.06, S * 0.88, S * 0.88);
     x.strokeStyle = 'rgba(255,240,170,' + (0.55 + tp * 0.45) + ')'; x.lineWidth = Math.max(2, S * 0.05); x.strokeRect(WX(tc[0]) + S * 0.06, WY(tc[1]) + S * 0.06, S * 0.88, S * 0.88); x.restore();
+    // v1.9.4 첫 탑 자리를 더 잘 보이게: 빛 번짐, 퍼지는 고리, 위에서 통통 튀는 화살표
+    var gx = WX(tc[0]) + S * 0.5, gy = WY(tc[1]) + S * 0.5, ph = (RD.time * 0.9) % 1;
+    x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.35 + 0.3 * tp; x.drawImage(glowSpr('#ffe27a', 64), gx - S * 1.1, gy - S * 1.1, S * 2.2, S * 2.2); x.globalCompositeOperation = 'source-over';
+    x.globalAlpha = 0.9 * (1 - ph); x.strokeStyle = '#fff6c8'; x.lineWidth = Math.max(2, S * 0.06); x.beginPath(); x.arc(gx, gy, S * (0.5 + ph * 0.55), 0, 6.2832); x.stroke();
+    var ay = WY(tc[1]) - S * (0.22 + 0.22 * Math.abs(Math.sin(RD.time * 4.2))), aw = S * 0.34;
+    x.globalAlpha = 1; x.lineJoin = 'round'; x.beginPath(); x.moveTo(gx - aw, ay - aw * 0.95); x.lineTo(gx - aw * 0.42, ay - aw * 0.95); x.lineTo(gx - aw * 0.42, ay - aw * 1.75); x.lineTo(gx + aw * 0.42, ay - aw * 1.75); x.lineTo(gx + aw * 0.42, ay - aw * 0.95); x.lineTo(gx + aw, ay - aw * 0.95); x.lineTo(gx, ay); x.closePath();
+    x.lineWidth = Math.max(3, S * 0.09); x.strokeStyle = 'rgba(60,34,10,0.85)'; x.stroke(); x.fillStyle = '#ffd23a'; x.fill(); x.lineWidth = Math.max(1, S * 0.03); x.strokeStyle = '#fff8d8'; x.stroke(); x.restore();
   }
   if (!sel) return;
   var cx = sel.kind === 'cell' ? sel.c + 0.5 : sel.t.x, cy = sel.kind === 'cell' ? sel.r + 0.5 : sel.t.y;
