@@ -39,10 +39,10 @@ function tfWalkBake(k, v, H, seq, lift, sq) {
 //   제미나이 걸음 그림 4장은 다리 차이가 작아서, 그림을 엉덩이 줄에서 나눠 다리 쪽을 두 조각(두 발: 왼쪽, 오른쪽 / 네발: 뒷다리, 앞다리)으로 잘라
 //   엉덩이를 축으로 번갈아 앞뒤로 휘고(기울임) 들어 올림. 엉덩이 위 몸통은 그대로 덮어 그려서 이음매가 안 보임. 한 걸음 주기에 12장
 //   kind: [엉덩이 높이(위에서 비율), 휨, 앞뒤 길이 변화, 들어 올림, 두 조각 위상 차(주기 비율)]
-var TF_LEGK = { walk: [0.64, 0.3, 0.07, 0.16, 0.5], heavy: [0.64, 0.17, 0.04, 0.1, 0.5], gallop: [0.62, 0.4, 0.05, 0.16, 0.38], crawl: [0.55, 0.16, 0.03, 0.08, 0.5] };
+var TF_LEGK = { front: [0.62, 0.04, 0.08, 0.17, 0.5], walk: [0.64, 0.3, 0.07, 0.16, 0.5], heavy: [0.64, 0.17, 0.04, 0.1, 0.5], gallop: [0.62, 0.4, 0.05, 0.16, 0.38], crawl: [0.55, 0.16, 0.03, 0.08, 0.5] };
 function tfLegBake(k, v, H, mode, N, nf) {
   var D = TF_WALK[k][v], im = tfWalkImg(k, v), P = TF_LEGK[mode] || TF_LEGK.walk, sc = H / D.h, w = Math.ceil(D.w * sc), h = Math.ceil(D.h * sc), pad = Math.ceil(H * 0.2), fr = [], wh = [];
-  var hy = D.h * P[0], ax = D.ax, back = v === 'b' ? -1 : 1, quad = mode === 'gallop' || mode === 'crawl' || mode === 'heavy' && D.w > D.h * 1.15;
+  var hy = D.h * P[0], ax = D.ax, back = v === 'b' || v === 'u' ? -1 : 1, quad = mode !== 'front' && (mode === 'gallop' || mode === 'crawl' || mode === 'heavy' && D.w > D.h * 1.15);
   for (var i = 0; i < N; i++) {
     var th = i / N * Math.PI * 2, si = Math.floor(i / N * nf) % nf, cw = w + pad * 2, chh = h + pad * 2, c = mkC(cw, chh), x = cx2(c), ox = pad + ax * sc, oy = pad + h;
     x.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in x) x.imageSmoothingQuality = 'high';
@@ -64,7 +64,7 @@ function tfLegBake(k, v, H, mode, N, nf) {
     var cwh = mkC(cw, chh), xw = cx2(cwh); xw.drawImage(c, 0, 0); xw.globalCompositeOperation = 'source-in'; xw.fillStyle = '#ffffff'; xw.fillRect(0, 0, cw, chh);
     fr.push({ c: c, ax: ox, ay: oy }); wh.push({ c: cwh, ax: ox, ay: oy });
   }
-  return { fr: fr, wh: wh, flip: 1 };
+  return { fr: fr, wh: wh, flip: mode === 'front' ? 0 : 1 };
 }
 function tfWalkFrames(k, S) {
   if (!tfWalkReady(k)) return null;
@@ -80,6 +80,9 @@ function tfWalkFrames(k, S) {
     n = NL;
     V.f = tfLegBake(k, 'f', H, mode, NL, W.f.n);
     V.b = W.b ? tfLegBake(k, 'b', H, mode, NL, W.b.n) : V.f;
+    // v1.9.3 정면(내려올 때), 뒷모습(올라갈 때) 걸음 그림이 있으면 그것을 씀(좌우로 뒤집지 않음)
+    if (W.d) V.d = tfLegBake(k, 'd', H, 'front', NL, W.d.n);
+    if (W.u) V.u = tfLegBake(k, 'u', H, 'front', NL, W.u.n);
     V.s = V.f;
   }
   return { fr: V.s.fr, wh: V.s.wh, n: n, h: vis * S, views: V, img: 1, walk: 1, icon: V.f.fr[0] };

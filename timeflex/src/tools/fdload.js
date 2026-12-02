@@ -5,7 +5,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const FILES = ['util.js', 'data.js', 'data_towers2.js', 'data_enemies2.js', 'tf_data.js', 'tf_eras.js', 'stages_t1.js', 'stages_t2.js', 'stages_t3.js', 'stages_t4.js', 'stages_t5.js', 'stages_t6.js', 'stages_t7.js', 'stages_t8.js', 'stages_t9.js', 'stages_t10.js', 'stages_t11.js', 'stages_t12.js', 'stages_t13.js', 'stages_t14.js', 'stages_t15.js', 'tf_bonus.js', '@teststages.js',
   'path.js', 'logic.js', 'logic_towers2.js', 'logic_enemies2.js', 'logic_rules.js', 'logic_v22.js', 'bot.js', 'tf_alias.js', 'tf_skills.js'];
 module.exports = function (root, upto) {
-  root = root || path.join(__dirname, '..');
+  root = root || path.join(__dirname, '..', '..');   // timeflex 폴더(판 파일은 root/src)
   const ctx = { console, Math, Float32Array, Int16Array, Uint8Array, Array, Object, JSON, Date };
   vm.createContext(ctx);
   for (const f of FILES) {

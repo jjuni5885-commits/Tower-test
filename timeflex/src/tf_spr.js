@@ -127,7 +127,7 @@ function tfSprView(e, fr) {
   var dx = e._vdx != null ? e._vdx : e.dirx || 0, dy = e._vdy != null ? e._vdy : e.diry || 0, v = e._vw || 's';   // v1.9.2 걷는 적은 모퉁이를 도는 부드러운 방향(tf_walk.js)
   if (Math.abs(dy) > 0.72) v = dy > 0 ? 'f' : 'b'; else if (Math.abs(dx) > 0.72) v = 's';
   else if (v !== 's') v = dy >= 0 ? 'f' : 'b';
-  e._vw = v; return fr.views[v];
+  e._vw = v; return v === 'f' && fr.views.d ? fr.views.d : v === 'b' && fr.views.u ? fr.views.u : fr.views[v];   // v1.9.3 곧게 내려오면 정면, 올라가면 뒷모습
 }
 // 걸음 먼지: 땅에서 걷는 적이 발을 디딜 때 (적이 많거나 효과를 줄였으면 생략)
 function tfStepDust(g, e, idx, n, S) {

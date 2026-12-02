@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.dirname(HERE); 
 OUT = os.path.join(SRC, 'tf_walk_data.js')
 DBG = os.environ.get('TFWALK_DBG', '/tmp/wk')
 WALK_SHEETS = json.load(open(os.path.join(RAW, 'sheets.json')))
+SHRINK = 0.9
 H_OUT = {'walk': 150, 'heavy': 190, 'fly': 150, 'crawl': 150}
 
 def key_out(p):
@@ -88,8 +89,8 @@ def cut(fn, rows, nfr):
     res = {}
     MX, MY = W - 124, H - 117   # 제미나이 반짝이 표식 자리(오른쪽 아래에서 일정한 거리)
     for row, (y0, y1) in zip(rows, rb):
-        key, view, flip, mo = row[:4]; use = row[4] if len(row) > 4 else None
-        m = fg[y0:y1]; cb = bands(m, nfr, 0)
+        key, view, flip, mo = row[:4]; use = row[4] if len(row) > 4 else None; rn = row[5] if len(row) > 5 else nfr   # 6째 칸 = 이 줄 프레임 수
+        m = fg[y0:y1]; cb = bands(m, rn, 0)
         if cb is None: raise SystemExit('프레임 나누기 실패 %s %s' % (fn, key))
         frs = []
         for x0, x1 in cb:
@@ -136,8 +137,11 @@ def pack(key, views):
             msk = Image.new('L', src.size, 0); from PIL import ImageDraw; ImageDraw.Draw(msk).ellipse((0, 0, src.size[0] - 1, src.size[1] - 1), fill=255); msk = msk.filter(ImageFilter.GaussianBlur(2))
             dst = strip.crop((i * fw + box[0], box[1], i * fw + box[2], box[3])); dst = Image.composite(src, dst, msk)
             strip.paste(dst, (i * fw + box[0], box[1]))
-        bio = io.BytesIO(); strip.save(bio, 'WEBP', quality=74, method=6); raw = bio.getvalue()
         strip.save(os.path.join(DBG, 'w_%s_%s.png' % (key, v)))
+        # v1.9.3 크기 줄임(지인 판 20MB 안): 0.9배로 줄이고 webp 62, 투명도 60. 화면 크기는 게임이 H / h 로 맞추므로 그대로
+        fw2 = max(1, round(fw * SHRINK)); fh2 = max(1, round(fh * SHRINK)); ax = ax * fw2 / fw
+        strip = strip.resize((fw2 * len(frs), fh2), Image.LANCZOS); fw, fh = fw2, fh2
+        bio = io.BytesIO(); strip.save(bio, 'WEBP', quality=62, alpha_quality=60, method=6); raw = bio.getvalue()
         out[v] = {'src': 'data:image/webp;base64,' + base64.b64encode(raw).decode(), 'n': len(frs), 'w': fw, 'h': fh, 'ax': round(ax, 1)}
         out[v]['_kb'] = len(raw)
     return out
@@ -155,7 +159,9 @@ for fn, spec in WALK_SHEETS.items():
     if not os.path.exists(os.path.join(RAW, fn)): print('없음', fn); continue
     rows = [tuple(r) for r in spec['rows']]
     for key, views in cut(fn, rows, spec.get('n', 4)).items():
-        data[key] = pack(key, views)
+        data[key] = dict(data.get(key, {}), **pack(key, views))   # 다른 시트의 모습(정면, 뒷모습 등)과 합침
+for k, d in data.items():   # v1.9.3 곧은 뒷모습(u)이 있으면 3/4 뒷모습(b)은 안 씀(크기 줄임)
+    if 'u' in d and 'b' in d: d.pop('b')
 tot = 0
 for k, d in data.items():
     for v, o in d.items(): tot += o.pop('_kb')
