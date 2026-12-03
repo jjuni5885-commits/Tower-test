@@ -1960,7 +1960,7 @@ body.pcol #app { left: calc(50% - var(--colW) / 2); right: auto; width: var(--co
 <script>(function(){"use strict";
 // ---- util.js ----
 // ===== util.js : 수학, 난수, 노이즈, 색 =====
-var VERSION = 'v1.9.5';   // 타이틀 화면 오른쪽 아래 표시. 판을 올릴 때마다 커밋 메시지 버전과 같이 올린다(tools/build.js가 어긋나면 멈춤)
+var VERSION = 'v1.9.6';   // 타이틀 화면 오른쪽 아래 표시. 판을 올릴 때마다 커밋 메시지 버전과 같이 올린다(tools/build.js가 어긋나면 멈춤)
 // ---------- v2.0 등록 고리 (docs/ENGINE.md). 어느 파일에서든 끼울 수 있게 맨 앞 파일에 둠. 등록돼 있으면 그것을 쓰고 없으면 기존 동작 ----------
 // 논리: TW_ACT[kind](g, t, dt), TW_INIT[kind](g, t), TW_SOLD[kind](g, t), EN_AB[적 키] = { spawn, tick, hurt, die }, PROJ_UPD[p.kind](g, p, dt) → true면 끝, UNIT_UPD[u.kind](g, u, dt) → true면 없앰, RULES[규칙 키] = { init, tick, ... }
 // 그리기: PROJ_DRAW[p.kind](x, g, p, S, time), UNIT_DRAW[u.kind](x, g, u, S, time), FX_EV[사건 이름](g, ev). 덮개는 함수 EN_OVER, TW_OVER를 정의하면 불림
@@ -4092,7 +4092,7 @@ function killEnemy(g, e, src) {
   g.gold += gold; g.stats.goldEarned += gold; g.stats.kills++;
   if (src && src.tw) src.tw.kills++;
   meterAdd(g, src, 0, 1);
-  emit(g, 'kill', { x: e.x, y: e.y, k: e.k, gold: gold, face: e.face, fly: e.fly, dom: e.dom, size: e.size, boss: e.boss, anim: e.anim, dirx: e.dirx, diry: e.diry, form: e.form || null, die: (e.F || E).die || null });
+  emit(g, 'kill', { x: e.x, y: e.y, k: e.k, gold: gold, face: e.face, fly: e.fly, dom: e.dom, size: e.size, boss: e.boss, anim: e.anim, dirx: e.dirx, diry: e.diry, form: e.form || null, die: (e.F || E).die || null, kx: src && src.tw ? src.tw.x : null, ky: src && src.tw ? src.tw.y : null });   // v1.9.6 kx, ky: 쓰러뜨린 탑 자리(날아가는 쪽)
   if (E.split) {
     for (var i = 0; i < E.split[1]; i++) spawnEnemy(g, E.split[0], e.pi, Math.max(0, e.d - 0.15 - i * 0.28), { off: clamp(e.off + (i ? 0.12 : -0.12), -0.2, 0.2), slowF: e.slowF, slowT: e.slowT });
     emit(g, 'split', { x: e.x, y: e.y, k: e.k });
@@ -20807,10 +20807,16 @@ function tfSlingDraw(D) {
 function tfManParts(x, t, X, Y, S, time, info) {
   var p = info.p, u = info.u, f = t3FireK(t), oy = -info.ph * u, n = info.men.length, still = t3Still(t);
   x.save(); x.translate(X, Y + oy);
+  // v1.9.6 던지는 동작(팀장 12/3 "탑 공격 동작"): 다음 발 직전에 몸을 뒤로 젖혀 힘을 모으고(t.cd), 던지는 순간 앞으로 쭉 뻗었다가 돌아옴. 쉴 때는 숨쉬기
+  var mem = t3Mem(t), rt = typeof RD !== 'undefined' ? RD.time || 0 : time;
+  if (f > 0.9 && !(mem.lf > rt - 0.2)) mem.lf = rt;
+  var hot = !still && mem.lf != null && rt - mem.lf < 1.6 && t.cd > 0 && t.cd < 0.22 ? easeOut(1 - t.cd / 0.22) : 0, nxt = n === 1 ? 0 : ((t.shots || 0) + 1) % n;
   for (var i = 0; i < n; i++) {
     var m = info.men[i], shot = !still && f > 0 && (n === 1 || ((t.shots || 0) % n) === i), bob = still ? 0 : Math.sin(time * 3 + i * 2 + (t.id || 0)) * 0.006 * u;
-    var flip = t.aim != null && Math.cos(t.aim) < -0.2;
-    x.save(); x.translate(m[0] * u, m[1] * u + bob); if (flip) x.scale(-1, 1);
+    var flip = t.aim != null && Math.cos(t.aim) < -0.2, lean = 0, msx = 1, msy = still ? 1 : 1 + Math.sin(time * 2.6 + i * 1.7 + (t.id || 0)) * 0.018;
+    if (shot) { var fu = 1 - f; lean = 0.3 * Math.exp(-fu * 5) * Math.cos(fu * 7); msy *= 1 + 0.1 * Math.exp(-fu * 7); msx *= 1 - 0.05 * Math.exp(-fu * 7); }
+    else if (hot && i === nxt) { lean = -0.24 * hot; msy *= 1 - 0.07 * hot; msx *= 1 + 0.05 * hot; }
+    x.save(); x.translate(m[0] * u, m[1] * u + bob); if (flip) x.scale(-1, 1); if (lean) x.rotate(lean); if (msx !== 1 || msy !== 1) x.scale(msx, msy);
     t3Img(x, shot ? p.man1 : p.man0, 0, 0); x.restore();
   }
   x.restore();
@@ -22761,14 +22767,36 @@ function killFx(e, g) {
   // 죽는 연출 종류(ENEMIES[k].die): boom 폭발, ghost 흩어짐, ink 먹물은 render_units.js가 그리고, poof(기본)는 아래 솜구름
   var ruK = ruDie(e, g, vh, cz, bigK, dl);
   if (!ruK) {
-  addP({ k: 'poof', x: e.x, y: e.y, spr: fr.fr[0], wh: fr.wh[0], face: e.face, fly: e.fly, top: ruTopK(e.k), ang: Math.atan2(e.diry || 0, e.dirx || 1), life: pl });
-  // v1.3 시대 분위기: 꾹 → 흙먼지(현대는 화약 연기), 먼지 고리, 불티, 나무, 돌, 쇠 파편 (하트, 사탕, 무지개 없음)
-  var FK = fxEraKit(g, e), kbz = fxBusy() && !bigK;
+  var FK = fxEraKit(g, e), kbz = fxBusy() && !bigK, topK = ruTopK(e.k);
+  if (topK) {
+  // 위에서 본 적(배 등): 예전처럼 꾹 눌렸다 펑
+  addP({ k: 'poof', x: e.x, y: e.y, spr: fr.fr[0], wh: fr.wh[0], face: e.face, fly: e.fly, top: topK, ang: Math.atan2(e.diry || 0, e.dirx || 1), life: pl });
   fxPop(e.x, e.y, cz, 0.26 + vh * 0.18, FK.pop, 0.12, dl);
   fxPuffs(e.x, e.y, cz, bigK ? 10 : 6, FK.dust, 1.3 + vh * 0.9, 0.15 + vh * 0.09, 0.6, dl);
   fxSRing(e.x, e.y, 0.04, 0.34 + vh * 0.3, FK.ring, 0.38, 1, dl);
   fxTwinkles(e.x, e.y, cz, bigK ? 5 : kbz ? 1 : 3, FK.spark, 1.4 + vh * 0.5, 0.06 + vh * 0.015, 0.45, dl);
   fxConfetti(e.x, e.y, cz, bigK ? 9 : kbz ? 2 : 4, 1.6 + vh * 0.6, 0.045 + vh * 0.012, 0.85, FK.bits, dl);
+  } else {
+  // v1.9.6 쓰러짐(팀장 12/3 "타격감"): 맞은 순간 하얗게 번쩍 → 맞은 반대쪽으로 붕 떠 날아가며 돌아 → 땅에 쿵 떨어져 한 번 튀고 → 누운 채 먼지로 사라짐
+  var kdx = e.kx != null ? e.x - e.kx : -(e.dirx || 0), kdy = e.ky != null ? e.y - e.ky : -(e.diry || 0), kL = Math.hypot(kdx, kdy);
+  if (kL < 0.01) { kdx = e.face < 0 ? 1 : -1; kdy = 0; kL = 1; }
+  kdx /= kL; kdy /= kL;
+  var kfl = e.boss ? 0 : bigK ? 0.45 : 1, kHit = 0.07, kFt = e.boss ? 0.5 : bigK ? 0.4 : 0.34, kLife = e.boss ? 1.35 : bigK ? 1.05 : 0.9, kD = (e.boss ? 0.12 : bigK ? 0.28 : 0.55) * (0.85 + Math.random() * 0.3);
+  var kSide = Math.abs(kdx) > 0.25 ? (kdx > 0 ? 1 : -1) : (e.face < 0 ? 1 : -1), kLand = kHit + kFt, lx = e.x + kdx * kD, ly = e.y + kdy * kD * 0.7;
+  addP({ k: 'poof', ko: 1, x: e.x, y: e.y, spr: fr.fr[0], wh: fr.wh[0], face: e.face, fly: e.fly, fz: e.fly ? (e.z > 0 ? e.z : 0.75) : 0, kx: kdx, ky: kdy, kd: kD, kh: (0.35 + 0.35 * kfl) * (0.85 + Math.random() * 0.3), kHit: kHit, kFt: kFt, side: kSide, spin: e.fly ? 2.6 : 1, life: kLife });
+  // 맞은 순간: 하얀 충격, 맞은 쪽 반대로 튀는 파편과 불티
+  fxPop(e.x, e.y, cz, 0.22 + vh * 0.16, '#fff8e8', 0.1);
+  fxSRing(e.x, e.y, cz, 0.24 + vh * 0.2, FK.ring, 0.22, 0);
+  for (var ki = 0; ki < (bigK ? 7 : kbz ? 2 : 4); ki++) { var ka = Math.atan2(kdy, kdx) + (Math.random() - 0.5) * 1.6, kv = 1.6 + Math.random() * 1.8; addP({ k: 'debris', x: e.x, y: e.y, z: cz, vx: Math.cos(ka) * kv, vy: Math.sin(ka) * kv * 0.6, vz: 1.5 + Math.random() * 2, grav: 9, dr: 1.4, life: 0.6 + Math.random() * 0.3, size: (0.04 + vh * 0.012) * (0.7 + Math.random() * 0.6), col: fxPick(FK.bits), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 18, fl: 10 + Math.random() * 8, ph: Math.random() * 6 }); }
+  fxTwinkles(e.x, e.y, cz, bigK ? 4 : kbz ? 1 : 2, FK.spark, 1.6, 0.06 + vh * 0.015, 0.3);
+  // 떨어지는 순간: 먼지 고리, 흙먼지, 작은 흔들림과 쿵 소리
+  fxPuffs(lx, ly, 0.06, bigK ? 8 : kbz ? 3 : 5, FK.dust, 0.9 + vh * 0.6, 0.12 + vh * 0.07, 0.55, kLand);
+  fxSRing(lx, ly, 0.03, 0.3 + vh * 0.25, FK.ring, 0.32, 1, kLand);
+  if (!kbz) setTimeout(function () { sfx(bigK ? 'tfFallB' : 'tfFall', bigK ? 0.5 : 0.32); if (bigK) fxShake(0.05); }, kLand * 1000);
+  // 사라질 때: 누운 자리에서 먼지 몇 점
+  fxPuffs(lx, ly, 0.1, bigK ? 5 : 3, FK.dust, 0.7, 0.1 + vh * 0.05, 0.45, kLife - 0.22);
+  dl = kHit;
+  }
   }
   // 콤보가 이어지면(3 이상) 콤보 글자가 대신함 (글자가 겹쳐 지저분하지 않게)
   if (fxCombo(g, e, fxTopZ(e)) <= 2 && !e.boss) fxKillWord(e, vh, cz + 0.1, bigK, dl * 0.6);
@@ -23466,6 +23494,21 @@ function drawParts(x, S, dt, time) {
       var a7 = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85, wv = p.w * S * (0.55 + 0.45 * (1 - u)), hv = S * 3.4;
       x.globalAlpha = a7 * 0.85; x.drawImage(fxPillarSpr(p.col), X - wv / 2, Y - hv, wv, hv);
       x.globalCompositeOperation = 'lighter'; x.globalAlpha = a7 * 0.6; x.drawImage(glowSpr(p.col, 64), X - wv, Y - wv * 0.45, wv * 2, wv * 0.9); x.globalCompositeOperation = 'source-over';
+    } else if (p.k === 'poof' && p.ko) {
+      // v1.9.6 쓰러짐: 번쩍(kHit) → 날아가며 돎(kFt) → 쿵, 한 번 튐 → 누워 있다가 하얘지며 가라앉아 사라짐
+      var ks = p.spr, kw = p.wh, kT = tt, kq = clamp((kT - p.kHit) / p.kFt, 0, 1), kfc = p.face < 0 ? -1 : 1, kRot, kOff, kZ, kwa, kaa = 1, ksx = 1, ksy = 1, kTl = kT - p.kHit - p.kFt;
+      if (kT < p.kHit) { var kh0 = kT / p.kHit; kwa = 0.95; ksx = 1 + 0.16 * Math.sin(kh0 * Math.PI); ksy = 1 - 0.14 * Math.sin(kh0 * Math.PI); kRot = -0.12 * p.side * kh0; kOff = -0.03 * kh0; kZ = 0; }
+      else if (kq < 1) { kwa = 0.95 * (1 - easeOut(kq * 1.6)); kRot = p.side * (-0.12 + 1.66 * easeOut(kq)) * (p.spin > 1 ? 1 + kq * 2.4 : 1); kOff = p.kd * easeOut(kq); kZ = p.kh * 4 * kq * (1 - kq); ksx = 1 - 0.06 * Math.sin(kq * Math.PI); ksy = 1 + 0.08 * Math.sin(kq * Math.PI); }
+      else { var kb = kTl < 0.16 ? Math.sin(kTl / 0.16 * Math.PI) * (1 - kTl / 0.16 * 0.4) : 0; kwa = 0; kRot = p.side * (1.54 + 0.1 * Math.exp(-kTl * 10) * Math.cos(kTl * 30)) * (p.spin > 1 ? 3.4 : 1); kOff = p.kd + 0.04 * Math.min(1, kTl / 0.2); kZ = kb * p.kh * 0.18; if (kTl < 0.08) { ksx = 1 + 0.12 * (1 - kTl / 0.08); ksy = 1 - 0.1 * (1 - kTl / 0.08); } }
+      var kfu = (p.life - kT) / 0.3; if (kfu < 1) { kaa = Math.max(0, kfu); kwa = Math.max(kwa || 0, 0.55 * (1 - kfu)); ksy *= 0.7 + 0.3 * kfu; }
+      var kfz = p.fz ? p.fz * (1 - easeIn(kq)) : 0, kHc = ks.ay * 0.45, kLie = Math.min(kHc, ks.c.width * 0.22), kCz = lerp(kHc, kLie, Math.min(1, Math.abs(Math.sin(kRot)) * 1.05));
+      var KX = WX(p.x + p.kx * kOff), KY = WY(p.y + p.ky * kOff * 0.7) - (kZ + kfz) * S;
+      if (kT >= p.kHit && kfz <= 0.02) { var ksh = 0.32 * (1 - Math.min(1, kZ * 2.5)) * kaa; x.globalAlpha = ksh; x.fillStyle = '#1a1208'; x.beginPath(); x.ellipse(WX(p.x + p.kx * kOff), WY(p.y + p.ky * kOff * 0.7), ks.ay * 0.42, ks.ay * 0.12, 0, 0, 6.2832); x.fill(); }
+      var kc = Math.cos(kRot), kn = Math.sin(kRot);
+      x.setTransform(kc * ksx * kfc, kn * ksx * kfc, -kn * ksy, kc * ksy, KX, KY - kCz);
+      x.globalAlpha = kaa; x.drawImage(ks.c, -ks.ax, -ks.ay + kCz);
+      if (kw && kwa > 0.01) { x.globalAlpha = kaa * kwa; x.drawImage(kw.c, -kw.ax, -kw.ay + kCz); }
+      x.setTransform(1, 0, 0, 1, 0, 0);
     } else if (p.k === 'poof') {
       // 처치: 꾹 눌림 → 쭉 늘어나며 하얘짐 → 작아지며 펑
       var s = p.spr, w = p.wh, sx, sy, wa, aa = 1, pv = 0;
@@ -32326,6 +32369,117 @@ function tfMapPt(f, p) { return { x: f.ox + p[0] * f.s.w * f.k, y: f.oy + p[1] *
   // 첫 화면이 뜬 뒤 천천히 미리 읽어 둠(장 지도를 열 때 바로 보이게)
   if (typeof TF_MAPBG !== 'undefined') setTimeout(function () { var ks = Object.keys(TF_MAPBG); (function step() { var k = ks.shift(); if (!k) return; tfMapImg(+k); setTimeout(step, 250); })(); }, 2500);
 })();
+
+// ---- tf_feel.js ----
+// ===== tf_feel.js : v1.9.6 타격감과 소리 (팀장 12/3 "목표대로 부족한 점 채워": 처음 5분 안에 '잘 만들었네') =====
+// 1) 소리: 귀염판에서 물려받은 장난감 '뿅, 퐁' 소리를 시대에 맞는 묵직한 소리로 바꿈. 이름(SFX_DEF 키)은 그대로라 부르는 곳은 안 고침
+//    던지기(bow 돌팔매, 활 / thunk 투창, 노포) = 휙 바람 + 손끝 탁, 맞음(hit, pok, hitBig) = 둔탁한 퍽 + 짧은 딱,
+//    치명타(crit) = 크게 딱 + 쇠 울림, 처치(kill, dieBig) = 퍽 + 만화식 '윽' 소리, 쓰러져 땅에 닿음(tfFall, tfFallB) = 쿵 + 자갈
+//    SFX.init(main.js) 전에 이 파일이 실려 녹음 때 새 정의가 쓰임
+// 2) 맞을 때 그림: 분홍 하트, 사탕 별 대신 흰 충격 + 날아온 방향으로 튀는 돌, 나무 파편과 불티, 흙먼지 (시대 재료는 render.js fxEraKit)
+//    죽는 동작(맞은 반대쪽으로 날아가 쓰러짐)은 render.js killFx와 drawParts 'poof' ko, 사수 던지는 동작은 tf_art_tower.js tfManParts
+
+// ---------- 소리 재료 ----------
+// 거르개를 지나는 소리: 만들고 그 입구(거르개)를 돌려줌
+function tfsFilt(c, d, type, f, q) { var b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q || 1; b.connect(d); return b; }
+// 휙: 띠 거르개 잡음이 낮은 데서 높은 데로 지나감
+function tfsWhoosh(c, d, t, dur, vol, f0, f1) { nz(c, d, t, dur, vol, 'bandpass', f0, f1, 1.4, dur * 0.35); nz(c, d, t + dur * 0.2, dur * 0.7, vol * 0.4, 'bandpass', f1 * 0.6, f0 * 0.8, 2, dur * 0.2); }
+// 퍽: 낮은 몸통 + 중역 '툭' + 짧은 타격 잡음
+function tfsThud(c, d, t, f0, dur, vol, crack) {
+  tone(c, d, 'sine', f0 * 1.6, f0 * 0.5, t, dur, vol, 0.001, dur * 0.8);
+  tone(c, d, 'triangle', f0 * 3.2, f0 * 1.4, t, dur * 0.45, vol * 0.35, 0.001, dur * 0.3);
+  nz(c, d, t, dur * 0.7, vol * 0.5, 'lowpass', 900, 250, 0.8, 0.001);
+  if (crack) nz(c, d, t, 0.018, vol * crack, 'bandpass', 2400, 1300, 1.2, 0.0008);
+}
+// 만화식 '윽' (짧은 목소리): 톱니파를 두 모음 띠(여닫이 소리)로 거름. 무섭지 않게 짧고 높게
+function tfsGrunt(c, d, t, f0, dur, vol) {
+  var a = tfsFilt(c, d, 'bandpass', 720, 4), b = tfsFilt(c, d, 'bandpass', 1150, 5), lo = tfsFilt(c, d, 'lowpass', 1600, 0.7);
+  tone(c, a, 'sawtooth', f0, f0 * 0.62, t, dur, vol, 0.012, dur * 0.6);
+  tone(c, b, 'sawtooth', f0, f0 * 0.62, t, dur, vol * 0.55, 0.012, dur * 0.6);
+  tone(c, lo, 'triangle', f0, f0 * 0.62, t, dur, vol * 0.35, 0.012, dur * 0.6);
+}
+// 자갈 튐: 아주 짧은 높은 딱딱이 몇 개
+function tfsPebbles(c, d, t, n, vol) { for (var i = 0; i < n; i++) { var f = 1800 + Math.random() * 2400; nz(c, d, t + 0.02 + i * (0.035 + Math.random() * 0.04), 0.012, vol * (1 - i * 0.18), 'bandpass', f, f, 3, 0.0008); } }
+
+// ---------- 새 정의 [길이, 만드는 함수, 크기 보정] ----------
+(function () {
+  if (typeof SFX_DEF === 'undefined') return;
+  var D = {
+    // 돌팔매, 활: 줄 튕김 '탁' + 휙
+    bow: [0.3, function (c, d) { nz(c, d, 0, 0.01, 0.5, 'highpass', 2600, 2600, 0.8, 0.0006); tone(c, d, 'triangle', 240, 150, 0, 0.06, 0.2, 0.001, 0.04); tfsWhoosh(c, d, 0.01, 0.2, 0.42, 700, 2600); }, 1.2],
+    bowS: [0.32, function (c, d) { nz(c, d, 0, 0.01, 0.45, 'highpass', 2600, 2600, 0.8, 0.0006); tfsWhoosh(c, d, 0.0, 0.18, 0.36, 800, 2800); tfsWhoosh(c, d, 0.05, 0.18, 0.3, 700, 2500); }, 1.1],
+    // 투창, 노포: 굵은 나무 '턱' + 묵직한 휙
+    thunk: [0.42, function (c, d) { tfsThud(c, d, 0, 140, 0.08, 0.45, 0.25); tfsWhoosh(c, d, 0.02, 0.3, 0.5, 350, 1500); }, 1.0],
+    // 맞음: 둔탁한 퍽 (돌, 몽둥이)
+    hit: [0.2, function (c, d) { tfsThud(c, d, 0, 120, 0.1, 0.7, 0.55); }, 1.5],
+    pok: [0.14, function (c, d) { nz(c, d, 0, 0.02, 0.5, 'bandpass', 1900, 1100, 1.1, 0.0008); tone(c, d, 'sine', 260, 120, 0, 0.05, 0.35, 0.001, 0.035); }, 1.7],
+    hitBig: [0.42, function (c, d) { tfsThud(c, d, 0, 85, 0.2, 0.85, 0.7); nz(c, d, 0.01, 0.16, 0.22, 'lowpass', 600, 150, 0.7, 0.004); tfsPebbles(c, d, 0.02, 2, 0.12); }, 1.3],
+    // 치명타: 크게 딱 + 쇠 울림 + 낮은 쿵
+    crit: [0.6, function (c, d) { nz(c, d, 0, 0.022, 0.75, 'bandpass', 3000, 1500, 0.9, 0.0006); tfsThud(c, d, 0, 95, 0.22, 0.8, 0); if (typeof sn2Metal === 'function') sn2Metal(c, d, 0.005, 980, 0.45, 0.16); tone(c, d, 'sine', 1900, 1500, 0, 0.12, 0.08, 0.001, 0.1); }, 1.0],
+    // 처치: 퍽 + '윽'
+    kill: [0.38, function (c, d) { tfsThud(c, d, 0, 110, 0.12, 0.6, 0.45); tfsGrunt(c, d, 0.015, 230, 0.17, 0.32); }, 1.6],
+    dieBig: [0.6, function (c, d) { tfsThud(c, d, 0, 70, 0.26, 0.85, 0.6); tfsGrunt(c, d, 0.02, 140, 0.28, 0.38); nz(c, d, 0.03, 0.3, 0.2, 'lowpass', 500, 120, 0.7, 0.01); }, 1.4],
+    // 흙먼지 '푸스스'
+    pop: [0.26, function (c, d) { nz(c, d, 0, 0.22, 0.35, 'lowpass', 1400, 300, 0.8, 0.012); }, 2.6],
+    // 쓰러져 땅에 닿음
+    tfFall: [0.34, function (c, d) { tfsThud(c, d, 0, 75, 0.16, 0.75, 0.2); tfsPebbles(c, d, 0.01, 3, 0.16); }, 1.8],
+    tfFallB: [0.6, function (c, d) { tfsThud(c, d, 0, 48, 0.32, 0.9, 0.25); nz(c, d, 0.02, 0.4, 0.3, 'lowpass', 420, 90, 0.7, 0.01); tfsPebbles(c, d, 0.03, 4, 0.18); }, 2.0]
+  };
+  for (var k in D) SFX_DEF[k] = D[k];
+})();
+
+// ---------- 맞을 때 그림 ----------
+// 날아온 방향(탑 → 적)의 단위 벡터
+function tfHitDir(e) { var en = e.en, tw = e.tw; if (!en || !tw) return [0, 1]; var dx = en.x - tw.x, dy = en.y - tw.y, L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; }
+// 파편: 방향(dx, dy) 쪽 부채꼴로 튀어 땅에 떨어짐
+function tfChips(x, y, z, n, dx, dy, sp, size, cols, spread) {
+  n = fxN(n); var a0 = Math.atan2(dy, dx);
+  for (var i = 0; i < n; i++) { var a = a0 + (Math.random() - 0.5) * (spread || 1.4), v = sp * (0.6 + Math.random() * 0.8); addP({ k: 'debris', x: x, y: y, z: z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 1.2 + Math.random() * 1.8, grav: 9, dr: 1.4, life: 0.45 + Math.random() * 0.25, size: size * (0.7 + Math.random() * 0.6), col: fxPick(cols), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 20, fl: 10 + Math.random() * 8, ph: Math.random() * 6 }); }
+}
+function tfSparks(x, y, z, n, dx, dy, sp, size, cols) {
+  n = fxN(n); var a0 = Math.atan2(dy, dx);
+  for (var i = 0; i < n; i++) { var a = a0 + (Math.random() - 0.5) * 1.8, v = sp * (0.6 + Math.random() * 0.7); addP({ k: 'spark', x: x, y: y, z: z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: (Math.random() - 0.2) * sp * 0.6, dr: 3, life: 0.18 + Math.random() * 0.12, size: size * (0.7 + Math.random() * 0.6), col: fxPick(cols), rot: Math.random(), vr: 0 }); }
+}
+// 돌팔매(화살 종류)와 투창(노포 종류) 맞음: 분홍 하트, 사탕 별 대신
+FX_EV.hit = function (g, e) {
+  if (e.k !== 'arrow' && e.k !== 'bolt') return false;
+  var en = e.en, hz = en ? fxBodyZ(en) : 0.35, hx = en ? en.x : e.x, hy = en ? en.y : e.y + 0.4, bolt = e.k === 'bolt', lv = e.tw ? e.tw.lvl : 1, dir = tfHitDir(e), busy = fxBusy();
+  var FK = fxEraKit(g, en || { k: '' }), big = bolt || lv >= 4;
+  if (en && e.tw) fxJelly(en, dir[0], dir[1], bolt ? 1 : 0.75);
+  fxPop(hx, hy, hz, (bolt ? 0.36 : 0.25) + lv * 0.02, '#fff6e2', 0.08);
+  if (!busy || bolt) fxSRing(hx, hy, hz, bolt ? 0.42 : 0.26 + lv * 0.02, '#ffe2a8', 0.16, 0);
+  tfChips(hx, hy, hz, bolt ? 5 : busy ? 1 : 2 + (lv >= 3 ? 1 : 0), dir[0], dir[1], bolt ? 2.6 : 2, 0.045 + lv * 0.005, FK.bits);
+  tfSparks(hx, hy, hz, bolt ? 3 : busy ? 0 : 1 + (lv >= 4 ? 1 : 0), dir[0], dir[1], 2.4, 0.06, FK.spark);
+  if (!busy) fxPuffs(hx, hy, hz - 0.05, bolt ? 3 : 1, FK.dust, 0.7, 0.07 + (bolt ? 0.03 : 0), 0.32);
+  if (bolt) fxShake(0.012);
+  sfx('hit', bolt ? 0.34 : 0.24 + lv * 0.01); sfx(big ? 'hitBig' : 'pok', big ? 0.2 : 0.16);
+  if (en && en.armor >= 0.4) { sfx('clash', 0.16); tfSparks(hx, hy, hz, 2, -dir[0], -dir[1], 2.2, 0.06, ['#ffffff', '#ffe066']); }
+  return true;
+};
+// 치명타: 무지개 별, 분홍 고리 대신 크게 터지는 흰 충격, 금빛 빛줄기, 파편 다발
+FX_EV.crit = function (g, e) {
+  var cn = e.en, cz = cn ? fxBodyZ(cn) + 0.05 : 0.4, dir = tfHitDir(e), FK = fxEraKit(g, cn || { k: '' });
+  if (cn && e.tw) fxJelly(cn, dir[0], dir[1], 1);
+  fxPop(e.x, e.y, cz, 0.62, '#fff4d0', 0.13);
+  fxStar1(e.x, e.y, cz, 0.36, '#ffd23a', 0.3);
+  if (!fxBusy()) fxRays(e.x, e.y, cz, 5, 0.95);
+  fxSRing(e.x, e.y, cz, 0.62, '#ffb347', 0.28, 0);
+  tfChips(e.x, e.y, cz, 7, dir[0], dir[1], 3, 0.05, FK.bits, 1.8);
+  tfSparks(e.x, e.y, cz, 5, dir[0], dir[1], 3.2, 0.08, ['#ffd23a', '#ffffff', '#ff9a3a']);
+  sfx('crit', 0.5); sfx('hitBig', 0.3); fxShake(0.035);
+  if (!(RD.hitStopCd > 0)) { RD.hitStop = Math.max(RD.hitStop || 0, 0.05); RD.hitStopCd = 0.4; }
+  if (fxScreenOk() && !(RD.fxFlCd > 0)) { RD.flash = Math.max(RD.flash, 0.1); RD.flashCol = '#fff8e8'; RD.fxFlCd = 0.35; }
+  var np = cn && NUM_BY[cn.id]; if (np) { np.crit = 1; np.pop = 1.4; np.ct = np.t; np.life = Math.max(np.life, np.t + 1.0); }
+  return true;
+};
+// 돌팔매, 활 쏘기: 분홍 반짝 대신 작은 흙빛 바람 자국
+FX_EV.shoot = function (g, e) {
+  if (e.k !== 'archer') return false;
+  var ast = arrowSt(e.tw), mo = e.tw ? mountOf(e.tw, RD.view.S) : { xs: 0, zs: 0.95 }, lv = e.lvl || 1;
+  addP({ k: 'twk', x: e.x + mo.xs, y: e.y, z: mo.zs, size: 0.08 + lv * 0.015, col: '#fff2d0', life: 0.12, rot: 0, vr: 4 });
+  if (ast.spr === 'arrowS') { sfx('snipe', 0.38); sfx('bow', 0.25); } else if (e.n > 1) sfx('bowS', 0.3); else sfx('bow', 0.22 + lv * 0.03);
+  return true;
+};
 
 // ---- i18n_data.js ----
 // ===== i18n_data.js : 번역 사전 (한국어 원문 → 12개 언어) =====

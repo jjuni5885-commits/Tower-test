@@ -44,3 +44,8 @@
   - 점검: node tools/balprof.js 1-15 normal strong (한방=90% 이상에서 한 번에 죽음, 몰살=0.25초에 4마리 이상). 값 바꿔 보기: sim.js tfl=cut:0.3,tot:0.1 (from:99는 끔)
   - 결과(앞서가는 선수 봇): 승 94→92/105, 몰살 8~13장 15~27% → 5~14%, 한방 8~15장 8~32% → 2~24%
 - 남은 분홍 정리(보스 막대, 전투 시작 버튼 깜빡임, 적 줄 우두머리 칸 등 style_tf.css v1.2 묶음)
+
+## v1.9.6 타격감과 소리 (2026-12-04)
+- src/tf_feel.js: SFX_DEF 덮어쓰기(bow, bowS, thunk, hit, pok, hitBig, crit, kill, dieBig, pop + 새 tfFall, tfFallB), FX_EV.hit/crit/shoot(돌팔매, 투창 맞음: 흰 충격, 날아온 방향 파편 tfChips, 불티 tfSparks)
+- render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
+- tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기

@@ -375,14 +375,36 @@ function killFx(e, g) {
   // 죽는 연출 종류(ENEMIES[k].die): boom 폭발, ghost 흩어짐, ink 먹물은 render_units.js가 그리고, poof(기본)는 아래 솜구름
   var ruK = ruDie(e, g, vh, cz, bigK, dl);
   if (!ruK) {
-  addP({ k: 'poof', x: e.x, y: e.y, spr: fr.fr[0], wh: fr.wh[0], face: e.face, fly: e.fly, top: ruTopK(e.k), ang: Math.atan2(e.diry || 0, e.dirx || 1), life: pl });
-  // v1.3 시대 분위기: 꾹 → 흙먼지(현대는 화약 연기), 먼지 고리, 불티, 나무, 돌, 쇠 파편 (하트, 사탕, 무지개 없음)
-  var FK = fxEraKit(g, e), kbz = fxBusy() && !bigK;
+  var FK = fxEraKit(g, e), kbz = fxBusy() && !bigK, topK = ruTopK(e.k);
+  if (topK) {
+  // 위에서 본 적(배 등): 예전처럼 꾹 눌렸다 펑
+  addP({ k: 'poof', x: e.x, y: e.y, spr: fr.fr[0], wh: fr.wh[0], face: e.face, fly: e.fly, top: topK, ang: Math.atan2(e.diry || 0, e.dirx || 1), life: pl });
   fxPop(e.x, e.y, cz, 0.26 + vh * 0.18, FK.pop, 0.12, dl);
   fxPuffs(e.x, e.y, cz, bigK ? 10 : 6, FK.dust, 1.3 + vh * 0.9, 0.15 + vh * 0.09, 0.6, dl);
   fxSRing(e.x, e.y, 0.04, 0.34 + vh * 0.3, FK.ring, 0.38, 1, dl);
   fxTwinkles(e.x, e.y, cz, bigK ? 5 : kbz ? 1 : 3, FK.spark, 1.4 + vh * 0.5, 0.06 + vh * 0.015, 0.45, dl);
   fxConfetti(e.x, e.y, cz, bigK ? 9 : kbz ? 2 : 4, 1.6 + vh * 0.6, 0.045 + vh * 0.012, 0.85, FK.bits, dl);
+  } else {
+  // v1.9.6 쓰러짐(팀장 12/3 "타격감"): 맞은 순간 하얗게 번쩍 → 맞은 반대쪽으로 붕 떠 날아가며 돌아 → 땅에 쿵 떨어져 한 번 튀고 → 누운 채 먼지로 사라짐
+  var kdx = e.kx != null ? e.x - e.kx : -(e.dirx || 0), kdy = e.ky != null ? e.y - e.ky : -(e.diry || 0), kL = Math.hypot(kdx, kdy);
+  if (kL < 0.01) { kdx = e.face < 0 ? 1 : -1; kdy = 0; kL = 1; }
+  kdx /= kL; kdy /= kL;
+  var kfl = e.boss ? 0 : bigK ? 0.45 : 1, kHit = 0.07, kFt = e.boss ? 0.5 : bigK ? 0.4 : 0.34, kLife = e.boss ? 1.35 : bigK ? 1.05 : 0.9, kD = (e.boss ? 0.12 : bigK ? 0.28 : 0.55) * (0.85 + Math.random() * 0.3);
+  var kSide = Math.abs(kdx) > 0.25 ? (kdx > 0 ? 1 : -1) : (e.face < 0 ? 1 : -1), kLand = kHit + kFt, lx = e.x + kdx * kD, ly = e.y + kdy * kD * 0.7;
+  addP({ k: 'poof', ko: 1, x: e.x, y: e.y, spr: fr.fr[0], wh: fr.wh[0], face: e.face, fly: e.fly, fz: e.fly ? (e.z > 0 ? e.z : 0.75) : 0, kx: kdx, ky: kdy, kd: kD, kh: (0.35 + 0.35 * kfl) * (0.85 + Math.random() * 0.3), kHit: kHit, kFt: kFt, side: kSide, spin: e.fly ? 2.6 : 1, life: kLife });
+  // 맞은 순간: 하얀 충격, 맞은 쪽 반대로 튀는 파편과 불티
+  fxPop(e.x, e.y, cz, 0.22 + vh * 0.16, '#fff8e8', 0.1);
+  fxSRing(e.x, e.y, cz, 0.24 + vh * 0.2, FK.ring, 0.22, 0);
+  for (var ki = 0; ki < (bigK ? 7 : kbz ? 2 : 4); ki++) { var ka = Math.atan2(kdy, kdx) + (Math.random() - 0.5) * 1.6, kv = 1.6 + Math.random() * 1.8; addP({ k: 'debris', x: e.x, y: e.y, z: cz, vx: Math.cos(ka) * kv, vy: Math.sin(ka) * kv * 0.6, vz: 1.5 + Math.random() * 2, grav: 9, dr: 1.4, life: 0.6 + Math.random() * 0.3, size: (0.04 + vh * 0.012) * (0.7 + Math.random() * 0.6), col: fxPick(FK.bits), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 18, fl: 10 + Math.random() * 8, ph: Math.random() * 6 }); }
+  fxTwinkles(e.x, e.y, cz, bigK ? 4 : kbz ? 1 : 2, FK.spark, 1.6, 0.06 + vh * 0.015, 0.3);
+  // 떨어지는 순간: 먼지 고리, 흙먼지, 작은 흔들림과 쿵 소리
+  fxPuffs(lx, ly, 0.06, bigK ? 8 : kbz ? 3 : 5, FK.dust, 0.9 + vh * 0.6, 0.12 + vh * 0.07, 0.55, kLand);
+  fxSRing(lx, ly, 0.03, 0.3 + vh * 0.25, FK.ring, 0.32, 1, kLand);
+  if (!kbz) setTimeout(function () { sfx(bigK ? 'tfFallB' : 'tfFall', bigK ? 0.5 : 0.32); if (bigK) fxShake(0.05); }, kLand * 1000);
+  // 사라질 때: 누운 자리에서 먼지 몇 점
+  fxPuffs(lx, ly, 0.1, bigK ? 5 : 3, FK.dust, 0.7, 0.1 + vh * 0.05, 0.45, kLife - 0.22);
+  dl = kHit;
+  }
   }
   // 콤보가 이어지면(3 이상) 콤보 글자가 대신함 (글자가 겹쳐 지저분하지 않게)
   if (fxCombo(g, e, fxTopZ(e)) <= 2 && !e.boss) fxKillWord(e, vh, cz + 0.1, bigK, dl * 0.6);
@@ -1080,6 +1102,21 @@ function drawParts(x, S, dt, time) {
       var a7 = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85, wv = p.w * S * (0.55 + 0.45 * (1 - u)), hv = S * 3.4;
       x.globalAlpha = a7 * 0.85; x.drawImage(fxPillarSpr(p.col), X - wv / 2, Y - hv, wv, hv);
       x.globalCompositeOperation = 'lighter'; x.globalAlpha = a7 * 0.6; x.drawImage(glowSpr(p.col, 64), X - wv, Y - wv * 0.45, wv * 2, wv * 0.9); x.globalCompositeOperation = 'source-over';
+    } else if (p.k === 'poof' && p.ko) {
+      // v1.9.6 쓰러짐: 번쩍(kHit) → 날아가며 돎(kFt) → 쿵, 한 번 튐 → 누워 있다가 하얘지며 가라앉아 사라짐
+      var ks = p.spr, kw = p.wh, kT = tt, kq = clamp((kT - p.kHit) / p.kFt, 0, 1), kfc = p.face < 0 ? -1 : 1, kRot, kOff, kZ, kwa, kaa = 1, ksx = 1, ksy = 1, kTl = kT - p.kHit - p.kFt;
+      if (kT < p.kHit) { var kh0 = kT / p.kHit; kwa = 0.95; ksx = 1 + 0.16 * Math.sin(kh0 * Math.PI); ksy = 1 - 0.14 * Math.sin(kh0 * Math.PI); kRot = -0.12 * p.side * kh0; kOff = -0.03 * kh0; kZ = 0; }
+      else if (kq < 1) { kwa = 0.95 * (1 - easeOut(kq * 1.6)); kRot = p.side * (-0.12 + 1.66 * easeOut(kq)) * (p.spin > 1 ? 1 + kq * 2.4 : 1); kOff = p.kd * easeOut(kq); kZ = p.kh * 4 * kq * (1 - kq); ksx = 1 - 0.06 * Math.sin(kq * Math.PI); ksy = 1 + 0.08 * Math.sin(kq * Math.PI); }
+      else { var kb = kTl < 0.16 ? Math.sin(kTl / 0.16 * Math.PI) * (1 - kTl / 0.16 * 0.4) : 0; kwa = 0; kRot = p.side * (1.54 + 0.1 * Math.exp(-kTl * 10) * Math.cos(kTl * 30)) * (p.spin > 1 ? 3.4 : 1); kOff = p.kd + 0.04 * Math.min(1, kTl / 0.2); kZ = kb * p.kh * 0.18; if (kTl < 0.08) { ksx = 1 + 0.12 * (1 - kTl / 0.08); ksy = 1 - 0.1 * (1 - kTl / 0.08); } }
+      var kfu = (p.life - kT) / 0.3; if (kfu < 1) { kaa = Math.max(0, kfu); kwa = Math.max(kwa || 0, 0.55 * (1 - kfu)); ksy *= 0.7 + 0.3 * kfu; }
+      var kfz = p.fz ? p.fz * (1 - easeIn(kq)) : 0, kHc = ks.ay * 0.45, kLie = Math.min(kHc, ks.c.width * 0.22), kCz = lerp(kHc, kLie, Math.min(1, Math.abs(Math.sin(kRot)) * 1.05));
+      var KX = WX(p.x + p.kx * kOff), KY = WY(p.y + p.ky * kOff * 0.7) - (kZ + kfz) * S;
+      if (kT >= p.kHit && kfz <= 0.02) { var ksh = 0.32 * (1 - Math.min(1, kZ * 2.5)) * kaa; x.globalAlpha = ksh; x.fillStyle = '#1a1208'; x.beginPath(); x.ellipse(WX(p.x + p.kx * kOff), WY(p.y + p.ky * kOff * 0.7), ks.ay * 0.42, ks.ay * 0.12, 0, 0, 6.2832); x.fill(); }
+      var kc = Math.cos(kRot), kn = Math.sin(kRot);
+      x.setTransform(kc * ksx * kfc, kn * ksx * kfc, -kn * ksy, kc * ksy, KX, KY - kCz);
+      x.globalAlpha = kaa; x.drawImage(ks.c, -ks.ax, -ks.ay + kCz);
+      if (kw && kwa > 0.01) { x.globalAlpha = kaa * kwa; x.drawImage(kw.c, -kw.ax, -kw.ay + kCz); }
+      x.setTransform(1, 0, 0, 1, 0, 0);
     } else if (p.k === 'poof') {
       // 처치: 꾹 눌림 → 쭉 늘어나며 하얘짐 → 작아지며 펑
       var s = p.spr, w = p.wh, sx, sy, wa, aa = 1, pv = 0;

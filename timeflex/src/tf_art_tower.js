@@ -87,10 +87,16 @@ function tfSlingDraw(D) {
 function tfManParts(x, t, X, Y, S, time, info) {
   var p = info.p, u = info.u, f = t3FireK(t), oy = -info.ph * u, n = info.men.length, still = t3Still(t);
   x.save(); x.translate(X, Y + oy);
+  // v1.9.6 던지는 동작(팀장 12/3 "탑 공격 동작"): 다음 발 직전에 몸을 뒤로 젖혀 힘을 모으고(t.cd), 던지는 순간 앞으로 쭉 뻗었다가 돌아옴. 쉴 때는 숨쉬기
+  var mem = t3Mem(t), rt = typeof RD !== 'undefined' ? RD.time || 0 : time;
+  if (f > 0.9 && !(mem.lf > rt - 0.2)) mem.lf = rt;
+  var hot = !still && mem.lf != null && rt - mem.lf < 1.6 && t.cd > 0 && t.cd < 0.22 ? easeOut(1 - t.cd / 0.22) : 0, nxt = n === 1 ? 0 : ((t.shots || 0) + 1) % n;
   for (var i = 0; i < n; i++) {
     var m = info.men[i], shot = !still && f > 0 && (n === 1 || ((t.shots || 0) % n) === i), bob = still ? 0 : Math.sin(time * 3 + i * 2 + (t.id || 0)) * 0.006 * u;
-    var flip = t.aim != null && Math.cos(t.aim) < -0.2;
-    x.save(); x.translate(m[0] * u, m[1] * u + bob); if (flip) x.scale(-1, 1);
+    var flip = t.aim != null && Math.cos(t.aim) < -0.2, lean = 0, msx = 1, msy = still ? 1 : 1 + Math.sin(time * 2.6 + i * 1.7 + (t.id || 0)) * 0.018;
+    if (shot) { var fu = 1 - f; lean = 0.3 * Math.exp(-fu * 5) * Math.cos(fu * 7); msy *= 1 + 0.1 * Math.exp(-fu * 7); msx *= 1 - 0.05 * Math.exp(-fu * 7); }
+    else if (hot && i === nxt) { lean = -0.24 * hot; msy *= 1 - 0.07 * hot; msx *= 1 + 0.05 * hot; }
+    x.save(); x.translate(m[0] * u, m[1] * u + bob); if (flip) x.scale(-1, 1); if (lean) x.rotate(lean); if (msx !== 1 || msy !== 1) x.scale(msx, msy);
     t3Img(x, shot ? p.man1 : p.man0, 0, 0); x.restore();
   }
   x.restore();
