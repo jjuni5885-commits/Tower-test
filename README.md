@@ -36,7 +36,7 @@
 2. 빌드: `cd timeflex/src && node tools/build.js` → `timeflex/out/index.html`(커밋하지 않음). 글꼴은 `src/font.css`(잘라 둔 것). 새 한글 글자를 넣었으면 글꼴을 다시 잘라 `src/font.css`를 바꿈(`tools/font_subset.py.txt`, npm @fontsource 필요)
 3. 시험: `src/tools/README.txt`의 시험 명령(checkmaps, balprof, touchflow 등)
 4. `timeflex/out/index.html`을 `timeflex/index.html`로 덮어쓰고 main에 커밋, 푸시. 1~2분 뒤 같은 링크에 반영되고, 첫 화면 카드의 업데이트 시각이 자동으로 바뀜
-5. 커밋 메시지에 버전과 바뀐 점을 적음(예: `타임플렉스 v1.5: 처치 효과 정리`)
+5. 커밋 메시지에 버전과 바뀐 점을 적음(예: `타임플렉스 v1.5: 처치 효과 정리`). 새 판이면 `src/util.js`의 `VERSION`(타이틀 화면 오른쪽 아래 표시)도 같은 버전으로 올림. 빌드가 마지막 커밋 버전보다 낮은 `VERSION`을 보면 멈춤
 6. 안드로이드 APK가 필요할 때만 Claude 작업 공간에서 서명해 따로 보냄(키는 이 저장소에 없음)
 
 ## 지켜야 할 것

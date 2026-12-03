@@ -7,6 +7,18 @@ const SRC = fs.existsSync(path.join(__dirname, '..', 'src', 'util.js')) ? path.j
 const OUT = SRC === path.join(__dirname, '..') ? path.join(SRC, '..', PORTAL ? 'out_portal' : 'out') : path.join(__dirname, '..', PORTAL ? 'out_portal' : 'out');
 if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
 const S = p => fs.readFileSync(path.join(SRC, p), 'utf8');
+// 타이틀 버전 검사: util.js VERSION이 git 기록의 마지막 "타임플렉스 vX" 커밋보다 낮으면 멈춤(v1.8에 멈춰 있던 일, 12/3).
+// 같은데 src를 고친 상태면 올리라고 알림. git이 없는 곳(PC 사본 등)에서는 건너뜀
+(function () {
+  const m = /var VERSION = 'v([\d.]+)'/.exec(S('util.js')); if (!m) return;
+  const num = v => v.split('.').map(Number), cmp = (a, b) => { a = num(a); b = num(b); for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+  let log = '', dirty = false; const cp = require('child_process'), o = { cwd: SRC, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
+  try { log = cp.execSync('git log -200 --format=%s', o); dirty = !!cp.execSync('git status --porcelain -- .', o).trim(); } catch (e) { return; }
+  const last = /^타임플렉스 v([\d.]+)/m.exec(log); if (!last) return;
+  if (cmp(m[1], last[1]) < 0) { console.error('타이틀 버전 v' + m[1] + '이 마지막 커밋 v' + last[1] + '보다 낮음 → src/util.js VERSION을 올리고 다시 빌드'); process.exit(1); }
+  if (cmp(m[1], last[1]) === 0 && dirty) console.warn('알림: src를 고쳤는데 VERSION이 마지막 커밋과 같은 v' + m[1] + '. 새 판이면 src/util.js VERSION을 올리세요');
+  console.log('타이틀 버전 v' + m[1]);
+})();
 // '?'로 시작하면 없어도 되는 파일 (v2.0: 갈래별 새 파일을 미리 등록해 둠, 순서 바꾸지 말 것)
 const planned = ['util.js', 'data.js', '?data_towers2.js', '?data_enemies2.js', 'tf_data.js', 'tf_eras.js', '?stages_t1.js', '?stages_t2.js', '?stages_t3.js', '?stages_t4.js', '?stages_t5.js', '?stages_t6.js', '?stages_t7.js', '?stages_t8.js', '?stages_t9.js', '?stages_t10.js', '?stages_t11.js', '?stages_t12.js', '?stages_t13.js', '?stages_t14.js', '?stages_t15.js', '?tf_bonus.js',
   'path.js', 'logic.js', '?logic_towers2.js', '?logic_enemies2.js', '?logic_rules.js', '?logic_v22.js', 'bot.js', '?tf_alias.js', '?tf_skills.js',
