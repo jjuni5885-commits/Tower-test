@@ -924,5 +924,15 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["{0}점 이상이면 보상을 받습니다", "Score {0}+ to earn the reward"],
   ["제한 시간 {0}초", "Time limit {0}s"],
   // v1.9.4 첫 판 길잡이
-  ["탑을 누르면 바로 세워집니다", "Tap a tower to build it right away"]
+  ["탑을 누르면 바로 세워집니다", "Tap a tower to build it right away"],
+  // v1.9.5 PC 양옆 판
+  ["목숨", "Lives"],
+  ["멈추기", "Pause"],
+  ["우두머리", "Boss"],
+  ["키보드", "Keyboard"],
+  ["게임 속도", "Game speed"],
+  ["시간 기술", "Time skills"],
+  ["고른 탑 취소", "Cancel pick"],
+  ["탑을 고르고 빈 땅을 클릭하세요", "Pick a tower, then click an empty spot"],
+  ["빈 땅을 클릭하면 세워집니다 (Esc 취소)", "Click an empty spot to build (Esc to cancel)"]
 ]);

@@ -1,0 +1,70 @@
+/* ===== style_tfside.css : v1.9.5 PC 가로 화면 양옆 판 (tf_side.js) ===== */
+.tfsSide, #tfsGhost { display: none; }
+body.pcol.tfsOn:not(.tfsHide) .tfsSide { display: flex; }
+.tfsSide { position: fixed; top: max(16px, calc(50vh - 280px)); z-index: 5; flex-direction: column; gap: 14px; width: min(300px, calc((100vw - var(--colW)) / 2 - 48px)); max-height: calc(100vh - 32px); overflow: hidden; color: var(--ink); user-select: none; -webkit-user-select: none; }
+#tfsL { right: calc(50% + var(--colW) / 2 + 24px); }
+#tfsR { left: calc(50% + var(--colW) / 2 + 24px); }
+.tfsCard { background: rgba(255, 250, 243, 0.95); border: 3px solid var(--pink); border-radius: 20px; box-shadow: 0 5px 0 var(--csh), 0 10px 28px rgba(0, 0, 0, 0.35); padding: 12px 14px; }
+.tfsCard h4 { margin: 0 0 8px; font-size: 18px; font-weight: normal; letter-spacing: 0.5px; }
+/* 판 이름 */
+.tfsStage { text-align: center; padding: 10px 12px 12px; }
+.tfsStage em { display: block; font-style: normal; font-size: 13px; opacity: 0.6; }
+.tfsStage b { display: block; font-size: 20px; font-weight: normal; line-height: 1.2; margin: 2px 0 6px; }
+.tfsStage #tfsDk { display: inline-block; font-size: 13px; padding: 2px 10px; border-radius: 99px; color: #fff; background: #5aa86a; }
+.tfsStage #tfsDk.dk_easy { background: #58b0d8; } .tfsStage #tfsDk.dk_hard { background: #e0664a; } .tfsStage #tfsDk.dk_endless { background: #8a5ad8; }
+.tfsBest { margin-top: 4px; font-size: 18px; letter-spacing: 2px; }
+.tfsBest i { font-style: normal; color: rgba(74, 42, 90, 0.2); } .tfsBest i.on { color: #ffbf1f; text-shadow: 0 1px 0 #b8770a; }
+/* 금화, 목숨, 웨이브 */
+.tfsStats { display: flex; justify-content: space-between; gap: 6px; padding: 10px 12px; }
+.tfsSt { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.tfsSt img { width: 30px; height: 30px; }
+.tfsSt b { font-size: 22px; font-weight: normal; line-height: 1.1; white-space: nowrap; }
+.tfsSt span { font-size: 12px; opacity: 0.6; }
+/* 다음 웨이브 */
+#tfsEnemies { display: flex; flex-direction: column; gap: 5px; }
+.tfsE { display: flex; align-items: center; gap: 8px; padding: 3px 8px 3px 3px; border-radius: 12px; background: rgba(74, 42, 90, 0.06); }
+.tfsE img { width: 40px; height: 40px; flex: none; }
+.tfsE span { flex: 1; min-width: 0; font-size: 14px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
+.tfsE em { display: inline-block; font-style: normal; font-size: 11px; margin-left: 5px; padding: 0 6px; border-radius: 99px; color: #fff; background: #d8404a; vertical-align: 1px; }
+.tfsE em.a { background: #4a8ad8; } .tfsE em.s { background: #2a9aa8; }
+.tfsE b { font-weight: normal; font-size: 16px; }
+.tfsE.boss { background: rgba(216, 64, 74, 0.14); box-shadow: inset 0 0 0 2px rgba(216, 64, 74, 0.45); }
+.tfsMore, .tfsDone { text-align: center; font-size: 14px; opacity: 0.65; padding: 2px; }
+.tfsGo { margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; border: 0; border-radius: 14px; cursor: pointer; font: inherit; color: #fff; background: linear-gradient(#ef5a52, #c8303a); box-shadow: 0 4px 0 #8a1c26; }
+.tfsGo b { font-weight: normal; font-size: 18px; }
+.tfsGo:hover { filter: brightness(1.08); } .tfsGo:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a1c26; }
+#tfsGo kbd { background: rgba(255, 255, 255, 0.25); color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+/* 탑 상점 */
+.tfsGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tfsT { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px 4px; border: 2px solid rgba(74, 42, 90, 0.15); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+.tfsT > img { width: 44px; height: 44px; }
+.tfsT span { font-size: 12px; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tfsT i { font-style: normal; font-size: 12px; display: flex; align-items: center; gap: 2px; color: #a8740a; }
+.tfsT i img { width: 13px; height: 13px; }
+.tfsT u { position: absolute; top: 2px; right: 2px; text-decoration: none; font-size: 9px; padding: 0 4px; border-radius: 99px; background: #2a9aa8; color: #fff; }
+.tfsT:hover { border-color: var(--pink); transform: translateY(-1px); }
+.tfsT.sel { border-color: #ffbf1f; background: #fff4c8; box-shadow: 0 0 0 3px rgba(255, 191, 31, 0.45); }
+.tfsT.poor { opacity: 0.5; } .tfsT.poor i { color: #c8303a; }
+.tfsHint { margin: 8px 0 0; font-size: 13px; text-align: center; opacity: 0.75; }
+.tfsPicking .tfsHint { opacity: 1; color: #b8770a; }
+.tfsInfo { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(74, 42, 90, 0.06); font-size: 13px; line-height: 1.35; }
+.tfsInfo.on { display: block; }
+.tfsInfo b { font-weight: normal; font-size: 15px; } .tfsInfo p { margin: 2px 0 4px; } .tfsInfo span { opacity: 0.7; font-size: 12px; }
+/* 키보드 */
+.tfsKeys { padding: 10px 14px; }
+.tfsK { display: flex; align-items: center; gap: 4px; font-size: 14px; margin: 3px 0; }
+.tfsK span { margin-left: 6px; }
+.tfsSide kbd { display: inline-block; min-width: 22px; padding: 1px 6px; text-align: center; font: inherit; font-size: 13px; border-radius: 7px; background: #fff; border: 2px solid rgba(74, 42, 90, 0.25); border-bottom-width: 4px; }
+/* 좁은 옆(작은 PC 화면) */
+.tfsNarrow .tfsSide { gap: 10px; }
+.tfsNarrow .tfsCard { padding: 9px 10px; }
+.tfsNarrow .tfsGrid { grid-template-columns: repeat(3, 1fr); }
+.tfsNarrow .tfsE img { width: 32px; height: 32px; }
+.tfsNarrow .tfsKeys { display: none; }
+/* 마우스 아래 미리보기 */
+body.pcol.tfsOn.tfsPicking #tfsGhost.ok, body.pcol.tfsOn.tfsPicking #tfsGhost.no { display: block; position: fixed; z-index: 30; pointer-events: none; width: 0; height: 0; }
+#tfsGhost img { position: absolute; left: 0; top: 0; transform: translate(-50%, -62%); opacity: 0.85; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35)); }
+#tfsGhost.no img { opacity: 0.45; filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(4); }
+#tfsGhost .tfsRng { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 2px dashed rgba(255, 255, 255, 0.85); background: rgba(255, 246, 200, 0.12); }
+.tfsDim .tfsSide { opacity: 0.45; pointer-events: none; filter: saturate(0.6); transition: opacity 0.2s; }
+.tfsCard h4, .tfsStage b, .tfsSt b, .tfsGo b { font-family: 'CUTE', 'PRT', sans-serif; font-weight: 400; }
