@@ -3,6 +3,7 @@
 - 원본: timeflex/src. 빌드는 README.md "고치는 방법", 포털판은 timeflex/portal/README.md
 - KNOCK ALLEY 원본: knockalley/index.html과 knockalley/art/(빌드 없음). 포털판은 knockalley/portal/README.md
 - BOOMARC 원본: boomarc/game/(TS + Vite). `cd boomarc/game && npm run build` → boomarc/index.html, boomarc/art/. 포털판은 `npm run portal`(out_portal, 커밋하지 않음). 저장 키 boomarc.v1
+- 슬라임 분열 전쟁(가제, 새 게임 4단계): slimesplit/game. 지금은 규칙 엔진과 시뮬레이션만(README, docs/BALANCE.md)
 - 지인 판: `node tools/build.js` → out/index.html을 timeflex/index.html로 덮어써 올림
 - 포털판: `node tools/build.js portal` → out_portal/index.html(커밋하지 않음)
 - 저장 키(localStorage timeflex.v1)를 바꾸지 않는다(지인 진행이 사라짐)

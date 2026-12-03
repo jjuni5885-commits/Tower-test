@@ -1,0 +1,17 @@
+{
+  "name": "slimesplit",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/rules.test.ts",
+    "sim": "tsx tests/sim.ts",
+    "run": "tsx tests/run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
