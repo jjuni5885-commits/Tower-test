@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.9.9 무기 표정 (2026-12-04)
+- src/tf_wpn.js: TF_PJ.sling, TF_PJ.spear를 덮어씀, FX_EV.hit, FX_EV.shoot, TW_OVER는 앞 것을 이어 부름
+- 모닥불(cone)은 쏠 때 사건이 없고 render.js 불길 입자가 t.k === 'flame'에만 붙어 있었음. TW_OVER에서 t.fireT > 0일 때 불길, 부채꼴 열기, 소리를 냄(시간 누적이라 주사율과 무관)
+- 다른 시대 탑도 같은 방식으로 TF_PJ와 FX_EV에 붙이면 됨
+
 ## v1.9.8 맵 모양 (2026-12-04)
 - tools/tf_chap.js SINGLE A~K, DOUBLE P1~P6, WATER W1~W4. 장마다 si, di 카운터로 같은 모양을 피함. 1장은 tools/tf_st1.js에서 직접(1-4 J, 1-6 H, 1-7 P4)
 - 1-1~1-3의 웨이브 수, hpMul(v1.9.4 조정)은 stages_t1.js에만 있던 것을 tf_st1.js로 옮김. 스테이지를 다시 만들어도 유지
