@@ -46,7 +46,8 @@ export type Ev =
   | { t: 'merge'; into: number; from: number; size: number }
   | { t: 'grow'; id: number; size: number }
   | { t: 'intent'; id: number; dir: number }
-  | { t: 'phase'; p: 'resolve' | 'enemy' | 'player' };
+  | { t: 'phase'; p: 'resolve' | 'enemy' | 'player' }
+  | { t: 'snap'; units: Unit[] }; // 화면 재생용: 이 시점의 코어 모습
 
 export interface State {
   w: number; h: number;
@@ -90,6 +91,11 @@ export const byId = (s: State, id: number) => s.units.find((u) => u.id === id);
 export const mass = (s: State, side: Side) => s.units.reduce((a, u) => a + (u.side === side ? u.size : 0), 0);
 export const count = (s: State, side: Side) => s.units.reduce((a, u) => a + (u.side === side ? 1 : 0), 0);
 const passable = (t: number) => t === T_FLOOR || t === T_CAT;
+
+// 화면이 단계별로 재생하도록 지금 모습을 기록
+export function snap(s: State) {
+  if (s.ev) s.ev.push({ t: 'snap', units: s.units.map((u) => ({ ...u })) });
+}
 
 function removeUnit(s: State, u: Unit) {
   const i = s.units.indexOf(u);
@@ -195,6 +201,7 @@ export function hit(s: State, t: Unit, dir: number, dist: number, depth = 0) {
 
 // 이웃한 같은 편 코어를 합친다(합이 4 이하일 때만). 큰 쪽 자리로, 같으면 먼저 생긴 쪽
 export function mergeAll(s: State) {
+  let any = false;
   for (;;) {
     let done = true;
     const us = s.units.slice().sort((a, b) => a.id - b.id);
@@ -209,10 +216,11 @@ export function mergeAll(s: State) {
         if (host.side === 0) s.stats.merges++;
         s.ev?.push({ t: 'merge', into: host.id, from: gone.id, size: host.size });
         done = false;
+        any = true;
         break outer;
       }
     }
-    if (done) return;
+    if (done) { if (any) snap(s); return; }
   }
 }
 
@@ -298,6 +306,7 @@ export function apply(s: State, a: Action): boolean {
     }
   }
   s.actionsLeft--;
+  snap(s);
   check(s);
   return true;
 }
@@ -381,6 +390,7 @@ function enemyMove(s: State) {
       s.ev?.push({ t: 'move', id: e.id, path: [e.y * s.w + e.x, bestC] });
       e.x = bestC % s.w; e.y = (bestC / s.w) | 0;
       landOn(s, e);
+      snap(s);
     }
     if (RULES.enemyMode === 'live') {
       const st = bestStrike(s, e, e.x, e.y);
@@ -388,6 +398,7 @@ function enemyMove(s: State) {
         const t = unitAt(s, e.x + DX[st.d], e.y + DY[st.d])!;
         s.ev?.push({ t: 'hit', src: e.id, dst: t.id, dir: st.d });
         hit(s, t, st.d, flyDist(e.size));
+        snap(s);
         check(s);
       }
     }
@@ -397,6 +408,7 @@ function enemyMove(s: State) {
 export function telegraph(s: State) {
   for (const e of s.units) {
     if (e.side !== 1) continue;
+    if (RULES.enemyMode !== 'telegraph') { e.intent = -1; continue; }
     e.intent = bestStrike(s, e, e.x, e.y).d;
     if (e.intent >= 0) s.ev?.push({ t: 'intent', id: e.id, dir: e.intent });
   }
@@ -419,6 +431,7 @@ export function resolveIntents(s: State) {
     if (t.side === 1) s.stats.ff++;
     s.ev?.push({ t: 'hit', src: e.id, dst: t.id, dir });
     hit(s, t, dir, flyDist(e.size));
+    snap(s);
   }
   mergeAll(s);
   check(s);
