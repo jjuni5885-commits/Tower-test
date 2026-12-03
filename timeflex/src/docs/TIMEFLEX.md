@@ -50,5 +50,9 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.9.8 맵 모양 (2026-12-04)
+- tools/tf_chap.js SINGLE A~K, DOUBLE P1~P6, WATER W1~W4. 장마다 si, di 카운터로 같은 모양을 피함. 1장은 tools/tf_st1.js에서 직접(1-4 J, 1-6 H, 1-7 P4)
+- 1-1~1-3의 웨이브 수, hpMul(v1.9.4 조정)은 stages_t1.js에만 있던 것을 tf_st1.js로 옮김. 스테이지를 다시 만들어도 유지
+
 ## v1.9.7 공방 단계 (2026-12-04)
 - tf_skills.js TF_RES_UP(단계 수, 단계별 별, up), TF_RES_KIND(공격 종류 묶음, kd 피해, kr 사거리), TF_RES_EFF(화면 글). logic.js resRank, resFxAt, resCost. 저장 SAVE.res[id]: 옛 1 = 1단계, 그 뒤 단계 숫자
