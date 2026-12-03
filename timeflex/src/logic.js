@@ -6,14 +6,27 @@ var PROJ_CAP = 240;   // 카드로 늘어난 화살, 파편이 이 수를 넘으
 function researchFx(owned) {
   var R = { startGold: 0, lives: 0, tdmg: {}, trng: {}, slowAdd: 0, slowDur: 0, dotMul: 0, refund: 0, earlyMul: 0, obsGold: 0, killGold: 0, rainCd: 0, rainN: 0, barHp: 0, barThorn: 0, lastCd: 0, lastDmg: 0, costMul: 0 };
   RESEARCH.forEach(function (r) {
-    if (!owned || !owned[r.id]) return;
-    for (var k in r.fx) {
-      var v = r.fx[k];
-      if (typeof v === 'object') { for (var t in v) R[k][t] = (R[k][t] || 0) + v[t]; } else R[k] += v;
+    var n = resRank(owned, r); if (!n) return;
+    var fx = resFxAt(r, n);
+    for (var k in fx) {
+      var v = fx[k];
+      if (k === 'kd' || k === 'kr') { var dst = k === 'kd' ? R.tdmg : R.trng; for (var tk in TOWERS) if (r.kinds && r.kinds.indexOf(TOWERS[tk].kind) >= 0) dst[tk] = (dst[tk] || 0) + v; }
+      else if (typeof v === 'object') { for (var t in v) R[k][t] = (R[k][t] || 0) + v[t]; } else R[k] += v;
     }
   });
   return R;
 }
+// v1.9.7 공방 단계: 옛 저장은 배움 = 1(1단계), 새 저장은 단계 숫자. r.max(없으면 1)를 넘지 않음
+function resRank(owned, r) { var v = owned && owned[r.id]; if (!v) return 0; return Math.max(1, Math.min(r.max || 1, v === true ? 1 : Math.floor(+v) || 1)); }
+// n단계까지 쌓인 효과: 1단계 fx + 그 뒤 단계마다 up
+function resFxAt(r, n) {
+  var o = {}, k, t;
+  for (k in r.fx) { var v = r.fx[k]; if (typeof v === 'object') { o[k] = {}; for (t in v) o[k][t] = v[t]; } else o[k] = v; }
+  if (r.up && n > 1) for (k in r.up) o[k] = (o[k] || 0) + r.up[k] * (n - 1);
+  return o;
+}
+// n단계를 배우는 값(1부터)
+function resCost(r, n) { return r.costs ? r.costs[Math.min(n, r.costs.length) - 1] : r.cost; }
 
 // opts: research, towers(이 판에 쓸 탑 목록), towerStar, maxLv(3|5|6), skills, autoWave, cards(false면 능력 카드 없음), fuse(합체 허용), admin(관리자)
 // v2.0: g.cols, g.rows(판마다), g.sea(뱃길), g.air(항로), g.units(아군 유닛), g.rule(판 규칙 상태) 추가

@@ -50,7 +50,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function rec(id) { return SAVE.rec[id] || (SAVE.rec[id] = { easy: 0, normal: 0, hard: 0, endless: 0, flag: 0 }); }
 function mapStars(id) { var r = SAVE.rec[id]; if (!r) return 0; return Math.max(r.easy ? 1 : 0, r.normal || 0, r.hard || 0) + (r.hard ? 2 : 0) + (r.flag ? 1 : 0); }
 function totalStars() { var n = 0; MAPS.forEach(function (M) { n += mapStars(M.id); }); return n; }
-function spentStars() { var n = 0; RESEARCH.forEach(function (r) { if (SAVE.res[r.id]) n += r.cost; }); return n; }
+function spentStars() { var n = 0; RESEARCH.forEach(function (r) { for (var i = 1, k = resRank(SAVE.res, r); i <= k; i++) n += resCost(r, i); }); return n; }   // v1.9.7 단계마다 값
 // ---------- 진행 (v2.0: 판 id 기준) ----------
 function fdMi(id) { for (var i = 0; i < MAPS.length; i++) if (MAPS[i].id === id) return i; return -1; }
 function fdWon(id) { var r = SAVE.rec[id]; return !!(r && (r.easy || r.normal || r.hard)); }
@@ -657,16 +657,21 @@ function applySettings() {
   SFX.on = !!SAVE.set.sfx; MUSIC.setOn(!!SAVE.set.music);
   if (G) { var aw = !!SAVE.set.autoWave; if (aw && !G.autoWave && G.clearT > 0) G.clearT = 0.001; G.autoWave = aw; }  // 정비 중에 켜면 3초 세고 시작
 }
-function openResearch() {
-  var avail = totalStars() - spentStars();
+function openResearch(keep) {
+  // v1.9.7 공방 단계: 연구마다 단계(Lv n/최고), 다음 단계 값, 지금 효과와 다음 효과. 옛 저장의 배움(1)은 1단계
+  var avail = totalStars() - spentStars(), sc = keep && $('modal').querySelector('.rlist') ? $('modal').querySelector('.rlist').scrollTop : 0;
+  function eff(r, n) { var E = typeof TF_RES_EFF !== 'undefined' && TF_RES_EFF[r.id]; if (!E) return r.desc; var q = E(resFxAt(r, n)); return T.apply(null, q); }
   var h = '<div class="pt">왕실 공방</div><div class="rsub">지역을 지켜 얻은 별로 영구 연구를 배웁니다. <span class="rs"><img src="' + icon('star', 32) + '">' + avail + '</span></div><div class="rlist">';
   RESEARCH.forEach(function (r) {
-    var own = !!SAVE.res[r.id], lockReq = r.req && !SAVE.res[r.req], can = !own && !lockReq && r.cost <= avail;
-    h += '<button class="ritem' + (own ? ' own' : '') + (can ? ' can' : '') + '" data-id="' + r.id + '"><div><b>' + esc(r.name) + '</b><span>' + esc(r.desc) + (lockReq ? ' (먼저 ' + RESEARCH.filter(function (q) { return q.id === r.req; })[0].name + ')' : '') + '</span></div><em>' + (own ? '배움' : '<img src="' + icon('star', 32) + '">' + r.cost) + '</em></button>';
+    var n = resRank(SAVE.res, r), mx = r.max || 1, full = n >= mx, cost = full ? 0 : resCost(r, n + 1), lockReq = r.req && !SAVE.res[r.req], can = !full && !lockReq && cost <= avail;
+    var line = n ? esc(eff(r, n)) + (full ? '' : ' <i class="rnext">→ ' + esc(eff(r, n + 1)) + '</i>') : esc(eff(r, 1));
+    var pips = mx > 1 ? '<u class="rpips">' + Array.apply(null, Array(mx)).map(function (z, i) { return '<i' + (i < n ? ' class="on"' : '') + '></i>'; }).join('') + '</u>' : '';
+    h += '<button class="ritem' + (full ? ' own' : '') + (n && !full ? ' part' : '') + (can ? ' can' : '') + '" data-id="' + r.id + '"><div><b>' + esc(r.name) + (mx > 1 ? ' <small class="rlv">' + T('{0}단계', n) + '/' + mx + '</small>' : '') + '</b>' + pips + '<span>' + line + (lockReq ? ' (먼저 ' + RESEARCH.filter(function (q) { return q.id === r.req; })[0].name + ')' : '') + '</span></div><em>' + (full ? '배움' : '<img src="' + icon('star', 32) + '">' + cost) + '</em></button>';
   });
   h += '</div><div class="mbtns"><button class="btn" id="rReset">모두 되돌리기</button><button class="btn gold" id="rDone">닫기</button></div>';
   openModal(h, 'research');
-  $('modal').querySelectorAll('.ritem').forEach(function (b) { b.onclick = function () { var r = RESEARCH.filter(function (q) { return q.id === b.getAttribute('data-id'); })[0]; if (SAVE.res[r.id]) return; if (r.req && !SAVE.res[r.req]) { toast('앞 연구를 먼저 배워야 합니다'); return; } if (r.cost > totalStars() - spentStars()) { toast('별이 모자랍니다'); sfx('warn', 0.4); return; } SAVE.res[r.id] = 1; saveNow(); sfx('upgrade', 0.5); openResearch(); }; });
+  if (sc) $('modal').querySelector('.rlist').scrollTop = sc;
+  $('modal').querySelectorAll('.ritem').forEach(function (b) { b.onclick = function () { var r = RESEARCH.filter(function (q) { return q.id === b.getAttribute('data-id'); })[0], n = resRank(SAVE.res, r); if (n >= (r.max || 1)) return; if (r.req && !SAVE.res[r.req]) { toast('앞 연구를 먼저 배워야 합니다'); return; } if (resCost(r, n + 1) > totalStars() - spentStars()) { toast('별이 모자랍니다'); sfx('warn', 0.4); return; } SAVE.res[r.id] = n + 1; saveNow(); sfx('upgrade', 0.5); openResearch(true); var nb = $('modal').querySelector('.ritem[data-id="' + r.id + '"]'); if (nb) { nb.classList.add('rbump'); if (typeof uiStarBurst === 'function') uiStarBurst(nb); } }; });
   $('rReset').onclick = function () { SAVE.res = {}; saveNow(); openResearch(); toast('별을 모두 돌려받았습니다'); };
   $('rDone').onclick = function () { closeModal(); goMap(); };
 }

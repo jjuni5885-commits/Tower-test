@@ -62,7 +62,7 @@ function chBars() {
   $('hud').classList.add('hide'); $('bottom').classList.add('hide'); trayClose();
   var adm = $('mAdm'); if (adm) adm.classList.toggle('hide', !(SAVE.admin && typeof admOpen === 'function'));
   $('starTot').textContent = totalStars() - spentStars();   // 공방에서 쓸 수 있는 별(모은 별은 챕터 카드에)
-  $('resDot').classList.toggle('hide', !RESEARCH.some(function (r) { return !SAVE.res[r.id] && r.cost <= totalStars() - spentStars() && (!r.req || SAVE.res[r.req]); }));
+  var rAv = totalStars() - spentStars(); $('resDot').classList.toggle('hide', !RESEARCH.some(function (r) { var n = resRank(SAVE.res, r); return n < (r.max || 1) && resCost(r, n + 1) <= rAv && (!r.req || SAVE.res[r.req]); }));   // v1.9.7 단계
   if (typeof MUSIC !== 'undefined' && SAVE.set.music) setTimeout(function () { if (UI.scr !== 'battle') MUSIC.play('menu'); }, 0);   // 타임플렉스: 화면 상태(장 지도/고르기)가 정해진 뒤 곡을 고름
   uiMetaDots();
 }

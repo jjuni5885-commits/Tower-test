@@ -15,6 +15,55 @@ RESEARCH.forEach(function (r) {
   else if (r.id === 'barr') { r.name = '가속 숙련'; r.desc = '가속 지속 시간 +50%'; }
   else if (r.id === 'last') { r.name = '시간 균열 숙련'; r.desc = '시간 균열 재사용 -25%, 지속 시간 +30%'; }
 });
+// v1.9.7 공방 단계(팀장 12/3 "강화 깊이"): 연구마다 여러 단계. 별 쓸 곳이 약 45개 → 약 400개(1회차 보통 315 + 어려움, 깃발).
+// 저장(SAVE.res[id])은 옛 1(배움)을 1단계로 읽고 그 뒤로는 단계 숫자. 탑 피해는 탑 키 대신 공격 종류(kinds)로 묶어 시대 탑에도 붙음
+//   max 단계 수, costs 단계별 별, fx 1단계 효과, up 2단계부터 단계마다 더하는 효과, kd 피해, kr 사거리, eff 화면 글(현재 단계 합계)
+var TF_RES_KIND = {
+  archer: ['arrow', 'sniper', 'gatling', 'barracks'],
+  siege: ['bolt', 'stone', 'shell', 'flask', 'salvo', 'navgun', 'broadside', 'hwacha', 'missile', 'flak', 'airbase'],
+  arcane: ['cone', 'orb', 'pulse', 'tesla', 'beam2', 'aura', 'totem', 'talisman']
+};
+var TF_RES_UP = {
+  gold1: { max: 5, costs: [2, 3, 4, 6, 8], up: { startGold: 40 } },
+  wall: { max: 4, costs: [3, 4, 6, 8], up: { lives: 2 } },
+  archer: { max: 8, costs: [3, 4, 5, 6, 8, 10, 12, 14], fx: { kd: 0.12, kr: 0.08 }, up: { kd: 0.05, kr: 0.02 } },
+  siege: { max: 8, costs: [3, 4, 5, 6, 8, 10, 12, 14], fx: { kd: 0.12 }, up: { kd: 0.05 } },
+  arcane: { max: 8, costs: [3, 4, 5, 6, 8, 10, 12, 14], fx: { kd: 0.12 }, up: { kd: 0.05 } },
+  winter: { max: 3, costs: [3, 4, 6], up: { slowAdd: 0.03, slowDur: 0.15 } },
+  alch: { max: 3, costs: [3, 4, 6], up: { dotMul: 0.15 } },
+  trade: { max: 2, costs: [2, 4], up: { refund: 0.05 } },
+  horn: { max: 3, costs: [2, 3, 5], up: { earlyMul: 0.25 } },
+  loot: { max: 4, costs: [3, 4, 6, 8], up: { obsGold: 0.2, killGold: 0.04 } },
+  rain: { max: 4, costs: [3, 5, 7, 9], up: { rainCd: -0.08, rainN: 0.15 } },
+  barr: { max: 4, costs: [3, 5, 7, 9], up: { barHp: 0.25 } },
+  last: { max: 4, costs: [4, 5, 7, 9], up: { lastCd: -0.08, lastDmg: 0.15 } },
+  eng: { max: 3, costs: [5, 8, 12], up: { costMul: -0.04 } }
+};
+// 화면 글: [한국어 틀, 값...] (값은 % 등 화면 숫자). ui.js openResearch가 T(틀, 값...)로 씀
+var TF_RES_EFF = {
+  gold1: function (f) { return ['시작 금화 +{0}', f.startGold]; }, gold2: function (f) { return ['시작 금화 +{0}', f.startGold]; },
+  wall: function (f) { return ['생명 +{0}', f.lives]; },
+  archer: function (f) { return ['돌팔매, 활, 총 피해 +{0}%, 사거리 +{1}%', Math.round(f.kd * 100), Math.round(f.kr * 100)]; },
+  siege: function (f) { return ['투창, 투석, 대포 피해 +{0}%', Math.round(f.kd * 100)]; },
+  arcane: function (f) { return ['불, 신비, 번개 탑 피해 +{0}%', Math.round(f.kd * 100)]; },
+  winter: function (f) { return ['둔화 +{0}%p, 지속 시간 +{1}%', Math.round(f.slowAdd * 100), Math.round(f.slowDur * 100)]; },
+  alch: function (f) { return ['화상, 독 피해 +{0}%', Math.round(f.dotMul * 100)]; },
+  trade: function (f) { return ['판매할 때 돌려받는 금화 {0}%', Math.round(70 + f.refund * 100)]; },
+  horn: function (f) { return ['웨이브를 일찍 부를 때 받는 금화 +{0}%', Math.round(f.earlyMul * 100)]; },
+  loot: function (f) { return ['장애물 금화 +{0}%, 처치 금화 +{1}%', Math.round(f.obsGold * 100), Math.round(f.killGold * 100)]; },
+  rain: function (f) { return ['역행 재사용 -{0}%, 되감는 거리 +{1}%', Math.round(-f.rainCd * 100), Math.round(f.rainN * 100)]; },
+  barr: function (f) { return ['가속 지속 시간 +{0}%', Math.round(f.barHp * 100)]; },
+  last: function (f) { return ['시간 균열 재사용 -{0}%, 지속 시간 +{1}%', Math.round(-f.lastCd * 100), Math.round(f.lastDmg * 100)]; },
+  eng: function (f) { return ['건설, 강화 비용 -{0}%', Math.round(-f.costMul * 100)]; }
+};
+RESEARCH.forEach(function (r) {
+  var u = TF_RES_UP[r.id]; if (!u) return;
+  r.max = u.max; r.costs = u.costs; r.up = u.up; r.cost = u.costs[0];
+  if (u.fx) r.fx = u.fx;
+  if (TF_RES_KIND[r.id]) r.kinds = TF_RES_KIND[r.id];
+  if (r.id === 'archer') r.name = '사수 훈련';
+  else if (r.id === 'arcane') r.name = '불과 신비';
+});
 function tfRewindDist(g) { return TF_SK.rwD * (1 + (g.R.rainN || 0)); }
 function tfHasteDur(g) { return TF_SK.haT * (1 + (g.R.barHp || 0)); }
 function tfRiftDur(g) { return TF_SK.rfT * (1 + (g.R.lastDmg || 0)); }

@@ -1653,6 +1653,15 @@ body { --ub-acc: var(--ch-accent, #c8402e); --ub-line: var(--ch-line, #e3d6bd); 
 .loMB { flex: 1; padding: 6px 4px; border-radius: 12px; border: 2px solid #d4b27a; background: #fbf3e2; color: #4a2a1a; display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .loMB b { font-size: 13px; } .loMB i { font-style: normal; font-size: 11px; color: #6a4a2a; }
 .loMB.on { background: linear-gradient(180deg, #f2c860, #d89a20); border-color: #8a5a10; color: #2a1a08; }
+/* v1.9.7 공방 단계: 단계 점, 다음 효과, 배우는 중 */
+.ritem .rlv { font-family: 'PRT', sans-serif; font-size: 11px; font-weight: 700; color: #8a6a2a; background: #fff1c8; border-radius: 8px; padding: 1px 6px; margin-left: 4px; vertical-align: 2px; }
+.ritem .rpips { display: flex; gap: 3px; margin: 3px 0 2px; text-decoration: none; }
+.ritem .rpips i { width: 14px; height: 5px; border-radius: 3px; background: #e6dccb; }
+.ritem .rpips i.on { background: linear-gradient(#ffd96a, #e8a422); }
+.ritem .rnext { font-style: normal; color: #b07a1a; font-weight: 700; }
+.ritem.part { border-color: #e8c47a; }
+.ritem.rbump { animation: rbump 0.35s ease-out; }
+@keyframes rbump { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
 
 /* ---- style_tfside.css ---- */
 /* ===== style_tfside.css : v1.9.5 PC 가로 화면 양옆 판 (tf_side.js) ===== */
@@ -1960,7 +1969,7 @@ body.pcol #app { left: calc(50% - var(--colW) / 2); right: auto; width: var(--co
 <script>(function(){"use strict";
 // ---- util.js ----
 // ===== util.js : 수학, 난수, 노이즈, 색 =====
-var VERSION = 'v1.9.6';   // 타이틀 화면 오른쪽 아래 표시. 판을 올릴 때마다 커밋 메시지 버전과 같이 올린다(tools/build.js가 어긋나면 멈춤)
+var VERSION = 'v1.9.7';   // 타이틀 화면 오른쪽 아래 표시. 판을 올릴 때마다 커밋 메시지 버전과 같이 올린다(tools/build.js가 어긋나면 멈춤)
 // ---------- v2.0 등록 고리 (docs/ENGINE.md). 어느 파일에서든 끼울 수 있게 맨 앞 파일에 둠. 등록돼 있으면 그것을 쓰고 없으면 기존 동작 ----------
 // 논리: TW_ACT[kind](g, t, dt), TW_INIT[kind](g, t), TW_SOLD[kind](g, t), EN_AB[적 키] = { spawn, tick, hurt, die }, PROJ_UPD[p.kind](g, p, dt) → true면 끝, UNIT_UPD[u.kind](g, u, dt) → true면 없앰, RULES[규칙 키] = { init, tick, ... }
 // 그리기: PROJ_DRAW[p.kind](x, g, p, S, time), UNIT_DRAW[u.kind](x, g, u, S, time), FX_EV[사건 이름](g, ev). 덮개는 함수 EN_OVER, TW_OVER를 정의하면 불림
@@ -3815,14 +3824,27 @@ var PROJ_CAP = 240;   // 카드로 늘어난 화살, 파편이 이 수를 넘으
 function researchFx(owned) {
   var R = { startGold: 0, lives: 0, tdmg: {}, trng: {}, slowAdd: 0, slowDur: 0, dotMul: 0, refund: 0, earlyMul: 0, obsGold: 0, killGold: 0, rainCd: 0, rainN: 0, barHp: 0, barThorn: 0, lastCd: 0, lastDmg: 0, costMul: 0 };
   RESEARCH.forEach(function (r) {
-    if (!owned || !owned[r.id]) return;
-    for (var k in r.fx) {
-      var v = r.fx[k];
-      if (typeof v === 'object') { for (var t in v) R[k][t] = (R[k][t] || 0) + v[t]; } else R[k] += v;
+    var n = resRank(owned, r); if (!n) return;
+    var fx = resFxAt(r, n);
+    for (var k in fx) {
+      var v = fx[k];
+      if (k === 'kd' || k === 'kr') { var dst = k === 'kd' ? R.tdmg : R.trng; for (var tk in TOWERS) if (r.kinds && r.kinds.indexOf(TOWERS[tk].kind) >= 0) dst[tk] = (dst[tk] || 0) + v; }
+      else if (typeof v === 'object') { for (var t in v) R[k][t] = (R[k][t] || 0) + v[t]; } else R[k] += v;
     }
   });
   return R;
 }
+// v1.9.7 공방 단계: 옛 저장은 배움 = 1(1단계), 새 저장은 단계 숫자. r.max(없으면 1)를 넘지 않음
+function resRank(owned, r) { var v = owned && owned[r.id]; if (!v) return 0; return Math.max(1, Math.min(r.max || 1, v === true ? 1 : Math.floor(+v) || 1)); }
+// n단계까지 쌓인 효과: 1단계 fx + 그 뒤 단계마다 up
+function resFxAt(r, n) {
+  var o = {}, k, t;
+  for (k in r.fx) { var v = r.fx[k]; if (typeof v === 'object') { o[k] = {}; for (t in v) o[k][t] = v[t]; } else o[k] = v; }
+  if (r.up && n > 1) for (k in r.up) o[k] = (o[k] || 0) + r.up[k] * (n - 1);
+  return o;
+}
+// n단계를 배우는 값(1부터)
+function resCost(r, n) { return r.costs ? r.costs[Math.min(n, r.costs.length) - 1] : r.cost; }
 
 // opts: research, towers(이 판에 쓸 탑 목록), towerStar, maxLv(3|5|6), skills, autoWave, cards(false면 능력 카드 없음), fuse(합체 허용), admin(관리자)
 // v2.0: g.cols, g.rows(판마다), g.sea(뱃길), g.air(항로), g.units(아군 유닛), g.rule(판 규칙 상태) 추가
@@ -6964,6 +6986,55 @@ RESEARCH.forEach(function (r) {
   if (r.id === 'rain') { r.name = '역행 숙련'; r.desc = '역행 재사용 -20%, 되감는 거리 +30%'; }
   else if (r.id === 'barr') { r.name = '가속 숙련'; r.desc = '가속 지속 시간 +50%'; }
   else if (r.id === 'last') { r.name = '시간 균열 숙련'; r.desc = '시간 균열 재사용 -25%, 지속 시간 +30%'; }
+});
+// v1.9.7 공방 단계(팀장 12/3 "강화 깊이"): 연구마다 여러 단계. 별 쓸 곳이 약 45개 → 약 400개(1회차 보통 315 + 어려움, 깃발).
+// 저장(SAVE.res[id])은 옛 1(배움)을 1단계로 읽고 그 뒤로는 단계 숫자. 탑 피해는 탑 키 대신 공격 종류(kinds)로 묶어 시대 탑에도 붙음
+//   max 단계 수, costs 단계별 별, fx 1단계 효과, up 2단계부터 단계마다 더하는 효과, kd 피해, kr 사거리, eff 화면 글(현재 단계 합계)
+var TF_RES_KIND = {
+  archer: ['arrow', 'sniper', 'gatling', 'barracks'],
+  siege: ['bolt', 'stone', 'shell', 'flask', 'salvo', 'navgun', 'broadside', 'hwacha', 'missile', 'flak', 'airbase'],
+  arcane: ['cone', 'orb', 'pulse', 'tesla', 'beam2', 'aura', 'totem', 'talisman']
+};
+var TF_RES_UP = {
+  gold1: { max: 5, costs: [2, 3, 4, 6, 8], up: { startGold: 40 } },
+  wall: { max: 4, costs: [3, 4, 6, 8], up: { lives: 2 } },
+  archer: { max: 8, costs: [3, 4, 5, 6, 8, 10, 12, 14], fx: { kd: 0.12, kr: 0.08 }, up: { kd: 0.05, kr: 0.02 } },
+  siege: { max: 8, costs: [3, 4, 5, 6, 8, 10, 12, 14], fx: { kd: 0.12 }, up: { kd: 0.05 } },
+  arcane: { max: 8, costs: [3, 4, 5, 6, 8, 10, 12, 14], fx: { kd: 0.12 }, up: { kd: 0.05 } },
+  winter: { max: 3, costs: [3, 4, 6], up: { slowAdd: 0.03, slowDur: 0.15 } },
+  alch: { max: 3, costs: [3, 4, 6], up: { dotMul: 0.15 } },
+  trade: { max: 2, costs: [2, 4], up: { refund: 0.05 } },
+  horn: { max: 3, costs: [2, 3, 5], up: { earlyMul: 0.25 } },
+  loot: { max: 4, costs: [3, 4, 6, 8], up: { obsGold: 0.2, killGold: 0.04 } },
+  rain: { max: 4, costs: [3, 5, 7, 9], up: { rainCd: -0.08, rainN: 0.15 } },
+  barr: { max: 4, costs: [3, 5, 7, 9], up: { barHp: 0.25 } },
+  last: { max: 4, costs: [4, 5, 7, 9], up: { lastCd: -0.08, lastDmg: 0.15 } },
+  eng: { max: 3, costs: [5, 8, 12], up: { costMul: -0.04 } }
+};
+// 화면 글: [한국어 틀, 값...] (값은 % 등 화면 숫자). ui.js openResearch가 T(틀, 값...)로 씀
+var TF_RES_EFF = {
+  gold1: function (f) { return ['시작 금화 +{0}', f.startGold]; }, gold2: function (f) { return ['시작 금화 +{0}', f.startGold]; },
+  wall: function (f) { return ['생명 +{0}', f.lives]; },
+  archer: function (f) { return ['돌팔매, 활, 총 피해 +{0}%, 사거리 +{1}%', Math.round(f.kd * 100), Math.round(f.kr * 100)]; },
+  siege: function (f) { return ['투창, 투석, 대포 피해 +{0}%', Math.round(f.kd * 100)]; },
+  arcane: function (f) { return ['불, 신비, 번개 탑 피해 +{0}%', Math.round(f.kd * 100)]; },
+  winter: function (f) { return ['둔화 +{0}%p, 지속 시간 +{1}%', Math.round(f.slowAdd * 100), Math.round(f.slowDur * 100)]; },
+  alch: function (f) { return ['화상, 독 피해 +{0}%', Math.round(f.dotMul * 100)]; },
+  trade: function (f) { return ['판매할 때 돌려받는 금화 {0}%', Math.round(70 + f.refund * 100)]; },
+  horn: function (f) { return ['웨이브를 일찍 부를 때 받는 금화 +{0}%', Math.round(f.earlyMul * 100)]; },
+  loot: function (f) { return ['장애물 금화 +{0}%, 처치 금화 +{1}%', Math.round(f.obsGold * 100), Math.round(f.killGold * 100)]; },
+  rain: function (f) { return ['역행 재사용 -{0}%, 되감는 거리 +{1}%', Math.round(-f.rainCd * 100), Math.round(f.rainN * 100)]; },
+  barr: function (f) { return ['가속 지속 시간 +{0}%', Math.round(f.barHp * 100)]; },
+  last: function (f) { return ['시간 균열 재사용 -{0}%, 지속 시간 +{1}%', Math.round(-f.lastCd * 100), Math.round(f.lastDmg * 100)]; },
+  eng: function (f) { return ['건설, 강화 비용 -{0}%', Math.round(-f.costMul * 100)]; }
+};
+RESEARCH.forEach(function (r) {
+  var u = TF_RES_UP[r.id]; if (!u) return;
+  r.max = u.max; r.costs = u.costs; r.up = u.up; r.cost = u.costs[0];
+  if (u.fx) r.fx = u.fx;
+  if (TF_RES_KIND[r.id]) r.kinds = TF_RES_KIND[r.id];
+  if (r.id === 'archer') r.name = '사수 훈련';
+  else if (r.id === 'arcane') r.name = '불과 신비';
 });
 function tfRewindDist(g) { return TF_SK.rwD * (1 + (g.R.rainN || 0)); }
 function tfHasteDur(g) { return TF_SK.haT * (1 + (g.R.barHp || 0)); }
@@ -27515,7 +27586,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function rec(id) { return SAVE.rec[id] || (SAVE.rec[id] = { easy: 0, normal: 0, hard: 0, endless: 0, flag: 0 }); }
 function mapStars(id) { var r = SAVE.rec[id]; if (!r) return 0; return Math.max(r.easy ? 1 : 0, r.normal || 0, r.hard || 0) + (r.hard ? 2 : 0) + (r.flag ? 1 : 0); }
 function totalStars() { var n = 0; MAPS.forEach(function (M) { n += mapStars(M.id); }); return n; }
-function spentStars() { var n = 0; RESEARCH.forEach(function (r) { if (SAVE.res[r.id]) n += r.cost; }); return n; }
+function spentStars() { var n = 0; RESEARCH.forEach(function (r) { for (var i = 1, k = resRank(SAVE.res, r); i <= k; i++) n += resCost(r, i); }); return n; }   // v1.9.7 단계마다 값
 // ---------- 진행 (v2.0: 판 id 기준) ----------
 function fdMi(id) { for (var i = 0; i < MAPS.length; i++) if (MAPS[i].id === id) return i; return -1; }
 function fdWon(id) { var r = SAVE.rec[id]; return !!(r && (r.easy || r.normal || r.hard)); }
@@ -28122,16 +28193,21 @@ function applySettings() {
   SFX.on = !!SAVE.set.sfx; MUSIC.setOn(!!SAVE.set.music);
   if (G) { var aw = !!SAVE.set.autoWave; if (aw && !G.autoWave && G.clearT > 0) G.clearT = 0.001; G.autoWave = aw; }  // 정비 중에 켜면 3초 세고 시작
 }
-function openResearch() {
-  var avail = totalStars() - spentStars();
+function openResearch(keep) {
+  // v1.9.7 공방 단계: 연구마다 단계(Lv n/최고), 다음 단계 값, 지금 효과와 다음 효과. 옛 저장의 배움(1)은 1단계
+  var avail = totalStars() - spentStars(), sc = keep && $('modal').querySelector('.rlist') ? $('modal').querySelector('.rlist').scrollTop : 0;
+  function eff(r, n) { var E = typeof TF_RES_EFF !== 'undefined' && TF_RES_EFF[r.id]; if (!E) return r.desc; var q = E(resFxAt(r, n)); return T.apply(null, q); }
   var h = '<div class="pt">왕실 공방</div><div class="rsub">지역을 지켜 얻은 별로 영구 연구를 배웁니다. <span class="rs"><img src="' + icon('star', 32) + '">' + avail + '</span></div><div class="rlist">';
   RESEARCH.forEach(function (r) {
-    var own = !!SAVE.res[r.id], lockReq = r.req && !SAVE.res[r.req], can = !own && !lockReq && r.cost <= avail;
-    h += '<button class="ritem' + (own ? ' own' : '') + (can ? ' can' : '') + '" data-id="' + r.id + '"><div><b>' + esc(r.name) + '</b><span>' + esc(r.desc) + (lockReq ? ' (먼저 ' + RESEARCH.filter(function (q) { return q.id === r.req; })[0].name + ')' : '') + '</span></div><em>' + (own ? '배움' : '<img src="' + icon('star', 32) + '">' + r.cost) + '</em></button>';
+    var n = resRank(SAVE.res, r), mx = r.max || 1, full = n >= mx, cost = full ? 0 : resCost(r, n + 1), lockReq = r.req && !SAVE.res[r.req], can = !full && !lockReq && cost <= avail;
+    var line = n ? esc(eff(r, n)) + (full ? '' : ' <i class="rnext">→ ' + esc(eff(r, n + 1)) + '</i>') : esc(eff(r, 1));
+    var pips = mx > 1 ? '<u class="rpips">' + Array.apply(null, Array(mx)).map(function (z, i) { return '<i' + (i < n ? ' class="on"' : '') + '></i>'; }).join('') + '</u>' : '';
+    h += '<button class="ritem' + (full ? ' own' : '') + (n && !full ? ' part' : '') + (can ? ' can' : '') + '" data-id="' + r.id + '"><div><b>' + esc(r.name) + (mx > 1 ? ' <small class="rlv">' + T('{0}단계', n) + '/' + mx + '</small>' : '') + '</b>' + pips + '<span>' + line + (lockReq ? ' (먼저 ' + RESEARCH.filter(function (q) { return q.id === r.req; })[0].name + ')' : '') + '</span></div><em>' + (full ? '배움' : '<img src="' + icon('star', 32) + '">' + cost) + '</em></button>';
   });
   h += '</div><div class="mbtns"><button class="btn" id="rReset">모두 되돌리기</button><button class="btn gold" id="rDone">닫기</button></div>';
   openModal(h, 'research');
-  $('modal').querySelectorAll('.ritem').forEach(function (b) { b.onclick = function () { var r = RESEARCH.filter(function (q) { return q.id === b.getAttribute('data-id'); })[0]; if (SAVE.res[r.id]) return; if (r.req && !SAVE.res[r.req]) { toast('앞 연구를 먼저 배워야 합니다'); return; } if (r.cost > totalStars() - spentStars()) { toast('별이 모자랍니다'); sfx('warn', 0.4); return; } SAVE.res[r.id] = 1; saveNow(); sfx('upgrade', 0.5); openResearch(); }; });
+  if (sc) $('modal').querySelector('.rlist').scrollTop = sc;
+  $('modal').querySelectorAll('.ritem').forEach(function (b) { b.onclick = function () { var r = RESEARCH.filter(function (q) { return q.id === b.getAttribute('data-id'); })[0], n = resRank(SAVE.res, r); if (n >= (r.max || 1)) return; if (r.req && !SAVE.res[r.req]) { toast('앞 연구를 먼저 배워야 합니다'); return; } if (resCost(r, n + 1) > totalStars() - spentStars()) { toast('별이 모자랍니다'); sfx('warn', 0.4); return; } SAVE.res[r.id] = n + 1; saveNow(); sfx('upgrade', 0.5); openResearch(true); var nb = $('modal').querySelector('.ritem[data-id="' + r.id + '"]'); if (nb) { nb.classList.add('rbump'); if (typeof uiStarBurst === 'function') uiStarBurst(nb); } }; });
   $('rReset').onclick = function () { SAVE.res = {}; saveNow(); openResearch(); toast('별을 모두 돌려받았습니다'); };
   $('rDone').onclick = function () { closeModal(); goMap(); };
 }
@@ -29182,7 +29258,7 @@ function chBars() {
   $('hud').classList.add('hide'); $('bottom').classList.add('hide'); trayClose();
   var adm = $('mAdm'); if (adm) adm.classList.toggle('hide', !(SAVE.admin && typeof admOpen === 'function'));
   $('starTot').textContent = totalStars() - spentStars();   // 공방에서 쓸 수 있는 별(모은 별은 챕터 카드에)
-  $('resDot').classList.toggle('hide', !RESEARCH.some(function (r) { return !SAVE.res[r.id] && r.cost <= totalStars() - spentStars() && (!r.req || SAVE.res[r.req]); }));
+  var rAv = totalStars() - spentStars(); $('resDot').classList.toggle('hide', !RESEARCH.some(function (r) { var n = resRank(SAVE.res, r); return n < (r.max || 1) && resCost(r, n + 1) <= rAv && (!r.req || SAVE.res[r.req]); }));   // v1.9.7 단계
   if (typeof MUSIC !== 'undefined' && SAVE.set.music) setTimeout(function () { if (UI.scr !== 'battle') MUSIC.play('menu'); }, 0);   // 타임플렉스: 화면 상태(장 지도/고르기)가 정해진 뒤 곡을 고름
   uiMetaDots();
 }
@@ -35448,6 +35524,24 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["고른 탑 취소", "Cancel pick"],
   ["탑을 고르고 빈 땅을 클릭하세요", "Pick a tower, then click an empty spot"],
   ["빈 땅을 클릭하면 세워집니다 (Esc 취소)", "Click an empty spot to build (Esc to cancel)"]
+  ,
+  // v1.9.7 공방 단계
+  ["사수 훈련", "Marksman Drill"],
+  ["불과 신비", "Fire and Mystic"],
+  ["시작 금화 +{0}", "Starting gold +{0}"],
+  ["생명 +{0}", "Lives +{0}"],
+  ["돌팔매, 활, 총 피해 +{0}%, 사거리 +{1}%", "Sling, bow and gun damage +{0}%, range +{1}%"],
+  ["투창, 투석, 대포 피해 +{0}%", "Javelin, catapult and cannon damage +{0}%"],
+  ["불, 신비, 번개 탑 피해 +{0}%", "Fire, mystic and lightning tower damage +{0}%"],
+  ["둔화 +{0}%p, 지속 시간 +{1}%", "Slow +{0}%p, duration +{1}%"],
+  ["화상, 독 피해 +{0}%", "Burn and poison damage +{0}%"],
+  ["판매할 때 돌려받는 금화 {0}%", "Gold back when selling: {0}%"],
+  ["웨이브를 일찍 부를 때 받는 금화 +{0}%", "Gold for calling a wave early +{0}%"],
+  ["장애물 금화 +{0}%, 처치 금화 +{1}%", "Obstacle gold +{0}%, kill gold +{1}%"],
+  ["역행 재사용 -{0}%, 되감는 거리 +{1}%", "Rewind cooldown -{0}%, rewind distance +{1}%"],
+  ["가속 지속 시간 +{0}%", "Haste duration +{0}%"],
+  ["시간 균열 재사용 -{0}%, 지속 시간 +{1}%", "Time Rift cooldown -{0}%, duration +{1}%"],
+  ["건설, 강화 비용 -{0}%", "Build and upgrade cost -{0}%"]
 ]);
 
 // ---- i18n.js ----

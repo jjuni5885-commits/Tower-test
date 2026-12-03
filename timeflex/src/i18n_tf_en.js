@@ -935,4 +935,22 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["고른 탑 취소", "Cancel pick"],
   ["탑을 고르고 빈 땅을 클릭하세요", "Pick a tower, then click an empty spot"],
   ["빈 땅을 클릭하면 세워집니다 (Esc 취소)", "Click an empty spot to build (Esc to cancel)"]
+  ,
+  // v1.9.7 공방 단계
+  ["사수 훈련", "Marksman Drill"],
+  ["불과 신비", "Fire and Mystic"],
+  ["시작 금화 +{0}", "Starting gold +{0}"],
+  ["생명 +{0}", "Lives +{0}"],
+  ["돌팔매, 활, 총 피해 +{0}%, 사거리 +{1}%", "Sling, bow and gun damage +{0}%, range +{1}%"],
+  ["투창, 투석, 대포 피해 +{0}%", "Javelin, catapult and cannon damage +{0}%"],
+  ["불, 신비, 번개 탑 피해 +{0}%", "Fire, mystic and lightning tower damage +{0}%"],
+  ["둔화 +{0}%p, 지속 시간 +{1}%", "Slow +{0}%p, duration +{1}%"],
+  ["화상, 독 피해 +{0}%", "Burn and poison damage +{0}%"],
+  ["판매할 때 돌려받는 금화 {0}%", "Gold back when selling: {0}%"],
+  ["웨이브를 일찍 부를 때 받는 금화 +{0}%", "Gold for calling a wave early +{0}%"],
+  ["장애물 금화 +{0}%, 처치 금화 +{1}%", "Obstacle gold +{0}%, kill gold +{1}%"],
+  ["역행 재사용 -{0}%, 되감는 거리 +{1}%", "Rewind cooldown -{0}%, rewind distance +{1}%"],
+  ["가속 지속 시간 +{0}%", "Haste duration +{0}%"],
+  ["시간 균열 재사용 -{0}%, 지속 시간 +{1}%", "Time Rift cooldown -{0}%, duration +{1}%"],
+  ["건설, 강화 비용 -{0}%", "Build and upgrade cost -{0}%"]
 ]);
