@@ -18,7 +18,7 @@ canvas{display:block;position:fixed;left:0;top:0}
 /* KNOCK ALLEY: 벨트스크롤 격투. 그림은 단순하게, 손맛(히트스톱, 흔들림, 날려 보내기, 벽 튕김)에 집중 */
 (function(){
 'use strict';
-var VERSION='v1.4';
+var VERSION='v1.5';
 var cv=document.getElementById('c'),cx=cv.getContext('2d');
 var W=640,H=360,FL=226,DP=124;
 var KO=/^ko/i.test(navigator.language||'ko');
@@ -275,9 +275,11 @@ function heroFrame(o){
   if(st==='getup')return t<8?HF.DOWN:HF.GETUP;
   return HF.STANCE;
 }
+/* 걷기 8장 넘김 빠르기: 이동 거리와 보폭을 맞춰 발이 미끄러지지 않게 (한 바퀴 69px) */
+var WALKR={grunt:0.5,thrower:0.42,fast:0.42,big:0.45,boss:0.42};
 function enemyFrame(o){
   var st=o.st,t=o.t,m=EF[o.type]||EF.grunt,wk=[0,1,0,2][Math.floor((o.walkP||0)*0.8)%4];
-  if(st==='walk')return (o.vx||o.vz)?wk:0;
+  if(st==='walk')return (o.vx||o.vz)?8+Math.floor((o.walkP||0)*(WALKR[o.type]||0.45))%8:0;
   if(st==='wind')return m.wind;
   if(st==='atk')return o.useK?m.atkK:m.atk;
   if(st==='rec')return t<8?(o.useK?m.atkK:m.atk):0;
@@ -318,7 +320,7 @@ function drawSprite(o,sh,ghost){
   if(o.st==='fly'&&!o.isP&&f===5){cx.translate(0,-40);cx.rotate(-0.3-Math.min(0.6,(o.spin||0)*0.05));cx.translate(0,40);}
   if(o.st==='idle'||(o.st==='walk'&&!o.isP&&!o.vx&&!o.vz))cx.scale(1,1+Math.sin(fr*0.1+(o.x||0))*0.012);
   if((o.st==='wind'||o.st==='cwind')&&o.t%4<2)cx.translate(2,0);
-  if(!o.isP&&o.st==='walk'&&(o.vx||o.vz))cx.translate(0,-Math.abs(Math.sin((o.walkP||0)*1.6))*1.6);
+  if(!o.isP&&o.st==='walk'&&(o.vx||o.vz)&&f<8)cx.translate(0,-Math.abs(Math.sin((o.walkP||0)*1.6))*1.6);
   cx.imageSmoothingEnabled=false;
   var img=sh.img;if(!ghost){if(o.flash>0)img=sh.white;else if(!o.isP&&(o.st==='wind'||o.st==='cwind')&&o.t%8<3)img=sh.red;}
   if(o.isP&&o.wpn&&!ghost)drawHeldLocal(o,f,cw,chh,false,img);
