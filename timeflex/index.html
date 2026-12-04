@@ -2014,6 +2014,7 @@ function makeNoise(seed) {
 // ---------- 색 ----------
 var _hxc = {};
 function hx(c) {
+  if (!c) c = '#8a8a8a';   // 테마에 없는 색(예: T.rim이 없는 테마의 분수 소품)은 회색으로. v1.10.2에 모든 판에 2x2 소품이 생기며 3장에서 멈추던 것
   var k = _hxc[c]; if (k) return k;
   var s = c.charAt(0) === '#' ? c.slice(1) : c;
   if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
