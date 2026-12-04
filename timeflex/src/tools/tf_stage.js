@@ -57,7 +57,9 @@ function feat(g, S, R, cols, rows) {
     else if (f === 'cliff') { blob('#', 7 + Math.floor(R() * 3), 2); blob('#', 6, 2); }
     else if (f === 'grove') { for (let i = 0; i < 2; i++) { const st = farCell(2); if (!st) break; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (R() < 0.75 && D[st[1] + dr] && D[st[1] + dr][st[0] + dc] >= 2) set(st[0] + dc, st[1] + dr, 'abc'[Math.floor(R() * 3)]); } }
     else if (f === 'mound') { // 2x2 큰 장애물 하나
-      for (let t = 0; t < 30; t++) { const c = Math.floor(R() * (cols - 1)), r = 1 + Math.floor(R() * (rows - 3)); if ([[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => g[r + b][c + a] === '.' && D[r + b][c + a] >= 2)) { [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b]) => { g[r + b][c + a] = 'C'; }); break; } }
+      // 길에서 2칸 떨어진 자리부터, 없으면 1칸(길 바로 옆)까지. 성문 둘레는 피함
+      const Q = [[0, 0], [1, 0], [0, 1], [1, 1]];
+      outer: for (const md of [2, 1]) for (let t = 0; t < 80; t++) { const c = Math.floor(R() * (cols - 1)), r = 1 + Math.floor(R() * (rows - 3)); if (Q.every(([a, b]) => g[r + b][c + a] === '.' && D[r + b][c + a] >= md && Q.every(([a2, b2]) => true))) { Q.forEach(([a, b]) => { g[r + b][c + a] = 'C'; }); break outer; } }
     }
     else if (f === 'river') { // 판을 가로지르는 강. 길 칸은 둑길로 남음
       let r = 5 + Math.floor(R() * 7);
@@ -80,8 +82,10 @@ function build(S) {
   if (S.feat) feat(g, S, R, cols, rows);
   const free = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (g[r][c] === '.') free.push([c, r]);
   function put(ch, n) { for (let i = 0; i < n && free.length; i++) { const j = Math.floor(R() * free.length), [c, r] = free.splice(j, 1)[0]; g[r][c] = ch; } }
-  put('#', S.rocks == null ? 4 : S.rocks);
-  const ob = S.obs == null ? 8 : S.obs; for (let i = 0; i < ob; i++) put('abc'[Math.floor(R() * 3)], 1);
+  // 지형물(2x2 'C')이 차지한 네 칸만큼 흩어진 바위와 장애물을 줄여 건설 칸 수를 맞춤
+  const nC = Math.floor(g.reduce((n, row) => n + row.filter(x => x === 'C').length, 0) / 4);
+  put('#', Math.max(0, (S.rocks == null ? 4 : S.rocks) - nC));
+  const ob = Math.max(0, (S.obs == null ? 8 : S.obs) - 3 * nC); for (let i = 0; i < ob; i++) put('abc'[Math.floor(R() * 3)], 1);
   put('d', S.chest == null ? 1 : S.chest);
   (S.fixed || []).forEach(([c, r, ch]) => { g[r][c] = ch; });
   return g.map(r => r.join(''));

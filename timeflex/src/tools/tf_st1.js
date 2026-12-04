@@ -6,12 +6,12 @@ module.exports = {
   stages: [
     { name: '얼음 녹는 들판', region: '빙하기 끝자락', theme: 'prim_steppe', seed: 11,
       paths: [[[2, -2], [2, 4], [7, 4], [7, 9], [2, 9], [2, 13], [6, 13], [6, 16]]],
-      feat: ['ponds', 'grove'],
+      feat: ['ponds', 'grove', 'mound'],
       waves: 8, gold: 320, hpMul: 0.65, bud: 0.95, pool: ['caveman', 'sabertooth'], intro: { sabertooth: 4 }, boss: null,
       need: ['sling'], reward: { tower: 'bonfire' }, desc: '시간의 틈이 처음 열린 들판. 몽둥이를 든 부족 전사와 검치호가 시간의 문으로 달려온다.',
       story: [['chrono', '시간의 문에 금이 갔습니다. 침략자들이 역사를 거꾸로 거슬러 올라가 가장 처음부터 뒤집으려 해요.'], ['ara', '저기 들판 끝, 털가죽을 두른 전사들이 몰려와요! 우리가 가진 건 돌팔매뿐인데요?'], ['chrono', '이 시대에 맞는 무기로 싸우세요. 길이 꺾이는 자리에 돌팔매 터를 세우면 됩니다.']] },
     { name: '매머드 길목', region: '빙하기 끝자락', theme: 'prim_steppe', seed: 23,
-      paths: [[[1, -2], [1, 15], [8, 15], [8, 1], [5, 1], [5, 4]]], ter: [['W', 4, 6, 5, 6], ['W', 3, 7, 6, 11], ['W', 4, 12, 5, 12], ['W', 7, 9, 7, 10]], feat: ['grove'],
+      paths: [[[1, -2], [1, 15], [8, 15], [8, 1], [5, 1], [5, 4]]], ter: [['W', 4, 6, 5, 6], ['W', 3, 7, 6, 11], ['W', 4, 12, 5, 12], ['W', 7, 9, 7, 10]], feat: ['grove', 'mound'],
       waves: 8, gold: 340, hpMul: 1.05, bud: 1.0, pool: ['caveman', 'sabertooth', 'mammoth'], intro: { mammoth: 5 }, boss: null,
       need: ['spear'], reward: { tickets: 2 }, desc: '땅이 울린다. 전사들을 태운 매머드가 길목을 막고 밀고 들어온다.',
       story: [['ara', '땅이 흔들려요. 털이 산처럼 덮인 저건 뭐죠?'], ['chrono', '매머드입니다. 돌로는 간지럽기만 할 거예요. 투창 터의 큰 창으로 꿰뚫으세요. 쓰러뜨리면 등에 탄 전사들이 뛰어내리니 조심하고요.']] },
@@ -23,7 +23,7 @@ module.exports = {
       story: [['ara', '하늘이에요! 날개 달린 도마뱀이 절벽에서 뛰어내려요!'], ['chrono', '익룡은 길을 따르지 않고 곧장 날아옵니다. 모닥불은 닿지 않으니 돌팔매로 떨어뜨리세요.']] },
     { name: '그림자 숲', region: '안개 낀 원시림', theme: 'prim_forest', seed: 41,
       paths: [[[5, -2], [5, 2], [8, 2], [8, 14], [1, 14], [1, 5], [3, 5], [3, 10], [6, 10]]],   // v1.9.8 가장자리 고리, 가운데 성문
-      feat: ['grove', 'ponds'],
+      feat: ['grove', 'ponds', 'mound'],
       waves: 16, gold: 380, hpMul: 1.25, bud: 1.05, pool: ['caveman', 'hunter', 'cshaman', 'sabertooth'], intro: { hunter: 2, cshaman: 5 }, boss: null,
       rule: { id: 'fog', k: 0.85 }, ruleName: '짙은 숲 안개', ruleDesc: '탑 사거리가 15% 줄어든다.',
       need: ['totem'], reward: { gems: 40 }, desc: '안개 속에 털가죽으로 몸을 숨긴 사냥꾼이 섞여 있다. 주술사는 다친 적을 낫게 한다.',
@@ -36,7 +36,7 @@ module.exports = {
       story: [['ara', '강 위로 통나무 뗏목이 떠내려와요! 땅으로는 뿔 달린 털 덩어리가!'], ['chrono', '털코뿔소의 가죽은 돌을 튕겨 냅니다. 투창으로 꿰뚫거나 모닥불로 태우세요. 뗏목은 강가에 세운 탑이 맞힐 수 있어요.']] },
     { name: '불의 산', region: '깨어난 화산', theme: 'prim_lava', seed: 67,
       paths: [[[1, -2], [1, 14], [4, 14], [4, 2], [7, 2], [7, 16]]],   // v1.9.8 위로 되돌아 오르는 W자
-      feat: ['lava', 'cliff'], hot: 1,
+      feat: ['lava', 'cliff', 'mound'], hot: 1,
       waves: 17, gold: 420, hpMul: 1.35, bud: 1.1, pool: ['caveman', 'rhino', 'cshaman', 'mammoth', 'ptero', 'hunter'], intro: { rhino: 1, hunter: 3, mammoth: 6 }, boss: null,
       rule: { id: 'meteor' }, ruleName: '화산 분화', ruleDesc: '때때로 불덩이가 떨어져 주변 탑이 잠깐 멈춘다. 떨어질 자리는 미리 빛난다.',
       need: ['bonfire', 'totem'], reward: { gems: 60 }, desc: '산이 불을 뿜는다. 불덩이가 떨어지는 자리를 피해 탑을 나눠 세워라.',

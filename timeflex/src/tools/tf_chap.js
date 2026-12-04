@@ -135,7 +135,8 @@ const CH = {
     end: [['chrono', '시간의 문이 닫혔습니다. 원시부터 별까지, 모든 시간이 제자리를 찾았어요.'], ['ara', '수호대장님, 정말 해냈어요!'], ['chrono', '더 센 침략자가 남았습니다. 어려움과 시간 초월 규칙으로 다시 도전해 보세요.']] }
 };
 const RULES4 = { 2: [{ id: 'night' }, '모래 밤', '밤이라 탑 사거리가 줄고 숨은 적이 많다.'] };
-const TUNE = {"c5s05": 0.5, "c5s07": 0.55, "c10s03": 0.66, "c10s05": 0.76, "c10s06": 0.57, "c10s07": 0.5, "c15s05": 0.76, "c11s04": 0.66, "c11s05": 0.88, "c11s06": 0.88, "c11s07": 0.6, "c12s07": 0.5, "c13s02": 0.88, "c13s05": 0.76, "c13s07": 0.88, "c14s03": 0.76, "c14s05": 0.66, "c14s07": 0.6, "c2s05": 0.6, "c2s07": 0.6, "c3s05": 0.66, "c3s07": 0.6, "c4s05": 0.66, "c4s07": 0.66, "c6s03": 0.76, "c6s05": 0.5, "c6s07": 1.0, "c7s02": 0.6, "c7s05": 0.76, "c7s07": 0.85, "c8s02": 0.76, "c8s05": 0.5, "c8s07": 0.6, "c9s07": 0.66, "c9s05": 0.8, "c12s04": 0.8, "c12s06": 0.72, "c14s04": 0.85, "c15s04": 0.7, "c7s03": 0.85, "c13s03": 0.9};   // 봇 시뮬(prog=1, 보통)로 맞춘 판별 체력 보정. 관문은 체력 0.9배에서 봇이 이기도록
+const SEEDX = { c12s06: 3 };   // 지형물 자리 때문에 봇이 지는 판은 씨앗을 옮김
+const TUNE = {"c5s05": 0.5, "c5s07": 0.55, "c10s03": 0.66, "c10s05": 0.76, "c10s06": 0.57, "c10s07": 0.5, "c15s05": 0.76, "c11s04": 0.66, "c11s05": 0.88, "c11s06": 0.88, "c11s07": 0.6, "c12s07": 0.5, "c13s02": 0.88, "c13s05": 0.76, "c13s07": 0.88, "c14s03": 0.76, "c14s05": 0.66, "c14s07": 0.6, "c2s05": 0.6, "c2s07": 0.6, "c3s05": 0.66, "c3s07": 0.6, "c4s05": 0.66, "c4s07": 0.66, "c6s03": 0.76, "c6s05": 0.5, "c6s07": 1.0, "c7s02": 0.6, "c7s05": 0.76, "c7s07": 0.85, "c8s02": 0.76, "c8s05": 0.42, "c8s07": 0.6, "c9s07": 0.66, "c9s05": 0.8, "c12s04": 0.8, "c12s06": 0.72, "c14s04": 0.72, "c15s04": 0.7, "c7s03": 0.85, "c13s03": 0.9, "c12s03": 0.8, "c15s06": 0.85};   // 봇 시뮬(prog=1, 보통)로 맞춘 판별 체력 보정. 관문은 체력 0.9배에서 봇이 이기도록
 // v2.0 지형을 그려 둔 판(팀장 12/4 "블룬스 TD는 지도도 엄청 다양"). 길에 맞춰 큰 호수, 강과 둑길, 협곡, 섬, 분화구 등을 직접 놓음
 const SIG = {
   // 큰 호수 둘레: 길이 호수를 한 바퀴 돎
@@ -168,7 +169,7 @@ module.exports = function (ch, roster, INFO) {
   let si = 0, di = 0;   // v1.9.8 장 안에서 같은 모양이 겹치지 않게 차례로
   const stages = [];
   for (let s = 1; s <= 7; s++) {
-    const flip = (ch + s) % 2 === 1, seed = ch * 100 + s * 7;
+    const flip = (ch + s) % 2 === 1, seed = ch * 100 + s * 7 + (SEEDX['c' + ch + 's0' + s] || 0);
     let lay;
     if (waterSt.has(s)) { const W = WATER[wl[(ch + s) % wl.length]]; lay = flip ? { paths: mp(W.paths), water: mw(W.water), sea: mp(W.sea) } : { paths: W.paths, water: W.water, sea: W.sea }; }
     else if (s === 3 || s === 7) { const P = DOUBLE[dl[(ch * 2 + di++) % dl.length]]; lay = { paths: flip ? mp(P) : P }; }
@@ -196,6 +197,7 @@ module.exports = function (ch, roster, INFO) {
     else if (s === 7) fe = ['mound'];
     else if (s === 3) fe = [ch % 2 ? 'ponds' : 'cliff'];   // 두 갈래 판은 길 사이 땅이 귀해서 가볍게
     if (hot) fe = fe.map(f => f === 'lake' ? 'lava' : f === 'ponds' ? 'pits' : f === 'river' ? 'lava' : f);
+    if (fe.indexOf('mound') < 0) fe.unshift('mound');   // v1.10.2 판마다 시대 지형물(2x2) 하나
     lay.feat = fe;
     const S = Object.assign({ name: C.name[s - 1], region: C.reg[s - 1], theme: C.th[s - 1], seed, intro, pool, boss: null }, lay);
     if (lane) S.air = flip ? [[11, 3, -2, 13], [-2, 5, 11, 15]] : [[-2, 3, 11, 13], [11, 5, -2, 15]];   // 직선 항로(전투기, 폭격기, 미사일)

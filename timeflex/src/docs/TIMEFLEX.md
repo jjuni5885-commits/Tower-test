@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.10.2 시대 지형물 (2026-12-04)
+- art_raw/landmarks_1~4.jpg: 제미나이가 자홍 배경 4x2로 그린 지형물(장마다 둘). tools/tf_lm.py가 잘라 src/tf_lm_data.js(TF_LM, WebP, 약 430KB)를 만듦. LMDBG=1이면 /tmp에 PNG 미리보기
+- src/tf_lm.js: rdPrepare를 감싸 2x2 장애물 'C'(보물 아님)의 그림을 lm<장><a|b>로 바꿈(홀수 판 a, 짝수 판 b). 그림이 아직 안 읽혔으면 RD.bgKey를 지워 다음 틀에 다시 그림
+- tools/tf_chap.js는 모든 판 feat 앞에 mound를 넣음. tools/tf_stage.js는 'C' 하나마다 흩어진 바위 1, 장애물 3을 줄여 건설 칸 수를 맞춤
+
 ## v1.10.0 지형 (2026-12-04)
 - tools/tf_stage.js: S.ter([글자, c0, r0, c1, r1], 'W' 물(S.hot이면 용암), 'T' 숲)와 S.feat(lake, ponds, river, lava, pits, cliff, grove, mound, 길에서 2칸 이상 떨어진 빈 땅에 자동)
 - tools/tf_chap.js SIG 8가지(lake, canyon, river, crater, isle, forest, twin, falls)를 물길 없는 2, 4, 6판에, FEATS 조합을 나머지 판에. 물 위를 지나는 길은 둑길, 강은 그림에서 다리로 그려짐
