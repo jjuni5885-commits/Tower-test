@@ -157,7 +157,7 @@ function startBattle(mi, dk, resume) {
     if (SAVE.set.music) MUSIC.play('battle');
     hudSkills(); updateWaveBtn(true);
     SAVE.plays++; saveNow();
-    UI.tutStep = (mi === 0 && !SAVE.tut.done) ? 1 : 0; UI.tutT = 0; tutShow(); // 첫 길잡이를 바로 띄우고, 이전 판 말풍선은 지움
+    UI.tutStep = (mi === 0 && !SAVE.tut.done) ? 1 : 0; UI.tutT = 0; UI.tutCell = null; UIS.tutCell = null; tutShow(); // 첫 길잡이를 바로 띄우고, 이전 판 말풍선은 지움
   }, 30);
 }
 function M_TITLE(g) { if (g.D && g.D.arena) return '무한 차원전'; return (g.M.ch || 1) + '-' + (g.M.no != null ? g.M.no : g.mi + 1) + ' ' + g.M.name; }
@@ -688,7 +688,7 @@ function tutShow() {
 function tutTick(g, dt) {
   if (!UI.tutStep) return;
   UI.tutT += dt;
-  if (UI.tutStep === 1 && !UI.tutCell) { var best = null, bv = -1; var B = makeBot(g, {}); for (var r = 0; r < g.rows; r++) for (var c = 0; c < g.cols; c++) if (canBuildAt(g, c, r)) { var gb = g.M && g.M.grid && g.M.grid[r + 1]; if (gb && gb.charAt(c) && '.='.indexOf(gb.charAt(c)) < 0) continue; var v = botCov(B, c + 0.5, r + 0.5, 2.6, 1);   /* v1.9.4 아래 칸의 나무, 바위가 표시를 가리지 않게 */ if (v > bv) { bv = v; best = [c, r]; } } UI.tutCell = best; }
+  if (UI.tutStep === 1 && !UI.tutCell) { var best = null, bv = -1; var B = makeBot(g, {}); for (var r = 0; r < g.rows; r++) for (var c = 0; c < g.cols; c++) if (canBuildAt(g, c, r) && g.kind[r * g.cols + c] === 'g') { var gb = g.M && g.M.grid && g.M.grid[r + 1]; if (gb && gb.charAt(c) && '.='.indexOf(gb.charAt(c)) < 0) continue; var v = botCov(B, c + 0.5, r + 0.5, 2.6, 1);   /* v1.9.4 아래 칸의 나무, 바위가 표시를 가리지 않게 */ if (v > bv) { bv = v; best = [c, r]; } } UI.tutCell = best; }
   if (UI.tutStep === 1 && UI.tutCell) UIS.tutCell = UI.tutCell; else UIS.tutCell = null;
   if (UI.tutStep === 3 && UI.tutT > 14) tutNext();
   if (UI.tutStep === 4 && UI.tutT > 9) tutNext();

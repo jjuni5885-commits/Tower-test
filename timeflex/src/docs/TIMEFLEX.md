@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.10.0 지형 (2026-12-04)
+- tools/tf_stage.js: S.ter([글자, c0, r0, c1, r1], 'W' 물(S.hot이면 용암), 'T' 숲)와 S.feat(lake, ponds, river, lava, pits, cliff, grove, mound, 길에서 2칸 이상 떨어진 빈 땅에 자동)
+- tools/tf_chap.js SIG 8가지(lake, canyon, river, crater, isle, forest, twin, falls)를 물길 없는 2, 4, 6판에, FEATS 조합을 나머지 판에. 물 위를 지나는 길은 둑길, 강은 그림에서 다리로 그려짐
+- ui.js 첫 탑 안내 칸은 땅(kind 'g')에서만 고름
+
 ## v1.9.9 무기 표정 (2026-12-04)
 - src/tf_wpn.js: TF_PJ.sling, TF_PJ.spear를 덮어씀, FX_EV.hit, FX_EV.shoot, TW_OVER는 앞 것을 이어 부름
 - 모닥불(cone)은 쏠 때 사건이 없고 render.js 불길 입자가 t.k === 'flame'에만 붙어 있었음. TW_OVER에서 t.fireT > 0일 때 불길, 부채꼴 열기, 소리를 냄(시간 누적이라 주사율과 무관)

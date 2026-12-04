@@ -17,6 +17,57 @@ function cellsOf(w, cols, rows) {
   }
   return out;
 }
+// v2.0 지형(팀장 12/4 "맵도 색상이나 시대 말고는 거의 동일"): S.feat = ['lake'|'ponds'|'river'|'lava'|'pits'|'cliff'|'grove'|'mound', ...]
+// 길에서 먼 빈 땅을 찾아 자동으로 놓음. 길 바로 옆 한 줄은 건설 칸으로 남김(강만 길을 가로지르고, 길 칸은 둑길로 남음)
+function feat(g, S, R, cols, rows) {
+  const isP = (c, r) => g[r][c] === '=' || g[r][c] === 'G';
+  // 길에서의 거리(체스판 거리)
+  const D = [];
+  for (let r = 0; r < rows; r++) { D.push([]); for (let c = 0; c < cols; c++) { let m = 99; for (let rr = 0; rr < rows; rr++) for (let cc = 0; cc < cols; cc++) if (isP(cc, rr)) m = Math.min(m, Math.max(Math.abs(cc - c), Math.abs(rr - r))); D[r].push(m); } }
+  const set = (c, r, ch) => { if (c >= 0 && r >= 0 && c < cols && r < rows && g[r][c] === '.') g[r][c] = ch; };
+  // 가장 먼 빈 칸(이미 쓴 자리에서도 멀게)
+  const used = [];
+  function farCell(minD) {
+    let best = null, bs = -1;
+    for (let r = 1; r < rows - 1; r++) for (let c = 0; c < cols; c++) {
+      if (g[r][c] !== '.' || D[r][c] < minD) continue;
+      let s = D[r][c] * 3 + R() * 1.5; used.forEach(([uc, ur]) => { s += Math.min(6, Math.hypot(uc - c, ur - r)) * 1.2; });
+      if (s > bs) { bs = s; best = [c, r]; }
+    }
+    if (best) used.push(best);
+    return best;
+  }
+  // 구불구불한 덩어리: 가운데에서 퍼지며 길에서 minD 이상인 칸만
+  function blob(ch, n, minD) {
+    const st = farCell(minD); if (!st) return 0;
+    const cells = [st], seen = new Set([st + '']); let k = 0;
+    set(st[0], st[1], ch);
+    while (cells.length < n && k++ < 400) {
+      const [c, r] = cells[Math.floor(R() * cells.length)], d = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(R() * 4)], nc = c + d[0], nr = r + d[1];
+      if (nc < 0 || nr < 0 || nc >= cols || nr >= rows || seen.has(nc + ',' + nr) || g[nr][nc] !== '.' || D[nr][nc] < minD) continue;
+      seen.add(nc + ',' + nr); cells.push([nc, nr]); set(nc, nr, ch);
+    }
+    return cells.length;
+  }
+  S.feat.forEach(f => {
+    if (f === 'lake') blob('~', 14 + Math.floor(R() * 6), 2);
+    else if (f === 'ponds') { blob('~', 6 + Math.floor(R() * 3), 2); blob('~', 5 + Math.floor(R() * 3), 2); }
+    else if (f === 'lava') blob('L', 10 + Math.floor(R() * 5), 2);
+    else if (f === 'pits') { blob('L', 5, 2); blob('L', 4, 2); }
+    else if (f === 'cliff') { blob('#', 7 + Math.floor(R() * 3), 2); blob('#', 6, 2); }
+    else if (f === 'grove') { for (let i = 0; i < 2; i++) { const st = farCell(2); if (!st) break; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (R() < 0.75 && D[st[1] + dr] && D[st[1] + dr][st[0] + dc] >= 2) set(st[0] + dc, st[1] + dr, 'abc'[Math.floor(R() * 3)]); } }
+    else if (f === 'mound') { // 2x2 큰 장애물 하나
+      for (let t = 0; t < 30; t++) { const c = Math.floor(R() * (cols - 1)), r = 1 + Math.floor(R() * (rows - 3)); if ([[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => g[r + b][c + a] === '.' && D[r + b][c + a] >= 2)) { [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b]) => { g[r + b][c + a] = 'C'; }); break; } }
+    }
+    else if (f === 'river') { // 판을 가로지르는 강. 길 칸은 둑길로 남음
+      let r = 5 + Math.floor(R() * 7);
+      for (let c = 0; c < cols; c++) {
+        if (c > 0 && R() < 0.3) r += R() < 0.5 ? -1 : 1; r = Math.max(3, Math.min(rows - 4, r));
+        [r, r + 1].forEach(rr => { if (g[rr][c] === '.' || 'abcd#'.indexOf(g[rr][c]) >= 0) g[rr][c] = '~'; });
+      }
+    }
+  });
+}
 function build(S) {
   const cols = S.cols || 10, rows = S.rows || 17, R = rng(S.seed || 7), g = [];
   for (let r = 0; r < rows; r++) g.push(Array(cols).fill('.'));
@@ -24,6 +75,9 @@ function build(S) {
   (S.sea || []).forEach(w => cellsOf(w, cols, rows).forEach(([c, r]) => { g[r][c] = '~'; }));
   S.paths.forEach(w => cellsOf(w, cols, rows).forEach(([c, r]) => { if (g[r][c] === '~') throw new Error(S.id + ' 길이 물을 지남 ' + c + ',' + r); g[r][c] = '='; }));
   S.paths.forEach(w => { const e = w[w.length - 1]; g[e[1]][e[0]] = 'G'; });
+  // v2.0 그려 둔 지형(S.ter: [글자, c0, r0, c1, r1]). 길과 성문 칸은 그대로(물 위 길은 둑길). 'W'는 물(뜨거운 테마는 용암), 'T'는 숲(장애물)
+  (S.ter || []).forEach(([ch0, c0, r0, c1, r1]) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { if (r < 0 || c < 0 || r >= rows || c >= cols || g[r][c] === '=' || g[r][c] === 'G') continue; g[r][c] = ch0 === 'W' ? (S.hot ? 'L' : '~') : ch0 === 'T' ? (R() < 0.55 ? 'a' : R() < 0.6 ? 'b' : 'c') : ch0; } });
+  if (S.feat) feat(g, S, R, cols, rows);
   const free = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (g[r][c] === '.') free.push([c, r]);
   function put(ch, n) { for (let i = 0; i < n && free.length; i++) { const j = Math.floor(R() * free.length), [c, r] = free.splice(j, 1)[0]; g[r][c] = ch; } }
   put('#', S.rocks == null ? 4 : S.rocks);
