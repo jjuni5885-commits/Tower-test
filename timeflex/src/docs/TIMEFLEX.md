@@ -50,6 +50,10 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.10.3 공격 임팩트 (2026-12-04)
+- src/tf_punch.js: SIG(탑 → 색 c, 맞음 모양 h: smack, pierce, slam, boom, sun, zap, ice). 자체 그림 목록 PU를 drawParts 뒤에 그림(window.__pu로 확인). FX_EV hit, crit, shoot, muzzle, boom(사탕 폭죽 대신, true 반환), orbHit, zap, chain, pulse, impact, blast를 이어 부름
+- logic.js boom, orbHit 사건에 tw를 넣음. tf_wpn.js 탄 크기 PJK 1.5배(날아가는 높이는 그대로)
+
 ## v1.10.2 시대 지형물 (2026-12-04)
 - art_raw/landmarks_1~4.jpg: 제미나이가 자홍 배경 4x2로 그린 지형물(장마다 둘). tools/tf_lm.py가 잘라 src/tf_lm_data.js(TF_LM, WebP, 약 430KB)를 만듦. LMDBG=1이면 /tmp에 PNG 미리보기
 - src/tf_lm.js: rdPrepare를 감싸 2x2 장애물 'C'(보물 아님)의 그림을 lm<장><a|b>로 바꿈(홀수 판 a, 짝수 판 b). 그림이 아직 안 읽혔으면 RD.bgKey를 지워 다음 틀에 다시 그림

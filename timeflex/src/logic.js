@@ -648,7 +648,7 @@ function updateProj(g, dt) {
           if (p.tgt && p.tgt.alive && d2(p.tgt.x, p.tgt.y, p.tx, p.ty) < 0.6) hurtObs(g, p.tgt, p.dmg);
           if (st.zoneDps) g.zones.push({ kind: 'fire', x: p.tx, y: p.ty, r: st.splash * 0.75, t: st.zoneT, T: st.zoneT, dps: st.zoneDps, src: p.src });
           blastExtras(g, p, p.tx, p.ty, 'catapult');
-          emit(g, 'boom', { x: p.tx, y: p.ty, r: st.splash, k: 'stone', fire: !!st.zoneDps, big: st.stun ? 1 : 0, lvl: p.lvl, el: p.el });
+          emit(g, 'boom', { x: p.tx, y: p.ty, r: st.splash, k: 'stone', fire: !!st.zoneDps, big: st.stun ? 1 : 0, lvl: p.lvl, el: p.el, tw: p.src && p.src.tw });
         } else {
           splashAt(g, p.tx, p.ty, 0.45, p.dmg, 'magic', p.src, st, false);
           if (p.tgt && p.tgt.alive && d2(p.tgt.x, p.tgt.y, p.tx, p.ty) < 0.6) hurtObs(g, p.tgt, p.dmg * 2);
@@ -677,13 +677,13 @@ function updateProj(g, dt) {
                 if (nn.length) emit(g, 'zap', { pts: pts2, lvl: 2, el: p.el || 'magic' }); }
             }
           }
-          emit(g, 'orbHit', { x: p.tx, y: p.ty, lvl: p.lvl, el: p.el });
+          emit(g, 'orbHit', { x: p.tx, y: p.ty, lvl: p.lvl, el: p.el, tw: p.src && p.src.tw });
         } else {
           var gx = alive && tg3.kind !== 'obs' ? tg3.x : p.tx, gy = alive && tg3.kind !== 'obs' ? tg3.y : p.ty;
           splashAt(g, gx, gy, p.st.splash, p.dmg, 'expl', p.src, p.st, false);
           if (alive && tg3.kind === 'obs') hurtObs(g, tg3, p.dmg);
           blastExtras(g, p, gx, gy, 'cannon');
-          emit(g, 'boom', { x: gx, y: gy, r: p.st.splash, k: 'shell', big: p.br === 0 && p.lvl >= 4 ? 1 : 0, lvl: p.lvl, el: p.el });
+          emit(g, 'boom', { x: gx, y: gy, r: p.st.splash, k: 'shell', big: p.br === 0 && p.lvl >= 4 ? 1 : 0, lvl: p.lvl, el: p.el, tw: p.src && p.src.tw });
         }
       } else { p.x += dx / L * step; p.y += dy / L * step; }
       if (p.t > 3) done = true;

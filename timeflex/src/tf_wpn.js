@@ -8,14 +8,15 @@
 
 (function () {
   var TAU = 6.2832;
+  var PJK = 1.5;   // v1.10.3 탄 크기 1.5배(팀장 12/4 "공격하는 모습 자체가 임팩이 없다"). 날아가는 높이(tfPjArc)는 그대로
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function live() { return RD.live !== false; }
 
   // ---------- 돌팔매 탄: 굵은 돌멩이 + 흙먼지 꼬리 ----------
-  TF_PJ.sling = function (x, p, tw, S) {
+  TF_PJ.sling = function (x, p, tw, S0) { var S = S0 * PJK;
     if (p.kind !== 'arrow') return false;
     if (p.zs == null) { p.zs = p.h0 || 0.6; p.xs = 0; }
-    var q = tfPjArc(p, S), big = p.big || p.crit, r = S * (big ? 0.11 : 0.085), z = arcAt(p, p.u || 0);
+    var q = tfPjArc(p, S0), big = p.big || p.crit, r = S * (big ? 0.11 : 0.085), z = arcAt(p, p.u || 0);
     shadowAt(x, q.X, q.Y, S * 0.09, S * 0.035, 0.32);
     streakAt(x, q.hx, q.hy, q.ang, S * (big ? 0.7 : 0.55), r * 1.5, p.crit ? '#ffe066' : '#d8bf94', 0.7);
     if (live() && !RD.lowFx && Math.random() < 0.45) addP({ k: 'puff', x: p.x, y: p.y, z: z, vz: 0.05, life: 0.32, size: 0.05 + (big ? 0.02 : 0), col: '#d9c7a4', a: 0.5 });
@@ -43,7 +44,7 @@
     x.beginPath(); x.moveTo(-len * 0.5, 0); x.lineTo(-len * 0.4, -S * 0.08); x.lineTo(-len * 0.33, 0); x.lineTo(-len * 0.4, S * 0.08); x.closePath(); x.fill();
     x.restore();
   }
-  TF_PJ.spear = function (x, p, tw, S) {
+  TF_PJ.spear = function (x, p, tw, S0) { var S = S0 * PJK;
     if (p.kind !== 'bolt') return false;
     var X = WX(p.x), Y = WY(p.y), ang = Math.atan2(p.vy || 0, p.vx || 1), heavy = p.lvl >= 4 && p.br === 0, len = S * (heavy ? 1.25 : 0.95);
     var tip = p.st && p.st.shred ? '#5fb8e8' : '#3a3440', c = Math.cos(ang), s = Math.sin(ang);
@@ -112,10 +113,10 @@
     x.restore();
   }
   function eraArrow(shaft, tip, fl, L) {
-    return function (x, p, tw, S) {
+    return function (x, p, tw, S0) { var S = S0 * PJK;
       if (p.kind !== 'arrow') return false;
       if (p.zs == null) { p.zs = p.h0 || 0.8; p.xs = 0; }
-      var q = tfPjArc(p, S), len = S * L * (p.crit ? 1.15 : 1);
+      var q = tfPjArc(p, S0), len = S * L * (p.crit ? 1.15 : 1);
       shadowAt(x, q.X, q.Y, S * 0.07, S * 0.025, 0.25);
       streakAt(x, q.hx - Math.cos(q.ang) * len * 0.3, q.hy - Math.sin(q.ang) * len * 0.3, q.ang, S * 0.55, S * 0.06, p.crit ? '#ffe066' : '#fff4dc', 0.5);
       arrowAt(x, q.hx, q.hy, q.ang, len, S, shaft, tip, p.crit ? '#ffd23a' : fl);
@@ -127,7 +128,7 @@
 
   // 쇠뇌 화살: 투창보다 짧고 굵은 쇠 화살, 잔상 하나
   function boltPj(tip, wood, L) {
-    return function (x, p, tw, S) {
+    return function (x, p, tw, S0) { var S = S0 * PJK;
       if (p.kind !== 'bolt') return false;
       var X = WX(p.x), Y = WY(p.y), ang = Math.atan2(p.vy || 0, p.vx || 1), heavy = p.lvl >= 4 && p.br === 0, len = S * L * (heavy ? 1.25 : 1), c = Math.cos(ang), s = Math.sin(ang);
       shadowAt(x, X, WY(p.y + 0.35), S * 0.12, S * 0.03, 0.25);
@@ -142,9 +143,9 @@
 
   // 돌덩이: 구르는 바위와 흙먼지 꼬리 (투석기, 트레뷰셋). 박격포는 검은 쇠공과 연기
   function rockPj(R0, col, dark, smokeC) {
-    return function (x, p, tw, S) {
+    return function (x, p, tw, S0) { var S = S0 * PJK;
       if (p.kind !== 'stone') return false;
-      var q = tfPjArc(p, S), big = p.st && p.st.stun, fire = p.st && p.st.zoneDps, r = S * R0 * (big ? 1.3 : 1) * (LV_K[p.lvl || 1] || 1), z = arcAt(p, p.u || 0);
+      var q = tfPjArc(p, S0), big = p.st && p.st.stun, fire = p.st && p.st.zoneDps, r = S * R0 * (big ? 1.3 : 1) * (LV_K[p.lvl || 1] || 1), z = arcAt(p, p.u || 0);
       shadowAt(x, q.X, q.Y, r * 1.1, r * 0.45, 0.3);
       streakAt(x, q.hx, q.hy, q.ang, S * 0.6, r * 1.6, fire ? '#ff9a5a' : smokeC, 0.55);
       if (live() && !RD.lowFx && Math.random() < 0.5) addP({ k: 'puff', x: p.x, y: p.y, z: z, vz: 0.05, life: 0.4, size: r / S * 0.9, col: fire ? '#9a8f86' : smokeC, a: 0.5 });
@@ -164,7 +165,7 @@
   TF_PJ.mortar = rockPj(0.1, '#3a3a40', 'rgba(0,0,0,0.35)', '#bdb6ae');
 
   // 오벨리스크: 보라 별 구슬 대신 금빛 태양 원반과 빛살
-  TF_PJ.obelisk = function (x, p, tw, S) {
+  TF_PJ.obelisk = function (x, p, tw, S0) { var S = S0 * PJK;
     if (p.kind !== 'orb') return false;
     var X = WX(p.x), Y = WY(p.y), r = S * (0.1 + (p.lvl || 1) * 0.008), a0 = p.lx != null ? Math.atan2(Y - p.ly, X - p.lx) : 0;
     if (p.lx != null) streakAt(x, X, Y, a0, S * 0.7, r * 1.6, '#ffd86a', 0.75);
@@ -181,7 +182,7 @@
   };
 
   // 요새 대포: 만화 폭탄 대신 검은 쇠 포탄과 화약 연기
-  TF_PJ.fort = function (x, p, tw, S) {
+  TF_PJ.fort = function (x, p, tw, S0) { var S = S0 * PJK;
     if (p.kind !== 'shell') return false;
     var X = WX(p.x), Y = WY(p.y), huge = p.lvl >= 4 && p.br === 0, r = S * (huge ? 0.13 : 0.1), a = p.lx != null ? Math.atan2(Y - p.ly, X - p.lx) : 0;
     if (p.lx != null) streakAt(x, X, Y, a, S * 0.55, r * 1.4, '#e8e2da', 0.6);
