@@ -11,10 +11,11 @@
 // 효과 시간은 그림 시간(drawParts dt)을 따라가서 멈춤 동안 같이 멈춤. 컷인만 실제 시간
 var TF_ULT_REP = { 1: 'spear', 2: 'obelisk', 3: 'scorpio', 4: 'firecart', 5: 'winterhorn', 6: 'trebuchet', 7: 'galleon', 8: 'singijeon', 9: 'gatling', 10: 'warship', 11: 'mortar', 12: 'sam', 13: 'mlrs', 14: 'railgun', 15: 'orbital' };
 var TF_ULT_FR = { push: 0.25, burn: 0.55, smite: 0.7, rain: 0.42, freeze: 0.15, sand: 0.2 };
-var UL2 = [], UL2CI = null;
+var UL2 = [], UL2CI = null, TF_ULIMG = {};
 (function () {
   if (typeof FX_EV === 'undefined' || !FX_EV.ult || typeof drawParts !== 'function') return;
   var TAU = 6.2832, PORT = {};
+  if (typeof TF_ULTART !== 'undefined') Object.keys(TF_ULTART).forEach(function (k) { var im = new Image(); im.src = TF_ULTART[k]; TF_ULIMG[k.slice(3)] = im; });   // v1.24.1 제미나이 그림: 매머드 두 자세, 눈덩이, 얼음 바위
   // 컷인 쉭(올라가는 바람 + 끝에 쾅), 얼음 깨짐(높은 쨍그랑 여러 겹)
   if (typeof SFX_DEF !== 'undefined' && typeof tfsWhoosh === 'function') {
     SFX_DEF.ultCut = [0.95, function (c, d) { tfsWhoosh(c, d, 0, 0.42, 0.85, 260, 3400); tfsWhoosh(c, d, 0.06, 0.4, 0.55, 180, 2200); nz(c, d, 0.3, 0.06, 0.6, 'bandpass', 2600, 900, 1, 0.002); tfsThud(c, d, 0.31, 62, 0.5, 0.95, 0.45); }, 1.0];
@@ -90,29 +91,18 @@ var UL2 = [], UL2CI = null;
     },
     // 땅을 울리며 화면을 가로지르는 큰 것(매머드, 바위, 눈덩이)
     runner: function (x, o, S, u, v) {
-      var X = (o.dir > 0 ? -0.2 + u * 1.4 : 1.2 - u * 1.4) * v.W, Y = o.yf * v.H, sz = S * o.s, st = u * o.legs;
-      x.globalAlpha = 0.45; x.fillStyle = '#1a0c08'; x.beginPath(); x.ellipse(X, Y + sz * 0.05, sz * 0.9, sz * 0.22, 0, 0, TAU); x.fill(); x.globalAlpha = 1;
-      x.save(); x.translate(X, Y); if (o.dir < 0) x.scale(-1, 1);
-      if (o.kind === 'mammoth') {
-        var bob = Math.abs(Math.sin(st * TAU)) * sz * 0.06;
-        x.translate(0, -bob);
-        x.strokeStyle = '#1a0e08'; x.lineWidth = Math.max(2, sz * 0.05); x.lineJoin = 'round';
-        [[-0.45, 0], [-0.2, 0.5], [0.25, 0.25], [0.45, 0.75]].forEach(function (q) { var sw = Math.sin((st + q[1]) * TAU) * 0.18; x.fillStyle = '#4a2c18'; x.save(); x.translate(q[0] * sz, -sz * 0.35); x.rotate(sw); x.beginPath(); x.rect(-sz * 0.09, 0, sz * 0.18, sz * 0.38); x.fill(); x.stroke(); x.restore(); });
-        var gr = x.createLinearGradient(0, -sz * 1.1, 0, -sz * 0.2); gr.addColorStop(0, '#9a6a3e'); gr.addColorStop(1, '#5a3618'); x.fillStyle = gr;
-        x.beginPath(); x.ellipse(-0.02 * sz, -sz * 0.62, sz * 0.62, sz * 0.42, 0, 0, TAU); x.fill(); x.stroke();
-        x.beginPath(); x.ellipse(sz * 0.58, -sz * 0.72, sz * 0.26, sz * 0.28, 0, 0, TAU); x.fill(); x.stroke();
-        x.beginPath(); x.moveTo(sz * 0.78, -sz * 0.66); x.quadraticCurveTo(sz * 0.98, -sz * 0.3, sz * 0.86, -sz * 0.12); x.lineWidth = sz * 0.11; x.strokeStyle = '#5a3618'; x.stroke();
-        x.lineWidth = sz * 0.07; x.strokeStyle = '#fff4dc'; x.beginPath(); x.moveTo(sz * 0.7, -sz * 0.55); x.quadraticCurveTo(sz * 1.08, -sz * 0.5, sz * 1.02, -sz * 0.86); x.stroke();
-        x.fillStyle = '#1a0e08'; x.beginPath(); x.arc(sz * 0.62, -sz * 0.8, sz * 0.035, 0, TAU); x.fill();
-      } else {   // 바위, 눈덩이: 구르며 금이 돌아감
-        var R = sz * 0.5; x.translate(0, -R); x.rotate(st * TAU * 0.5);
-        var g2 = x.createRadialGradient(-R * 0.3, -R * 0.3, R * 0.1, 0, 0, R); g2.addColorStop(0, o.c1); g2.addColorStop(1, o.c2); x.fillStyle = g2;
-        x.strokeStyle = '#1a1420'; x.lineWidth = Math.max(2, sz * 0.05); x.beginPath(); x.arc(0, 0, R, 0, TAU); x.fill(); x.stroke();
-        x.lineWidth = Math.max(1.5, sz * 0.03); x.beginPath(); x.moveTo(-R * 0.6, -R * 0.1); x.lineTo(-R * 0.1, R * 0.15); x.lineTo(R * 0.2, -R * 0.4); x.moveTo(R * 0.1, R * 0.5); x.lineTo(R * 0.5, R * 0.2); x.stroke();
-      }
+      var X = (o.dir > 0 ? -0.25 + u * 1.5 : 1.25 - u * 1.5) * v.W, Y = o.yf * v.H, sz = S * o.s, st = u * o.legs;
+      x.globalAlpha = 0.4; x.drawImage(glowSpr('#1a0c08', 32), X - sz * 0.8, Y - sz * 0.16, sz * 1.6, sz * 0.32); x.globalAlpha = 1;
+      // 뒤로 흙먼지, 눈보라: 부드러운 덩어리
+      for (var k = 0; k < 3; k++) { var dk = ((st * 1.7 + k / 3) % 1), dr = sz * (0.25 + dk * 0.45); x.globalAlpha = 0.55 * (1 - dk); x.drawImage(glowSpr(o.dust, 32), X - o.dir * sz * (0.5 + dk * 0.9) - dr, Y - sz * (0.1 + dk * 0.25) - dr, dr * 2, dr * 2); }
+      x.globalAlpha = 1;
+      var im = TF_ULIMG[o.kind === 'mammoth' ? (((st * 2) | 0) % 2 ? 'mam1' : 'mam0') : o.kind === 'iceb' ? 'iceb' : 'snow'];
+      if (!im || !im.width) return;
+      var h = sz * (o.kind === 'mammoth' ? 1.05 : 0.85), w = h * im.width / im.height;
+      x.save(); x.translate(X, Y);
+      if (o.kind === 'mammoth') { var bob = Math.abs(Math.sin(st * Math.PI * 2)) * sz * 0.07; x.translate(0, -bob); if (o.dir < 0) x.scale(-1, 1); x.rotate(Math.sin(st * Math.PI * 2) * 0.04); x.drawImage(im, -w / 2, -h, w, h); }
+      else { x.translate(0, -h / 2); x.rotate(o.dir * st * Math.PI * 0.9); if (o.dir < 0) x.scale(-1, 1); x.drawImage(im, -w / 2, -h / 2, w, h); }
       x.restore();
-      // 뒤로 흙먼지
-      if (Math.random() < 0.6) { x.globalAlpha = 0.5; x.fillStyle = o.dust; x.beginPath(); x.arc(X - o.dir * sz * rnd(0.6, 1.2), Y - rnd(0, sz * 0.4), sz * rnd(0.15, 0.32), 0, TAU); x.fill(); }
     },
     // 하늘의 태양(태양의 심판, 불길 폭격): 위에 떠올라 빛살
     sun: function (x, o, S, u, v) {
@@ -247,7 +237,7 @@ var UL2 = [], UL2CI = null;
       });
     } else if (K === 'push') {
       var ice = !!U.ice, n = many ? 7 : 4;
-      for (var q = 0; q < n; q++) add({ k: 'runner', kind: ice ? 'rock' : 'mammoth', dir: q % 2 ? -1 : 1, yf: 0.18 + q * (0.7 / n) + rnd(0, 0.05), s: rnd(1.5, 2.1), legs: rnd(4, 6), c1: ice ? '#ffffff' : '#a08a70', c2: ice ? '#a8c8e8' : '#5a4a3a', dust: ice ? '#eef6ff' : '#8a6a48', dl: 0.15 + q * 0.09, life: 1.25 });
+      for (var q = 0; q < n; q++) add({ k: 'runner', kind: ice ? (q % 2 ? 'iceb' : 'snow') : 'mammoth', dir: q % 2 ? -1 : 1, yf: 0.18 + q * (0.7 / n) + rnd(0, 0.05), s: rnd(1.5, 2.1), legs: rnd(4, 6), c1: ice ? '#ffffff' : '#a08a70', c2: ice ? '#a8c8e8' : '#5a4a3a', dust: ice ? '#eef6ff' : '#8a6a48', dl: 0.15 + q * 0.09, life: 1.25 });
       var tk = 0; add({ k: 'num', x: 0, y: 0, s: '', c: '#fff', life: 0.01, dl: 0.2, done: function () { var id = setInterval(function () { fxShake(0.07); if (++tk > 8) clearInterval(id); }, 120); sfx('stomp', 0.6); sfx('roar', 0.4); } });
     } else if (K === 'burn') {
       add({ k: 'sun', c: U.c, dl: 0.05, life: 2.2 });

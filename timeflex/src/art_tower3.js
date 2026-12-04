@@ -13,6 +13,7 @@ var T3_MUL = { airbase: 1.08, shrine: 1.04 }; // 낮게 깔리는 탑은 조금 
 var T3_PH = [0, 0, 0.05, 0.08, 0.1, 0.12, 0.14];    // 단계별 받침 높이
 var T3W = 0.03;            // 지금 그리는 그림의 테두리 굵기(단위 좌표)
 var T3_OL = '#2c1a3e';     // 실루엣 테두리 색
+var TF_TWOL = { min: 0.9, k: 0.016, tint: 0.5 };   // v1.24.1 실루엣 테두리 굵기와 색(tint: 탑 색을 어둡게 섞은 테두리). 시험: window.__twol
 var T3_ST = typeof WeakMap !== 'undefined' ? new WeakMap() : null; // 탑별 움직임 기억(그리기 전용)
 // ---------- 칠 도구(단위 좌표용: 픽셀 하한 없음) ----------
 function t3Ink(c) { return mixc(c, '#2a183c', 0.72); }
@@ -117,7 +118,7 @@ function t3Badge(x, L, B, y) { // 계급장: 기존 탑과 같은 방패(1~3 갈
 // fn(D): D.g 바닥(테두리 없음), D.b 뒤 몸체, D.f 앞 몸체(둘 다 실루엣 테두리), D.part(이름, [x0, y0, x1, y1], 그리기, 테두리 0|1) → 움직이는 조각
 function t3Make(key, L, B, S, fn) {
   var k = (T3_KS[L] || 1) * (T3_MUL[key] || 1), W = Math.ceil(S * 3.2), H = Math.ceil(S * 4), gx = W / 2, gy = Math.round(H * 0.86), u = S * 0.98 * k, water = TOWERS[key] && TOWERS[key].site === 'water';
-  var cg = mkC(W, H), cb = mkC(W, H), cf = mkC(W, H), rnd = rngOf(hashStr(key) + L * 31 + B * 7), info = { p: {}, u: u, k: k }, sk0 = TW_SK, w0 = T3W, olr = Math.max(1.7, u * 0.04);   // v1.8 외곽선 통일, v1.23 작은 칸에서도 실루엣이 보이게 1.7px 이상
+  var cg = mkC(W, H), cb = mkC(W, H), cf = mkC(W, H), rnd = rngOf(hashStr(key) + L * 31 + B * 7), info = { p: {}, u: u, k: k }, sk0 = TW_SK, w0 = T3W, olr = TF_TWOL.min > 0 ? Math.max(TF_TWOL.min, u * TF_TWOL.k) : 0, olc = TF_TWOL.tint && TOWERS[key] ? twSh(TOWERS[key].col, TF_TWOL.tint) : T3_OL;   // v1.8 외곽선 통일, v1.23 작은 칸에서도 실루엣이 보이게 1.7px 이상
   var ctx = function (c, oy) { var x = cx2(c); x.setTransform(u, 0, 0, u, gx, gy + oy); x.lineJoin = 'round'; x.lineCap = 'round'; return x; };
   TW_SK = null; T3W = Math.max(1.15, u * 0.026) / u;
   try {
@@ -126,9 +127,9 @@ function t3Make(key, L, B, S, fn) {
     var D = { g: ctx(cg, -ph * u), b: ctx(cb, -ph * u), f: ctx(cf, -ph * u), L: L, B: B, A: L >= 4 && B === 0, V: L >= 4 && B === 1, rnd: rnd, u: u, ph: ph, info: info, col: TOWERS[key] ? TOWERS[key].col : '#8888aa',
       part: function (name, bb, draw, ol) { return (info.p[name] = t3Bake(u, bb, draw, ol === 0 ? 0 : olr)); } };
     var r = fn(D) || {}; for (var q in r) info[q] = r[q];
-    var xb = cx2(cg); xb.setTransform(1, 0, 0, 1, 0, 0); xb.drawImage(outlineC(cb, olr, T3_OL, 0.92), 0, 0);
+    var xb = cx2(cg); xb.setTransform(1, 0, 0, 1, 0, 0); xb.drawImage(olr ? outlineC(cb, olr, olc, 0.92) : cb, 0, 0);
     if (D.post) { var xp = ctx(cg, -ph * u); D.post(xp); }
-    var fo = outlineC(cf, olr, T3_OL, 0.92), xf = cx2(fo); xf.setTransform(u, 0, 0, u, gx, gy); t3Badge(xf, L, B, water ? 0.2 : 0.18 - ph * 0.4);
+    var fo = olr ? outlineC(cf, olr, olc, 0.92) : cf, xf = cx2(fo); xf.setTransform(u, 0, 0, u, gx, gy); t3Badge(xf, L, B, water ? 0.2 : 0.18 - ph * 0.4);
     info.ph = ph; info.mounts = (info.mounts || [[0, -0.8]]).map(function (m) { return [m[0], m[1] - ph]; });
     info.back = trimSpr(spr(cg, gx, gy)); info.front = trimSpr(spr(fo, gx, gy));
   } finally { TW_SK = sk0; T3W = w0; }

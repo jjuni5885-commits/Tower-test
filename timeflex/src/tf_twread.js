@@ -109,5 +109,6 @@ function tfTwContact(s, rx) {
       return r;
     };
   }
+  window.__twol = function (min, k, tint) { TF_TWOL.min = min; TF_TWOL.k = k; TF_TWOL.tint = tint || 0; MEM = {}; if (typeof twSkinReset === 'function') twSkinReset(); };   // 시험용(테두리 비교)
   window.__tfTwr = { st: function () { return { on: TF_TWR.on, n: TF_TWR.n, ms: +TF_TWR.ms.toFixed(1) }; }, set: function (v) { TF_TWR.on = !!v; MEM = {}; if (typeof twSkinReset === 'function') twSkinReset(); } };   // 시험용(전후 비교)
 })();
