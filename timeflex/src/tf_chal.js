@@ -16,6 +16,9 @@ var TF_CHAL = { 1: 'armor', 2: 'regen', 3: 'mres', 4: 'stealth', 5: 'swift', 6: 
 var TF_CHAL_HP = { 1: 1.05, 2: 1.25, 3: 1.7, 4: 1.4, 5: 1.4, 6: 0.65, 8: 0.75, 9: 1.05, 15: 0.85 };
 function tfChalAfx(ch) { return TF_CHAL_AFX[TF_CHAL[ch] || 'armor']; }
 function tfChalKey(ch) { return TF_CHAL[ch] || 'armor'; }
+// v1.20 오늘의 도전(tf_daily.js, 난이도 키 'daily')도 같은 성질을 씀. 성질은 그날 정해진 것(g.dailyK)
+function tfChalOn(g) { return !!g && (g.dk === 'chal' || g.dk === 'daily'); }
+function tfChalKeyG(g) { if (g.dk === 'daily') { if (!g.dailyK) g.dailyK = typeof tfDailyK === 'function' ? tfDailyK(g.mi) : 'armor'; return g.dailyK; } return tfChalKey(g.M.ch); }
 // 시대 마지막 판인지(그 장에서 번호가 가장 큰 판)
 function tfChalStage(mi) {
   var M = MAPS[mi]; if (!M || !M.ch) return false;
@@ -30,10 +33,10 @@ function tfChalOpen(mi) { var r = SAVE.rec[MAPS[mi].id] || {}; return !!SAVE.adm
   var _spawn = spawnEnemy;
   spawnEnemy = function (g, type, pi, d) {
     var e = _spawn.apply(this, arguments);
-    if (!e || !g || g.dk !== 'chal' || !g.M) return e;
-    var hk = TF_CHAL_HP[g.M.ch] || 1; if (hk !== 1 && !e.chalHp) { e.chalHp = 1; e.hp *= hk; e.mhp *= hk; }
+    if (!e || !tfChalOn(g) || !g.M) return e;
+    var hk = g.dk === 'daily' ? (typeof TF_DAILY_HP !== 'undefined' ? TF_DAILY_HP : 1) : TF_CHAL_HP[g.M.ch] || 1; if (hk !== 1 && !e.chalHp) { e.chalHp = 1; e.hp *= hk; e.mhp *= hk; }
     if (e.boss) return e;
-    var k = tfChalKey(g.M.ch);
+    var k = tfChalKeyG(g);
     e.chalK = k;
     if (k === 'armor') e.armor = Math.max(e.armor || 0, 0.55);
     else if (k === 'mres') e.mres = Math.max(e.mres || 0, 0.6);
@@ -45,7 +48,7 @@ function tfChalOpen(mi) { var r = SAVE.rec[MAPS[mi].id] || {}; return !!SAVE.adm
   var _step = stepGame;
   stepGame = function (g, dt) {
     var r = _step.apply(this, arguments);
-    if (g && g.dk === 'chal' && g.M && tfChalKey(g.M.ch) === 'regen' && !g.over) {
+    if (tfChalOn(g) && g.M && tfChalKeyG(g) === 'regen' && !g.over) {
       for (var i = 0; i < g.enemies.length; i++) { var e = g.enemies[i]; if (e.dead || e.boss || e.burnT > 0 || e.poisonT > 0 || e.hp >= e.mhp) continue; e.hp = Math.min(e.mhp, e.hp + e.mhp * 0.035 * dt); }
     }
     return r;
@@ -55,7 +58,7 @@ function tfChalOpen(mi) { var r = SAVE.rec[MAPS[mi].id] || {}; return !!SAVE.adm
   killEnemy = function (g, e, src) {
     var was = e && !e.dead;
     var r = _kill.apply(this, arguments);
-    if (was && e.dead && g && g.dk === 'chal' && e.chalK === 'split' && !e.chalKid && !e.boss && !e.fly && !e.lane && e.P && e.E && !e.E.carry && !e.E.split && !e.E.brood && !e.E.cap && (g.enemies.length < 160)) {
+    if (was && e.dead && tfChalOn(g) && e.chalK === 'split' && !e.chalKid && !e.boss && !e.fly && !e.lane && e.P && e.E && !e.E.carry && !e.E.split && !e.E.brood && !e.E.cap && (g.enemies.length < 160)) {
       for (var j = 0; j < 2; j++) {
         var c = _spawn(g, e.k, e.pi || 0, Math.max(0, (e.d || 0) - 0.15 + j * 0.3));
         if (!c) continue;
