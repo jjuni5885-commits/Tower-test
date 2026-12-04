@@ -3,6 +3,7 @@ import { State, Unit, Ev, Action, clone, apply, endTurn, reach, unitAt, mass, DX
 import { RULES } from '../sim/config';
 import { COL, drawTile, drawSlime, arrow, drawHand, slimeRadius } from '../render/art';
 import { tr, touchMode } from '../core/i18n';
+import { STEPS, Target } from './guide';
 
 export interface Layout { LW: number; LH: number; bx: number; by: number; cell: number; px: number; py: number; pw: number; ph: number; portrait: boolean; fs: number }
 export function makeLayout(w: number, h: number): Layout {
@@ -39,12 +40,14 @@ export class Battle {
   shake = 0;
   flash: { x: number; y: number; t: number }[] = [];
   tutorial: boolean;
+  step = -1; // 첫 섬 따라 하기 단계(-1 끝)
   onTurnStart: () => void;
   onResult: (r: 1 | 2) => void;
 
   constructor(S: State, tutorial: boolean, onTurnStart: () => void, onResult: (r: 1 | 2) => void) {
     this.S = S; this.tutorial = tutorial; this.onTurnStart = onTurnStart; this.onResult = onResult;
     this.S.ev = null;
+    if (tutorial && S.turn === 1) this.step = 0;
     this.computePreview();
   }
 
@@ -71,6 +74,7 @@ export class Battle {
     this.S.ev = [];
     if (!apply(this.S, a)) { this.S.ev = null; return; }
     this.hist.push(snap);
+    if (this.step >= 0 && !STEPS[this.step]?.target) this.step = -1;
     const evs = this.S.ev; this.S.ev = null;
     this.sel = -1; this.ghost = -1; this.splitMode = false;
     this.play(before, evs, () => this.afterChange());
@@ -157,8 +161,28 @@ export class Battle {
 
   private mySel(): Unit | undefined { return this.S.units.find((u) => u.id === this.sel && u.side === 0 && !u.acted); }
 
+  private guideTarget(): Target { return this.step >= 0 && STEPS[this.step] ? STEPS[this.step].target : null; }
+
+  // 따라 하기 중: 정해진 곳만 받는다. 처리했으면 true
+  private guideClick(c: number, btn: string | null): boolean {
+    const st = STEPS[this.step];
+    if (!st || !st.target) return false;
+    const t = st.target;
+    if (t.kind === 'button') { if (btn === t.id) { this.step++; this.button(btn); } return true; }
+    if (btn || c !== t.y * this.S.w + t.x) return true;
+    if (st.sel) { const u = unitAt(this.S, t.x, t.y); if (u) { this.sel = u.id; this.step++; } return true; }
+    const a = typeof st.act === 'function' ? st.act(this.S) : st.act;
+    if (a) { this.step++; this.act(a); }
+    return true;
+  }
+
   click(L: Layout, x: number, y: number, prefDir = -1) {
     if (this.anim || this.S.result) return;
+    if (this.guideTarget()) {
+      const b = this.buttons.find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+      this.guideClick(this.cellOf(L, x, y), b ? b.id : null);
+      return;
+    }
     for (const b of this.buttons) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { this.button(b.id); return; }
     const c = this.cellOf(L, x, y);
     if (c < 0) { this.sel = -1; this.ghost = -1; this.splitMode = false; return; }
@@ -177,7 +201,6 @@ export class Battle {
       this.splitMode = false;
     }
     if (t && t.side === 0) {
-      if (u && t.id === u.id && this.ghost >= 0) { this.act({ k: 'act', id: u.id, to: this.ghost, atk: -1 }); return; }
       this.sel = t.acted ? -1 : t.id; this.ghost = -1; this.splitMode = false;
       return;
     }
@@ -190,10 +213,8 @@ export class Battle {
       this.act({ k: 'act', id: u.id, to: p.to, atk: p.atk });
       return;
     }
-    if (reach(this.S, u).includes(c)) {
-      if (this.ghost === c) this.act({ k: 'act', id: u.id, to: c, atk: -1 });
-      else this.ghost = c;
-    } else { this.sel = -1; this.ghost = -1; }
+    if (reach(this.S, u).includes(c)) this.act({ k: 'act', id: u.id, to: c, atk: -1 }); // 한 번 누르면 이동(되돌리기 있음)
+    else { this.sel = -1; this.ghost = -1; }
   }
 
   button(id: string) {
@@ -217,6 +238,8 @@ export class Battle {
 
   key(k: string) {
     if (this.anim) return;
+    const gt = this.guideTarget();
+    if (gt) { if ((k === ' ' || k === 'Enter') && gt.kind === 'button') this.guideClick(-1, gt.id); return; }
     const S = this.S;
     if (k === ' ') { this.endTurn(); return; }
     if (k === 'z' || k === 'Z') { this.undo(); return; }
@@ -373,13 +396,64 @@ export class Battle {
     }
     ctx.globalAlpha = 1;
 
-    // 튜토리얼 손가락
-    if (this.tutorial && !this.anim && S.turn === 1 && S.actionsLeft === RULES.actionsPerTurn) {
-      const e = S.units.find((v) => v.side === 1 && v.size === 1);
-      if (e) { const p = cc(e.y * S.w + e.x); drawHand(ctx, p.x, p.y, c * 0.7, time); }
-    }
     ctx.restore();
     this.drawPanel(ctx, L, time);
+    this.drawGuide(ctx, L, time);
+  }
+
+  // 따라 하기: 누를 곳만 밝히고 손가락과 큰 안내 글
+  private drawGuide(ctx: CanvasRenderingContext2D, L: Layout, time: number) {
+    if (this.step < 0 || this.anim || this.S.result) return;
+    const st = STEPS[this.step];
+    if (!st) return;
+    const S = this.S, c = L.cell, t = st.target;
+    let hx = 0, hy = 0;
+    if (t) {
+      let rx: number, ry: number, rw: number, rh: number;
+      if (t.kind === 'button') {
+        const b = this.buttons.find((b) => b.id === t.id);
+        if (!b) return;
+        rx = b.x; ry = b.y; rw = b.w; rh = b.h;
+      } else { rx = L.bx + t.x * c; ry = L.by + t.y * c; rw = c; rh = c; }
+      // 둘레를 어둡게(구멍 뚫린 덮개)
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.beginPath();
+      ctx.rect(0, 0, L.LW, L.LH);
+      ctx.roundRect(rx - 6, ry - 6, rw + 12, rh + 12, 14);
+      ctx.fill('evenodd');
+      ctx.strokeStyle = `rgba(255,225,77,${0.6 + 0.4 * Math.sin(time * 6)})`; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(rx - 6, ry - 6, rw + 12, rh + 12, 14); ctx.stroke();
+      ctx.restore();
+      hx = rx + rw / 2; hy = ry + rh / 2;
+      // 구덩이로 갈라 날리기 단계: 조각이 날아갈 길을 미리 그림
+      if (this.step === 3) {
+        const p = (x: number, y: number) => ({ x: L.bx + (x + 0.5) * c, y: L.by + (y + 0.5) * c });
+        const a = p(4, 1), l = p(3, 1), r = p(5, 1);
+        arrow(ctx, a.x, a.y, l.x, l.y, '#ffe14d', 4, true); arrow(ctx, a.x, a.y, r.x, r.y, '#ffe14d', 4, true);
+        const f = p(4, 2);
+        drawSlime(ctx, f.x, f.y, c, 4, 0, { time, phase: 0, ghost: true });
+      }
+      if (this.step === 6) { const f = { x: L.bx + 2.5 * c, y: L.by + 3.5 * c }; drawSlime(ctx, f.x, f.y, c, 1, 0, { time, phase: 0, ghost: true }); }
+      drawHand(ctx, hx, hy, c * 0.7, time);
+    }
+    // 안내 글: 판 위쪽에 큰 띠
+    const fs = L.portrait ? 30 : 26;
+    ctx.font = `800 ${fs}px system-ui, sans-serif`;
+    const text = tr(st.text);
+    const bw = S.w * c + 20, x = L.bx - 10;
+    const lines: string[] = [];
+    let line = '';
+    for (const w of text.split(' ')) { const tt = line ? line + ' ' + w : w; if (ctx.measureText(tt).width > bw - 40 && line) { lines.push(line); line = w; } else line = tt; }
+    if (line) lines.push(line);
+    const bh = lines.length * (fs + 10) + 24;
+    const y = t && t.kind !== 'button' && hy < L.by + S.h * c * 0.45 ? L.by + S.h * c - bh + 6 : L.by - 6;
+    ctx.fillStyle = 'rgba(10,12,18,0.92)';
+    ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 14); ctx.fill();
+    ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#ffe14d'; ctx.textAlign = 'center';
+    lines.forEach((ln, i) => ctx.fillText(ln, x + bw / 2, y + 14 + fs + i * (fs + 10)));
+    ctx.textAlign = 'left';
   }
 
   private drawAttackPreview(ctx: CanvasRenderingContext2D, L: Layout, u: Unit, time: number) {
@@ -518,13 +592,6 @@ export class Battle {
     const lines = [this.splitMode ? tr('hintSplitAxis') : tr('keys1')];
     if (!L.portrait) lines.push(tr('keys2'));
     for (const ln of lines) { y = wrap(ctx, ln, x, y, w, 22) + 8; }
-    if (this.tutorial && S.turn === 1 && S.actionsLeft === RULES.actionsPerTurn) {
-      ctx.fillStyle = '#ffe14d'; ctx.font = '700 22px system-ui, sans-serif';
-      ctx.fillText(tr('hintHit'), x, y + 20);
-    } else if (pulse && this.tutorial) {
-      ctx.fillStyle = '#ffe14d'; ctx.font = '700 22px system-ui, sans-serif';
-      ctx.fillText(tr('hintEnd'), x, y + 20);
-    }
     ctx.restore();
   }
 }
