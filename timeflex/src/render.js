@@ -164,6 +164,7 @@ function rdEvents(g) {
   var old = evs.length - 240;
   for (var i = 0; i < evs.length; i++) {
     var e = evs[i], t = e.t, q;
+    if (typeof SFX !== 'undefined') SFX.px = e.x != null && g.cols ? e.x / g.cols : -1;   // v1.21 효과음 좌우(tf_sfx2.js)
     if (i < old) { if (typeof uiEvent === 'function') uiEvent(g, e); continue; }
     if (typeof SND_EV !== 'undefined' && SND_EV[t]) SND_EV[t](g, e);   // 소리 고리 (audio2.js)
     // 등록 고리: FX_EV[사건 이름](g, ev). 새 사건(transform, blast, tracer...)은 여기서 받고, true를 돌려주면 아래 기존 처리를 건너뜀
