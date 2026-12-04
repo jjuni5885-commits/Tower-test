@@ -24,7 +24,8 @@ sub(r"if\('serviceWorker' in navigator[^\n]*\n", '')
 # 3. 시험용 내부 손잡이(window.__ka) 빼기
 sub(r'window\.__ka=\{.*?\};\n(?=\}\)\(\);)', '', flags=re.S)
 # 4. 터치 기능 유무로 시작 안내 바꾸지 않기(CrazyGames 기술 요건: ontouchstart로 모바일 조작을 판단하지 말 것). 실제로 화면을 눌렀거나 손가락 포인터일 때만 터치 안내
-sub(r"touchUI\|\|\('ontouchstart' in window\)", 'touchUI', cnt=s.count("touchUI||('ontouchstart' in window)") or 1)
+if "touchUI||('ontouchstart' in window)" in s:  # v2.4 타이틀에서는 이 줄이 없어짐
+    sub(r"touchUI\|\|\('ontouchstart' in window\)", 'touchUI', cnt=s.count("touchUI||('ontouchstart' in window)"))
 # 5. 언어 표시
 sub(r'<html lang="ko">', '<html lang="en">')
 # 6. 그림을 파일 안에 넣기(포털 업로드를 한 파일로)
