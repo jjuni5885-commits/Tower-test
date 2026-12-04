@@ -8,7 +8,7 @@ const plan = JSON.parse(vm.runInContext(`(function(){ var out=[]; MAPS.forEach(f
   var C=null; CHAPTERS.forEach(function(c){ if(c.id===M.ch) C=c; }); var era=C&&C.era||M.ch;
   var own=Object.keys(TOWERS).filter(function(k){ var T=TOWERS[k]; if(T.fusion||T.admin||T.hidden) return false; return ${md === 'time' ? 'true' : 'tfEraOf(k)<=era'}; });
   var load=${lim === 'all' ? 'own' : "botLoadout(mi,'" + dk + "',own,8)"}; out.push({mi:mi,id:M.id,ch:M.ch,load:load}); }); return JSON.stringify(out); })()`, ctx));
-const sel = plan.filter(p => chs.includes(p.ch));
+const sel = plan.filter(p => chs.includes(p.ch) && (!process.env.SWEEP_ID || new RegExp(process.env.SWEEP_ID).test(p.id)));   // SWEEP_ID=s07$ 처럼 판 고르기
 let wins = 0, errs = 0, rows = [];
 for (const p of sel) {
   const args = [path.join(__dirname, 'sim.js'), p.id, dk, '1', '0', 'all', 'prog=1', 'towers=' + p.load.join(','), 'json=1'];

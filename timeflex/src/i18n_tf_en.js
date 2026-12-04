@@ -1,6 +1,30 @@
 // ===== i18n_tf_en.js : 타임플렉스 포털판 영어 사전 (한국어 원문 → 영어) =====
 // 다른 언어 칸은 비워 둠(포털판은 한국어와 영어만). 만든 곳: work/scan/gen.py
 I18N_ROWS.push.apply(I18N_ROWS, [
+  // v1.13 시대 도전
+  ["시대 도전", "Era Challenge"],
+  ["도전", "Go"],
+  ["잠김", "Locked"],
+  ["이 판을 보통으로 이기면 열려요", "Win this stage on Normal to unlock"],
+  ["강철 피부", "Steel Skin"],
+  ["불사의 저주", "Undying Curse"],
+  ["마법 결계", "Magic Ward"],
+  ["그림자 행군", "Shadow March"],
+  ["질풍 돌격", "Gale Charge"],
+  ["끝없는 무리", "Endless Horde"],
+  ["모든 적이 두꺼운 갑옷을 둘렀어요(물리 피해 55% 막음)", "Every enemy wears thick armor (blocks 55% physical damage)"],
+  ["모든 적이 계속 체력을 되찾아요(1초에 3.5%)", "Every enemy keeps regenerating (3.5% per second)"],
+  ["모든 적이 마법을 60% 막아요", "Every enemy blocks 60% of magic"],
+  ["적 셋 가운데 하나는 숨어서 와요", "One in three enemies comes in stealth"],
+  ["모든 적이 35% 빨라요(체력은 조금 낮음)", "Every enemy is 35% faster (with a bit less health)"],
+  ["쓰러진 적이 작은 적 둘로 갈라져요", "Fallen enemies split into two small ones"],
+  ["불, 마법, 꿰뚫는 탑을 꼭 챙기세요", "Bring fire, magic and piercing towers"],
+  ["불이나 독에 타는 동안은 회복이 멈춰요", "Burning or poison stops the healing"],
+  ["화살, 돌, 포탄 같은 물리 탑으로", "Use physical towers like arrows, stones and shells"],
+  ["탐지하는 탑 곁이나 Ⅴ단계 탑만 숨은 적을 겨눠요", "Only towers near a detector or tier V towers can target hidden enemies"],
+  ["느리게 하기와 기절로 붙잡으세요", "Hold them with slows and stuns"],
+  ["범위 공격으로 한꺼번에 쓸어 버리세요", "Sweep them up with splash attacks"],
+  ["시대 도전 첫 승리: 보석 +15", "Era Challenge first win: +15 gems"],
   // v1.12 적 특성
   ["은신", "Stealth"],
   ["갑옷", "Armor"],

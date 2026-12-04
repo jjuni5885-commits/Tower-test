@@ -100,7 +100,9 @@ function tfTraitHtml(k, withName) {
       var dpr = RD.view.dpr, d = Math.max(S * 0.3, 16 * dpr), t = RD.time || 0;
       for (var i = 0; i < g.enemies.length; i++) {
         var e = g.enemies[i]; if (e.dead || e.ruHid || e.fade > 0.6 || e.sub > 0.6 || e.kneel) continue;
-        var L = tfTraits(e.k); if (!L.length) continue;
+        var L = tfTraits(e.k);
+        if (e.chalK && typeof TF_CHAL_AFX !== 'undefined' && TF_CHAL_AFX[e.chalK]) { var ct = TF_CHAL_AFX[e.chalK].tr, CT = null; for (var q = 0; q < TF_TRAIT.length; q++) if (TF_TRAIT[q].k === ct) CT = TF_TRAIT[q]; if (CT && L.indexOf(CT) < 0) L = [CT].concat(L); }
+        if (!L.length) continue;
         if (e.stealth && !e.revealed) continue;
         var eh = EH(e) * ruGrow(e), top = ruTopK(ruKey(e)) ? ruHeadZ(e) + 0.1 : Math.max(e.fly ? ruFlyZ(e) + 0.03 + eh * 0.72 : eh * 0.94 + 0.05, ruHeadZ(e) + 0.06);
         // 체력 막대 왼쪽 끝에 붙여서(막대가 없을 때도 같은 자리)

@@ -50,6 +50,13 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.13.0 시대 도전, 타격 효과 정리 (2026-12-04)
+- src/tf_chal.js: DIFFS.chal(시대 도전, 생명 15, 웨이브 +3). 시대 마지막 판 창의 별 안내 줄(.recs) 자리에 도전 줄과 '도전' 단추(그 판 보통 승리 후 열림). rec.chal에 별, 장 별 합계와 관문에는 안 셈. 첫 승리 보석 +15(SAVE.tfChal)
+- TF_CHAL 장 → 성질(armor 갑옷 55%, regen 1초 3.5% 회복(불, 독 중 멈춤), mres 마법 60% 막음, stealth 셋 중 하나 은신, swift 35% 빠름, split 쓰러지면 25% 체력 둘). TF_CHAL_HP 장별 체력 배율은 봇으로 맞춤
+- 봇 기준(SWEEP_ID='s07$' node tools/tfsweep.js 1-15 chal era 8): 일반 편성 약 9/15. 1장은 일반 편성 생명 4로 승, 불과 마법만 편성하면 별 3. 13장은 일반 편성 패, 상성 편성 별 2
+- fdload.js에 tf_chal.js, tfsweep.js에 SWEEP_ID(판 id 정규식) 추가
+- tf_punch.js smack: 납작한 노란 만화 별(jag) 대신 탑 색 빛 번짐, 얇은 고리, 짧은 불티 줄(팀장 12/4 "노란색이 촌스럽다")
+
 ## v1.12.0 적 특성 표시 (2026-12-04)
 - src/tf_trait.js: TF_TRAIT 10가지(stealth, armor, mres, front, heal, split, aa, fire, jam, rush)를 적 자료(armor, mres, frontGuard, heal, split, carry, aaOnly, fireImm, acts 등)에서 읽어 tfTraits(k)로 모음
 - ruBars를 감싸 체력 막대 왼쪽에 특성 표(최대 2개). 숨은 적은 드러났을 때만. tf_side.js 다음 웨이브 목록에 tfTraitHtml, enemyCard를 감싸 '새로운 적' 카드에 특성과 공략 한 줄, FX_EV.leak을 감싸 특성 있는 적이 성에 닿으면 그 공략을 한 판에 한 번 토스트로

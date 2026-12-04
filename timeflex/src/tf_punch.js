@@ -55,13 +55,17 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
   var DRAW = {
     // 맞은 적 하얗게 번쩍
     flash: function (x, o, X, Y, S, u) { var r = o.s * S; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.85 * (1 - u); x.drawImage(glowSpr('#ffffff', 32), X - r, Y - r, r * 2, r * 2); },
-    // 퍽: 흰 충격 별 + 탑 색 테두리, 툭 커졌다 줄어듦
+    // 퍽(v1.13 다시): 납작한 만화 별 대신 빛 번짐 + 얇은 고리 + 짧은 불티 줄(팀장 12/4 "노란 별이 촌스럽다")
     smack: function (x, o, X, Y, S, u) {
-      var k = u < 0.2 ? eb(u / 0.2) * 1.2 : 1.2 - (u - 0.2) * 0.5, R = o.s * S * k;
-      x.globalAlpha = u > 0.55 ? (1 - u) / 0.45 : 1; x.translate(X, Y); x.rotate(o.rot);
-      x.lineJoin = 'round'; jag(x, R, R * 0.5, 7, 0);
-      x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = Math.max(2, S * 0.06); x.strokeStyle = o.c; x.stroke();
-      jag(x, R * 0.5, R * 0.26, 7, 0.3); x.fillStyle = o.c; x.fill();
+      var R = o.s * S * 0.9, e1 = eb(Math.min(1, u / 0.35));
+      x.globalCompositeOperation = 'lighter';
+      x.globalAlpha = 0.75 * (1 - u) * (1 - u); var g = R * (0.7 + 0.5 * e1); x.drawImage(glowSpr(o.c, 32), X - g, Y - g, g * 2, g * 2);
+      x.globalAlpha = 0.9 * (1 - u); var w = R * 0.32 * (1 - u); x.drawImage(glowSpr('#ffffff', 32), X - w, Y - w, w * 2, w * 2);
+      x.globalCompositeOperation = 'source-over';
+      x.globalAlpha = 0.8 * (1 - u); x.lineWidth = Math.max(1, S * 0.03 * (1 - u)); x.strokeStyle = o.c;
+      x.beginPath(); x.arc(X, Y, R * (0.35 + 0.75 * e1), 0, TAU); x.stroke();
+      x.globalAlpha = 1 - u; x.lineCap = 'round'; x.strokeStyle = '#fff6e0'; x.lineWidth = Math.max(1, S * 0.025);
+      for (var i = 0; i < 5; i++) { var a = o.rot + i * 1.2566, r0 = R * (0.3 + 0.6 * e1), r1 = r0 + R * 0.28 * (1 - u); x.beginPath(); x.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); x.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); x.stroke(); }
     },
     // 쫙: 꿰뚫는 긴 섬광(탑 색 빛 + 흰 심지)
     pierce: function (x, o, X, Y, S, u) {
@@ -132,7 +136,7 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
 
   // ---------- 모양 묶음 ----------
   function flashEn(en) { if (en && !en.dead && !busy(120)) add({ k: 'flash', x: en.x, y: en.y, z: fxBodyZ(en), s: 0.42 * Math.max(0.8, Math.min(1.6, (en.size || 0.6) / 0.6)), life: 0.11 }); }
-  function smack(x, y, z, s, c, dl) { add({ k: 'smack', x: x, y: y, z: z, s: s, c: c, life: 0.24, rot: Math.random() * TAU, t0: -(dl || 0) }).t = -(dl || 0); }
+  function smack(x, y, z, s, c, dl) { add({ k: 'smack', x: x, y: y, z: z, s: s, c: c, life: 0.2, rot: Math.random() * TAU, t0: -(dl || 0) }).t = -(dl || 0); }
   function pierce(x, y, z, ang, L, c) { add({ k: 'pierce', x: x, y: y, z: z, s: L, c: c, ang: ang, life: 0.2 }); }
   function slam(x, y, r, c, big) {
     add({ k: 'shock', x: x, y: y, z: 0, s: r * 1.25, c: c, life: 0.38, w: 0.12, fill: '#6a4a2a' });
