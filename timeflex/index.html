@@ -1715,6 +1715,7 @@ body.pcol.tfsOn:not(.tfsHide) .tfsSide { display: flex; }
 .tfsPicking .tfsHint { opacity: 1; color: #b8770a; }
 .tfsInfo { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(74, 42, 90, 0.06); font-size: 13px; line-height: 1.35; }
 .tfsInfo.on { display: block; }
+.tfsPor { display: block; width: 150px; height: 150px; margin: -4px auto 2px; filter: drop-shadow(0 4px 6px rgba(40, 16, 60, 0.35)); } .tfsNarrow .tfsPor { width: 110px; height: 110px; }
 .tfsInfo b { font-weight: normal; font-size: 15px; } .tfsInfo p { margin: 2px 0 4px; } .tfsInfo span { opacity: 0.7; font-size: 12px; }
 /* 키보드 */
 .tfsKeys { padding: 10px 14px; }
@@ -1734,6 +1735,7 @@ body.pcol.tfsOn.tfsPicking #tfsGhost.ok, body.pcol.tfsOn.tfsPicking #tfsGhost.no
 #tfsGhost .tfsRng { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 2px dashed rgba(255, 255, 255, 0.85); background: rgba(255, 246, 200, 0.12); }
 .tfsDim .tfsSide { opacity: 0.45; pointer-events: none; filter: saturate(0.6); transition: opacity 0.2s; }
 .tfsCard h4, .tfsStage b, .tfsSt b, .tfsGo b { font-family: 'CUTE', 'PRT', sans-serif; font-weight: 400; }
+@media (max-height: 780px) { .tfsPor { width: 110px; height: 110px; } }
 
 /* ---- style_v17.css ---- */
 /* ===== style_v17.css : v1.7 시간 기술 단추, 우두머리 등장 카드, 키보드 안내, 기록 창 ===== */
@@ -1969,7 +1971,7 @@ body.pcol #app { left: calc(50% - var(--colW) / 2); right: auto; width: var(--co
 <script>(function(){"use strict";
 // ---- util.js ----
 // ===== util.js : 수학, 난수, 노이즈, 색 =====
-var VERSION = 'v1.22.0';   // 타이틀 화면 오른쪽 아래 표시. 판을 올릴 때마다 커밋 메시지 버전과 같이 올린다(tools/build.js가 어긋나면 멈춤)
+var VERSION = 'v1.23.0';   // 타이틀 화면 오른쪽 아래 표시. 판을 올릴 때마다 커밋 메시지 버전과 같이 올린다(tools/build.js가 어긋나면 멈춤)
 // ---------- v2.0 등록 고리 (docs/ENGINE.md). 어느 파일에서든 끼울 수 있게 맨 앞 파일에 둠. 등록돼 있으면 그것을 쓰고 없으면 기존 동작 ----------
 // 논리: TW_ACT[kind](g, t, dt), TW_INIT[kind](g, t), TW_SOLD[kind](g, t), EN_AB[적 키] = { spawn, tick, hurt, die }, PROJ_UPD[p.kind](g, p, dt) → true면 끝, UNIT_UPD[u.kind](g, u, dt) → true면 없앰, RULES[규칙 키] = { init, tick, ... }
 // 그리기: PROJ_DRAW[p.kind](x, g, p, S, time), UNIT_DRAW[u.kind](x, g, u, S, time), FX_EV[사건 이름](g, ev). 덮개는 함수 EN_OVER, TW_OVER를 정의하면 불림
@@ -13151,7 +13153,7 @@ function t3Badge(x, L, B, y) { // 계급장: 기존 탑과 같은 방패(1~3 갈
 // fn(D): D.g 바닥(테두리 없음), D.b 뒤 몸체, D.f 앞 몸체(둘 다 실루엣 테두리), D.part(이름, [x0, y0, x1, y1], 그리기, 테두리 0|1) → 움직이는 조각
 function t3Make(key, L, B, S, fn) {
   var k = (T3_KS[L] || 1) * (T3_MUL[key] || 1), W = Math.ceil(S * 3.2), H = Math.ceil(S * 4), gx = W / 2, gy = Math.round(H * 0.86), u = S * 0.98 * k, water = TOWERS[key] && TOWERS[key].site === 'water';
-  var cg = mkC(W, H), cb = mkC(W, H), cf = mkC(W, H), rnd = rngOf(hashStr(key) + L * 31 + B * 7), info = { p: {}, u: u, k: k }, sk0 = TW_SK, w0 = T3W, olr = Math.max(1.2, u * 0.034);   // v1.8 외곽선 통일: 적, 우두머리 그림과 같은 굵기 쪽으로
+  var cg = mkC(W, H), cb = mkC(W, H), cf = mkC(W, H), rnd = rngOf(hashStr(key) + L * 31 + B * 7), info = { p: {}, u: u, k: k }, sk0 = TW_SK, w0 = T3W, olr = Math.max(1.7, u * 0.04);   // v1.8 외곽선 통일, v1.23 작은 칸에서도 실루엣이 보이게 1.7px 이상
   var ctx = function (c, oy) { var x = cx2(c); x.setTransform(u, 0, 0, u, gx, gy + oy); x.lineJoin = 'round'; x.lineCap = 'round'; return x; };
   TW_SK = null; T3W = Math.max(1.15, u * 0.026) / u;
   try {
@@ -34502,6 +34504,121 @@ function tfSkyOf(M) {
   window.__tfSky = { of: function (mi) { return tfSkyOf(MAPS[mi]); }, cur: function () { return SK.s; } };   // 시험용
 })();
 
+// ---- tf_twread.js ----
+// ===== tf_twread.js : v1.23 탑이 작은 칸에서도 확실히 달라 보이게 (그림 파일 없이 코드만) =====
+// 제미나이와 합의한 다섯 가지
+// 1) 크기 등급: 가벼운 탑, 보통 탑, 큰 공성 탑을 1.05, 1.15, 1.28배로. info.k를 같이 키워 무기 자리, 탄 나오는 자리도 맞음
+// 2) 또렷함: 굽은 그림에 탑마다 한 번 색 보정(강조색 채도 +22%, 대비 +8%)과 가벼운 날 세우기(작게 줄인 그림의 흐림을 걷어 냄)
+// 3) 테두리: 시대 탑 실루엣 테두리를 화면에서 1.7px 이상으로(art_tower3.js t3Make)
+// 4) 발밑 그림자: 받침 아래 짙은 접지 그림자 한 겹
+// 5) 쏠 때 반동: 시대 탑도 무게에 따라 눌렸다 튀고, 큰 탑은 포구에서 번쩍
+var TF_TW_TIER = {
+  sling: 1.05, totem: 1.05, bonfire: 1.05, brazier: 1.05, hourglass: 1.05, runestone: 1.05, sniper: 1.05,
+  spear: 1.15, obelisk: 1.15, repeater: 1.15, winterhorn: 1.15, crossbow: 1.15, jangseung: 1.15, shrine: 1.15, barracks: 1.15,
+  gatling: 1.15, flak: 1.15, sam: 1.15, laser: 1.15, tesla: 1.15, plasma: 1.15, rocket: 1.15,
+  chariot: 1.28, scorpio: 1.28, onager: 1.28, firecart: 1.28, trebuchet: 1.28, fort: 1.28, galleon: 1.28, singijeon: 1.28, turtle: 1.28,
+  warship: 1.28, airbase: 1.28, mortar: 1.28, mlrs: 1.28, railgun: 1.28, orbital: 1.28
+};
+// 쏠 때 반동 세기(render.js KICK). 빔, 기운을 내는 탑은 잔잔히
+var TF_TW_KICK = { sling: 0.6, spear: 0.75, totem: 0.3, bonfire: 0.3, brazier: 0.3, hourglass: 0.25, runestone: 0.3, obelisk: 0.3, winterhorn: 0.45, jangseung: 0.3, shrine: 0.3, laser: 0.25, tesla: 0.3, plasma: 0.5,
+  repeater: 0.7, crossbow: 0.8, gatling: 0.45, flak: 0.8, sam: 0.8, rocket: 0.9, sniper: 0.9, barracks: 0.3,
+  chariot: 0.8, scorpio: 1.1, onager: 1.25, firecart: 1.0, trebuchet: 1.25, fort: 1.15, galleon: 1.1, singijeon: 1.0, turtle: 1.0, warship: 1.1, airbase: 0.4, mortar: 1.3, mlrs: 1.1, railgun: 1.3, orbital: 0.6 };
+var TF_TW_FLASH = { scorpio: 1, onager: 1, trebuchet: 1, fort: 1, galleon: 1, turtle: 1, warship: 1, mortar: 1, mlrs: 1, railgun: 1, flak: 1, rocket: 1, sniper: 1, firecart: 1, singijeon: 1, sam: 1 };
+var TF_TW_FLC = { railgun: '#7af0ff', sam: '#ffe9b0', rocket: '#ffd08a' };
+var TF_TWR = { on: true, n: 0, ms: 0 };
+// 굽은 그림 한 장에 한 번: 채도, 대비, 날 세우기. 반투명(그림자, 빛)은 건드리지 않음
+function tfTwGrade(c, sharp) {
+  if (!c || c._tg || !c.width || !c.height) return; c._tg = 1;
+  var t0 = performance.now();
+  try {
+    var x = cx2(c), w = c.width, h = c.height, im = x.getImageData(0, 0, w, h), d = im.data, n = w * h, o = new Uint8ClampedArray(d), SAT = 1.22, CON = 1.08;
+    for (var i = 0; i < n; i++) {
+      var p = i * 4; if (d[p + 3] < 200) continue;
+      var r = d[p], g = d[p + 1], b = d[p + 2];
+      if (sharp) {   // 위아래 좌우 넷과 비교해 날 세우기(가장자리 픽셀은 그대로)
+        var px = i % w, py = (i / w) | 0;
+        if (px > 0 && py > 0 && px < w - 1 && py < h - 1) {
+          var pl = p - 4, pr = p + 4, pu = p - w * 4, pd = p + w * 4;
+          if (o[pl + 3] > 200 && o[pr + 3] > 200 && o[pu + 3] > 200 && o[pd + 3] > 200) {
+            r += sharp * (4 * o[p] - o[pl] - o[pr] - o[pu] - o[pd]) / 4;
+            g += sharp * (4 * o[p + 1] - o[pl + 1] - o[pr + 1] - o[pu + 1] - o[pd + 1]) / 4;
+            b += sharp * (4 * o[p + 2] - o[pl + 2] - o[pr + 2] - o[pu + 2] - o[pd + 2]) / 4;
+          }
+        }
+      }
+      var L = 0.299 * r + 0.587 * g + 0.114 * b, mx = Math.max(r, g, b), mn = Math.min(r, g, b), s = mx - mn;
+      // 강조색(채도 있는 색)은 더 살리고, 무채색(흰 받침, 회색 돌)은 거의 그대로
+      var k = 1 + (SAT - 1) * Math.min(1, s / 60);
+      r = L + (r - L) * k; g = L + (g - L) * k; b = L + (b - L) * k;
+      d[p] = (r - 128) * CON + 128; d[p + 1] = (g - 128) * CON + 128; d[p + 2] = (b - 128) * CON + 128;
+    }
+    x.putImageData(im, 0, 0);
+  } catch (e) { }
+  TF_TWR.n++; TF_TWR.ms += performance.now() - t0;
+}
+// 발밑 짙은 접지 그림자: 뒤 그림 맨 아래 깔기(받침이 바닥에 붙어 보이게)
+function tfTwContact(s, rx) {
+  if (!s || s.empty || !s.c || s.c._ct) return; s.c._ct = 1;
+  try {
+    var c = mkC(s.c.width, s.c.height), x = cx2(c);
+    x.save(); x.translate(s.ax, s.ay + rx * 0.02); x.scale(1, 0.36);
+    var g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, 'rgba(28,12,40,0.55)'); g.addColorStop(0.55, 'rgba(28,12,40,0.32)'); g.addColorStop(1, 'rgba(28,12,40,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, rx, 0, Math.PI * 2); x.fill(); x.restore();
+    x.drawImage(s.c, 0, 0);
+    var y = cx2(s.c); y.clearRect(0, 0, s.c.width, s.c.height); y.drawImage(c, 0, 0);
+  } catch (e) { }
+}
+(function () {
+  if (typeof towerSpr !== 'function') return;
+  var _ts = towerSpr, MEM = {}, depth = 0, noTier = 0;
+  for (var k in TF_TW_KICK) if (typeof KICK !== 'undefined' && KICK[k] == null) KICK[k] = TF_TW_KICK[k];
+  towerSpr = function (type, L, B, S) {
+    var tr = TF_TWR.on && !noTier && !depth ? TF_TW_TIER[type] || 1 : 1;
+    if (tr === 1 && (!TF_TWR.on || depth)) return _ts.apply(this, arguments);
+    depth++;
+    try {
+      var S2 = S * tr, info = _ts(type, L, B, S2);
+      if (!info || !info.back) return info;
+      if (!info._tg) {   // 원래 그림에 한 번만 보정
+        info._tg = 1; var sh = S2 < 70 ? 0.55 : 0.35;
+        if (TW_EXT[type]) tfTwContact(info.back, S2 * (info.k || 1) * 0.46);
+        tfTwGrade(info.back.c, sh); tfTwGrade(info.front && info.front.c, sh);
+        if (info.p) for (var q in info.p) { var pp = info.p[q]; if (pp && pp.c) tfTwGrade(pp.c, sh); }
+      }
+      if (tr === 1) return info;
+      var key = type + L + ':' + B + ':' + Math.round(S2) + ':' + tr, m = MEM[key];
+      if (m && m.src === info) return m.v;
+      var v = {}; for (var f in info) v[f] = info[f]; v.k = (info.k || 1) * tr;
+      if (typeof info.muzzle === 'function') v.muzzle = function () { return info.muzzle.apply(info, arguments); };
+      MEM[key] = { src: info, v: v };
+      return v;
+    } finally { depth--; }
+  };
+  if (typeof towerIcon === 'function') { var _ti = towerIcon; towerIcon = function () { noTier++; try { return _ti.apply(this, arguments); } finally { noTier--; } }; }
+  if (typeof twSkinReset === 'function') { var _sr = twSkinReset; twSkinReset = function () { MEM = {}; return _sr.apply(this, arguments); }; }
+  // 큰 탑 포구 번쩍임: 쏘는 순간 0.12초 동안 포구 자리에 밝은 빛
+  if (typeof rtTowerBody === 'function') {
+    var _rb = rtTowerBody;
+    rtTowerBody = function (x, g, t, S, time, rq) {
+      var r = _rb.apply(this, arguments);
+      try {
+        if (TF_TW_FLASH[t.k] && t.f0 && t.fireT > 0) {
+          var fu = 1 - t.fireT / t.f0;
+          if (fu < 0.35) {
+            var info = towerSpr(t.k, t.lvl, t.br, S), kk = info.k || 1, Sp = S * kk, m = (info.mounts && info.mounts[0]) || [0, -0.8], X = WX(t.x), Y = WY(t.y + 0.3);
+            var mx = X + m[0] * Sp, my = Y + m[1] * Sp, a = 1 - fu / 0.35, R = Sp * (0.5 + 0.35 * (1 - a));
+            x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a * 0.9;
+            x.drawImage(glowSpr(TF_TW_FLC[t.k] || '#ffe2a0', 64), mx - R, my - R, R * 2, R * 2);
+            x.globalAlpha = a; x.drawImage(glowSpr('#ffffff', 32), mx - R * 0.3, my - R * 0.3, R * 0.6, R * 0.6); x.restore();
+          }
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+  window.__tfTwr = { st: function () { return { on: TF_TWR.on, n: TF_TWR.n, ms: +TF_TWR.ms.toFixed(1) }; }, set: function (v) { TF_TWR.on = !!v; MEM = {}; if (typeof twSkinReset === 'function') twSkinReset(); } };   // 시험용(전후 비교)
+})();
+
 // ---- i18n_data.js ----
 // ===== i18n_data.js : 번역 사전 (한국어 원문 → 12개 언어) =====
 // 한 줄에 한 문구: [한국어 원문, en, zh, ja, hi, th, vi, id, es, fr, pt, ar, sw]
@@ -38358,10 +38475,15 @@ function tfsGhost() {
 // 상점 칸 위에 손을 올리면 설명과 능력치
 function tfsInfo() {
   var el = $('tfsInfo'); if (!el) return;
-  var k = TFS.hov || TFS.pick;
-  if (!k || !TOWERS[k] || !G) { el.innerHTML = ''; el.className = 'tfsInfo'; return; }
-  var T = TOWERS[k], h = '<b>' + esc(T.name) + '</b><p>' + esc(T.desc || '') + '</p>';
-  try { h += '<span>' + esc(statLine(towerStats(k, 1, 0), k)) + '</span>'; } catch (e) { }
+  var k = TFS.hov || TFS.pick, L = 1, B = 0, st = UI.tray && UI.tray.kind === 'tower' && UI.tray.t;
+  if (!k && st) { k = st.k; L = st.lvl; B = st.br; }   // v1.23 맵에서 고른 탑은 그 단계 모습으로
+  var sig = k ? k + L + ':' + B : '';
+  if (!k || !TOWERS[k] || !G) { TFS.isig = ''; el.innerHTML = ''; el.className = 'tfsInfo'; return; }
+  if (TFS.isig === sig) return; TFS.isig = sig;
+  var T = TOWERS[k], nm = typeof towerTitle === 'function' && L > 1 ? towerTitle(k, L, B) : T.name, pr = '';
+  try { pr = '<img class="tfsPor" alt="" src="' + uibTwIcon(k, L, B, Math.round(150 * Math.min(2, window.devicePixelRatio || 1))) + '">'; } catch (e) { }   // v1.23 큰 탑 초상
+  var h = pr + '<b>' + esc(nm) + '</b><p>' + esc(T.desc || '') + '</p>';
+  try { h += '<span>' + esc(statLine(towerStats(k, L, B), k)) + '</span>'; } catch (e) { }
   el.innerHTML = h; el.className = 'tfsInfo on';
 }
 // 캔버스 클릭: 상점에서 탑을 골랐으면 그 칸에 바로 건설
@@ -38395,6 +38517,7 @@ function tfsTick(force) {
     var rc = typeof rec === 'function' && M.id ? rec(M.id) : null, st = rc ? (rc[g.dk] || 0) : 0, h = '';
     for (var i = 0; i < 3; i++) h += '<i class="' + (i < st ? 'on' : '') + '">★</i>';
     $('tfsBest').innerHTML = M.id && !g.D.endless ? h : ''; }
+  tfsInfo();
   var gold = g.gold | 0; if (L.gold !== gold) { L.gold = gold; $('tfsGold').textContent = gold; L.grid = null; }
   var life = Math.max(0, g.lives | 0); if (L.life !== life) { L.life = life; $('tfsLife').textContent = life; }
   var wv = g.D.endless ? g.wave + '' : g.wave + ' / ' + g.N; if (L.wv !== wv) { L.wv = wv; $('tfsWave').textContent = wv; }

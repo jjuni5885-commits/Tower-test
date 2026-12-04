@@ -57,10 +57,15 @@ function tfsGhost() {
 // 상점 칸 위에 손을 올리면 설명과 능력치
 function tfsInfo() {
   var el = $('tfsInfo'); if (!el) return;
-  var k = TFS.hov || TFS.pick;
-  if (!k || !TOWERS[k] || !G) { el.innerHTML = ''; el.className = 'tfsInfo'; return; }
-  var T = TOWERS[k], h = '<b>' + esc(T.name) + '</b><p>' + esc(T.desc || '') + '</p>';
-  try { h += '<span>' + esc(statLine(towerStats(k, 1, 0), k)) + '</span>'; } catch (e) { }
+  var k = TFS.hov || TFS.pick, L = 1, B = 0, st = UI.tray && UI.tray.kind === 'tower' && UI.tray.t;
+  if (!k && st) { k = st.k; L = st.lvl; B = st.br; }   // v1.23 맵에서 고른 탑은 그 단계 모습으로
+  var sig = k ? k + L + ':' + B : '';
+  if (!k || !TOWERS[k] || !G) { TFS.isig = ''; el.innerHTML = ''; el.className = 'tfsInfo'; return; }
+  if (TFS.isig === sig) return; TFS.isig = sig;
+  var T = TOWERS[k], nm = typeof towerTitle === 'function' && L > 1 ? towerTitle(k, L, B) : T.name, pr = '';
+  try { pr = '<img class="tfsPor" alt="" src="' + uibTwIcon(k, L, B, Math.round(150 * Math.min(2, window.devicePixelRatio || 1))) + '">'; } catch (e) { }   // v1.23 큰 탑 초상
+  var h = pr + '<b>' + esc(nm) + '</b><p>' + esc(T.desc || '') + '</p>';
+  try { h += '<span>' + esc(statLine(towerStats(k, L, B), k)) + '</span>'; } catch (e) { }
   el.innerHTML = h; el.className = 'tfsInfo on';
 }
 // 캔버스 클릭: 상점에서 탑을 골랐으면 그 칸에 바로 건설
@@ -94,6 +99,7 @@ function tfsTick(force) {
     var rc = typeof rec === 'function' && M.id ? rec(M.id) : null, st = rc ? (rc[g.dk] || 0) : 0, h = '';
     for (var i = 0; i < 3; i++) h += '<i class="' + (i < st ? 'on' : '') + '">★</i>';
     $('tfsBest').innerHTML = M.id && !g.D.endless ? h : ''; }
+  tfsInfo();
   var gold = g.gold | 0; if (L.gold !== gold) { L.gold = gold; $('tfsGold').textContent = gold; L.grid = null; }
   var life = Math.max(0, g.lives | 0); if (L.life !== life) { L.life = life; $('tfsLife').textContent = life; }
   var wv = g.D.endless ? g.wave + '' : g.wave + ' / ' + g.N; if (L.wv !== wv) { L.wv = wv; $('tfsWave').textContent = wv; }

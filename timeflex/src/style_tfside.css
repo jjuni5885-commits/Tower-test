@@ -49,6 +49,7 @@ body.pcol.tfsOn:not(.tfsHide) .tfsSide { display: flex; }
 .tfsPicking .tfsHint { opacity: 1; color: #b8770a; }
 .tfsInfo { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(74, 42, 90, 0.06); font-size: 13px; line-height: 1.35; }
 .tfsInfo.on { display: block; }
+.tfsPor { display: block; width: 150px; height: 150px; margin: -4px auto 2px; filter: drop-shadow(0 4px 6px rgba(40, 16, 60, 0.35)); } .tfsNarrow .tfsPor { width: 110px; height: 110px; }
 .tfsInfo b { font-weight: normal; font-size: 15px; } .tfsInfo p { margin: 2px 0 4px; } .tfsInfo span { opacity: 0.7; font-size: 12px; }
 /* 키보드 */
 .tfsKeys { padding: 10px 14px; }
@@ -68,3 +69,4 @@ body.pcol.tfsOn.tfsPicking #tfsGhost.ok, body.pcol.tfsOn.tfsPicking #tfsGhost.no
 #tfsGhost .tfsRng { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 2px dashed rgba(255, 255, 255, 0.85); background: rgba(255, 246, 200, 0.12); }
 .tfsDim .tfsSide { opacity: 0.45; pointer-events: none; filter: saturate(0.6); transition: opacity 0.2s; }
 .tfsCard h4, .tfsStage b, .tfsSt b, .tfsGo b { font-family: 'CUTE', 'PRT', sans-serif; font-weight: 400; }
+@media (max-height: 780px) { .tfsPor { width: 110px; height: 110px; } }
