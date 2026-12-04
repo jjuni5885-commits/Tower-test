@@ -18,7 +18,7 @@ canvas{display:block;position:fixed;left:0;top:0}
 /* KNOCK ALLEY: 벨트스크롤 격투. 그림은 단순하게, 손맛(히트스톱, 흔들림, 날려 보내기, 벽 튕김)에 집중 */
 (function(){
 'use strict';
-var VERSION='v1.8';
+var VERSION='v1.9';
 var cv=document.getElementById('c'),cx=cv.getContext('2d');
 var W=640,H=360,FL=226,DP=124;
 var KO=/^ko/i.test(navigator.language||'ko');
@@ -106,6 +106,13 @@ var SFX={
   parry:function(){if(!ok())return;var t=AC.currentTime;tn(t,'triangle',2300,2150,0.28,0.2);tn(t,'triangle',3450,3300,0.2,0.08);tn(t,'square',1150,1100,0.06,0.06);nz(t,0.05,'highpass',5000,0.35);tn(t,'sine',160,45,0.22,0.6);nz(t+0.01,0.3,'bandpass',1600,0.12,0.6);},
   tell:function(){if(!ok())return;var t=AC.currentTime;tn(t,'sine',1760,1760,0.07,0.05);tn(t+0.06,'sine',2640,2640,0.09,0.04);},
   boom2:function(){if(!ok())return;var t=AC.currentTime;tn(t,'sine',110,30,0.45,0.9);nz(t,0.35,'lowpass',900,0.5);nz(t,0.12,'highpass',3000,0.2);},
+  ding:function(n){if(!ok())return;var t=AC.currentTime,f=660*Math.pow(2,Math.min(n-2,14)/12*2);tn(t,'triangle',f,f,0.18,0.12);tn(t,'sine',f*2,f*2,0.12,0.05);tn(t+0.05,'triangle',f*1.5,f*1.5,0.16,0.07);},
+  wall:function(m){if(!ok())return;var t=AC.currentTime;tn(t,'sine',100,32,0.35,0.9);
+    if(m==='metal'){tn(t,'triangle',420,400,0.45,0.22);tn(t,'triangle',1130,1090,0.35,0.12);tn(t,'square',2210,2190,0.15,0.03);nz(t,0.06,'highpass',4000,0.3);}
+    else if(m==='wood'){nz(t,0.09,'bandpass',700,0.7,2);tn(t,'triangle',230,180,0.12,0.3);nz(t+0.03,0.2,'bandpass',1800,0.15,1.5);}
+    else if(m==='tile'){nz(t,0.05,'highpass',3000,0.5);tn(t,'triangle',1350,1250,0.12,0.12);nz(t+0.02,0.25,'highpass',5000,0.2);}
+    else if(m==='fence'){for(var i=0;i<5;i++)nz(t+i*0.035,0.05,'bandpass',2600+i*300,0.25,3);tn(t,'triangle',700,650,0.3,0.08);}
+    else{nz(t,0.12,'lowpass',900,0.8);nz(t+0.04,0.35,'bandpass',500,0.3,0.7);}},
   ko:function(){if(!ok())return;var t=AC.currentTime;tn(t,'sawtooth',300,60,0.9,0.18);}
 };
 /* 배경 음악: 드럼과 베이스만 */
@@ -834,7 +841,7 @@ function enemyStrike(e){
 function flyEnemy(e){
   var S=G.S;
   e.x+=e.vx;e.h+=e.vh;e.vh-=0.42;e.spin+=e.vx*0.045;
-  if(e.vz){e.z+=e.vz;if((e.z<0&&e.vz<0)||(e.z>DP&&e.vz>0)){e.z=clamp(e.z,0,DP);e.vz=-e.vz*0.8;if(e.parried){fxHit(e.x,e.z,e.h+30,0,0.5);SFX.thud();kick(0,e.vz>0?-3:3);G.bowlChain=(G.bowlChain||0)+1;}}}
+  if(e.vz){e.z+=e.vz;if((e.z<0&&e.vz<0)||(e.z>DP&&e.vz>0)){e.z=clamp(e.z,0,DP);e.vz=-e.vz*0.8;if(e.parried){fxHit(e.x,e.z,e.h+30,0,0.5);SFX.wall('metal');kick(0,e.vz>0?-3:3);pinHit(e.x,e.z,e.h);}}}
   if(e.parried&&e.t%2===0)G.parts.push({k:'ghost',x:e.x,z:e.z,h:e.h,face:e.face,life:9,max:9,en:e});
   if(e.thrown&&e.t%3===0)G.parts.push({k:'ghost',x:e.x,z:e.z,h:e.h,face:e.face,life:8,max:8,en:e});
   var L0=G.camX+12,R0=G.camX+W-12;
@@ -844,7 +851,7 @@ function flyEnemy(e){
       e.hp-=6*S.wall*S.dmg;e.flash=6;e.sq=1;e.hpShow=150;comboAdd();
       if(e.hp<=0&&!e.dying){e.dying=true;G.kills++;G.score+=Math.round(100*mult());if(S.leech)healP(S.leech);
         if(alive()===0&&G.wave>=G.waves-1){slowT=60;zoom=0.15;pop(e.x,e.z,110,'K.O.!','#ff5a3c',44);}}
-      shake=Math.max(shake,10);hitstop=Math.max(hitstop,6);SFX.thud();
+      shake=Math.max(shake,8);hitstop=Math.max(hitstop,6);kick(side*7,-1);wallHit(e.x+side*6,e.z,e.h+30,side);pinHit(e.x,e.z,e.h);
       pop(e.x,e.z,e.h+60,L('쿵!','SPLAT!'),'#ffd23f',26);
       G.decals.push({x:e.x+side*10,z:e.z,h:e.h+30,t:0,wall:side});
       dust(e.x,e.z,5);spark(e.x+side*8,e.z,e.h+30,1);
@@ -858,7 +865,7 @@ function flyEnemy(e){
       if(o2.st==='fly'||o2.st==='down'||o2.st==='held'||o2.st==='getup'||o2.dying)continue;
       if(e.bowled.indexOf(o2)>=0)continue;
       if(Math.abs(o2.x-e.x)<20+(o2.sc+e.sc)*8&&Math.abs(o2.z-e.z)<17){
-        e.bowled.push(o2);G.bowlChain=(G.bowlChain||0)+1;
+        e.bowled.push(o2);G.bowlChain=(G.bowlChain||0)+1;pinHit(o2.x,o2.z,o2.h);
         hitEnemy(o2,12*S.bowl*(e.thrown?1.25:1)*S.dmg,e.vx*0.8,4.2,2,6);
         if(e.parried){o2.vz=(e.vz||0)*0.5;}else e.vx*=0.85;
         var n=e.bowled.length;if(n>1)pop(o2.x,o2.z,80,L('쾅! x','CRASH x')+n,'#ffffff',26);
@@ -866,6 +873,8 @@ function flyEnemy(e){
       }
     }
   }
+  if(Math.hypot(e.vx,e.vz||0)>2.4&&e.h<50){for(var ci=0;ci<G.items.length;ci++){var it=G.items[ci];if((it.k!=='crate'&&it.k!=='barrel')||it.dead)continue;if(Math.abs(it.x-e.x)<24&&Math.abs(it.z-e.z)<16){smashCrate(it);pinHit(it.x,it.z,20);e.vx*=0.9;}}
+    for(var cj=G.items.length-1;cj>=0;cj--)if(G.items[cj].dead)G.items.splice(cj,1);}
   if(e.h<=0&&e.vh<0){
     e.h=0;
     if(e.vh<-3.2){e.vh=-e.vh*0.34;e.vx*=0.55;e.vz=(e.vz||0)*0.5;dust(e.x,e.z,4);SFX.land();shake=Math.max(shake,3);}
@@ -928,7 +937,7 @@ function world(){
   updPlayer();
   for(var i=0;i<G.enemies.length;i++)updEnemy(G.enemies[i]);
   for(var j=G.enemies.length-1;j>=0;j--)if(G.enemies[j].dead)G.enemies.splice(j,1);
-  updProj();updItems();updFx();
+  updProj();updItems();updFx();updPin();
   if(!P.dead&&P.st!=='fly')G.bowlChain=0;
   // 카메라, 웨이브
   if(G.locked){
@@ -1186,6 +1195,7 @@ function drawHUD(){
   if(G.combo>=3){var s=1+Math.max(0,(G.comboT-100)/10)*0.4;cx.save();cx.translate(W-60,92);cx.scale(s,s);txt(G.combo+'',0,0,34,G.combo>=20?'#ff5a3c':'#fff');txt(L('연타','HITS'),0,24,13,'#ffd23f');if(mult()>1)txt('x'+mult(),0,42,13,'#7ff0ff');cx.restore();}
   // 보스 체력
   for(var j=0;j<G.enemies.length;j++){var e=G.enemies[j];if((e.d.boss||e.mid)&&e.delay<=0&&!e.dead){txt(e.mid?e.mname:'DON SILVER',W/2,HB-30,13,'#fff');bar(W/2-130,HB-20,260,9,Math.max(0,e.hp)/e.max,'#ff5a3c');}}
+  drawPin();
   if(!G.locked&&G.goT>0&&(G.goT>>4)%2===0){txt('GO ▶',W-60,H/2,30,'#ffd23f');}
   if(G.banner>0&&state!=="over"){var a=Math.min(1,G.banner/15),y=H/2-30-(G.banner>95?(G.banner-95)*4:0);cx.globalAlpha=a;
     cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(0,y-30,W,62);txt(L(G.round+'판','ROUND '+G.round),W/2,y-10,26,'#ffd23f');txt(L(STG[G.stage].ko,STG[G.stage].en)+(G.round%5===0?L('  /  대장 등장!','  /  BOSS!'):'')+(G.daily?L('  /  오늘의 도전: ','  /  DAILY: ')+L(G.daily.ko,G.daily.en):''),W/2,y+16,16,'#fff');if(G.newMove)txt(L(G.newMove.ko,G.newMove.en),W/2,y+42,14,'#7ff0ff');cx.globalAlpha=1;}
@@ -1497,6 +1507,17 @@ function drawTell(e){if(!parryWin(e))return;var sh=ART[e.type]||ART.grunt,sx=e.x
   cx.save();cx.translate(sx,sy);cx.globalCompositeOperation='lighter';var g=cx.createRadialGradient(0,0,0,0,0,r*2.4);g.addColorStop(0,'rgba(255,255,200,.9)');g.addColorStop(1,'rgba(255,200,60,0)');cx.fillStyle=g;cx.fillRect(-r*3,-r*3,r*6,r*6);cx.globalCompositeOperation='source-over';
   cx.rotate(fr*0.05);cx.fillStyle='#fff';cx.beginPath();for(var i=0;i<8;i++){var a=i*Math.PI/4,rr=i%2?r*0.28:r*1.25;cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}cx.closePath();cx.fill();cx.restore();
   if(G.round<=3&&!(G.parries>=3))txt(touchUI?L('튕기기!','PARRY!'):'V',sx,sy-18,touchUI?11:13,'#ffe14a');}
+/* ---------- v1.9 핀볼 연쇄: 튕길 때마다 배수, 무대 벽 재질별 소리와 파편 ---------- */
+var WALLM=['brick','metal','wood','tile','metal','fence','metal','wood'];
+var WMCOL={brick:['#b0583c','#7a3624','#d8a080'],metal:['#9aa6b2','#5d6874','#e0e8f0'],wood:['#c08850','#7a4a22','#e0b070'],tile:['#e8f0f0','#4fb0a8','#c0d0d0'],fence:['#a0a8b0','#606870','#d0d8e0']};
+function pinHit(x,z,h){if(!G.pin)G.pin={n:0,t:0,pop:0,best:0};var pn=G.pin;pn.n++;pn.t=110;pn.pop=10;if(pn.n>pn.best)pn.best=pn.n;
+  G.score+=Math.round(20*pn.n*mult());if(pn.n>=2)SFX.ding(pn.n);if(pn.n>(save.pinBest||0)){save.pinBest=pn.n;}}
+function updPin(){var pn=G.pin;if(!pn)return;if(pn.pop>0)pn.pop--;if(pn.t>0){pn.t--;if(pn.t===0){if(pn.n>=3){var b=Math.round(100*pn.n*pn.n*mult());G.score+=b;pop(P.x,P.z,120,L('연쇄 보너스 +','CHAIN BONUS +')+b,'#7ff0ff',18);gaugeAdd(pn.n*2);}pn.n=0;saveIt();}}}
+function wallHit(x,z,h,side){var m=WALLM[G.stage%WALLM.length],c=WMCOL[m];SFX.wall(m);
+  for(var i=0;i<12;i++)G.parts.push({k:'bit',x:x+side*4,z:z+rnd(-4,4),h:h+rnd(-20,20),vx:-side*rnd(1,5),vh:rnd(0.5,5),life:34,max:34,col:c[i%3],s:rnd(2.5,5.5)});
+  G.parts.push({k:'shock',x:x,z:z,h:h,life:11,max:11,r:50,d:-side});}
+function drawPin(){var pn=G&&G.pin;if(!pn||pn.n<2||pn.t<=0)return;var s=1+pn.pop*0.05,a=Math.min(1,pn.t/20),hue=pn.n>=8?'#ff5a3c':pn.n>=5?'#ffd23f':'#7ff0ff';
+  cx.save();cx.globalAlpha=a;cx.translate(W/2,PHUD?70:100);cx.scale(s,s);cx.rotate(-0.05);txt(L('핀볼','PINBALL'),0,-16,12,'#fff');txt('x'+pn.n,0,8,30,hue);cx.restore();cx.globalAlpha=1;}
 /* ---------- 돌리기 ---------- */
 var last=0,acc=0;
 function loop(t){
