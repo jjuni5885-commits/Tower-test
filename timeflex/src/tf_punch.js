@@ -101,6 +101,14 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
       x.strokeStyle = '#fff2b0'; x.lineCap = 'round'; x.lineWidth = Math.max(2, S * 0.07 * (1 - u));
       for (var i = 0; i < 10; i++) { var a = o.rot + u * 1.2 + i / 10 * TAU, r0 = R * (0.2 + u * 0.5), r1 = R * (0.55 + eb(u) * 0.75) * (i % 2 ? 0.75 : 1); x.beginPath(); x.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); x.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); x.stroke(); }
     },
+    // 총알 궤적: 탑 색 굵은 빛줄 (기관총, 저격, 대공)
+    line: function (x, o, X, Y, S, u) {
+      var X1 = WX(o.x1), Y1 = WY(o.y1) - (o.z1 || 0) * S, t0 = Math.max(0, u * 1.4 - 0.4), t1 = Math.min(1, u * 1.4 + 0.25);
+      var ax = X + (X1 - X) * t0, ay = Y + (Y1 - Y) * t0, bx = X + (X1 - X) * t1, by = Y + (Y1 - Y) * t1;
+      x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.globalAlpha = 1 - u * 0.6;
+      x.strokeStyle = o.c; x.lineWidth = Math.max(2, S * o.w); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke();
+      x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1, S * o.w * 0.4); x.stroke();
+    },
     // 쏠 때 탑 위 섬광 (4갈래 빛)
     muzzle: function (x, o, X, Y, S, u) {
       var R = o.s * S * (u < 0.3 ? eb(u / 0.3) : 1 - (u - 0.3) * 0.9); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1 - u;
@@ -213,10 +221,16 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
     if (S0 && !busy(S0.q ? 50 : 80)) smack(e.x, e.y, (e.z || 0) + (e.en ? fxBodyZ(e.en) : 0.3), S0.q ? 0.24 : 0.36, S0.c);
     return r;
   };
+  var tr0 = FX_EV.tracer;
+  FX_EV.tracer = function (g, e) {
+    var r = tr0 ? tr0(g, e) : false, S0 = sig(e.tw);
+    if (S0 && e.x1 != null && !busy(S0.q ? 60 : 90)) add({ k: 'line', x: e.x0, y: e.y0, z: e.z0 || 0.6, x1: e.x1, y1: e.y1, z1: e.z1 || 0.3, c: S0.c, w: e.k === 'sniper' ? 0.09 : 0.05, life: e.k === 'sniper' ? 0.14 : 0.08 });
+    return r;
+  };
   var bl0 = FX_EV.blast;
   FX_EV.blast = function (g, e) {
     var r = bl0 ? bl0(g, e) : false;
-    if (!e.enemy && e.k === 'he' && e.x != null && !busy(80)) add({ k: 'boom', x: e.x, y: e.y, z: 0.25 + (e.z || 0), s: Math.max(0.38, (e.r || 0.5) * 0.7) * (e.big ? 1.25 : 1), c: (sig(e.tw) || { c: '#ff7a20' }).c, life: 0.5, rot: Math.random() * TAU });
+    if (!e.enemy && (e.k === 'he' || e.k === 'frag' || e.k === 'fire' || e.k === 'nuke' || e.k === 'cluster') && e.x != null && !busy(80)) add({ k: 'boom', x: e.x, y: e.y, z: 0.25 + (e.z || 0), s: Math.max(0.38, (e.r || 0.5) * 0.7) * (e.big ? 1.25 : 1), c: (sig(e.tw) || { c: '#ff7a20' }).c, life: 0.5, rot: Math.random() * TAU });
     return r;
   };
 
@@ -231,4 +245,21 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
       return f(x, p, tw, S);
     };
   });
+})();
+
+// ---------- 화면 톤 정리 (v1.10.4, 팀장 12/4 "깔끔한 그래픽"): 귀염판에서 남은 분홍, 사탕, 하트 효과를 시대 효과(금빛, 흙, 불티)로 ----------
+// 기본 탄 꾸밈(SAVE.skin.proj가 'base')일 때만. 하트, 사탕 꾸밈을 고른 사람은 그대로
+(function () {
+  function base() { return typeof fxSkinP !== 'function' || fxSkinP() === 'base'; }
+  var WARM = ['#ffe066', '#fff2c0', '#ffb347', '#ffffff', '#ff9a3a', '#f6e6c4', '#ffd23a'];
+  var C0 = FX_CANDY.slice(), R0 = FX_RAIN.slice();
+  function tone() { var b = base(); FX_CANDY.length = 0; [].push.apply(FX_CANDY, b ? WARM : C0); FX_RAIN.length = 0; [].push.apply(FX_RAIN, b ? WARM.slice(0, 6) : R0); }
+  tone();
+  // 꾸밈을 바꾸면 다음 판 시작 때 다시 맞춤
+  var prep1 = rdPrepare; rdPrepare = function (g) { tone(); return prep1(g); };
+  var cand0 = fxCandies;
+  fxCandies = function (x, y, z, n, sp, size, dl) { if (!base()) return cand0(x, y, z, n, sp, size, dl); tfChips(x, y, z, n, 0, -1, sp, size * 0.8, ['#8a7a66', '#a8987e', '#c8b494'], 6.28); };
+  var hrt0 = fxHearts;
+  fxHearts = function (x, y, z, n, cols, size, life, dl) { if (!base()) return hrt0(x, y, z, n, cols, size, life, dl); fxTwinkles(x, y, z, n, WARM, 1.2, size * 0.8, life, dl); };
+  if (typeof FX_DEF !== 'undefined') { FX_DEF.conf = '#ffd23a'; FX_DEF.heart = '#ffd23a'; }
 })();

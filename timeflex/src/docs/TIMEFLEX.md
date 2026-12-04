@@ -50,6 +50,10 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.10.4 화면 톤 (2026-12-04)
+- tf_punch.js 끝: 기본 탄 꾸밈일 때 FX_CANDY, FX_RAIN을 따뜻한 색으로 바꾸고 fxCandies는 돌 파편, fxHearts는 반짝이로. rdPrepare 때 다시 맞춤. FX_EV.tracer에 탑 색 빛줄(line)
+- 정리 문서(블룬스 수준 격차, 제미나이 의견, 고칠 순서): https://claude.ai/artifact/F8UtA84N8fbvVP9z8Y3dWU
+
 ## v1.10.3 공격 임팩트 (2026-12-04)
 - src/tf_punch.js: SIG(탑 → 색 c, 맞음 모양 h: smack, pierce, slam, boom, sun, zap, ice). 자체 그림 목록 PU를 drawParts 뒤에 그림(window.__pu로 확인). FX_EV hit, crit, shoot, muzzle, boom(사탕 폭죽 대신, true 반환), orbHit, zap, chain, pulse, impact, blast를 이어 부름
 - logic.js boom, orbHit 사건에 tw를 넣음. tf_wpn.js 탄 크기 PJK 1.5배(날아가는 높이는 그대로)
