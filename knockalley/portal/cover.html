@@ -43,21 +43,21 @@ Promise.all(['../art/bg0.jpg','../art/hero.png','../art/grunt.png','../art/fast.
     burst(W*0.50,H*0.55,s*30,9);
     fr(grunt,142,105,7,W*0.60,H*0.66,s*0.95,true,-0.35);
     shadow(W*0.68,fy,s*30);fr(fast,142,105,5,W*0.68,fy,s*0.92,true);
-    title(W*0.53,H*0.21,H*0.17,W*0.5);
+    title(W*0.635,H*0.21,H*0.17,W*0.5);  // 제목은 CrazyGames 라벨 자리(왼쪽 위 40.6x20.5%) 밖
   }else if(sq){
     var fy=H*0.98,s=H/132*0.5;
     fr(boss,160,124,0,W*0.88,H*0.90,s*0.78,true);
     shadow(W*0.38,fy,s*40);fr(hero,150,132,19,W*0.38,fy,s,false);
     burst(W*0.55,H*0.52,s*30,9);
     fr(grunt,142,105,7,W*0.64,H*0.64,s*0.95,true,-0.35);
-    title(W*0.52,H*0.27,H*0.17,W*0.78);
+    title(W*0.665,H*0.27,H*0.16,W*0.54);  // 라벨 자리(왼쪽 위 35.9x30.7%) 밖
   }else{
     var fy=H*0.97,s=W/150*0.72;
     fr(boss,160,124,0,W*0.86,H*0.83,s*0.6,true);
     shadow(W*0.42,fy,s*40);fr(hero,150,132,19,W*0.42,fy,s,false);
     burst(W*0.60,H*0.54,s*26,9);
     fr(grunt,142,105,7,W*0.70,H*0.64,s*0.8,true,-0.35);
-    title(W*0.52,H*0.25,W*0.2,W*0.8);
+    title(W*0.52,H*0.25,W*0.2,W*0.8);  // 라벨 자리(왼쪽 위 41x10.2%) 아래라 그대로
   }
   document.title='ready';
 });
