@@ -18,7 +18,7 @@ canvas{display:block;position:fixed;left:0;top:0}
 /* KNOCK ALLEY: 벨트스크롤 격투. 그림은 단순하게, 손맛(히트스톱, 흔들림, 날려 보내기, 벽 튕김)에 집중 */
 (function(){
 'use strict';
-var VERSION='v2.4';
+var VERSION='v2.5';
 var cv=document.getElementById('c'),cx=cv.getContext('2d');
 var W=640,H=360,FL=226,DP=124;
 var KO=/^ko/i.test(navigator.language||'ko');
@@ -422,7 +422,7 @@ function newRun(daily){
 }
 function startRound(r){
   G.round=r;G.stage=(r-1)%NST;G.waves=r===1?3:r<5?4:5;G.wave=-1;G.lockX=0;G.camX=0;G.locked=true;
-  G.enemies=[];G.proj=[];G.items=[];G.parts=[];G.texts=[];G.decals=[];G.clearT=0;G.goT=0;G.lit=0;G.flick=0;G.aim=null;
+  G.enemies=[];G.proj=[];G.items=[];G.parts=[];G.texts=[];G.decals=[];G.clearT=0;G.goT=0;G.lit=0;G.bcard=0;G.bossE=null;G.wtag=0;G.flick=0;G.aim=null;
   P.x=80;P.z=70;P.h=0;P.vx=P.vz=P.vh=0;P.st='idle';P.t=0;P.face=1;P.inv=60;P.grabE=null;
   if(ART.heroRaw)ART.hero=heroSheet(G.stage);
   G.newMove=MOVES[r]||null;if(G.newMove){G.banner=150;}
@@ -451,7 +451,7 @@ function mkEnemy(type,x,z){
     cd:40+Math.random()*60,tok:false,entered:false,delay:0,wz:z,wzT:0,slot:Math.random()*3|0,walkP:Math.random()*6,spin:0,sc:d.sc,tw:d.tw,hpShow:0,dying:false,dead:false};
 }
 function spawnWave(){
-  G.wave++;G.locked=true;G.lockX=G.wave*600;
+  G.wave++;G.locked=true;G.lockX=G.wave*600;G.wtag=G.wave>0?90:0;
   var nc=Math.random()<0.85?(Math.random()<0.45?2:1):0;for(var c=0;c<nc;c++)G.items.push({k:Math.random()<0.35?'barrel':'crate',x:G.lockX+rnd(200,520),z:rnd(14,DP-14),h:0,vh:0,t:0,hp:2,fl:0});
   if(Math.random()<0.3)dropWpn(WKEYS[Math.floor(Math.random()*3)],G.lockX+rnd(160,420),rnd(20,DP-20));
   var list=waveSpec(G.round,G.wave);
@@ -785,7 +785,7 @@ function updEnemy(e){
   if(e.delay>0){e.delay--;return;}
   e.t++;if(e.flash>0)e.flash--;e.sq*=0.8;if(e.hpShow>0)e.hpShow--;
   var camL=G.camX,camR=G.camX+W;
-  if(!e.entered&&e.x>camL+18&&e.x<camR-18)e.entered=true;
+  if(!e.entered&&e.x>camL+18&&e.x<camR-18){e.entered=true;if((e.d.boss||e.mid)&&!e.introd){e.introd=1;G.bcard=130;G.bossE=e;cineT=Math.max(cineT,110);zoom=Math.max(zoom,0.07);shake=Math.max(shake,5);kick(0,6);if(SFX.boom2)SFX.boom2();}}
   var dx=P.x-e.x,dz=P.z-e.z;
   switch(e.st){
     case 'walk':
@@ -1245,8 +1245,8 @@ function drawHUD(){
   if(G.combo>=3){var s=1+Math.max(0,(G.comboT-100)/10)*0.4;cx.save();cx.translate(W-24,96);cx.rotate(-0.06);cx.scale(s,s);itx(G.combo+'',0,0,36,G.combo>=20?'#ff5a3c':G.combo>=10?'#ffd23f':'#fff','right',4);itx(L('연타','HITS'),0,24,11,'#ffd23f','right',3);if(mult()>1)itx('x'+mult(),-46,24,11,'#7ff0ff','right',3);cx.restore();}
   // 보스 체력
   for(var j=0;j<G.enemies.length;j++){var e=G.enemies[j];if((e.d.boss||e.mid)&&e.delay<=0&&!e.dead){itx(e.mid?e.mname:'DON SILVER',W/2-150,HB-31,13,'#fff','left',3);itx(e.mid?L('중간 대장','ENFORCER'):L('대장','BOSS'),W/2+150,HB-31,9,'#ff5a3c','right',3);sbar(W/2-150,HB-22,300,8,Math.max(0,e.hp)/e.max,Math.max(0,e.ghp||e.hp)/e.max,'#ff7a3c','#e0204a');}}
-  drawPin();
-  if(!G.locked&&G.goT>0&&(G.goT>>4)%2===0){txt('GO ▶',W-60,H/2,30,'#ffd23f');}
+  drawPin();drawBossCard();drawWaveTag();
+  if(!G.locked&&G.goT>0){var gp=(fr%40)/40;itx('GO',W-92,H/2,26,'#fff','right',4);for(var gi=0;gi<3;gi++){var ga=Math.max(0,Math.sin((gp-gi*0.18)*Math.PI*2));cx.globalAlpha=0.25+0.75*ga;itx('›',W-82+gi*14,H/2-2,30,'#ffd23f','left',3);}cx.globalAlpha=1;}
   if(G.banner>0&&state!=="over"){var a=Math.min(1,G.banner/15),y=H/2-30-(G.banner>95?(G.banner-95)*4:0);cx.globalAlpha=a;
     var rt=G.retake&&G.round===G.retake,bc=rt?'#ff2e4a':'#ff2e6a',sl=Math.min(1,(110-G.banner)/12);if(!(sl>0))sl=1;cx.save();cx.translate((1-sl)*-W*0.6,0);skw(-20,y-30,W+40,60,-14);cx.fillStyle='rgba(8,5,14,.72)';cx.fill();cx.fillStyle=bc;skw(-20,y-32,W+40,3,-1);cx.fill();skw(-20,y+29,W+40,2,-1);cx.fill();cx.restore();itx(rt?L('탈환 의뢰','RETAKE MISSION'):L(G.round+'판','ROUND '+G.round),W/2,y-10,28,rt?'#ff5a3c':'#fff','center',4);itx((L(STG[G.stage].ko,STG[G.stage].en)+(G.round%5===0?L('  /  대장 등장!','  /  BOSS!'):'')+(G.daily?L('  /  오늘의 도전: ','  /  DAILY: ')+L(G.daily.ko,G.daily.en):'')).toUpperCase(),W/2,y+15,13,'#ffd23f','center',3);if(G.newMove)itx(L(G.newMove.ko,G.newMove.en),W/2,y+44,12,'#7ff0ff','center',3);cx.globalAlpha=1;}
   if(G.clearT>20){var a2=Math.min(1,(G.clearT-20)/10);cx.globalAlpha=a2;skw(-20,H/2-34,W+40,68,-16);cx.fillStyle='rgba(8,5,14,.62)';cx.fill();cx.fillStyle='#ffd23f';skw(-20,H/2-36,W+40,3,-1);cx.fill();skw(-20,H/2+33,W+40,2,-1);cx.fill();itx(G.lit>=1?(G.retaken?L('구역 탈환!','DISTRICT RETAKEN!'):L('골목에 불이 켜졌다!','ALLEY LIT UP!')):L(G.round+'판 클리어!','ROUND CLEAR!'),W/2,H/2-6,G.lit>=1?32:34,'#ffd23f','center',4);itx(L('체력 30% 회복','+30% HP'),W/2,H/2+22,12,'#7dff8a','center',3);cx.globalAlpha=1;}
@@ -1401,7 +1401,7 @@ var FXQ=1,ftAvg=16,ftN=0,impF=0,impE=null,impX=0,impY=0,lastImp=-99,shkX=0,shkY=
 function LTc(){return LT[(G&&G.stage)||0]||LT[0];}
 function kick(dx,dy){shkVX+=dx;shkVY+=dy;}
 function updCam(){shkVX+=-shkX*0.36;shkVY+=-shkY*0.36;shkVX*=0.68;shkVY*=0.68;shkX+=shkVX;shkY+=shkVY;if(Math.abs(shkX)<0.05&&Math.abs(shkVX)<0.05)shkX=shkVX=0;if(Math.abs(shkY)<0.05&&Math.abs(shkVY)<0.05)shkY=shkVY=0;
-  if(impF>0)impF--;if(spdL>0)spdL--;if(cineT>0)cineT--;}
+  if(impF>0)impF--;if(spdL>0)spdL--;if(cineT>0)cineT--;if(G&&G.bcard>0)G.bcard--;if(G&&G.wtag>0)G.wtag--;}
 /* 타격 한 번: 빛 번짐 + 각진 별 + 방향 불꽃 줄기 + 세로 충격파 + 초승달 베기 */
 function fxHit(x,z,h,d,pow,e){
   var big=pow>=1,n=big?11:5,a0=d>0?0:d<0?Math.PI:0;
@@ -1633,6 +1633,19 @@ function drawFG(){var im=ART.fg,set=FGS[G.stage];if(!im||!set||state==='title')r
     if(x>W+20||x+w<-20)continue;var pc=P.x-G.camX,a=(pc>x-10&&pc<x+w+10)?0.4:0.95;cx.globalAlpha=a;
     if(hash(i*11)<0.5){cx.save();cx.translate(x+w,0);cx.scale(-1,1);cx.drawImage(im,R[0],R[1],R[2],R[3],0,y,w,h);cx.restore();}else cx.drawImage(im,R[0],R[1],R[2],R[3],x,y,w,h);}
   cx.globalAlpha=1;cx.imageSmoothingEnabled=true;}
+/* 새 무리가 올 때: 기울어진 작은 띠 + 깜빡이는 화살 */
+function drawWaveTag(){var t=G&&G.wtag;if(!t||G.bcard>0)return;var age=90-t,a=Math.min(1,age/8)*Math.min(1,t/12),last=G.wave>=G.waves-1;cx.save();cx.globalAlpha=a;
+  var x=W/2-90+(1-Math.min(1,age/8))*-40,y=HB*0.26;skw(x,y,180,26,6);cx.fillStyle='rgba(8,5,16,.78)';cx.fill();cx.fillStyle=last?'#ff2e4a':'#ff8a1e';skw(x,y,5,26,6);cx.fill();
+  itx(last?L('마지막 무리','FINAL WAVE'):L('무리 '+(G.wave+1)+' / '+G.waves,'WAVE '+(G.wave+1)+' / '+G.waves),x+16,y+13,13,'#fff','left',3);
+  if((age>>3)%2===0)itx('▶▶',x+172,y+13,12,last?'#ff5a6a':'#ffd23f','right',3);cx.restore();}
+/* v2.5 대장 등장 카드: 오른쪽에서 밀려 들어오는 기울어진 이름판 */
+function drawBossCard(){var t=G&&G.bcard;if(!t||!G.bossE)return;var e=G.bossE,age=130-t,ain=Math.min(1,age/10),aout=Math.min(1,t/14),k=ain*aout,ease=1-Math.pow(1-ain,3);
+  var big=!!e.d.boss,nm=big?'DON SILVER':(e.mname||'ENFORCER'),ep=big?L('실버 크라운의 왕','KING OF THE SILVER CROWN'):L('실버 크라운 행동대장','SILVER CROWN ENFORCER');
+  var y=HB*0.34,x=W-(PHUD?250:330)*ease+ (1-aout)*80;cx.save();cx.globalAlpha=k;
+  skw(x-30,y-34,W-x+60,64,-18);cx.fillStyle='rgba(8,5,16,.82)';cx.fill();cx.fillStyle='#ff2e4a';skw(x-30,y-36,W-x+60,3,-1);cx.fill();cx.fillStyle='#ff8a1e';skw(x-10,y+27,W-x+40,2,-1);cx.fill();
+  cx.globalCompositeOperation='lighter';cx.globalAlpha=k*0.12;cx.font='italic 900 70px '+HFNT;cx.textAlign='right';cx.textBaseline='middle';cx.fillStyle='#ff2e4a';cx.fillText(big?'BOSS':'VS',W-6,y-2);cx.globalCompositeOperation='source-over';cx.globalAlpha=k;
+  itx(ep,x+4,y-18,9,'#ff8aa8','left',3);itx(nm,x,y+4,PHUD?24:30,'#fff','left',4);
+  cx.restore();}
 /* ---------- 돌리기 ---------- */
 var last=0,acc=0;
 function loop(t){
