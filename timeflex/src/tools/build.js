@@ -6,7 +6,16 @@ const PORTAL = process.argv.includes('portal');
 const SRC = fs.existsSync(path.join(__dirname, '..', 'src', 'util.js')) ? path.join(__dirname, '..', 'src') : path.join(__dirname, '..');
 const OUT = SRC === path.join(__dirname, '..') ? path.join(SRC, '..', PORTAL ? 'out_portal' : 'out') : path.join(__dirname, '..', PORTAL ? 'out_portal' : 'out');
 if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
-const S = p => fs.readFileSync(path.join(SRC, p), 'utf8');
+const S0 = p => fs.readFileSync(path.join(SRC, p), 'utf8');
+// v1.17.1 용량: 사전 파일의 줄 [한국어, en, zh, ja, ...]에서 한국어와 영어 칸만 남김(고를 수 있는 언어가 ko, en뿐, I18N_LANGS). 약 1MB 줄어듦
+const I18N_STRIP = /^i18n_(data|v13_ui|v13_maps|v20)\.js$/;
+const S = p => {
+  const t = S0(p); if (!I18N_STRIP.test(p)) return t;
+  return t.split('\n').map(l => {
+    const m = l.match(/^(\s*)(\[.*\])(,?)\s*$/); if (!m) return l;
+    try { const a = JSON.parse(m[2]); if (!Array.isArray(a) || a.length <= 2 || a.some(v => typeof v !== 'string')) return l; return m[1] + JSON.stringify(a.slice(0, 2)) + m[3]; } catch (e) { return l; }
+  }).join('\n');
+};
 // 타이틀 버전 검사: util.js VERSION이 git 기록의 마지막 "타임플렉스 vX" 커밋보다 낮으면 멈춤(v1.8에 멈춰 있던 일, 12/3).
 // 같은데 src를 고친 상태면 올리라고 알림. git이 없는 곳(PC 사본 등)에서는 건너뜀
 (function () {
