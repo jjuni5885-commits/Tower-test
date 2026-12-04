@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.26.0 탈것 바퀴가 굴러감 (2026-12-04)
+- 팀장 요청: 바퀴가 굴러가는 것처럼. tf_wheel.js: 옆모습 그림 한 장(drive) 탈것 24종의 바퀴 축 둘레를 원으로 오려 프레임마다 돌려 그림(tfSprBake 감쌈). 프레임은 간 거리로 넘어가 미끄러지지 않음
+- 바퀴 자리 TF_WHEELS는 원 찾기(scikit-image 허프 변환)로 후보를 뽑고 눈으로 골랐음. 호버, 배, 마름모 궤도 탈것은 그대로
+- 걷는 적은 v1.9 걷기 프레임(tf_walk.js) 그대로. 시험: window.__tfWh
+
 ## v1.25.0 병영 병사를 시대에 맞게 (2026-12-04)
 - 제미나이 그림 art_raw/soldiers.jpg(4x2, 파란 목도리 = 아군 표시) → tools/tf_ultart.py GRID → so_rome, east, norse, knight, marine, joseon, ww, future(높이 150px, 합 약 56KB)
 - tf_soldier.js: UNIT_DRAW.soldier를 감쌈. 장으로 시대 고름(TF_SO_ERA: 1~3 로마, 4 동아시아, 5 북방, 6 기사, 7 해병, 8 조선, 9~12 근대 보병, 13~15 미래). 걸을 때 통통 기우뚱, 서서 숨쉬기, 칠 때 내지르기와 칼 궤적(총 든 시대는 총구 불), 갈래 단계는 발밑 기운
