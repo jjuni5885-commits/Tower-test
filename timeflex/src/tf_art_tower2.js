@@ -224,6 +224,42 @@ tfReg2('winterhorn', function (D) {
   if (L >= 2) { t3E(f, -0.34, -0.12, 0.1, 0.1, '#b0402a', { hi: 0.3, lo: 0.2 }); t3E(f, -0.34, -0.12, 0.03, 0.03, '#c8ccd4', {}); }
   return { glow: glow, orbit: L >= 4 ? [V ? 4 : 2, 0.42, -top - 0.15, '#e8f6ff'] : null, mounts: [[0.2, -top - 0.35]] };
 });
+// ===================== 2장 불씨 화로 (v1.15) =====================
+// 1 사암 받침 위 구리 화로 → 2 금띠 두른 높은 받침 → A 큰 불꽃 / B 계단 단 위 화로 둘
+tfReg2('brazier', function (D) {
+  var L = D.L, A = D.A, V = D.V, b = D.b, f = D.f, glow = [];
+  var top = V ? 0.24 : 0.36 + Math.min(L, 5) * 0.04, w = V ? 0.5 : 0.24;
+  tfBlocks(b, -w, -top, w * 2, top, '#d8b880', V ? 2 : 3);
+  if (L >= 2 && !V) { t3R(b, -w - 0.01, -top * 0.62, w * 2 + 0.02, 0.05, 0.01, '#e8b830', { hi: 0.5, lo: 0.2 }); t3R(b, -w - 0.01, -top * 0.32, w * 2 + 0.02, 0.05, 0.01, '#e8b830', { hi: 0.5, lo: 0.2 }); }
+  function bowl(cx, cy, sc) {
+    t3L(b, [[cx - 0.12 * sc, cy], [cx - 0.14 * sc, cy + 0.08 * sc]], '#7a4020', 0.035 * sc, 1); t3L(b, [[cx + 0.12 * sc, cy], [cx + 0.14 * sc, cy + 0.08 * sc]], '#7a4020', 0.035 * sc, 1);
+    t3Bl(b, [[cx - 0.26 * sc, cy - 0.14 * sc], [cx + 0.26 * sc, cy - 0.14 * sc], [cx + 0.18 * sc, cy], [cx - 0.18 * sc, cy]], '#b8683a', { hi: 0.4, lo: 0.3 });
+    t3E(b, cx, cy - 0.14 * sc, 0.26 * sc, 0.06 * sc, '#5a3020', { flat: 1 });
+    t3E(b, cx, cy - 0.15 * sc, 0.2 * sc, 0.04 * sc, '#ff7a20', { flat: 1, ink: 0 });
+    t3E(b, cx, cy - 0.24 * sc - (A ? 0.06 : 0), 0.1 * sc * (A ? 1.4 : 1), 0.12 * sc * (A ? 1.6 : 1), '#ffb040', { flat: 1, ink: 0 });
+    t3E(b, cx, cy - 0.21 * sc, 0.05 * sc, 0.07 * sc, '#fff0a0', { flat: 1, ink: 0 });
+    glow.push([cx, cy - 0.22 * sc, A ? 0.4 : 0.28, '#ffa040']);
+  }
+  if (V) { bowl(-0.2, -top - 0.08, 0.8); bowl(0.2, -top - 0.14, 0.8); } else bowl(0, -top - 0.08, 1 + (A ? 0.15 : 0));
+  return { glow: glow, orbit: L >= 4 ? [V ? 4 : 3, 0.4, -top - 0.2, '#ffb040'] : null, mounts: [[0, -top - 0.3]] };
+});
+// ===================== 6장 모래시계 (v1.15) =====================
+// 1 나무 받침 위 모래시계 → 2 → A 금테와 톱니(역행의 모래) / B 돌 기둥 안 푸른 소용돌이(멈춘 모래)
+tfReg2('hourglass', function (D) {
+  var L = D.L, A = D.A, V = D.V, b = D.b, f = D.f, glow = [];
+  var base = 0.16 + Math.min(L, 5) * 0.015, H = 0.62 + Math.min(L, 5) * 0.03, fr = V ? '#9a948a' : A ? '#e8b840' : '#b8883a';
+  t3R(b, -0.3, -base, 0.6, base, 0.03, V ? '#8a847a' : '#7a5030', { hi: 0.3, lo: 0.3 });
+  t3R(b, -0.24, -base - H, 0.48, 0.07, 0.02, fr, { hi: 0.45, lo: 0.2 });
+  t3R(b, -0.24, -base - 0.07, 0.48, 0.07, 0.02, fr, { hi: 0.45, lo: 0.2 });
+  t3L(b, [[-0.19, -base - 0.07], [-0.19, -base - H + 0.07]], fr, 0.04, 1); t3L(b, [[0.19, -base - 0.07], [0.19, -base - H + 0.07]], fr, 0.04, 1);
+  var gc = V ? '#5ae8e0' : '#8ad8f0', m = -base - H / 2;
+  t3Bl(b, [[-0.14, -base - H + 0.08], [0.14, -base - H + 0.08], [0.03, m], [0.14, -base - 0.08], [-0.14, -base - 0.08], [-0.03, m]], '#e8f4ff', { hi: 0.5, lo: 0.1 });
+  t3Pg(b, [[-0.11, -base - 0.09], [0.11, -base - 0.09], [0, -base - 0.2]], A ? '#ffd870' : gc, { flat: 1, ink: 0 });
+  t3Pg(b, [[-0.06, m - 0.1], [0.06, m - 0.1], [0, m]], A ? '#ffd870' : gc, { flat: 1, ink: 0 });
+  if (A && L >= 4) { tfWheel(f, -0.28, m, 0.07, '#c89830'); tfWheel(f, 0.28, m - 0.05, 0.06, '#c89830'); }
+  glow.push([0, m, V ? 0.4 : 0.26, V ? '#5ae8e0' : '#ffe6a0']);
+  return { glow: glow, orbit: L >= 4 ? [V ? 4 : 3, 0.42, m, V ? '#7af0ff' : '#ffe6a0'] : null, mounts: [[0, m]] };
+});
 // ===================== 6장 석궁 망루 =====================
 tfReg2('crossbow', function (D) {
   var L = D.L, A = D.A, V = D.V, b = D.b, f = D.f, top = 0.4 + Math.min(L, 6) * 0.05;

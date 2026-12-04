@@ -50,6 +50,12 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.15.0 새 탑 둘: 불씨 화로, 모래시계 (2026-12-04)
+- tf_eras.js C(): brazier(2장, 종탑 본보기, bellLike. ember 맞힌 피해 비율 초당 화상, 갈래 A 불씨 강화, B auraDps), hourglass(6장, 서리탑 본보기. rw초마다 rwD칸 되감기, B rwStop 멈춤). TF_ERA_TOWERS 2, 6장에 더함
+- src/tf_newtw.js(tf_chal.js 뒤): refreshStats 감싸 화로 범위 탑에 st.emberB, hurt 감싸 불씨 화상, stepGame 감싸 되감기(땅 적만, 한 적 3번, 우두머리 2번 30%), 지난 시대 사람에게도 startBattle 때 지급, FX 'rewind'(거꾸로 도는 시계 고리, 금빛 잔상 줄)와 'ember'
+- 그림: art_raw/towers_9.jpg(제미나이) → tools/tf_art.py TW_SMALL 폭 200, 품질 70(지인판 20MB 턱밑). 절차 그림 tfReg2('brazier'|'hourglass'), TF_TWX 빛 자리. tf_punch SIG와 모래시계 고리 색, TFP.draw 공개
+- 봇(보통, 시대 고증): 2장 7/7, 6장 4/7(전과 같음)
+
 ## v1.14.0 우두머리 패턴 (2026-12-04)
 - src/tf_boss.js(tf_eras.js 바로 뒤): 1~7, 9~13, 15장 우두머리의 acts, phase, desc를 다시 씀. 부하는 그 시대 적(TF_ROSTER)으로, 9, 10, 13장 전차와 11, 15장 요새를 서로 다른 패턴으로 나눔. E.tfBoss 표시
 - tf_alias.js: tfBoss인데 본보기에 능력 고리가 없던 우두머리(매머드 왕, 폭군 황제, 강철 거인 기사 등)에 EN_AB.pumpking 고리를 이어 줌(전에는 acts가 있어도 안 돌았음)

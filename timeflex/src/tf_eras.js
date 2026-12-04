@@ -224,9 +224,21 @@ var TF_ROSTER = {};
   C('mlrs', 'rocket', 13, '다연장 로켓 포대', '다연장', '#b8986a', '사막 위에서 로켓을 줄줄이 쏟아 넓게 친다.', '집중 사격', '강철 비', '한 곳에 로켓을 모은다.', '일제 사격', '로켓 폭풍', '더 넓게 쏟는다.');
   C('plasma', 'tesla', 15, '플라스마 코일', '플라스마', '#b07bff', '뜨거운 빛 번개가 적에서 적으로 튄다.', '별빛 사슬', '초신성', '번개가 더 많이 튄다.', '전류 고리', '태양 고리', '주변을 빛 번개로 감싼다.');
   C('orbital', 'laser', 15, '궤도 포대', '궤도포', '#a07bff', '하늘의 위성이 빛줄기를 내리꽂는다.', '집속 궤도포', '항성 창', '한 줄기에 힘을 모은다.', '분산 궤도포', '별빛 폭풍', '여러 줄기로 나눈다.');
+  // v1.15 새 탑: 불씨 화로(2장, 종탑 방식 지원 + 주변 탑의 공격에 불씨), 모래시계(6장, 서리탑 방식 감속 + 몇 초마다 적을 뒤로 되감기). 능력은 tf_newtw.js
+  C('brazier', 'bell', 2, '불씨 화로', '화로', '#ff8a3a', '주변 탑의 공격에 불씨를 실어 적을 태우고, 숨은 적을 드러낸다. 타는 적은 회복하지 못한다.', '태양 화로', '라의 불꽃', '불씨가 훨씬 뜨겁고 오래 탄다.', '쌍둥이 화로', '불의 제단', '두 화로의 열기가 주변 적을 직접 태운다.', function (T) {
+    T.bellLike = 1;
+    T.lv = T.lv.map(function (l, i) { var o = tfClone(l); o.aura = [0.06, 0.09, 0.12][i]; o.ember = [0.1, 0.13, 0.16][i]; o.emberT = 2; return o; });
+    T.br[0].tiers = T.br[0].tiers.map(function (l, i) { var o = tfClone(l); o.aura = [0.12, 0.15, 0.18][i]; o.auraSpd = 0; o.auraRng = 0; o.ember = [0.24, 0.32, 0.42][i]; o.emberT = 2.6; return o; });
+    T.br[1].tiers = T.br[1].tiers.map(function (l, i) { var o = tfClone(l); o.aura = [0.12, 0.15, 0.18][i]; o.auraSlow = 0; o.auraShred = 0; o.auraDps = [24, 50, 110][i]; o.ember = [0.16, 0.2, 0.24][i]; o.emberT = 2.2; return o; });
+  });
+  C('hourglass', 'frost', 6, '모래시계', '모래시계', '#e8c060', '주변 적을 느리게 하고, 몇 초마다 시간을 되감아 적을 왔던 길로 돌려보낸다.', '역행의 모래', '시간 역류', '더 자주, 더 멀리 되감는다.', '멈춘 모래', '정지된 시간', '되감을 때 적의 시간이 잠깐 멈춘다.', function (T) {
+    T.lv = T.lv.map(function (l, i) { var o = tfClone(l); o.dmg = Math.round(o.dmg * 0.8); o.slow = o.slow * 0.75; o.rw = [7, 6.5, 6][i]; o.rwD = [0.6, 0.7, 0.8][i]; return o; });
+    T.br[0].tiers = T.br[0].tiers.map(function (l, i) { var o = tfClone(l); delete o.freeze; delete o.freezeT; delete o.shatter; o.slow = [0.35, 0.4, 0.45][i]; o.rw = [5, 4.5, 4][i]; o.rwD = [1.0, 1.2, 1.5][i]; return o; });
+    T.br[1].tiers = T.br[1].tiers.map(function (l, i) { var o = tfClone(l); o.slow = [0.35, 0.4, 0.45][i]; o.rw = [6, 5.5, 5][i]; o.rwD = [0.8, 0.9, 1.0][i]; o.rwStop = [0.8, 1.1, 1.5][i]; return o; });
+  });
 })();
-TF_ERA_TOWERS[2] = ['chariot', 'obelisk']; TF_ERA_TOWERS[3] = ['scorpio', 'onager', 'barracks']; TF_ERA_TOWERS[4] = ['repeater', 'firecart']; TF_ERA_TOWERS[5] = ['runestone', 'winterhorn'];
-TF_ERA_TOWERS[6] = ['crossbow', 'trebuchet']; TF_ERA_TOWERS[7] = ['fort', 'galleon']; TF_ERA_TOWERS[8] = ['singijeon', 'turtle', 'jangseung', 'shrine']; TF_ERA_TOWERS[9] = ['gatling', 'flak'];
+TF_ERA_TOWERS[2] = ['chariot', 'obelisk', 'brazier']; TF_ERA_TOWERS[3] = ['scorpio', 'onager', 'barracks']; TF_ERA_TOWERS[4] = ['repeater', 'firecart']; TF_ERA_TOWERS[5] = ['runestone', 'winterhorn'];
+TF_ERA_TOWERS[6] = ['crossbow', 'trebuchet', 'hourglass']; TF_ERA_TOWERS[7] = ['fort', 'galleon']; TF_ERA_TOWERS[8] = ['singijeon', 'turtle', 'jangseung', 'shrine']; TF_ERA_TOWERS[9] = ['gatling', 'flak'];
 TF_ERA_TOWERS[10] = ['rocket', 'airbase', 'warship', 'sniper']; TF_ERA_TOWERS[11] = ['mortar']; TF_ERA_TOWERS[12] = ['sam']; TF_ERA_TOWERS[13] = ['mlrs']; TF_ERA_TOWERS[14] = ['laser', 'tesla']; TF_ERA_TOWERS[15] = ['orbital', 'plasma'];
 // v1.6 시대 맞춤: 저격탑 1940년대, 박격포 1950년대, 유도탄 1960년대 (먼저 쓰게 앞당기기만 함, 이미 받은 탑은 그대로)
 TF_ERA.sniper = 10; TF_ERA.sam = 12; if (TOWERS.mortar) TOWERS.mortar.era = 11;

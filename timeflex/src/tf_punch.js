@@ -20,6 +20,8 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
     repeater: { c: '#ff4a5a', h: 'pierce', m: 0.22, q: 1 },
     runestone: { c: '#5ad8ff', h: 'zap', m: 0.36 },
     winterhorn: { c: '#bfe8ff', h: 'ice', m: 0 },
+    hourglass: { c: '#ffd88a', h: 'ice', m: 0 },
+    brazier: { c: '#ff8a3a', h: 'smack', m: 0 },
     crossbow: { c: '#d0dcff', h: 'pierce', m: 0.34 },
     trebuchet: { c: '#b8804a', h: 'slam', m: 0, big: 1 },
     fort: { c: '#ff7a20', h: 'boom', m: 0.42 },
@@ -155,7 +157,7 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
     fxShake(big ? 0.1 : 0.055);
   }
 
-  TFP = { add: add, smack: smack, pierce: pierce, slam: slam, boom: boom, flashEn: flashEn, busy: busy };
+  TFP = { draw: DRAW, add: add, smack: smack, pierce: pierce, slam: slam, boom: boom, flashEn: flashEn, busy: busy };
   // ---------- 사건 ----------
   var hit0 = FX_EV.hit;
   FX_EV.hit = function (g, e) {
@@ -215,7 +217,7 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
   var pul0 = FX_EV.pulse;
   FX_EV.pulse = function (g, e) {
     var r = pul0 ? pul0(g, e) : false;
-    if (!busy(80)) { add({ k: 'shock', x: e.x, y: e.y, z: 0, s: (e.r || 1.2) * 1.05, c: '#bfe8ff', life: 0.45, w: 0.14, fill: '#e8f6ff' }); add({ k: 'shock', x: e.x, y: e.y, z: 0, s: (e.r || 1.2) * 0.7, c: '#ffffff', life: 0.3, w: 0.06 }); }
+    if (!busy(80)) { var hg = e.k === 'hourglass'; add({ k: 'shock', x: e.x, y: e.y, z: 0, s: (e.r || 1.2) * 1.05, c: hg ? '#ffd88a' : '#bfe8ff', life: 0.45, w: 0.14, fill: hg ? '#fff0c8' : '#e8f6ff' }); add({ k: 'shock', x: e.x, y: e.y, z: 0, s: (e.r || 1.2) * 0.7, c: '#ffffff', life: 0.3, w: 0.06 }); }
     return r;
   };
   // 근대 탑 맞음(총알, 미사일): 탑 색 충격과 흰 번쩍
