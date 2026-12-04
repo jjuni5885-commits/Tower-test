@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.12.0 적 특성 표시 (2026-12-04)
+- src/tf_trait.js: TF_TRAIT 10가지(stealth, armor, mres, front, heal, split, aa, fire, jam, rush)를 적 자료(armor, mres, frontGuard, heal, split, carry, aaOnly, fireImm, acts 등)에서 읽어 tfTraits(k)로 모음
+- ruBars를 감싸 체력 막대 왼쪽에 특성 표(최대 2개). 숨은 적은 드러났을 때만. tf_side.js 다음 웨이브 목록에 tfTraitHtml, enemyCard를 감싸 '새로운 적' 카드에 특성과 공략 한 줄, FX_EV.leak을 감싸 특성 있는 적이 성에 닿으면 그 공략을 한 판에 한 번 토스트로
+- 계획 문서의 '상성 적' 중 은신, 갑옷, 분열, 방해, 돌진은 이미 적 능력으로 있었음. 모자란 것은 눈에 보이는 표시였음
+
 ## v1.11.0 시대 필살기 (2026-12-04)
 - src/tf_ult.js: TF_ULT(장 1~15 → 이름, 종류 k: push, burn, smite, rain, freeze, sand). 적을 쓰러뜨리면 g.ultC +1(보스 +8), TF_ULT_NEED 30에 차면 R키나 넷째 단추 #sk_ult로 tfCastUlt. 피해는 최대 체력 비율(보스 4분의 1), g.ultQ로 시간차 적용. 화면은 UL 목록(dim, banner, fall, beam, bolt, sweep, tint)
 - 단추가 한 줄에 안 들어가면 fit()이 body에 skT1(작게), ultUp(필살기 단추를 판 오른쪽 아래로 띄움), skT2(더 작게)를 차례로 붙임. 가로 모바일에서 시작 단추가 잘리던 것도 같이 고침

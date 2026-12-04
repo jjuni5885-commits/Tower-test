@@ -106,7 +106,7 @@ function tfsTick(force) {
       ks.sort(function (a, b) { return (ENEMIES[b].boss ? 1e9 : 0) + threatOf(b) * info.types[b] - (ENEMIES[a].boss ? 1e9 : 0) - threatOf(a) * info.types[a]; });
       ks.slice(0, 6).forEach(function (k) {
         var E = ENEMIES[k], d = fdDom(E);
-        h2 += '<div class="tfsE' + (E.boss ? ' boss' : '') + '"><img src="' + enemyIcon(k, 64) + '" alt=""><span>' + esc(E.name) + (E.boss ? '<em>우두머리</em>' : d === 'a' ? '<em class="a">하늘</em>' : d === 's' ? '<em class="s">바다</em>' : '') + '</span><b>×' + info.types[k] + '</b></div>';
+        h2 += '<div class="tfsE' + (E.boss ? ' boss' : '') + '"><img src="' + enemyIcon(k, 64) + '" alt=""><span>' + esc(E.name) + (typeof tfTraitHtml === 'function' ? tfTraitHtml(k) : '') + (E.boss ? '<em>우두머리</em>' : d === 'a' ? '<em class="a">하늘</em>' : d === 's' ? '<em class="s">바다</em>' : '') + '</span><b>×' + info.types[k] + '</b></div>';
       });
       if (ks.length > 6) h2 += '<div class="tfsMore">+' + (ks.length - 6) + '</div>';
     } else h2 = '<div class="tfsDone">마지막 웨이브</div>';

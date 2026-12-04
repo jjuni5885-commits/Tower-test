@@ -1,6 +1,27 @@
 // ===== i18n_tf_en.js : 타임플렉스 포털판 영어 사전 (한국어 원문 → 영어) =====
 // 다른 언어 칸은 비워 둠(포털판은 한국어와 영어만). 만든 곳: work/scan/gen.py
 I18N_ROWS.push.apply(I18N_ROWS, [
+  // v1.12 적 특성
+  ["은신", "Stealth"],
+  ["갑옷", "Armor"],
+  ["마법 막음", "Magic Guard"],
+  ["앞 방패", "Front Shield"],
+  ["치유", "Healer"],
+  ["분열", "Splits"],
+  ["높은 하늘", "High Altitude"],
+  ["불 면역", "Fireproof"],
+  ["탑 방해", "Tower Jammer"],
+  ["돌진", "Rush"],
+  ["은신: 탐지하는 탑 곁이나 Ⅴ단계 탑만 겨눌 수 있어요", "Stealth: only towers near a detector or tier V towers can target it"],
+  ["갑옷: 불, 마법, 꿰뚫는 공격이 잘 통해요", "Armor: fire, magic and piercing attacks work well"],
+  ["마법 막음: 화살, 돌, 포탄 같은 물리 공격으로", "Magic Guard: use physical attacks like arrows, stones and shells"],
+  ["앞 방패: 옆이나 뒤에서, 또는 범위 공격으로", "Front Shield: hit it from the side or back, or with splash"],
+  ["치유: 주변 적을 고쳐요. 먼저 잡으세요", "Healer: heals nearby enemies. Take it out first"],
+  ["분열: 쓰러지면 작은 적이 나와요. 범위 공격으로", "Splits: smaller enemies pop out when it falls. Use splash"],
+  ["높은 하늘: 대공 탑이 아니면 잘 안 맞아요", "High Altitude: hard to hit without anti-air towers"],
+  ["불 면역: 불 공격이 통하지 않아요", "Fireproof: fire attacks do nothing"],
+  ["탑 방해: 곁의 탑을 멈춰요. 멀리서 먼저 잡으세요", "Tower Jammer: stops nearby towers. Take it out from range"],
+  ["돌진: 갑자기 빨라져요. 기절이나 느리게 하기로 끊으세요", "Rush: suddenly speeds up. Stop it with stuns or slows"],
   // v1.11 시대 필살기
   ["필살기", "Ultimate"],
   ["매머드 떼", "Mammoth Stampede"],
