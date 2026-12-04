@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.25.0 병영 병사를 시대에 맞게 (2026-12-04)
+- 제미나이 그림 art_raw/soldiers.jpg(4x2, 파란 목도리 = 아군 표시) → tools/tf_ultart.py GRID → so_rome, east, norse, knight, marine, joseon, ww, future(높이 150px, 합 약 56KB)
+- tf_soldier.js: UNIT_DRAW.soldier를 감쌈. 장으로 시대 고름(TF_SO_ERA: 1~3 로마, 4 동아시아, 5 북방, 6 기사, 7 해병, 8 조선, 9~12 근대 보병, 13~15 미래). 걸을 때 통통 기우뚱, 서서 숨쉬기, 칠 때 내지르기와 칼 궤적(총 든 시대는 총구 불), 갈래 단계는 발밑 기운
+- 시험: window.__tfSo
+
 ## v1.24.1 매머드 떼 그림, 탑 테두리 (2026-12-04)
 - 팀장: 코드로 그린 매머드가 엉성함 → 제미나이 그림 art_raw/ult_push.jpg(매머드 달리기 두 자세, 눈덩이, 얼음 바위) → tools/tf_ultart.py → tf_ultart_data.js(약 52KB). tf_ult2.js runner가 두 자세를 번갈아 그리고 바위는 굴림
 - 팀장: 검은 테두리가 굵어 탑이 뭉개 보임 → art_tower3.js TF_TWOL 얇게(최소 0.9px)와 탑 색을 어둡게 섞은 테두리. 비교 시험 window.__twol(min, k, tint)
