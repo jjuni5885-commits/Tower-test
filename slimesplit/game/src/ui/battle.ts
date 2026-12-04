@@ -38,6 +38,9 @@ export class Battle {
   doom = false;
   buttons: Btn[] = [];
   shake = 0;
+  hitStop = 0;
+  intro = false; // 첫 섬 목표 카드
+  pops: { x: number; y: number; t: number; text: string; color: string; n?: number }[] = [];
   flash: { x: number; y: number; t: number }[] = [];
   tutorial: boolean;
   step = -1; // 첫 섬 따라 하기 단계(-1 끝)
@@ -47,7 +50,7 @@ export class Battle {
   constructor(S: State, tutorial: boolean, onTurnStart: () => void, onResult: (r: 1 | 2) => void) {
     this.S = S; this.tutorial = tutorial; this.onTurnStart = onTurnStart; this.onResult = onResult;
     this.S.ev = null;
-    if (tutorial && S.turn === 1) this.step = 0;
+    if (tutorial && S.turn === 1) { this.step = 0; this.intro = true; }
     this.computePreview();
   }
 
@@ -177,6 +180,7 @@ export class Battle {
   }
 
   click(L: Layout, x: number, y: number, prefDir = -1) {
+    if (this.intro) { this.intro = false; return; }
     if (this.anim || this.S.result) return;
     if (this.guideTarget()) {
       const b = this.buttons.find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
@@ -237,6 +241,7 @@ export class Battle {
   }
 
   key(k: string) {
+    if (this.intro) { if (k === ' ' || k === 'Enter') this.intro = false; return; }
     if (this.anim) return;
     const gt = this.guideTarget();
     if (gt) { if ((k === ' ' || k === 'Enter') && gt.kind === 'button') this.guideClick(-1, gt.id); return; }
@@ -274,15 +279,27 @@ export class Battle {
     for (const e of seg.evs) {
       if (e.t === 'hit') {
         const d = seg.from.find((u) => u.id === e.dst);
-        if (d) { this.flash.push({ x: d.x, y: d.y, t: 0 }); this.shake = Math.max(this.shake, 0.18); }
+        if (d) { this.flash.push({ x: d.x, y: d.y, t: 0 }); this.shake = Math.max(this.shake, 0.26); this.hitStop = 0.09; }
       } else if (e.t === 'gone') {
         const x = e.at % this.S.w, y = (e.at / this.S.w) | 0;
         this.burst(x, y, e.side, e.why === 'fall' ? 8 : 16 + e.size * 6, e.why === 'fall');
+        if (e.side === 1) this.pop(x, y, tr(e.why === 'fall' ? 'fxPit' : 'fxPop'), '#ffe14d');
       } else if (e.t === 'split') {
         const d = seg.from.find((u) => u.id === e.id);
-        if (d) this.burst(d.x, d.y, d.side, 10, false);
+        if (d) { this.burst(d.x, d.y, d.side, 10, false); if (d.side === 1) this.pop(d.x, d.y, tr('fxSplit'), '#ffb37a'); }
+      } else if (e.t === 'merge') {
+        const h = seg.to.find((u) => u.id === e.into);
+        if (h && h.side === 0) { this.pop(h.x, h.y, tr('fxMerge'), COL.ally); this.burst(h.x, h.y, 0, 14, false); }
       }
     }
+  }
+
+  // 같은 순간 같은 글이면 하나로 모아 가운데에 띄운다
+  private pop(x: number, y: number, text: string, color: string) {
+    const o = this.pops.find((q) => q.t === 0 && q.text === text);
+    if (o) { o.n = (o.n || 1) + 1; o.x += (x - o.x) / o.n; o.y += (y - o.y) / o.n; return; }
+    this.pops = this.pops.filter((q) => Math.abs(q.x - x) + Math.abs(q.y - y) > 1.5); // 가까운 옛 글은 새 글에 자리를 내줌
+    this.pops.push({ x, y, t: 0, text, color });
   }
 
   private L: Layout | null = null;
@@ -296,9 +313,12 @@ export class Battle {
   }
 
   update(dt: number) {
+    if (this.hitStop > 0) { this.hitStop -= dt; dt = Math.min(dt, 0.004); }
+    for (const q of this.pops) q.t += dt;
+    this.pops = this.pops.filter((q) => q.t < 1);
     if (this.anim) {
       const a = this.anim;
-      a.t += dt;
+      a.t += this.hitStop > 0 ? 0 : dt;
       while (this.anim && a.t >= a.segs[a.i].dur) {
         a.t -= a.segs[a.i].dur;
         a.i++;
@@ -317,7 +337,7 @@ export class Battle {
   draw(ctx: CanvasRenderingContext2D, L: Layout, time: number) {
     this.L = L;
     const S = this.S, c = L.cell;
-    const sh = this.shake > 0 ? (Math.random() - 0.5) * 8 * this.shake / 0.18 : 0;
+    const sh = this.shake > 0 ? (Math.random() - 0.5) * 14 * this.shake / 0.26 : 0;
     ctx.save();
     ctx.translate(sh, sh * 0.6);
     // 금속 연금 링 테두리
@@ -395,6 +415,18 @@ export class Battle {
       ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
+    for (const q of this.pops) {
+      const p = { x: L.bx + (q.x + 0.5) * c, y: L.by + (q.y + 0.5) * c }, k = q.t;
+      const sc = k < 0.15 ? 0.6 + (k / 0.15) * 0.6 : 1.2 - Math.min(0.2, (k - 0.15));
+      ctx.save();
+      ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+      ctx.translate(p.x, p.y - c * 0.5 - k * c * 0.6); ctx.scale(sc, sc);
+      ctx.font = `900 ${Math.round(c * 0.36)}px system-ui, sans-serif`; ctx.textAlign = 'center';
+      ctx.shadowColor = q.color; ctx.shadowBlur = 18;
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(q.text, 0, 0);
+      ctx.fillStyle = q.color; ctx.fillText(q.text, 0, 0);
+      ctx.restore();
+    }
 
     ctx.restore();
     this.drawPanel(ctx, L, time);
@@ -403,6 +435,7 @@ export class Battle {
 
   // 따라 하기: 누를 곳만 밝히고 손가락과 큰 안내 글
   private drawGuide(ctx: CanvasRenderingContext2D, L: Layout, time: number) {
+    if (this.intro) { this.drawIntro(ctx, L, time); return; }
     if (this.step < 0 || this.anim || this.S.result) return;
     const st = STEPS[this.step];
     if (!st) return;
@@ -454,6 +487,28 @@ export class Battle {
     ctx.fillStyle = '#ffe14d'; ctx.textAlign = 'center';
     lines.forEach((ln, i) => ctx.fillText(ln, x + bw / 2, y + 14 + fs + i * (fs + 10)));
     ctx.textAlign = 'left';
+  }
+
+  // 첫 섬 시작 전 목표 카드
+  private drawIntro(ctx: CanvasRenderingContext2D, L: Layout, time: number) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(5,7,12,0.82)'; ctx.fillRect(0, 0, L.LW, L.LH);
+    const cx = L.LW / 2, cy = L.LH / 2, big = L.portrait ? 40 : 44, sm = L.portrait ? 26 : 24;
+    const wrap = (t: string, f: number, maxW: number) => { ctx.font = `800 ${f}px system-ui, sans-serif`; const out: string[] = []; let ln = ''; for (const w of t.split(' ')) { const tt = ln ? ln + ' ' + w : w; if (ctx.measureText(tt).width > maxW && ln) { out.push(ln); ln = w; } else ln = tt; } if (ln) out.push(ln); return out; };
+    const maxW = Math.min(L.LW - 60, 900);
+    const a = wrap(tr('goal'), big, maxW), b = wrap(tr('goal2'), sm, maxW);
+    let y = cy - (a.length * (big + 12) + b.length * (sm + 10) + 70) / 2 + big;
+    ctx.textAlign = 'center';
+    ctx.font = `900 ${big}px system-ui, sans-serif`; ctx.fillStyle = '#ffe14d'; ctx.shadowColor = '#ffb300'; ctx.shadowBlur = 20;
+    for (const ln of a) { ctx.fillText(ln, cx, y); y += big + 12; }
+    ctx.shadowBlur = 0;
+    ctx.font = `700 ${sm}px system-ui, sans-serif`; ctx.fillStyle = '#e8eef7';
+    y += 6;
+    for (const ln of b) { ctx.fillText(ln, cx, y); y += sm + 10; }
+    ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 4);
+    ctx.font = `700 ${sm}px system-ui, sans-serif`; ctx.fillStyle = COL.ally;
+    ctx.fillText(tr('goalGo'), cx, y + 30);
+    ctx.restore();
   }
 
   private drawAttackPreview(ctx: CanvasRenderingContext2D, L: Layout, u: Unit, time: number) {
@@ -527,6 +582,11 @@ export class Battle {
         const fx = pc.from % S.w, fy = (pc.from / S.w) | 0;
         const x = fx + (b.x - fx) * e, y = fy + (b.y - fy) * e;
         const arc = Math.sin(Math.PI * k) * c * 0.35;
+        for (let g = 3; g >= 1; g--) {
+          const kg = Math.max(0, k - g * 0.09), eg = 1 - (1 - kg) * (1 - kg);
+          const gx = fx + (b.x - fx) * eg, gy = fy + (b.y - fy) * eg, ga = Math.sin(Math.PI * kg) * c * 0.35;
+          if (kg > 0) draws.push({ y: gy - 0.01, f: () => drawSlime(ctx, px(gx), py(gy) - ga, c, b.size, b.side, { time, phase: b.id, scale: 0.6 + 0.4 * eg, alpha: 0.12 * (4 - g) }) });
+        }
         draws.push({ y, f: () => drawSlime(ctx, px(x), py(y) - arc, c, b.size, b.side, { time, phase: b.id, squash: 1 + 0.4 * Math.sin(Math.PI * k), scale: 0.6 + 0.4 * e }) });
       } else draws.push({ y: b.y, f: () => drawSlime(ctx, px(b.x), py(b.y), c, b.size, b.side, { time, phase: b.id, alpha: e }) });
     }
