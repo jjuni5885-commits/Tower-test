@@ -218,14 +218,16 @@ TW_SHEETS = {
   'towers_8a.jpg': ['singi0', 'singi1', 'singi2', 'jang0', 'jang1', 'jang2'],
   'towers_8b.jpg': ['turtle0', 'turtle1', 'turtle2', 'shrine0', 'shrine1', 'shrine2'],
   'towers_9.jpg': ['brazier0', 'brazier1', 'brazier2', 'hourglass0', 'hourglass1', 'hourglass2'],   # v1.15 새 탑: 2장 불씨 화로, 6장 모래시계
+  'towers_10.jpg': ['railgun0', 'railgun1', 'railgun2', '_r0', '_r1', '_r2'],   # v1.19 새 탑: 14장 자석 레일포(아랫줄은 비움)
 }
 TW_FLIP = {'turtle0', 'turtle1', 'turtle2'}
-TW_SMALL = {'towers_9.jpg': (200, 70)}   # v1.15: 지인판이 20MB 턱밑이라 새 탑은 폭 200px, 품질 70   # 왼쪽을 보게 그려진 배는 뒤집음
+TW_SMALL = {'towers_9.jpg': (200, 70), 'towers_10.jpg': (200, 70)}   # v1.15: 지인판이 20MB 턱밑이라 새 탑은 폭 200px, 품질 70   # 왼쪽을 보게 그려진 배는 뒤집음
 for fn, names in TW_SHEETS.items():
     p = os.path.join(RAW, fn)
     if not os.path.exists(p) or not want(fn): continue
     tw_w, tw_q = TW_SMALL.get(fn, (300, 84))
     for k, im in boss_cut(p, names, True, tw_w).items():
+        if k.startswith('_'): continue
         if k in TW_FLIP: im = im.transpose(Image.FLIP_LEFT_RIGHT)
         raw = b64(im, tw_q); data['tw_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['tw_' + k] = len(raw)
         im.save('/tmp/tw_' + k + '.png')

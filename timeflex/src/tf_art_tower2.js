@@ -260,6 +260,22 @@ tfReg2('hourglass', function (D) {
   glow.push([0, m, V ? 0.4 : 0.26, V ? '#5ae8e0' : '#ffe6a0']);
   return { glow: glow, orbit: L >= 4 ? [V ? 4 : 3, 0.42, m, V ? '#7af0ff' : '#ffe6a0'] : null, mounts: [[0, m]] };
 });
+// ===================== 14장 자석 레일포 (v1.19) =====================
+// 1 강철 받침 위 쌍열 레일 → 2 → A 코일 감긴 가우스 포 / B 빠른 쌍열 레일. 그림(tw_railgun)이 있으면 그 틀과 빛 자리로만 쓰임
+tfReg2('railgun', function (D) {
+  var L = D.L, A = D.A, V = D.V, b = D.b, f = D.f, glow = [];
+  var base = 0.2 + Math.min(L, 5) * 0.015, top = -base - 0.24;
+  t3R(b, -0.34, -base, 0.68, base, 0.04, '#8a9098', { hi: 0.35, lo: 0.3 });
+  t3R(b, -0.22, top, 0.44, 0.24, 0.06, '#d8dee6', { hi: 0.45, lo: 0.2 });
+  var n = V ? 2 : A ? 1 : 2, len = 0.42 + Math.min(L, 5) * 0.03;
+  for (var i = 0; i < n; i++) {
+    var y = top + 0.07 + (n > 1 ? i * 0.09 - 0.045 : 0);
+    t3R(b, 0.1, y - 0.025, len, A ? 0.09 : 0.05, 0.02, '#6a7078', { hi: 0.4, lo: 0.3 });
+  }
+  if (A) for (var j = 0; j < 4; j++) t3E(f, 0.2 + j * 0.08, top + 0.09, 0.03, 0.07, '#5ae8ff', { flat: 1, ink: 0 });
+  glow.push([0.1 + len, top + 0.08, A ? 0.3 : 0.2, '#5ae8ff']);
+  return { glow: glow, orbit: L >= 4 ? [V ? 4 : 3, 0.42, top, '#7af0ff'] : null, mounts: [[0.1 + len, top + 0.08]] };
+});
 // ===================== 6장 석궁 망루 =====================
 tfReg2('crossbow', function (D) {
   var L = D.L, A = D.A, V = D.V, b = D.b, f = D.f, top = 0.4 + Math.min(L, 6) * 0.05;

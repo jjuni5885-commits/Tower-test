@@ -138,6 +138,19 @@
       return true;
     };
   }
+  // v1.19 자석 레일포: 길게 끌리는 하늘빛 빛줄과 흰 심지 탄. 갈래 A(가우스)는 더 굵고 길게
+  TF_PJ.railgun = function (x, p, tw, S0) { var S = S0 * PJK;
+    if (p.kind !== 'bolt') return false;
+    var X = WX(p.x), Y = WY(p.y), ang = Math.atan2(p.vy || 0, p.vx || 1), A = p.lvl >= 4 && p.br === 0, c = Math.cos(ang), s = Math.sin(ang), L = S * (A ? 2.6 : 1.8), w = S * (A ? 0.2 : 0.13);
+    x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    x.globalAlpha = 0.35; x.strokeStyle = '#2ab8ff'; x.lineWidth = w * 2.2; x.beginPath(); x.moveTo(X - c * L, Y - s * L); x.lineTo(X, Y); x.stroke();
+    x.globalAlpha = 0.8; x.strokeStyle = '#7af0ff'; x.lineWidth = w; x.beginPath(); x.moveTo(X - c * L * 0.75, Y - s * L * 0.75); x.lineTo(X, Y); x.stroke();
+    x.globalAlpha = 1; x.strokeStyle = '#ffffff'; x.lineWidth = w * 0.4; x.beginPath(); x.moveTo(X - c * L * 0.4, Y - s * L * 0.4); x.lineTo(X + c * S * 0.12, Y + s * S * 0.12); x.stroke();
+    var g = S * (A ? 0.5 : 0.36); x.globalAlpha = 0.9; x.drawImage(glowSpr('#5ae8ff', 32), X - g, Y - g, g * 2, g * 2);
+    if (!RD.lowFx) for (var i = 1; i <= 3; i++) { var u = ((p.t || 0) * 9 + i * 0.33) % 1, rx = X - c * L * u, ry = Y - s * L * u, rr = w * (1.4 - u); x.globalAlpha = 0.6 * (1 - u); x.strokeStyle = '#bff8ff'; x.lineWidth = Math.max(1, S * 0.025); x.beginPath(); x.ellipse(rx, ry, rr * 0.5, rr * 1.4, ang, 0, Math.PI * 2); x.stroke(); }
+    x.restore();
+    return true;
+  };
   TF_PJ.scorpio = boltPj('#8a6a3a', '#c99a5e', 0.78);
   TF_PJ.crossbow = boltPj('#5a5f6a', '#8a6a4a', 0.7);
 

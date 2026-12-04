@@ -21,6 +21,7 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
     runestone: { c: '#5ad8ff', h: 'zap', m: 0.36 },
     winterhorn: { c: '#bfe8ff', h: 'ice', m: 0 },
     hourglass: { c: '#ffd88a', h: 'ice', m: 0 },
+    railgun: { c: '#5ae8ff', h: 'pierce', m: 0.4 },
     brazier: { c: '#ff8a3a', h: 'smack', m: 0 },
     crossbow: { c: '#d0dcff', h: 'pierce', m: 0.34 },
     trebuchet: { c: '#b8804a', h: 'slam', m: 0, big: 1 },

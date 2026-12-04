@@ -231,6 +231,13 @@ var TF_ROSTER = {};
     T.br[0].tiers = T.br[0].tiers.map(function (l, i) { var o = tfClone(l); o.aura = [0.12, 0.15, 0.18][i]; o.auraSpd = 0; o.auraRng = 0; o.ember = [0.24, 0.32, 0.42][i]; o.emberT = 2.6; return o; });
     T.br[1].tiers = T.br[1].tiers.map(function (l, i) { var o = tfClone(l); o.aura = [0.12, 0.15, 0.18][i]; o.auraSlow = 0; o.auraShred = 0; o.auraDps = [24, 50, 110][i]; o.ember = [0.16, 0.2, 0.24][i]; o.emberT = 2.2; return o; });
   });
+  // v1.19 자석 레일포(14장): 노포 방식(일직선 꿰뚫기)을 빠른 빛 탄으로. 느리지만 한 발이 줄 전체를 뚫고 갑옷을 무시. 탄 모양은 tf_newtw.js TF_PJ.railgun
+  C('railgun', 'ballista', 14, '자석 레일포', '레일포', '#5ae8ff', '자석으로 쏜 빛의 탄이 일직선의 모든 적을 꿰뚫는다. 갑옷을 반쯤 무시한다.', '가우스 포', '항성 관통포', '한 발에 힘을 모아 우두머리까지 뚫는다.', '쌍열 레일', '레일 폭풍', '두 레일이 번갈아 빠르게 쏜다.', function (T) {
+    T.air = 1; T.hit = 'gas';
+    T.lv = T.lv.map(function (l, i) { var o = tfClone(l); o.dmg = [90, 140, 200][i]; o.rate = 0.38; o.range = [4.2, 4.5, 4.8][i]; o.pierce = [6, 8, 10][i]; o.ap = 0.5; o.cost = [170, 150, 220][i]; return o; });
+    T.br[0].tiers = T.br[0].tiers.map(function (l, i) { var o = tfClone(l); o.dmg = [380, 640, 1150][i]; o.rate = 0.34; o.range = [5.2, 5.6, 6.2][i]; o.pierce = [14, 20, 30][i]; o.ap = [0.6, 0.75, 0.9][i]; o.bossX = [1.2, 1.35, 1.6][i]; o.airX = 1.2; delete o.shred; delete o.shredT; return o; });
+    T.br[1].tiers = T.br[1].tiers.map(function (l, i) { var o = tfClone(l); o.dmg = [110, 170, 280][i]; o.rate = [1.0, 1.3, 1.8][i]; o.range = [4.9, 5.1, 5.4][i]; o.pierce = [8, 10, 14][i]; o.ap = 0.5; delete o.knockD; return o; });
+  });
   C('hourglass', 'frost', 6, '모래시계', '모래시계', '#e8c060', '주변 적을 느리게 하고, 몇 초마다 시간을 되감아 적을 왔던 길로 돌려보낸다.', '역행의 모래', '시간 역류', '더 자주, 더 멀리 되감는다.', '멈춘 모래', '정지된 시간', '되감을 때 적의 시간이 잠깐 멈춘다.', function (T) {
     T.lv = T.lv.map(function (l, i) { var o = tfClone(l); o.dmg = Math.round(o.dmg * 0.8); o.slow = o.slow * 0.75; o.rw = [7, 6.5, 6][i]; o.rwD = [0.6, 0.7, 0.8][i]; return o; });
     T.br[0].tiers = T.br[0].tiers.map(function (l, i) { var o = tfClone(l); delete o.freeze; delete o.freezeT; delete o.shatter; o.slow = [0.35, 0.4, 0.45][i]; o.rw = [5, 4.5, 4][i]; o.rwD = [1.0, 1.2, 1.5][i]; return o; });
@@ -239,7 +246,7 @@ var TF_ROSTER = {};
 })();
 TF_ERA_TOWERS[2] = ['chariot', 'obelisk', 'brazier']; TF_ERA_TOWERS[3] = ['scorpio', 'onager', 'barracks']; TF_ERA_TOWERS[4] = ['repeater', 'firecart']; TF_ERA_TOWERS[5] = ['runestone', 'winterhorn'];
 TF_ERA_TOWERS[6] = ['crossbow', 'trebuchet', 'hourglass']; TF_ERA_TOWERS[7] = ['fort', 'galleon']; TF_ERA_TOWERS[8] = ['singijeon', 'turtle', 'jangseung', 'shrine']; TF_ERA_TOWERS[9] = ['gatling', 'flak'];
-TF_ERA_TOWERS[10] = ['rocket', 'airbase', 'warship', 'sniper']; TF_ERA_TOWERS[11] = ['mortar']; TF_ERA_TOWERS[12] = ['sam']; TF_ERA_TOWERS[13] = ['mlrs']; TF_ERA_TOWERS[14] = ['laser', 'tesla']; TF_ERA_TOWERS[15] = ['orbital', 'plasma'];
+TF_ERA_TOWERS[10] = ['rocket', 'airbase', 'warship', 'sniper']; TF_ERA_TOWERS[11] = ['mortar']; TF_ERA_TOWERS[12] = ['sam']; TF_ERA_TOWERS[13] = ['mlrs']; TF_ERA_TOWERS[14] = ['laser', 'tesla', 'railgun']; TF_ERA_TOWERS[15] = ['orbital', 'plasma'];
 // v1.6 시대 맞춤: 저격탑 1940년대, 박격포 1950년대, 유도탄 1960년대 (먼저 쓰게 앞당기기만 함, 이미 받은 탑은 그대로)
 TF_ERA.sniper = 10; TF_ERA.sam = 12; if (TOWERS.mortar) TOWERS.mortar.era = 11;
 // 귀여운 옛 탑은 시대 고증에서 빼고(시간 초월 전용), 남은 기존 탑은 시대에 맞춤

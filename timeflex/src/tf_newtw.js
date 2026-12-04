@@ -67,7 +67,7 @@
     startBattle = function (mi, dk, resume) {
       try {
         var M = MAPS[mi], C = M && typeof fdChapter === 'function' ? fdChapter(M.ch || 1) : null, era = C ? C.era : 0, got = [];
-        [['brazier', 2], ['hourglass', 6]].forEach(function (p) { if (TOWERS[p[0]] && era >= p[1] && !gcOwns(p[0])) { SAVE.towers[p[0]] = { n: 1, star: 0 }; got.push(p[0]); } });
+        [['brazier', 2], ['hourglass', 6], ['railgun', 14]].forEach(function (p) { if (TOWERS[p[0]] && era >= p[1] && !gcOwns(p[0])) { SAVE.towers[p[0]] = { n: 1, star: 0 }; got.push(p[0]); } });
         if (got.length) { saveNow(); setTimeout(function () { var nm = got.map(function (k) { return TOWERS[k].name; }).join(', '); if (typeof toast === 'function') toast(typeof T === 'function' ? T('새 탑: {t}', nm) : '새 탑: ' + nm, 2600); }, 900); }
       } catch (er) { }
       return _sb.apply(this, arguments);

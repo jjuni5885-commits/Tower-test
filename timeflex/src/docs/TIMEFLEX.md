@@ -50,6 +50,13 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.19.0 자석 레일포 (2026-12-04)
+- 14장 새 탑 railgun(tf_eras.js, 노포 방식 복제). 1~3단계 피해 90/140/200, 꿰뚫기 6~10, 갑옷 무시 50%, 공중도 맞힘
+- 갈래 A 가우스 포: 큰 한 발(최대 1150), 꿰뚫기 30, 우두머리 피해 x1.6. 갈래 B 쌍열 레일: 빠른 연사(초당 1.8발)
+- 그림: art_raw/towers_10.jpg(윗줄 3칸만, 폭 200px) → TF_ART tw_railgun0~2. 코드 틀은 tf_art_tower2.js tfReg2('railgun'), 빛 자리는 tf_v18.js TF_TWX
+- 탄: tf_wpn.js TF_PJ.railgun(하늘빛 빛줄, 흰 심지, 고리). 타격 신호 tf_punch.js SIG.railgun. 14장을 이미 지난 사람에게 시작 때 지급(tf_newtw.js)
+- 시험: 105판 오류 0, 봇 14~15장 14/14 승(레일포를 자주 고름)
+
 ## v1.18.0 갈림길 맵 (2026-12-04)
 - tools/tf_chap.js FORK: FR 고리(입구 하나에서 좌우로 갈렸다 성문 앞에서 다시 만남), FS 지름길(곧은 길 + 굽이치는 긴 길). FORK_CH로 4, 9, 14장(FR)과 6, 12장(FS)의 3판을 바꿈(di++로 7판 두 갈래 모양 차례는 그대로). tf_stage.js keys에 'fork'
 - 다시 만들기: 저장소 밖 임시 폴더에 src/*.js를 이어 두고 tools를 복사한 뒤 src/src를 만들어 node tools/tf_stage.js N, 3판 줄만 바뀌었는지 확인하고 복사
