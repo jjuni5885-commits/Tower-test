@@ -6,7 +6,7 @@
 // 소리 자체(SFX_DEF)와 제한(SFX_LIM, SFX_CAP)은 그대로
 (function () {
   if (typeof SFX === 'undefined' || typeof document === 'undefined') return;
-  var HEAVY = { boom: 1, boomBig: 1.3, boomFire: 1, cannon: 0.9, mortar: 0.9, fireCannon: 0.9, hitBig: 0.6, crit: 0.5, dieBig: 1, bossDie: 1.4, roar: 1.1, slam: 1, stomp: 0.9, gateBreak: 1.2,
+  var HEAVY = { ultCut: 1.2, boom: 1, boomBig: 1.3, boomFire: 1, cannon: 0.9, mortar: 0.9, fireCannon: 0.9, hitBig: 0.6, crit: 0.5, dieBig: 1, bossDie: 1.4, roar: 1.1, slam: 1, stomp: 0.9, gateBreak: 1.2,
     blastHe: 1, blastFire: 0.9, blastEmp: 0.8, blastHoly: 0.9, blastDark: 1, meteor: 1.4, tankGun: 0.9, navgun: 1, bombDrop: 1.1, torpedo: 0.8, rktSalvo: 0.9, sinSalvo: 0.8, upgradeBig: 0.6, transform: 0.7, defeat: 0.8 };
   var FX = null, SUB = null, duckT = 0, NP = 0, NPAN = 0;
   SFX.px = -1;
