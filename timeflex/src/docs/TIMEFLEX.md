@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.16.0 시간대와 날씨 (2026-12-04)
+- src/tf_sky.js(그림만, 전투 규칙 그대로): tfSkyOf(M) 판 번호로 시간대(2 새벽, 5와 7 노을, 나머지 낮), 테마로 날씨 종류(TF_SKY_WX: 눈, 모래, 화산재, 비, 안개), 3, 6, 7번 판에서 세기 1, 2, 3(비 3은 폭풍과 번개). 밤, 안개, 정전 규칙 판과 1장 1~3판은 건드리지 않음
+- rdPrepare 감싸 새로 구운 RD.bg에 한 번 곱하기 색 보정(어두운 테마는 시간대 빼고), rtGround 감싸 노을에 탑 발밑 불빛, ruRuleOver 감싸 날씨 입자(적 위, 체력 막대 아래). lowFx면 입자 45%
+- 시험: window.__tfSky.cur()
+
 ## v1.15.0 새 탑 둘: 불씨 화로, 모래시계 (2026-12-04)
 - tf_eras.js C(): brazier(2장, 종탑 본보기, bellLike. ember 맞힌 피해 비율 초당 화상, 갈래 A 불씨 강화, B auraDps), hourglass(6장, 서리탑 본보기. rw초마다 rwD칸 되감기, B rwStop 멈춤). TF_ERA_TOWERS 2, 6장에 더함
 - src/tf_newtw.js(tf_chal.js 뒤): refreshStats 감싸 화로 범위 탑에 st.emberB, hurt 감싸 불씨 화상, stepGame 감싸 되감기(땅 적만, 한 적 3번, 우두머리 2번 30%), 지난 시대 사람에게도 startBattle 때 지급, FX 'rewind'(거꾸로 도는 시계 고리, 금빛 잔상 줄)와 'ember'
