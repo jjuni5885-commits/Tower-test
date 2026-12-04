@@ -247,6 +247,16 @@ function recolor(img,fn){var c=document.createElement('canvas');c.width=img.widt
 function tintOf(c,col){var w=document.createElement('canvas');w.width=c.width;w.height=c.height;var x=w.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w.width,w.height);return w;}
 function sheet(c,key){var sz=SHEETS[key];return {img:c,white:tintOf(c,'#ffffff'),red:tintOf(c,'#ff3030'),cw:sz[0],ch:sz[1]};}
 var NEED=0;
+/* HD 주인공 시험(#hd): 제미나이 손그림 KAI. 이름별 [x,y,w,h,발 기준 x] */
+var HDK={on:/hd/.test(location.hash),ok:false,img:null,white:null,tc:{}},HDM={"stance":[0,0,192,320,95.5],"jab":[194,0,265,320,95.0],"str":[461,0,266,320,92.5],"kick":[729,0,269,321,83.0],"upw":[1000,0,221,278,110.0],"upc":[1223,0,146,306,64.6],"hurt":[1371,0,186,289,93.3],"down":[1559,0,338,116,169.0]},HDS=101/320;
+var HDF={0:'stance',23:'stance',28:'stance',29:'stance',16:'jab',17:'str',3:'str',20:'str',21:'str',4:'kick',31:'kick',27:'kick',22:'kick',7:'kick',18:'upw',26:'upw',19:'upc',5:'hurt',30:'hurt',6:'down'};
+function hdName(f){if(f>=8&&f<16||f===24||f===25){var k='w'+((f>=8&&f<16?f-8:(f===24?2:6)));if(HDM[k])return k;return 'stance';}return HDF[f]||'stance';}
+if(HDK.on)need('art/kai_hd.webp',function(im){HDK.img=im;HDK.white=tintOf(im,'#ffffff');HDK.ok=true;});
+function hdBlit(img,f){var m=HDM[hdName(f)];cx.drawImage(img,m[0],m[1],m[2],m[3],-m[4]*HDS,-m[3]*HDS+2,m[2]*HDS,m[3]*HDS);}
+function hdRim(f,dl,col,al){var m=HDM[hdName(f)];if(!HDK.tc[col])HDK.tc[col]=tintOf(HDK.img,col);var w=Math.ceil(m[2]),h=Math.ceil(m[3]);if(rimC.width<w||rimC.height<h){rimC.width=Math.max(rimC.width,w);rimC.height=Math.max(rimC.height,h);}
+  rimX.globalCompositeOperation='copy';rimX.drawImage(HDK.tc[col],m[0],m[1],w,h,0,0,w,h);rimX.globalCompositeOperation='destination-out';rimX.drawImage(HDK.img,m[0],m[1],w,h,-dl*2.5/HDS,1.5/HDS,w,h);
+  var ga=cx.globalAlpha;cx.globalAlpha=ga*al;cx.globalCompositeOperation='lighter';cx.drawImage(rimC,0,0,w,h,-m[4]*HDS,-m[3]*HDS+2,w*HDS,h*HDS);cx.globalCompositeOperation='source-over';cx.globalAlpha=ga;}
+
 function need(src,cb){NEED++;loadImg(src,function(im){if(im)cb(im);ART.n++;if(ART.n>=NEED&&ART.hero&&ART.grunt&&ART.bgs[0])ART.ok=true;});}
 need('art/hero.png',function(im){
   // 빨간 조끼를 호박색으로 (주인공 색)
@@ -320,7 +330,7 @@ function drawSprite(o,sh,ghost){
   if(o.isP&&o.inv>0&&o.inv<200&&(o.inv>>2)%2&&o.st!=='special')cx.globalAlpha*=0.55;
   var f=o.isP?heroFrame(o):enemyFrame(o),sq=o.sq||0,cw=sh.cw,chh=sh.ch;
   if(f>=8&&sh.img.height<(Math.floor(f/8)+1)*chh)f=HFB[f]!=null?HFB[f]:(f===HF.WALK||f>HF.WALK&&f<16?[0,1,0,2][f%4]:0);
-  var LTs=LTc();if(!ghost&&FXQ>0&&LTs.refl>0&&o.h<70&&G&&state!=='title'){cx.save();cx.translate(Math.round(sx),Math.round(sy+o.h*0.5));cx.scale(o.face,-0.5);cx.globalAlpha*=LTs.refl*0.75*(1-o.h/70);cx.imageSmoothingEnabled=false;cx.drawImage(sh.img,(f%8)*cw,Math.floor(f/8)*chh,cw,chh,-cw/2,-chh+2,cw,chh);cx.imageSmoothingEnabled=true;cx.restore();}
+  var LTs=LTc();if(!ghost&&FXQ>0&&LTs.refl>0&&o.h<70&&G&&state!=='title'){cx.save();cx.translate(Math.round(sx),Math.round(sy+o.h*0.5));cx.scale(o.face,-0.5);cx.globalAlpha*=LTs.refl*0.75*(1-o.h/70);if(o.isP&&HDK.ok)hdBlit(HDK.img,f);else{cx.imageSmoothingEnabled=false;cx.drawImage(sh.img,(f%8)*cw,Math.floor(f/8)*chh,cw,chh,-cw/2,-chh+2,cw,chh);}cx.imageSmoothingEnabled=true;cx.restore();}
   cx.save();
   var jx=0;if(hitstop>0&&o.flash>0&&!ghost)jx=(fr%2?2.5:-2.5);
   cx.translate(Math.round(sx+jx),Math.round(sy-o.h));
@@ -341,8 +351,9 @@ function drawSprite(o,sh,ghost){
   cx.imageSmoothingEnabled=false;
   var img=sh.img;if(!ghost){if(o.flash>0)img=sh.white;else if(!o.isP&&(o.st==='wind'||o.st==='cwind')&&o.t%8<3)img=sh.red;}
   if(o.isP&&o.wpn&&!ghost)drawHeldLocal(o,f,cw,chh,false,img);
-  cx.drawImage(img,(f%8)*cw,Math.floor(f/8)*chh,cw,chh,-cw/2,-chh+2,cw,chh);
-  if(!ghost&&FXQ>0&&!o.flash){var fs=fx<0?-1:1;rimDraw(sh,f,cw,chh,-fs,LTs.r1,0.5);rimDraw(sh,f,cw,chh,fs,LTs.r2,0.34);}
+  if(o.isP&&HDK.ok){cx.imageSmoothingEnabled=true;hdBlit(ghost?img:(o.flash>0?HDK.white:HDK.img),f);if(!ghost&&FXQ>0&&!o.flash){var fs=fx<0?-1:1;hdRim(f,-fs,LTs.r1,0.55);hdRim(f,fs,LTs.r2,0.38);}}
+  else{cx.drawImage(img,(f%8)*cw,Math.floor(f/8)*chh,cw,chh,-cw/2,-chh+2,cw,chh);
+  if(!ghost&&FXQ>0&&!o.flash){var fs=fx<0?-1:1;rimDraw(sh,f,cw,chh,-fs,LTs.r1,0.5);rimDraw(sh,f,cw,chh,fs,LTs.r2,0.34);}}
   if(o.isP&&o.wpn&&!ghost)drawHeldLocal(o,f,cw,chh,true,img);
   cx.imageSmoothingEnabled=true;
   cx.restore();cx.globalAlpha=1;
@@ -1451,7 +1462,7 @@ function drawImpact(){if(impF<=0||!G)return;var inv=impF<3;
   var col=inv?'#fff':'#0b0612';cx.fillStyle=col;var ix=impX-G.camX,iy=impY;
   for(var i=0;i<28;i++){var a=hash(i*7+lastImp)*6.283,w=0.02+hash(i+lastImp)*0.05,r0=30+hash(i*3)*40;cx.beginPath();cx.moveTo(ix+Math.cos(a)*r0,iy+Math.sin(a)*r0);cx.lineTo(ix+Math.cos(a-w)*900,iy+Math.sin(a-w)*900);cx.lineTo(ix+Math.cos(a+w)*900,iy+Math.sin(a+w)*900);cx.closePath();cx.fill();}
   var list=[P];if(impE&&!impE.dead)list.push(impE);
-  for(var j=0;j<list.length;j++){var o=list[j],sh=o.isP?heroSheet(G.stage):(ART[o.type]||ART.grunt);if(!sh)continue;var t=tintCache(sh,col);drawSprite(o,{img:t,white:t,red:t,cw:sh.cw,ch:sh.ch},true);}
+  for(var j=0;j<list.length;j++){var o=list[j],sh=o.isP?heroSheet(G.stage):(ART[o.type]||ART.grunt);if(!sh)continue;var t=(o.isP&&HDK.ok)?(HDK.tc[col]||(HDK.tc[col]=tintOf(HDK.img,col))):tintCache(sh,col);drawSprite(o,{img:t,white:t,red:t,cw:sh.cw,ch:sh.ch},true);}
 }
 /* 집중선: 화면 가장자리에서 맞은 곳으로 */
 function drawSpeed(){if(spdL<=0)return;var f=spdL/spdM;cx.fillStyle='rgba(255,255,255,'+(0.55*f)+')';var seed=(fr>>1);
