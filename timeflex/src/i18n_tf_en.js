@@ -1,6 +1,24 @@
 // ===== i18n_tf_en.js : 타임플렉스 포털판 영어 사전 (한국어 원문 → 영어) =====
 // 다른 언어 칸은 비워 둠(포털판은 한국어와 영어만). 만든 곳: work/scan/gen.py
 I18N_ROWS.push.apply(I18N_ROWS, [
+  // v1.11 시대 필살기
+  ["필살기", "Ultimate"],
+  ["매머드 떼", "Mammoth Stampede"],
+  ["태양의 심판", "Judgment of the Sun"],
+  ["천둥 창", "Thunder Spears"],
+  ["불화살 비", "Fire Arrow Rain"],
+  ["겨울 뿔피리", "Winter Horn"],
+  ["투석 폭격", "Siege Barrage"],
+  ["함포 일제 사격", "Cannon Broadside"],
+  ["신기전 일제 발사", "Rocket Arrow Volley"],
+  ["포병 탄막", "Artillery Barrage"],
+  ["함대 포격", "Fleet Bombardment"],
+  ["눈사태", "Avalanche"],
+  ["불길 폭격", "Firestorm"],
+  ["모래 폭풍", "Sandstorm"],
+  ["EMP 폭풍", "EMP Storm"],
+  ["궤도 포격", "Orbital Strike"],
+  ["키보드: Space 다음 웨이브, P 일시 정지, 1 2 3 속도, Q W E 시간 기술, R 필살기", "Keyboard: Space next wave, P pause, 1 2 3 speed, Q W E time skills, R ultimate"],
   // v1.7 시간 기술, 안내, 우두머리 카드, 기록 복사, 키보드 안내
   ["역행", "Rewind"],
   ["가속", "Haste"],

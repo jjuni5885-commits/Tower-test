@@ -4,7 +4,7 @@
 //    대포와 박격포 '콰광' 불덩이와 연기 고리, 오벨리스크 금빛 햇살, 룬돌 파란 번개 충격, 뿔피리 얼음 고리
 // 2) 맞은 적은 0.1초 하얗게 번쩍(맞았다는 신호), 탄은 탑 색 빛무리를 둘러 멀리서도 보임, 쏠 때 탑 위에 탑 색 섬광
 // 3) 크기는 칸의 0.8~2배. 많이 몰리면(동시 90개) 작은 것부터 건너뜀. 모든 시간은 그림 dt 누적이라 주사율과 무관
-var PU = [];
+var PU = [], TFP = null;   // TFP: 다른 파일(tf_ult.js)이 쓰는 타격 모양 묶음
 if (typeof window !== "undefined") window.__pu = function () { return PU; };   // 시험용: 지금 그리는 타격 모양
 (function () {
   var TAU = 6.2832;
@@ -151,6 +151,7 @@ if (typeof window !== "undefined") window.__pu = function () { return PU; };   /
     fxShake(big ? 0.1 : 0.055);
   }
 
+  TFP = { add: add, smack: smack, pierce: pierce, slam: slam, boom: boom, flashEn: flashEn, busy: busy };
   // ---------- 사건 ----------
   var hit0 = FX_EV.hit;
   FX_EV.hit = function (g, e) {

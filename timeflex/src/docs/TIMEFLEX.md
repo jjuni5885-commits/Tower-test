@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.11.0 시대 필살기 (2026-12-04)
+- src/tf_ult.js: TF_ULT(장 1~15 → 이름, 종류 k: push, burn, smite, rain, freeze, sand). 적을 쓰러뜨리면 g.ultC +1(보스 +8), TF_ULT_NEED 30에 차면 R키나 넷째 단추 #sk_ult로 tfCastUlt. 피해는 최대 체력 비율(보스 4분의 1), g.ultQ로 시간차 적용. 화면은 UL 목록(dim, banner, fall, beam, bolt, sweep, tint)
+- 단추가 한 줄에 안 들어가면 fit()이 body에 skT1(작게), ultUp(필살기 단추를 판 오른쪽 아래로 띄움), skT2(더 작게)를 차례로 붙임. 가로 모바일에서 시작 단추가 잘리던 것도 같이 고침
+- 봇은 필살기를 쓰지 않으므로 스윕 결과는 그대로
+
 ## v1.10.4 화면 톤 (2026-12-04)
 - tf_punch.js 끝: 기본 탄 꾸밈일 때 FX_CANDY, FX_RAIN을 따뜻한 색으로 바꾸고 fxCandies는 돌 파편, fxHearts는 반짝이로. rdPrepare 때 다시 맞춤. FX_EV.tracer에 탑 색 빛줄(line)
 - 정리 문서(블룬스 수준 격차, 제미나이 의견, 고칠 순서): https://claude.ai/artifact/F8UtA84N8fbvVP9z8Y3dWU

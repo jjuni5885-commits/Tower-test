@@ -14,7 +14,7 @@ function tfsInit() {
   R.innerHTML = '<div class="tfsCard tfsShop"><h4>탑 세우기</h4><div id="tfsGrid" class="tfsGrid"></div><p id="tfsHint" class="tfsHint">탑을 고르고 빈 땅을 클릭하세요</p><div id="tfsInfo" class="tfsInfo"></div></div>' +
     '<div class="tfsCard tfsKeys"><h4>키보드</h4>' +
     '<div class="tfsK"><kbd>Space</kbd><span>다음 웨이브</span></div><div class="tfsK"><kbd>P</kbd><span>멈추기</span></div>' +
-    '<div class="tfsK"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>게임 속도</span></div><div class="tfsK"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><span>시간 기술</span></div>' +
+    '<div class="tfsK"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>게임 속도</span></div><div class="tfsK"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><span>시간 기술</span></div><div class="tfsK"><kbd>R</kbd><span>필살기</span></div>' +
     '<div class="tfsK"><kbd>Esc</kbd><span>고른 탑 취소</span></div></div>';
   [].forEach.call(document.querySelectorAll('img[data-tfs]'), function (im) { im.src = icon(im.getAttribute('data-tfs'), 48); });
   var ghost = tfsEl('tfsGhost', 'hide'); ghost.innerHTML = '<i class="tfsRng"></i><img alt="">';

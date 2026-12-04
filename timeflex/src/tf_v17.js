@@ -306,7 +306,7 @@ var tfOpenPause0 = openPause;
 openPause = function () {
   tfOpenPause0.apply(this, arguments);
   var pb = $('modal') && $('modal').querySelector('.pbtns'); if (!pb || $('tfKeys')) return;
-  var p = document.createElement('p'); p.id = 'tfKeys'; p.className = 'tfKeys'; p.textContent = '키보드: Space 다음 웨이브, P 일시 정지, 1 2 3 속도, Q W E 시간 기술';
+  var p = document.createElement('p'); p.id = 'tfKeys'; p.className = 'tfKeys'; p.textContent = '키보드: Space 다음 웨이브, P 일시 정지, 1 2 3 속도, Q W E 시간 기술, R 필살기';
   pb.parentNode.insertBefore(p, pb.nextSibling);
 };
 document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && G && RD.cv && e.target === RD.cv) aimAt(e); }, true);
