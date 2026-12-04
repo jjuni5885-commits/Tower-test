@@ -18,7 +18,7 @@ canvas{display:block;position:fixed;left:0;top:0}
 /* KNOCK ALLEY: 벨트스크롤 격투. 그림은 단순하게, 손맛(히트스톱, 흔들림, 날려 보내기, 벽 튕김)에 집중 */
 (function(){
 'use strict';
-var VERSION='v2.1';
+var VERSION='v2.2';
 var cv=document.getElementById('c'),cx=cv.getContext('2d');
 var W=640,H=360,FL=226,DP=124;
 var KO=/^ko/i.test(navigator.language||'ko');
@@ -261,6 +261,7 @@ function heroSheet(i){var gold=rankOf(save.ko)>=5,key=gold?'g'+i:i;if(ART.heroS[
 ['grunt','thrower','fast','big','boss'].forEach(function(k){need('art/'+k+'.png',function(im){ART[k]=sheet(recolor(im,null),k);});});
 [0,1,2,3,4,5,6,7].forEach(function(i){need('art/bg'+i+'.jpg',function(im){ART.bgs[i]=im;});});
 need('art/weapons.png',function(im){ART.wpn=im;});
+need('art/fg1.png',function(im){ART.fg=im;});
 var DBGF=null;
 function heroFrame(o){
   if(DBGF!=null)return DBGF;
@@ -1174,7 +1175,7 @@ function drawWorld(){
   for(var b=0;b<G.proj.length;b++)drawBottle(G.proj[b]);
   for(var te=0;te<G.enemies.length;te++)if(G.enemies[te].delay<=0)drawTell(G.enemies[te]);
   drawAim();
-  drawParts();drawTexts();drawImpact();
+  drawParts();drawFG();drawTexts();drawImpact();
 }
 var HERO_NAME='KAI';
 function abar(x,y,w,h,f,g,c){cx.fillStyle=OL;cx.fillRect(x-2,y-2,w+4,h+4);cx.fillStyle='#2a1c24';cx.fillRect(x,y,w,h);
@@ -1583,6 +1584,15 @@ function sbInit(){if(SB.ok||!AC)return;try{SB.hl=[0,1,2,3].map(function(s){retur
 function sbPlay(b,g,rate,pan){if(!b)return;var s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;var gg=AC.createGain();gg.gain.value=g;var out=gg;
   if(AC.createStereoPanner&&pan){var pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-0.8,0.8);gg.connect(pn);out=pn;}s.connect(gg);out.connect(master);s.start();}
 function sbPan(x){return G&&x!=null?((x-G.camX)/W-0.5)*1.2:0;}
+/* ---------- v2.2 앞쪽 시차 소품(제미나이 그림): 카메라 바로 앞을 스쳐 지나가 깊이를 만듦. 주인공과 겹치면 흐려짐 ---------- */
+var FGR=[[0,0,214,225,'b'],[216,0,215,222,'b'],[433,0,126,226,'b'],[561,0,215,123,'t']];
+var FGS={0:[0,1],1:[0,1,3],5:[1],6:[1,0]};
+function drawFG(){var im=ART.fg,set=FGS[G.stage];if(!im||!set||state==='title')return;var cam=G.camX*1.35,i0=Math.floor((cam-300)/560);
+  cx.imageSmoothingEnabled=false;
+  for(var i=i0;i<i0+4;i++){if(hash(i*3+G.stage)<0.25)continue;var k=set[Math.floor(hash(i*7+G.stage*13)*set.length)],R=FGR[k],sc=1.1,w=R[2]*sc,h=R[3]*sc,x=i*560+hash(i)*180-cam,y=R[4]==='t'?-12:R[4]==='l'?H-h*0.55+20:H-h+40;
+    if(x>W+20||x+w<-20)continue;var pc=P.x-G.camX,a=(pc>x-10&&pc<x+w+10)?0.4:0.95;cx.globalAlpha=a;
+    if(hash(i*11)<0.5){cx.save();cx.translate(x+w,0);cx.scale(-1,1);cx.drawImage(im,R[0],R[1],R[2],R[3],0,y,w,h);cx.restore();}else cx.drawImage(im,R[0],R[1],R[2],R[3],x,y,w,h);}
+  cx.globalAlpha=1;cx.imageSmoothingEnabled=true;}
 /* ---------- 돌리기 ---------- */
 var last=0,acc=0;
 function loop(t){
