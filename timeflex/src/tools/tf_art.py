@@ -46,6 +46,7 @@ def b64(im, q=80, fmt='WEBP'):
 data, sizes = {}, {}
 # 빠른 시험: TFART_ONLY=a.jpg,b.jpg 이면 그 원본만 다시 자르고 나머지는 지금 자료(tf_art18_data.js)를 그대로 둠
 ONLY = set(x for x in os.environ.get('TFART_ONLY', '').split(',') if x)
+QD = int(os.environ.get('TFART_QD', '6'))   # v1.22: 전투곡을 넣느라 적, 탑, 우두머리 그림 품질을 6 낮춤(84→78)
 def want(fn): return not ONLY or fn in ONLY
 if ONLY:
     t = open(OUT).read(); data = json.loads(t[t.index('var TF_ART = ') + 13:t.rindex(';')])
@@ -176,7 +177,7 @@ for fn, names in BOSS_SHEETS.items():
     p = os.path.join(RAW, fn)
     if not os.path.exists(p) or not want(fn): continue
     for k, im in boss_cut(p, names).items():
-        raw = b64(im, 86); data['boss_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['boss_' + k] = len(raw)
+        raw = b64(im, 86 - QD); data['boss_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['boss_' + k] = len(raw)
         im.save('/tmp/boss_' + k + '.png')
 # 일반 적(자홍 배경 4x2, 오른쪽을 봄, 걷는 모습): 높이 220px webp → en_<키>. 장마다 한 장(enemies_<장>.jpg)
 EN_SHEETS = {
@@ -202,7 +203,7 @@ for fn, names in EN_SHEETS.items():
     if not os.path.exists(p) or not want(fn): continue
     for k, im in boss_cut(p, names, True, 0, -1, 220).items():
         if fn in EN_FLIP: im = im.transpose(Image.FLIP_LEFT_RIGHT)
-        raw = b64(im, 84); data['en_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['en_' + k] = len(raw)
+        raw = b64(im, 84 - QD); data['en_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['en_' + k] = len(raw)
         im.save('/tmp/en_' + k + '.png')
 # 탑 본체(자홍 배경 3x2, 사람 없음): 1~3단계, 갈래 A, 갈래 B 순. 폭 300px → tw_<탑><0|1|2>. 사람(사수)은 TW_CREW 시트
 TW_SHEETS = {
@@ -225,7 +226,7 @@ TW_SMALL = {'towers_9.jpg': (200, 70), 'towers_10.jpg': (200, 70)}   # v1.15: �
 for fn, names in TW_SHEETS.items():
     p = os.path.join(RAW, fn)
     if not os.path.exists(p) or not want(fn): continue
-    tw_w, tw_q = TW_SMALL.get(fn, (300, 84))
+    tw_w, tw_q = TW_SMALL.get(fn, (300, 84 - QD))
     for k, im in boss_cut(p, names, True, tw_w).items():
         if k.startswith('_'): continue
         if k in TW_FLIP: im = im.transpose(Image.FLIP_LEFT_RIGHT)
@@ -236,7 +237,7 @@ for fn in sorted(os.listdir(RAW)):
     if not (fn.startswith('tower_') and fn.endswith('.jpg')) or not want(fn): continue
     k = fn[6:-4]
     for _, im in boss_cut(os.path.join(RAW, fn), [k, k], True, 300, 1).items():
-        raw = b64(im, 84); data['tw_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['tw_' + k] = len(raw); im.save('/tmp/tw_' + k + '.png')
+        raw = b64(im, 84 - QD); data['tw_' + k] = 'data:image/webp;base64,' + base64.b64encode(raw).decode(); sizes['tw_' + k] = len(raw); im.save('/tmp/tw_' + k + '.png')
 # 탑 사수(자홍 배경 3x2, 같은 사람 준비/던짐 두 자세): 높이 200px, 발 가운데가 그림 가운데에 오게 좌우를 채움 → cr_<사수><0|1>
 CREW_SHEETS = {
   'crew_1.jpg': ['sling0', 'sling1', 'spear0', 'spear1', 'drum0', 'drum1'],

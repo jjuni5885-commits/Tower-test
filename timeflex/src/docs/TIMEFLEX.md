@@ -50,6 +50,13 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.22.0 제미나이 전투곡 (2026-12-04)
+- 원본: art_raw/bgm/<키>.mp3(제미나이 앱 음악 생성, 팀장이 받아 올림). 키: anc(1~3장) east(4, 8장) euro(5~7장) war(9~12장) future(13~15장) boss(모든 우두머리)
+- tools/tf_bgm.py: 앞 0.3초 버림, 56초로 자르고 끝 2초를 처음과 겹쳐 이음매 없는 반복, 소리 크기 맞춤, Opus 24kbps webm → tf_bgm_data.js(약 1.47MB). BGM_MAXS, BGM_BR로 바꿀 수 있음
+- tf_bgm.js: MUSIC.prepare, MUSIC.play 앞에서 battle_<mood>, boss_<mood> 주소를 실제 곡 Blob 주소로 채움. Opus를 못 트는 브라우저는 원래 합성곡. 지도 곡은 합성음 그대로
+- 용량: 곡을 넣으려고 tools/tf_art.py 적, 탑, 우두머리 그림 품질을 6 낮춤(TFART_QD, 84→78). 지인판 19.67MB, 포털판 19.63MB
+- 새 곡 만들 때: 제미나이 앱에 "가사 없는 연주곡, 1분, ~ 분위기의 타워 디펜스 전투 음악, 끝이 처음으로 이어지게" 식으로 부탁
+
 ## v1.21.0 효과음 마감 (2026-12-04)
 - tf_sfx2.js(소리 파일 없음). SFX.play를 같은 규칙으로 다시 쓰고 세 가지를 더함: 좌우(render.js rdEvents가 사건 가로 위치를 SFX.px에), 큰 소리(HEAVY 표) 밑 낮은 쿵, 큰 소리 때 음악 0.45초 낮춤
 - SFX_BUS 뒤에 낮은 소리 +2.5dB, 높은 소리 +1.5dB, 짧은 방 울림 14%
