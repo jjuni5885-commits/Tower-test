@@ -1067,5 +1067,7 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["번개 탑과", "with a lightning tower"],
   ["범위 폭발 탑과", "with a splash tower"],
   ["꿰뚫는 탑과", "with a piercing tower"],
-  ["빠른 연사 탑과", "with a rapid-fire tower"]
+  ["빠른 연사 탑과", "with a rapid-fire tower"],
+  ["지름길: 곧은 길로 온 적이 먼저 닿아요. 갈라지는 곳을 지키세요", "Shortcut: enemies on the straight road arrive first. Guard the fork!"],
+  ["갈림길: 적이 두 길로 나뉘어 와요. 가운데에서 두 길을 함께 지키세요", "Fork: enemies split into two roads. Build in the middle to cover both!"]
 ]);

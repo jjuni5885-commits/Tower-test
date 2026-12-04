@@ -90,7 +90,7 @@ function build(S) {
   (S.fixed || []).forEach(([c, r, ch]) => { g[r][c] = ch; });
   return g.map(r => r.join(''));
 }
-const keys = ['id', 'ch', 'no', 'name', 'region', 'theme', 'cols', 'rows', 'grid', 'paths', 'sea', 'air', 'waves', 'gold', 'hpMul', 'bud', 'late', 'pool', 'intro', 'boss', 'focus', 'focusK', 'rule', 'ruleName', 'ruleDesc', 'need', 'reward', 'desc', 'gateStage', 'tips'];
+const keys = ['id', 'ch', 'no', 'name', 'region', 'theme', 'cols', 'rows', 'grid', 'paths', 'fork', 'sea', 'air', 'waves', 'gold', 'hpMul', 'bud', 'late', 'pool', 'intro', 'boss', 'focus', 'focusK', 'rule', 'ruleName', 'ruleDesc', 'need', 'reward', 'desc', 'gateStage', 'tips'];
 let out = '// ===== stages_t' + ch + '.js : 타임플렉스 ' + ch + '장 ' + D.chapter + ' (tools/tf_stage.js가 tools/tf_st' + ch + '.js에서 만듦, 직접 고치지 말 것) =====\n';
 Object.keys(D.speakers || {}).forEach(k => { out += 'SPEAKERS.' + k + ' = ' + JSON.stringify(D.speakers[k]) + ';\n'; });
 D.stages.forEach((S, i) => {

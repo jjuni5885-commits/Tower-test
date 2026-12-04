@@ -50,6 +50,11 @@
 - render.js killFx: 위에서 본 적이 아니면 poof 대신 ko 입자(맞은 반대쪽으로 날아가 돌고 떨어져 한 번 튐, 누워 사라짐). 방향은 logic.js kill 사건의 kx, ky(쓰러뜨린 탑 자리)
 - tf_art_tower.js tfManParts: 연사 중 다음 발 0.22초 전 뒤로 젖힘(t.cd), 던질 때 앞으로 뻗었다 돌아옴, 쉴 때 숨쉬기
 
+## v1.18.0 갈림길 맵 (2026-12-04)
+- tools/tf_chap.js FORK: FR 고리(입구 하나에서 좌우로 갈렸다 성문 앞에서 다시 만남), FS 지름길(곧은 길 + 굽이치는 긴 길). FORK_CH로 4, 9, 14장(FR)과 6, 12장(FS)의 3판을 바꿈(di++로 7판 두 갈래 모양 차례는 그대로). tf_stage.js keys에 'fork'
+- 다시 만들기: 저장소 밖 임시 폴더에 src/*.js를 이어 두고 tools를 복사한 뒤 src/src를 만들어 node tools/tf_stage.js N, 3판 줄만 바뀌었는지 확인하고 복사
+- tf_sky.js: 갈림길 판 시작 6.5초 뒤 안내 한 번. 봇(보통) 5판 결과는 전과 같음(6장 3판은 원래 패)
+
 ## v1.17.1 용량 (2026-12-04)
 - tools/build.js: i18n_data, i18n_v13_ui, i18n_v13_maps, i18n_v20의 사전 줄에서 한국어, 영어 칸만 남김(원본 파일은 13개 언어 그대로). 지인판 19.99M → 18.83M 바이트
 

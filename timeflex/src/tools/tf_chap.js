@@ -23,6 +23,12 @@ const DOUBLE = {
   P5: [[[-2, 14], [2, 14], [2, 5], [5, 5], [5, 1]], [[11, 14], [7, 14], [7, 9], [5, 9], [5, 1]]],
   P6: [[[0, -2], [0, 10], [3, 10], [3, 14], [5, 14], [5, 16]], [[9, -2], [9, 6], [6, 6], [6, 14], [5, 14], [5, 16]]]
 };
+// v1.18 갈림길(입구 하나, 길이 둘로 갈렸다 다시 만남): FR 고리(양쪽 길이 같음, 가운데 땅이 두 길을 함께 지킴), FS 지름길(곧은 짧은 길 + 굽이치는 긴 길)
+const FORK = {
+  FR: [[[4, -2], [4, 2], [1, 2], [1, 12], [4, 12], [4, 16]], [[4, -2], [4, 2], [7, 2], [7, 12], [4, 12], [4, 16]]],
+  FS: [[[2, -2], [2, 16]], [[2, -2], [2, 4], [8, 4], [8, 8], [5, 8], [5, 11], [8, 11], [8, 14], [2, 14], [2, 16]]]
+};
+const FORK_CH = { 4: 'FR', 6: 'FS', 9: 'FR', 12: 'FS', 14: 'FR' };   // 이 장들의 3판(두 갈래 판)을 갈림길로
 const WATER = {
   W1: { paths: [[[2, -2], [2, 5], [5, 5], [5, 10], [2, 10], [2, 14], [5, 14], [5, 16]]], water: [[7, 0, 9, 16]], sea: [[[8, -2], [8, 13], [7, 13], [7, 16]]] },
   W2: { paths: [[[4, -2], [4, 4], [1, 4], [1, 9], [5, 9], [5, 16]]], water: [[7, 0, 9, 16]], sea: [[[8, -2], [8, 16]]] },
@@ -172,6 +178,7 @@ module.exports = function (ch, roster, INFO) {
     const flip = (ch + s) % 2 === 1, seed = ch * 100 + s * 7 + (SEEDX['c' + ch + 's0' + s] || 0);
     let lay;
     if (waterSt.has(s)) { const W = WATER[wl[(ch + s) % wl.length]]; lay = flip ? { paths: mp(W.paths), water: mw(W.water), sea: mp(W.sea) } : { paths: W.paths, water: W.water, sea: W.sea }; }
+    else if (s === 3 && FORK_CH[ch]) { di++; const P = FORK[FORK_CH[ch]]; lay = { paths: flip ? mp(P) : P, fork: FORK_CH[ch] }; }
     else if (s === 3 || s === 7) { const P = DOUBLE[dl[(ch * 2 + di++) % dl.length]]; lay = { paths: flip ? mp(P) : P }; }
     else { const P = SINGLE[sl[(ch * 4 + si++) % sl.length]]; lay = { paths: flip ? mp(P) : P }; }
     let pool = [one('basic'), one('fast')], intro = { [one('fast')]: 4 };

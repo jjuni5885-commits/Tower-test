@@ -149,5 +149,14 @@ function tfSkyOf(M) {
       return r;
     };
   }
+  // v1.18 갈림길 판: 시작할 때 한 번 안내
+  if (typeof startBattle === 'function') {
+    var _sb = startBattle;
+    startBattle = function (mi, dk, resume) {
+      var r = _sb.apply(this, arguments), M = MAPS[mi];
+      if (M && M.fork && !resume) setTimeout(function () { if (G && G.M === M && typeof toast === 'function') toast(M.fork === 'FS' ? '지름길: 곧은 길로 온 적이 먼저 닿아요. 갈라지는 곳을 지키세요' : '갈림길: 적이 두 길로 나뉘어 와요. 가운데에서 두 길을 함께 지키세요', 4200); }, 6500);
+      return r;
+    };
+  }
   window.__tfSky = { of: function (mi) { return tfSkyOf(MAPS[mi]); }, cur: function () { return SK.s; } };   // 시험용
 })();
