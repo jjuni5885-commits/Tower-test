@@ -1,6 +1,22 @@
 // ===== i18n_tf_en.js : 타임플렉스 포털판 영어 사전 (한국어 원문 → 영어) =====
 // 다른 언어 칸은 비워 둠(포털판은 한국어와 영어만). 만든 곳: work/scan/gen.py
 I18N_ROWS.push.apply(I18N_ROWS, [
+  // v1.14 우두머리 패턴
+  ["분노! 패턴이 바뀝니다", "Enraged! The pattern changes"],
+  ["마지막 발악", "Last Stand"],
+  ["울음으로 주변 적을 빠르게 하고, 발을 구르면 곁의 탑이 멈춘다(붉은 원이 뜨면 곧 구른다). 체력이 절반 아래면 검치호를 부른다. 기절 기술로 끊고 탑을 길에서 조금 떨어뜨려라.", "Its roar speeds up nearby enemies, and its stomp stops towers close by (a red circle shows right before it stomps). Below half health it calls saber-tooth cats. Interrupt it with stuns and keep towers a little back from the path."],
+  ["풍뎅이 떼로 흩어져 잠깐 맞지 않고, 곁의 탑을 저주로 멈춰 체력을 빨아들인다. 마지막에는 황금 보호막을 두른다. 범위 공격과 마법이 통한다.", "It scatters into a scarab swarm that can't be hit for a moment, and curses nearby towers to drain their power into health. At the end it raises a golden shield. Splash and magic work well."],
+  ["방패 군단을 계속 부르고, 절반 아래에서는 방패 보호막과 땅 내려치기를 쓴다. 방패병은 앞을 막으니 옆에서 치거나 마법으로.", "It keeps calling shield legions, and below half health it uses a shield barrier and ground slams. Shield troops block from the front, so hit them from the side or with magic."],
+  ["창병을 부르며 내려치기로 탑을 멈춘다. 절반 아래에서는 기병까지, 마지막에는 돌진한다. 느리게 하기를 길 끝에 두어라.", "It calls spearmen and slams the ground to stop towers. Below half health cavalry joins, and at the end it charges. Put slowing towers near the end of the path."],
+  ["약탈자를 부르고 얼음 땅을 내려친다. 절반 아래에서는 서리 바람으로 곁의 탑 공격을 느리게 한다. 사거리 긴 탑으로 멀리서.", "It calls raiders and slams the frozen ground. Below half health a frost wind slows nearby towers' attacks. Hit it from range."],
+  ["얼음 폭발로 곁의 탑을 얼리고 보병을 부른다. 절반 아래에서는 강철 보호막, 마지막에는 돌진. 불과 갑옷 뚫는 공격으로.", "An ice blast freezes nearby towers and it calls foot soldiers. Below half health it raises a steel shield, and at the end it charges. Use fire and armor-piercing attacks."],
+  ["촉수로 넓게 내려치고 해적을 부른다. 절반 아래에서는 먼 탑까지 촉수로 붙잡아 멈춘다. 탑을 흩어 놓아라.", "Its tentacles slam a wide area and it calls pirates. Below half health its tentacles grab and stop even far-off towers. Spread your towers out."],
+  ["대포로 탑을 맞혀 멈추고, 소총수를 내린다. 마지막에는 독가스로 곁의 탑을 느리게 한다. 폭발과 갑옷 뚫는 공격으로.", "Its cannons hit towers and stop them, and it drops riflemen. At the end poison gas slows nearby towers. Use explosives and armor-piercing attacks."],
+  ["두꺼운 장갑으로 대포를 쏘며 보병을 내리고, 마지막에는 지프를 풀고 돌진한다. 기절과 느리게 하기로 붙잡아라.", "It fires cannons through heavy armor and drops infantry, and at the end it lets out jeeps and charges. Hold it with stuns and slows."],
+  ["하늘에서 폭탄으로 탑을 멈추고 헬기를 띄운다. 절반 아래에서는 보호막을 두른다. 대공 탑을 여러 곳에.", "It bombs towers from the sky to stop them and sends out helicopters. Below half health it raises a shield. Spread anti-air towers around."],
+  ["헬기를 곧장 성으로 날려 보내고 포격한다. 마지막에는 상륙 보병까지. 대공 탑을 성 가까이에.", "It sends helicopters straight at your gate and shells your towers. At the end landing infantry joins. Keep anti-air towers near the gate."],
+  ["미사일로 탑을 멈추고 드론을 띄운다. 절반 아래에서는 방해 전파로 곁의 탑을 느리게, 마지막에는 보호막. 대공과 마법 탑을 섞어라.", "Missiles stop your towers and it launches drones. Below half health a jamming signal slows nearby towers, and at the end it raises a shield. Mix anti-air and magic towers."],
+  ["접시를 부르고 폭격한다. 절반 아래에서는 견인 광선으로 먼 탑까지 붙잡고, 마지막에는 병사를 쏟아낸다. 대공 탑과 넉넉한 탑 수로.", "It calls saucers and drops bombs. Below half health a tractor beam grabs even far-off towers, and at the end it pours out soldiers. Bring anti-air towers and plenty of them."],
   // v1.13 시대 도전
   ["시대 도전", "Era Challenge"],
   ["도전", "Go"],

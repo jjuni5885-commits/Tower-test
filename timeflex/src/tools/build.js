@@ -20,7 +20,7 @@ const S = p => fs.readFileSync(path.join(SRC, p), 'utf8');
   console.log('타이틀 버전 v' + m[1]);
 })();
 // '?'로 시작하면 없어도 되는 파일 (v2.0: 갈래별 새 파일을 미리 등록해 둠, 순서 바꾸지 말 것)
-const planned = ['util.js', 'data.js', '?data_towers2.js', '?data_enemies2.js', 'tf_data.js', 'tf_eras.js', '?stages_t1.js', '?stages_t2.js', '?stages_t3.js', '?stages_t4.js', '?stages_t5.js', '?stages_t6.js', '?stages_t7.js', '?stages_t8.js', '?stages_t9.js', '?stages_t10.js', '?stages_t11.js', '?stages_t12.js', '?stages_t13.js', '?stages_t14.js', '?stages_t15.js', '?tf_bonus.js',
+const planned = ['util.js', 'data.js', '?data_towers2.js', '?data_enemies2.js', 'tf_data.js', 'tf_eras.js', '?tf_boss.js', '?stages_t1.js', '?stages_t2.js', '?stages_t3.js', '?stages_t4.js', '?stages_t5.js', '?stages_t6.js', '?stages_t7.js', '?stages_t8.js', '?stages_t9.js', '?stages_t10.js', '?stages_t11.js', '?stages_t12.js', '?stages_t13.js', '?stages_t14.js', '?stages_t15.js', '?tf_bonus.js',
   'path.js', 'logic.js', '?logic_towers2.js', '?logic_enemies2.js', '?logic_rules.js', '?logic_v22.js', 'bot.js', '?tf_alias.js', '?tf_skills.js',
   'art_core.js', 'art_map.js', '?art_map2.js', '?art_map3.js', 'art_tower.js', '?art_tower2.js', '?art_tower3.js', '?art_tower4.js',
   'art_enemy.js', '?art_enemy_ch2.js', '?art_enemy_ch3.js', '?art_enemy_ch4.js', '?tf_art_enemy.js', '?tf_art_enemy2.js', '?tf_art_v3.js', '?tf_art_v3_cfg.js', '?tf_spr.js', '?tf_art_tower.js', '?tf_art_tower2.js', '?tf_art_map.js', 'art_fx.js', '?art_fx2.js', 'render.js', '?render_tw.js', '?render_units.js',
