@@ -5,6 +5,8 @@ import { tr, setTouch, touchMode } from './core/i18n';
 import { load, store, Save } from './core/save';
 import { newRun, advance, choose, ISLANDS } from './game/run';
 import { ALLY, enemyMut } from './game/mutations';
+import { COVER } from './render/cover_data';
+const coverImg = new Image(); coverImg.src = COVER;
 import type { RunSave } from './core/save';
 import { SFX, unlock, muted, setMuted } from './core/sfx';
 
@@ -118,14 +120,33 @@ function center(text: string, y: number, font: string, color: string) {
 }
 
 function drawTitle(time: number) {
-  const cy = L.LH * 0.36;
+  const cy = L.LH * (L.portrait ? 0.14 : 0.16);
   // 장식 슬라임
-  const demo: [number, number, number, 0 | 1][] = [[-260, 40, 4, 0], [-120, 80, 2, 0], [150, 60, 3, 1], [270, 100, 1, 1], [40, 120, 1, 0]];
-  for (const [dx, dy, s, side] of demo) drawSlime(ctx, L.LW / 2 + dx * (L.portrait ? 0.7 : 1), cy + 120 + dy, 110, s, side, { time, phase: dx });
+  if (coverImg.complete && coverImg.naturalWidth) {
+    // Gemini 표지를 화면에 꽉 차게, 천천히 숨쉬듯 확대
+    const k = Math.max(L.LW / coverImg.naturalWidth, L.LH / coverImg.naturalHeight) * (1.03 + 0.02 * Math.sin(time * 0.4));
+    const w = coverImg.naturalWidth * k, h = coverImg.naturalHeight * k;
+    ctx.drawImage(coverImg, (L.LW - w) / 2, (L.LH - h) / 2 + (L.portrait ? L.LH * 0.08 : 0), w, h);
+    const g = ctx.createLinearGradient(0, 0, 0, L.LH);
+    g.addColorStop(0, 'rgba(8,10,16,0.85)'); g.addColorStop(0.35, 'rgba(8,10,16,0.25)'); g.addColorStop(0.7, 'rgba(8,10,16,0.2)'); g.addColorStop(1, 'rgba(8,10,16,0.9)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, L.LW, L.LH);
+  } else {
+    const demo: [number, number, number, 0 | 1][] = [[-260, 40, 4, 0], [-120, 80, 2, 0], [150, 60, 3, 1], [270, 100, 1, 1], [40, 120, 1, 0]];
+    for (const [dx, dy, s, side] of demo) drawSlime(ctx, L.LW / 2 + dx * (L.portrait ? 0.7 : 1), cy + 120 + dy, 110, s, side, { time, phase: dx });
+  }
+  ctx.save(); ctx.shadowColor = 'rgba(47,224,200,0.8)'; ctx.shadowBlur = 24;
   center(tr('title'), cy - 20, `900 ${L.portrait ? 64 : 84}px system-ui, sans-serif`, COL.text);
-  center(tr('subtitle'), cy + 30, '500 24px system-ui, sans-serif', COL.dim);
+  ctx.restore();
+  center(tr('subtitle'), cy + 30, '600 24px system-ui, sans-serif', COL.text);
   const k = 0.6 + 0.4 * Math.sin(time * 4);
-  center(run ? tr('cont', { n: run.island }) : tr('play'), L.LH * 0.78, `700 30px system-ui, sans-serif`, `rgba(47,224,200,${k})`);
+  {
+    const t = run ? tr('cont', { n: run.island }) : tr('play'), py = L.LH * (run ? 0.75 : 0.86);
+    ctx.font = '800 30px system-ui, sans-serif'; const tw = ctx.measureText(t).width + 70;
+    ctx.save(); ctx.fillStyle = 'rgba(6,10,16,0.82)'; ctx.shadowColor = COL.ally; ctx.shadowBlur = 12 + 10 * k;
+    ctx.beginPath(); ctx.roundRect(L.LW / 2 - tw / 2, py - 42, tw, 62, 31); ctx.fill();
+    ctx.strokeStyle = `rgba(47,224,200,${0.5 + 0.5 * k})`; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    center(t, py, '800 30px system-ui, sans-serif', COL.ally);
+  }
   titleBtns = [];
   if (run) {
     const w = 220, h = 54, x = L.LW / 2 - w / 2, y = L.LH * 0.84;
