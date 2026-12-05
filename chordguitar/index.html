@@ -44,10 +44,13 @@ header{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
 #lane{flex:1;min-width:0;height:62px;display:block}
 #modeBtn{flex:none;width:82px;height:62px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 #modeBtn b{font-size:13px}#modeBtn span{font-size:10px;color:var(--dim)}
-#modeBtn.on{border-color:var(--teal);background:#16302b}#modeBtn.on b{color:var(--teal)}
+#modeBtn.wait b{color:var(--gold2)}#modeBtn.auto{border-color:var(--teal);background:#16302b}#modeBtn.auto b{color:var(--teal)}
+.cb.ok{box-shadow:0 3px 0 #0b0806,0 0 0 3px #57d6c0}.cb.ok:after,.cb.ok.nx:after{content:'✓';position:absolute;left:10px;top:4px;color:#57d6c0;font-weight:900}
+#count.wait{font-size:56px;color:#062420;background:#57d6c0;width:auto;height:auto;inset:auto;left:50%;top:50%;margin:-44px 0 0 -44px;min-width:88px;height:88px;border-radius:24px;padding:0 14px;box-shadow:0 0 40px rgba(87,214,192,.6);text-shadow:none;animation:wp .9s infinite}@keyframes wp{50%{transform:scale(1.08)}}
 .cb[data-cd]:before{content:attr(data-cd);position:absolute;right:-6px;top:-8px;width:30px;height:30px;border-radius:50%;background:#57d6c0;color:#062420;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(87,214,192,.3),0 4px 12px rgba(0,0,0,.5);z-index:2}
 .cb.nx{animation:nxp 1s infinite}@keyframes nxp{50%{box-shadow:0 3px 0 #0b0806,0 0 0 4px rgba(240,179,90,.55)}}
-.cb.go{animation:gop .5s infinite;border-color:#ff7a66}@keyframes gop{50%{box-shadow:0 3px 0 #0b0806,0 0 0 5px rgba(255,122,102,.6)}}
+.cb.go{animation:gop .6s infinite;border:2px solid #57d6c0;background:linear-gradient(180deg,#1f4a43,#173a34)}@keyframes gop{50%{box-shadow:0 3px 0 #0b0806,0 0 0 7px rgba(87,214,192,.55),0 0 30px rgba(87,214,192,.6)}}
+.cb.go:after{content:attr(data-now);position:absolute;left:10px;top:5px;font-size:12px;font-weight:900;color:#57d6c0}
 #count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.8);opacity:0;pointer-events:none}
 #count.on{opacity:1;animation:cpop .25s}@keyframes cpop{from{transform:scale(1.4);opacity:.3}}
 #fx{position:absolute;left:0;right:0;top:42%;text-align:center;font-size:30px;font-weight:900;opacity:0;pointer-events:none;text-shadow:0 3px 14px rgba(0,0,0,.8)}
@@ -269,7 +272,7 @@ function voicing(c){ const k=c.root+'|'+c.q+'|'+c.bass; if(vcache[k])return vcac
 const LANG0=(navigator.language||'en').toLowerCase().startsWith('ko')?'ko':'en';
 const STR={
  ko:{app:'코드 기타',song:'곡',key:'조',tone:'음색',pattern:'반주 리듬',next:'다음',loading:'기타 소리 준비 중',tapStart:'화면을 누르면 소리가 켜집니다',
-  hintStop:'▶ 누르면 리듬 반주 / 줄을 손가락으로 쓸면 직접 치기',hintPlay:'숫자가 뜬 단추를 박자에 맞춰 누르세요',
+  hintStop:'▶ 누르면 리듬 반주 / 줄을 손가락으로 쓸면 직접 치기',hintPlay:'숫자가 뜬 단추를 누르세요. 미리 눌러도 제때 바뀌어요',
   songs:'곡 고르기',newSong:'새 곡 만들기',edit:'고치기',del:'지우기',save:'저장',cancel:'취소',title:'제목',
   chordsHelp:'악보에 적힌 코드를 순서대로 적거나, 악보 글을 통째로 붙여 넣으세요. 코드만 골라냅니다. 마디는 | 로 나눠도 됩니다.',
   found:'찾은 코드',none:'아직 없음',addChord:'코드 더하기',root:'근음',quality:'종류',bass:'베이스(분수 코드)',noBass:'없음',add:'더하기',
@@ -277,7 +280,7 @@ const STR={
   transpose:'조옮김',transHelp:'내 목소리에 맞게 올리고 내립니다. 코드 이름도 바뀝니다',volume:'소리 크기',lang:'언어',
   credit:'기타 소리: 실제 기타 녹음 샘플 (tonejs-instruments, Nicholaus Brosowsky, CC BY 3.0)',keys:'PC 키: 1~9 코드 / Space 반주 시작, 멈춤 / A 자동 넘김 / → 다음 코드 / ↓↑ 직접 치기 / [ ] 빠르기',
   tap:'박자 맞춰 여러 번 누르기',deleted:'지웠어요',saved:'저장했어요',noChord:'코드를 하나 이상 적어 주세요',sure:'정말 지울까요? 한 번 더 누르면 지웁니다',
-  beats:'박',nextIs:'다음',rec:'추천 리듬',recSong:'이 곡 추천',strokeTip:'↓ 아래로, ↑ 위로, ✕ 줄 막고 탁, B 베이스, 숫자 높은 줄부터',perfect:'딱 맞아요!',early:'조금 빨라요',late:'조금 늦어요',autoOn:'자동 넘김',autoSub:'노래만 불러요',pressOn:'내가 누르기',pressSub:'반짝일 때 눌러요',autoTip:'코드가 알아서 바뀝니다. 노래만 부르세요',pressTip:'숫자 3, 2, 1이 뜨는 단추를 0에 누르세요',search:'노래 이름이나 가수로 찾기',mine:'내 곡',book:'노래책 (바로 쳐 보기)',bookNote:'널리 알려진 코드 진행입니다. 원곡 키와 다를 수 있고, 고치기로 바꿀 수 있어요. 가사는 넣지 않았어요.',notFound:'노래책에 아직 없는 곡이에요. 위 "새 곡 만들기"에 악보의 코드를 붙여 넣으면 바로 칠 수 있어요.'},
+  beats:'박',nextIs:'다음',rec:'추천 리듬',recSong:'이 곡 추천',strokeTip:'↓ 아래로, ↑ 위로, ✕ 줄 막고 탁, B 베이스, 숫자 높은 줄부터',perfect:'딱 맞아요!',early:'조금 빨라요',late:'조금 늦어요',waitOn:'기다려 줌',waitSub:'누를 때까지 멈춤',beatOn:'박자대로',beatSub:'실전처럼',autoOn:'자동 넘김',autoSub:'노래만 불러요',waitTip:'연습: 다음 코드를 누를 때까지 반주가 기다려요. 미리 눌러도 제때 바뀌어요',beatTip:'실전: 반주가 멈추지 않아요. 숫자 3, 2, 1에 맞춰 누르세요',autoTip:'코드가 알아서 바뀝니다. 노래만 부르세요',good:'좋아요!',tapNow:'지금 % 누르세요',now:'지금!',queued:'좋아요! 제때 바뀌어요',waitHint:'반짝이는 단추를 누르면 이어서 쳐요',search:'노래 이름이나 가수로 찾기',mine:'내 곡',book:'노래책 (바로 쳐 보기)',bookNote:'널리 알려진 코드 진행입니다. 원곡 키와 다를 수 있고, 고치기로 바꿀 수 있어요. 가사는 넣지 않았어요.',notFound:'노래책에 아직 없는 곡이에요. 위 "새 곡 만들기"에 악보의 코드를 붙여 넣으면 바로 칠 수 있어요.'},
  en:{app:'Chord Strum',song:'Song',key:'Key',tone:'Tone',pattern:'Rhythm',next:'Next',loading:'Loading guitar',tapStart:'Tap to turn on sound',
   hintStop:'▶ for rhythm backing / swipe the strings to strum',hintPlay:'Tap the counting button on the beat',
   songs:'Songs',newSong:'New song',edit:'Edit',del:'Delete',save:'Save',cancel:'Cancel',title:'Title',
@@ -287,7 +290,7 @@ const STR={
   transpose:'Transpose',transHelp:'Move to fit your voice. Chord names change too',volume:'Volume',lang:'Language',
   credit:'Guitar sound: real guitar recordings (tonejs-instruments, Nicholaus Brosowsky, CC BY 3.0)',keys:'Keys: 1-9 chords / Space start, stop / A auto / → next chord / ↓↑ strum / [ ] tempo',
   tap:'Tap along to the beat',deleted:'Deleted',saved:'Saved',noChord:'Please enter at least one chord',sure:'Delete for sure? Tap again to delete',
-  beats:'beats',nextIs:'next',rec:'Rhythm',recSong:'Best for this song',strokeTip:'↓ down, ↑ up, ✕ muted slap, B bass, numbers = high strings',perfect:'Perfect!',early:'A bit early',late:'A bit late',autoOn:'Auto',autoSub:'Just sing',pressOn:'I press',pressSub:'Tap on the glow',autoTip:'Chords change by themselves. Just sing',pressTip:'Tap the button showing 3, 2, 1 when it hits 0',search:'Search by song or artist',mine:'My songs',book:'Songbook (play right away)',bookNote:'Well-known chord progressions. Keys may differ from the original; edit freely. No lyrics included.',notFound:'Not in the songbook yet. Use "New song" above and paste the chords from your sheet.'}
+  beats:'beats',nextIs:'next',rec:'Rhythm',recSong:'Best for this song',strokeTip:'↓ down, ↑ up, ✕ muted slap, B bass, numbers = high strings',perfect:'Perfect!',early:'A bit early',late:'A bit late',waitOn:'Wait for me',waitSub:'Pauses till you tap',beatOn:'Keep time',beatSub:'Like the real thing',autoOn:'Auto',autoSub:'Just sing',waitTip:'Practice: backing waits until you tap the next chord. Tap early and it still changes on time',beatTip:'Real time: backing never stops. Tap on 3, 2, 1',autoTip:'Chords change by themselves. Just sing',good:'Nice!',tapNow:'Tap % now',now:'Now!',queued:'Nice! Changes on the beat',waitHint:'Tap the glowing button to continue',search:'Search by song or artist',mine:'My songs',book:'Songbook (play right away)',bookNote:'Well-known chord progressions. Keys may differ from the original; edit freely. No lyrics included.',notFound:'Not in the songbook yet. Use "New song" above and paste the chords from your sheet.'}
 };
 // ===== 음색, 리듬 =====
 const TONES=[
@@ -329,6 +332,7 @@ const L=()=>S.lang||LANG0; const T=k=>STR[L()][k]||STR.en[k]||k;
 const song=()=>S.songs.find(x=>x.id===S.cur)||S.songs[0];
 const sTitle=s=>s.title||(L()==='ko'?s.ko:s.en)||'';
 const tone=()=>TONES.find(t=>t.id===S.tone)||TONES[0];
+const mode=()=>{ const s=song(); return s.mode||(s.auto?'auto':'wait'); };
 const pat=()=>PATS.find(p=>p.id===song().pat)||PATS[0];
 
 // ===== 곡 글 → 코드 목록 =====
@@ -478,7 +482,7 @@ function strSel(tok,sc){ // 아르페지오 줄 고르기
 }
 
 // ===== 박자 진행(오디오 시계 기준이라 화면 주사율과 상관없음) =====
-let playing=false,step=0,nextT=0,timer=null,gb=0,startOff=0,streak=0;
+let playing=false,step=0,nextT=0,timer=null,gb=0,startOff=0,streak=0,pending=null,pendingAt=0,pendingI=0,waiting=false,waitAt=0;
 const BEATS=[]; // {t, gb} 실제 박 시각
 const UIQ=[];   // 자동 넘김 화면 반영 예약
 function songPos(now){ // 곡 안의 박 위치(소수). 준비 박 동안은 음수
@@ -492,9 +496,17 @@ function schedStep(i,t){
   const p=pat(), tok=p.st[i]; const sc=soundChord(curChord);
   const onBeat=i%p.s===0, first=i===0; const acc=first?1:onBeat?.88:.72; const hv=(Math.random()-.5)*.08;
   STV.push({t,k:i}); if(onBeat){ BEATV.push({t,b:i/p.s}); BEATS.push({t,gb}); if(BEATS.length>64)BEATS.shift(); gb++; }
-  const sp=(gb-1)+(i%p.s)/p.s+startOff; // 이 칸의 곡 위치
+  let sp=(gb-1)+(i%p.s)/p.s+startOff; // 이 칸의 곡 위치
+  const md=mode();
+  if(TL.length>1&&sp>=0&&md!=='auto'){
+    if(pending&&sp>=pendingAt-1e-6){ curChord=pending; UIQ.push({t,i:pendingI}); pending=null; }
+    if(md==='wait'){ const sb=1/p.s, kN=tlAt(sp), kP=tlAt(sp-sb);
+      const entering=sp-sb>=0&&kN!==kP&&ckey(TL[kN].c)!==ckey(TL[kP].c);
+      if((entering||waiting)&&ckey(TL[kN].c)!==ckey(curChord)){ if(!waiting)waitAt=sp; waiting=true; startOff-=sb; sp-=sb; }
+      else waiting=false; }
+  }
   if(gb-1<0&&TL.length>1){ if(onBeat)click(t,first); return; } // 준비 박: 똑딱만
-  if(song().auto&&TL.length>1){ const k=tlAt(sp); if(ckey(TL[k].c)!==ckey(curChord)||(i===0)){ curChord=TL[k].c; UIQ.push({t,i:TL[k].i}); } }
+  if(md==='auto'&&TL.length>1){ const k=tlAt(sp); if(ckey(TL[k].c)!==ckey(curChord)||(i===0)){ curChord=TL[k].c; UIQ.push({t,i:TL[k].i}); } }
   const sc2=soundChord(curChord);
   const tt=t+(Math.random()-.5)*.006;
   switch(tok){
@@ -513,7 +525,7 @@ function tick(){
   while(nextT<ctx.currentTime+.09){ schedStep(step,nextT); nextT+=stepLen(p,step); step=(step+1)%n; }
 }
 function start(){
-  if(!ready())return; playing=true; step=0; nextT=ctx.currentTime+.08; streak=0; BEATS.length=0; UIQ.length=0;
+  if(!ready())return; pending=null; waiting=false; playing=true; step=0; nextT=ctx.currentTime+.08; streak=0; BEATS.length=0; UIQ.length=0;
   const has=TL.length>1; gb=has?-pat().b:0; // 곡이면 한 마디 준비 박
   if(has){ const k=Math.max(0,TL.findIndex(e=>e.i===idx)); startOff=Math.floor(TL[k].s/pat().b)*pat().b; const k2=tlAt(startOff); curChord=TL[k2].c; idx=TL[k2].i; } else startOff=0;
   tick(); clearInterval(timer); timer=setInterval(tick,20); ui();
@@ -523,15 +535,22 @@ function ready(){ initAudio(); if(ctx.state!=='running')ctx.resume(); if(!BUF[to
 
 // ===== 코드 누르기 =====
 function setChord(c,fromSeq){
+  if(playing&&TL.length>1&&mode()!=='auto'&&ready()){
+    const pos=songPos(ctx.currentTime), nc=nextChange(pos);
+    if(waiting){ curChord=c; if(ckey(c)===ckey(TL[tlAt(waitAt)].c)){ streak++; fx(T('good'),'#ffd28a'); } ui(); return; }
+    if(nc&&ckey(c)===ckey(TL[nc.k].c)&&nc.at-pos>.15&&nc.at-pos<=b2()){ pending=c; pendingAt=nc.at; pendingI=TL[nc.k].i; streak++; fx(T('queued'),'#ffd28a'); lastMark=''; return; }
+  }
+  pending=null;
   curChord=c;
   if(!fromSeq){ // 진행표에서 지금 위치 다음에 같은 코드가 있으면 거기로
     for(let k=1;k<=SEQ.length;k++){ const j=(idx+k-1)%SEQ.length; if(SEQ[j]!=='|'&&ckey(SEQ[j])===ckey(c)){ idx=j; break; } }
   }
   if(!ready()){ ui(); return; }
   if(!playing){ const t=ctx.currentTime+.01; strum(t,'D',.8,'all'); }
-  else if(TL.length>1&&!song().auto) judge(c);
+  else if(TL.length>1&&mode()==='beat') judge(c);
   ui();
 }
+const b2=()=>Math.max(2,pat().b*.75);
 function judge(c){ // 바뀌는 때에 맞춰 눌렀는지
   const pos=songPos(ctx.currentTime+.03); let best=99;
   for(let k=0;k<TL.length;k++){ const e=TL[k]; if(ckey(e.c)!==ckey(c))continue; const prev=TL[(k-1+TL.length)%TL.length]; if(TL.length>1&&ckey(prev.c)===ckey(c))continue;
@@ -609,7 +628,7 @@ cv.addEventListener('pointerup',pend); cv.addEventListener('pointercancel',e=>de
 // ===== 흐르는 코드 줄(노래방 자막처럼 왼쪽으로 흘러감) =====
 const lc=document.getElementById('lane'), lg=lc.getContext('2d'); let LW=0,LH=0,LPX=40,lastMark='';
 function laneResize(){ const r=lc.getBoundingClientRect(); LW=r.width; LH=r.height; lc.width=LW*DPR; lc.height=LH*DPR; }
-function lanePos(){ if(playing)return songPos(ctx.currentTime); const k=TL.findIndex(e=>e.i===idx); return k>=0?TL[k].s-.5:0; }
+function lanePos(){ if(playing){ const p=songPos(ctx.currentTime); return waiting?waitAt:p; } const k=TL.findIndex(e=>e.i===idx); return k>=0?TL[k].s-.5:0; }
 function drawLane(now){
   if(!TL.length||TL.length<2||!LW)return; const g=lg; g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,LW,LH);
   const b=pat().b; LPX=Math.max(22,Math.min(70,LW/(b*2.6))); const px=LW*.2; const pos=lanePos(); const X=p=>px+(p-pos)*LPX;
@@ -635,13 +654,15 @@ function drawLane(now){
   let cd=0, nk=null;
   if(playing&&nc){ const left=nc.at-pos; nk=ckey(TL[nc.k].c); if(left<=3.02&&left>0)cd=Math.ceil(left-.02); }
   if(playing&&pos<0){ cd=Math.ceil(-pos-.02); }
-  const need=playing&&pos>=0&&!song().auto&&curK>=0&&ckey(TL[curK].c)!==ckey(curChord)?ckey(TL[curK].c):'';
-  const mark=(nk||'')+'/'+cd+'/'+need+'/'+(curChord?ckey(curChord):'')+'/'+playing;
+  const need=playing&&pos>=0&&mode()!=='auto'&&!pending&&curK>=0&&ckey(TL[curK].c)!==ckey(curChord)?ckey(TL[curK].c):'';
+  if(waiting&&need){ nk=null; cd=0; }
+  const pk=pending?ckey(pending):''; const mark=(nk||'')+'/'+cd+'/'+need+'/'+(curChord?ckey(curChord):'')+'/'+playing+'/'+pk+'/'+waiting;
   if(mark!==lastMark){ lastMark=mark; document.querySelectorAll('.cb[data-u]').forEach(el=>{ const c=UNI[+el.dataset.u]; const k=ckey(c);
       el.classList.toggle('on',curChord&&k===ckey(curChord)); el.classList.toggle('nx',!!(playing&&k===nk&&k!==ckey(curChord)));
-      el.classList.toggle('go',k===need); if(playing&&k===nk&&cd&&pos>=0)el.dataset.cd=cd; else delete el.dataset.cd; });
-    const big=$('count'); if(playing&&pos<0&&cd){ big.textContent=cd; big.className='on'; } else big.className='';
-    if(playing&&curK>=0){ const ni=nc?TL[nc.k]:null; $('nowSub').textContent=ni?T('nextIs')+' '+shown(ni.c):''; if(need)$('nowName').textContent=shown(curChord); }
+      el.classList.toggle('go',k===need); el.classList.toggle('ok',k===pk); if(playing&&k===nk&&cd&&pos>=0)el.dataset.cd=cd; else delete el.dataset.cd; });
+    const big=$('count'); if(playing&&pos<0&&cd){ big.textContent=cd; big.className='on'; } else if(waiting&&need){ big.textContent=shown(TL[curK].c); big.className='on wait'; } else big.className='';
+    $('hint').textContent=waiting?T('waitHint'):playing?T('hintPlay'):T('hintStop');
+    if(playing&&curK>=0){ const ni=nc?TL[nc.k]:null; $('nowSub').textContent=waiting&&need?T('tapNow').replace('%',shown(TL[curK].c)):ni?T('nextIs')+' '+shown(ni.c):''; if(need)$('nowName').textContent=shown(curChord); }
   }
 }
 function rr2(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
@@ -685,12 +706,12 @@ function ui(){
   const bt=$('beat'); if(bt.children.length!==p.b){ bt.innerHTML=''; for(let i=0;i<p.b;i++){ const d=document.createElement('i'); if(i===0)d.className='b1'; bt.appendChild(d);} }
   // 흐르는 코드 줄
   $('prog').style.display=TL.length>1?'':'none';
-  $('modeBtn').innerHTML=s.auto?`<b>${T('autoOn')}</b><span>${T('autoSub')}</span>`:`<b>${T('pressOn')}</b><span>${T('pressSub')}</span>`; $('modeBtn').classList.toggle('on',!!s.auto);
+  const md=mode(); $('modeBtn').innerHTML=`<b>${T(md+'On')}</b><span>${T(md+'Sub')}</span>`; $('modeBtn').className=md;
   lastMark='';
   // 코드 단추
   const nxk=ni>=0?ckey(SEQ[ni]):null; let gh='';
   UNI.forEach((c,i)=>{ const on=curChord&&ckey(c)===ckey(curChord); const v=soundChord(c).v;
-    gh+=`<button class="cb${on?' on':''}${!on&&ckey(c)===nxk&&SEQ.length>1?' nx':''}" data-u="${i}" data-nx="${T('nextIs')}"><span class="nm">${fancy(shown(c))}${s.capo?`<small>${T('capo')} ${s.capo}</small>`:''}</span>${diag(v)}${i<9&&matchMedia('(hover:hover)').matches?`<span class="kh">${i+1}</span>`:''}</button>`; });
+    gh+=`<button class="cb${on?' on':''}${!on&&ckey(c)===nxk&&SEQ.length>1?' nx':''}" data-u="${i}" data-nx="${T('nextIs')}" data-now="${T('now')}"><span class="nm">${fancy(shown(c))}${s.capo?`<small>${T('capo')} ${s.capo}</small>`:''}</span>${diag(v)}${i<9&&matchMedia('(hover:hover)').matches?`<span class="kh">${i+1}</span>`:''}</button>`; });
   gh+=`<button class="cb add" id="addC">+ ${T('addChord')}</button>`;
   $('grid').innerHTML=gh;
 }
@@ -698,7 +719,7 @@ function showLoad(f){ const l=$('load'); if(f>=1){ l.classList.add('hide'); retu
 
 // 누르는 즉시 반응하도록 pointerdown 사용
 $('grid').addEventListener('pointerdown',e=>{ const b=e.target.closest('.cb'); if(!b)return; if(b.id==='addC'){ openAdd(); return; } const c=UNI[+b.dataset.u]; if(c){ b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),110); setChord(c); } });
-$('modeBtn').onclick=()=>{ song().auto=!song().auto; save(); ui(); toast(song().auto?T('autoTip'):T('pressTip')); };
+$('modeBtn').onclick=()=>{ const o=['wait','beat','auto']; const n=o[(o.indexOf(mode())+1)%3]; song().mode=n; delete song().auto; pending=null; waiting=false; save(); ui(); toast(T(n+'Tip')); };
 $('lane').addEventListener('click',e=>{ if(playing||!TL.length)return; const r=e.target.getBoundingClientRect(); const x=e.clientX-r.left; const pos=lanePos()+(x-LW*.2)/LPX; const k=tlAt(pos); idx=TL[k].i; setChord(TL[k].c,true); });
 $('play').addEventListener('click',()=>{ if(playing)stop(); else { if(!curChord)curChord=UNI[0]; start(); if(!playing)toast(T('loading')); } });
 $('next').addEventListener('pointerdown',e=>{ e.preventDefault(); nextChord(1); });
