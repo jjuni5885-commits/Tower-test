@@ -1,7 +1,7 @@
 // 저장: localStorage 'slimesplit.v1' (키를 바꾸지 않는다). 실패해도 게임은 계속된다
 import type { State } from '../sim/rules';
 
-export interface RunSave { seed: number; island: number; roster: number[]; turns: number; state: State }
+export interface RunSave { seed: number; island: number; roster: number[]; turns: number; state: State; muts?: Record<string, number>; offer?: string[] | null }
 export interface Save { v: 1; run: RunSave | null; best: number; clears: number; runs: number }
 
 const KEY = 'slimesplit.v1';

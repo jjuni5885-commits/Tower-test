@@ -1,5 +1,6 @@
 // 전투 화면: 입력, 미리보기, 단계별 재생
-import { State, Unit, Ev, Action, clone, apply, endTurn, reach, unitAt, mass, DX, DY } from '../sim/rules';
+import { State, Unit, Ev, Action, clone, apply, endTurn, reach, unitAt, mass, DX, DY, actionsOf } from '../sim/rules';
+import { ALLY, ENEMY } from '../game/mutations';
 import { RULES } from '../sim/config';
 import { COL, drawTile, drawSlime, arrow, drawHand, slimeRadius } from '../render/art';
 import { tr, touchMode } from '../core/i18n';
@@ -48,6 +49,7 @@ export class Battle {
   pops: { x: number; y: number; t: number; text: string; color: string; n?: number }[] = [];
   flash: { x: number; y: number; t: number }[] = [];
   tutorial: boolean;
+  foeCats = false; // 이 섬 적 변이가 촉매 폭주
   step = -1; // 첫 섬 따라 하기 단계(-1 끝)
   onTurnStart: () => void;
   onResult: (r: 1 | 2) => void;
@@ -670,7 +672,7 @@ export class Battle {
     // 행동 수
     ctx.textAlign = 'left'; ctx.fillStyle = COL.dim; ctx.font = '600 18px system-ui, sans-serif';
     ctx.fillText(tr('moves'), x, y);
-    for (let i = 0; i < RULES.actionsPerTurn; i++) {
+    for (let i = 0; i < actionsOf(S); i++) {
       ctx.fillStyle = i < S.actionsLeft ? COL.ally : '#2a3140';
       ctx.beginPath(); ctx.arc(x + 90 + i * 30, y - 6, 10, 0, Math.PI * 2); ctx.fill();
     }
@@ -707,6 +709,19 @@ export class Battle {
     const lines = [this.splitMode ? tr('hintSplitAxis') : tr('keys1')];
     if (!L.portrait) lines.push(tr('keys2'));
     for (const ln of lines) { y = wrap(ctx, ln, x, y, w, 22) + 8; }
+    // 변이 표시
+    const tags: [string, string][] = [];
+    for (const m of ALLY) { const n = S.mods?.['p.' + m.id] || 0; if (n) tags.push([tr(m.name) + (n > 1 ? ' x' + n : ''), COL.ally]); }
+    for (const m of ENEMY) if (S.mods?.['e.' + m.id] || (m.id === 'cats' && this.foeCats)) tags.push([tr(m.name), COL.enemy]);
+    if (tags.length) {
+      ctx.font = '700 15px system-ui, sans-serif'; let tx = x; y += 12;
+      for (const [t, col] of tags) {
+        const tw = ctx.measureText(t).width + 20;
+        if (tx + tw > x + w) { tx = x; y += 32; }
+        ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(tx, y, tw, 26, 13); ctx.stroke();
+        ctx.fillStyle = col; ctx.fillText(t, tx + 10, y + 18); tx += tw + 8;
+      }
+    }
     ctx.restore();
   }
 }

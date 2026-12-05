@@ -2,6 +2,8 @@
 import { RULES } from '../sim/config';
 import { State, newStats, telegraph, T_FLOOR, T_WALL, T_PIT, T_CAT } from '../sim/rules';
 import { genIsland, nextRoster } from '../sim/gen';
+import { enemyMut, modsFor, offer } from './mutations';
+import { actionsOf } from '../sim/rules';
 import type { RunSave } from '../core/save';
 
 export const ISLANDS = 8;
@@ -32,11 +34,23 @@ export const TUTORIAL = [
 
 export function islandState(run: RunSave): State {
   if (run.island === 1) return fromRows(TUTORIAL, run.seed);
-  return genIsland(run.seed * 101 + run.island, run.island, run.roster);
+  const foe = enemyMut(run.seed, run.island);
+  const s = genIsland(run.seed * 101 + run.island, run.island, run.roster, foe?.id === 'cats' ? 2 : 0);
+  s.mods = modsFor(run.muts || {}, foe);
+  s.actionsLeft = actionsOf(s);
+  return s;
+}
+
+// 섬 사이: 변이 하나 고름 → 그 변이로 다음 섬을 다시 만든다
+export function choose(run: RunSave, id: string | null) {
+  run.muts = run.muts || {};
+  if (id) run.muts[id] = (run.muts[id] || 0) + 1;
+  run.offer = null;
+  run.state = islandState(run);
 }
 
 export function newRun(seed: number): RunSave {
-  const run: RunSave = { seed, island: 1, roster: START_ROSTER.slice(), turns: 0, state: null as unknown as State };
+  const run: RunSave = { seed, island: 1, roster: START_ROSTER.slice(), turns: 0, state: null as unknown as State, muts: {}, offer: null };
   run.state = islandState(run);
   return run;
 }
@@ -49,6 +63,6 @@ export function advance(run: RunSave): number {
   run.roster = nextRoster(survivors, RULES.runRegen, RULES.runMaxMass);
   run.island++;
   const regen = run.roster.reduce((a, b) => a + b, 0) - before;
-  if (run.island <= ISLANDS) run.state = islandState(run);
+  if (run.island <= ISLANDS) { run.state = islandState(run); run.offer = offer(run.seed, run.island, run.muts || {}).map((m) => m.id); }
   return regen;
 }

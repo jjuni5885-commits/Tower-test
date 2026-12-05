@@ -3,7 +3,8 @@ import { Battle, Layout, makeLayout, wrap } from './ui/battle';
 import { COL, drawSlime } from './render/art';
 import { tr, setTouch, touchMode } from './core/i18n';
 import { load, store, Save } from './core/save';
-import { newRun, advance, ISLANDS } from './game/run';
+import { newRun, advance, choose, ISLANDS } from './game/run';
+import { ALLY, enemyMut } from './game/mutations';
 import type { RunSave } from './core/save';
 import { SFX, unlock, muted, setMuted } from './core/sfx';
 
@@ -35,7 +36,9 @@ function persist() { save.run = run; store(save); }
 
 function startBattle() {
   if (!run) return;
+  if (run.offer && run.offer.length) { scene = 'reward'; return; }
   battle = new Battle(run.state, run.island === 1, () => { if (run && battle) { run.state = battle.S; persist(); SFX.yourTurn(); } }, onResult);
+  battle.foeCats = enemyMut(run.seed, run.island)?.id === 'cats';
   scene = 'battle';
   persist();
 }
@@ -83,7 +86,7 @@ cv.addEventListener('pointerdown', (e) => {
     if (e.button === 2) { battle.key('Escape'); return; }
     battle.hover(L, p.x, p.y);
     battle.click(L, p.x, p.y);
-  } else if (scene === 'reward') startBattle();
+  } else if (scene === 'reward') { const i = cardBtns.findIndex((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h); if (i >= 0) pickCard(i); }
   else if (scene === 'end') scene = 'title';
 });
 cv.addEventListener('pointermove', (e) => { if (scene === 'battle' && battle && e.pointerType === 'mouse') { const p = toLogical(e); battle.hover(L, p.x, p.y); } });
@@ -95,9 +98,10 @@ addEventListener('keydown', (e) => {
   if (scene === 'battle' && battle) battle.key(e.key);
   else if (e.key === 'Enter' || e.key === ' ') {
     if (scene === 'title') begin(false);
-    else if (scene === 'reward') startBattle();
+    else if (scene === 'reward') { /* 카드를 골라야 함 */ }
     else if (scene === 'end') scene = 'title';
   } else if ((e.key === 'n' || e.key === 'N') && scene === 'title') begin(true);
+  else if (scene === 'reward' && ['1', '2', '3'].includes(e.key)) pickCard(Number(e.key) - 1);
 });
 
 // ---------- 그리기 ----------
@@ -143,14 +147,57 @@ function drawHeader() {
   ctx.textAlign = 'left';
 }
 
+let cardBtns: { x: number; y: number; w: number; h: number }[] = [];
+function pickCard(i: number) {
+  if (!run || !run.offer || !run.offer[i]) return;
+  SFX.merge(0);
+  choose(run, run.offer[i]);
+  persist();
+  startBattle();
+}
+
 function drawReward(time: number) {
-  center(tr('cleared'), L.LH * 0.3, '900 60px system-ui, sans-serif', COL.ally);
-  center(tr('regen', { n: regenShown }), L.LH * 0.4, '600 26px system-ui, sans-serif', COL.text);
+  const P = L.portrait;
+  center(tr('cleared'), L.LH * (P ? 0.1 : 0.12), `900 ${P ? 52 : 50}px system-ui, sans-serif`, COL.ally);
+  center(tr('regen', { n: regenShown }), L.LH * (P ? 0.15 : 0.19), '600 24px system-ui, sans-serif', COL.text);
   if (run) {
-    const n = run.roster.length, gap = 130;
-    run.roster.forEach((s, i) => drawSlime(ctx, L.LW / 2 + (i - (n - 1) / 2) * gap, L.LH * 0.56, 120, s, 0, { time, phase: i * 2 }));
+    const n = run.roster.length, gap = 90;
+    run.roster.forEach((s, i) => drawSlime(ctx, L.LW / 2 + (i - (n - 1) / 2) * gap, L.LH * (P ? 0.22 : 0.29), 86, s, 0, { time, phase: i * 2 }));
   }
-  center(tr('next'), L.LH * 0.78, '700 28px system-ui, sans-serif', `rgba(47,224,200,${0.6 + 0.4 * Math.sin(time * 4)})`);
+  center(tr('pick'), L.LH * (P ? 0.31 : 0.42), `800 ${P ? 36 : 30}px system-ui, sans-serif`, '#ffe14d');
+  cardBtns = [];
+  const ids = run?.offer || [];
+  const cw = P ? L.LW - 80 : 300, ch = P ? 150 : 190, gap = 24;
+  ids.forEach((id, i) => {
+    const m = ALLY.find((a) => a.id === id); if (!m) return;
+    const x = P ? 40 : L.LW / 2 - (ids.length * cw + (ids.length - 1) * gap) / 2 + i * (cw + gap);
+    const y = P ? L.LH * 0.34 + i * (ch + 18) : L.LH * 0.47;
+    cardBtns.push({ x, y, w: cw, h: ch });
+    const k = 0.5 + 0.5 * Math.sin(time * 3 + i);
+    ctx.save();
+    ctx.fillStyle = '#141a26'; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 18); ctx.fill();
+    ctx.shadowColor = COL.ally; ctx.shadowBlur = 10 + 8 * k;
+    ctx.strokeStyle = COL.ally; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = COL.dim; ctx.font = '700 18px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(String(i + 1), x + 16, y + 30);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = COL.ally; ctx.font = `900 ${P ? 34 : 32}px system-ui, sans-serif`; ctx.fillText(tr(m.name), x + cw / 2, y + (P ? 58 : 70));
+    ctx.fillStyle = COL.text; ctx.font = `600 ${P ? 24 : 19}px system-ui, sans-serif`;
+    wrapC(tr(m.desc), x + cw / 2, y + (P ? 98 : 112), cw - 36, P ? 30 : 26);
+    ctx.textAlign = 'left';
+  });
+  if (run) {
+    const foe = enemyMut(run.seed, run.island);
+    const t = foe ? tr('nextFoe', { n: tr(foe.name) + ' (' + tr(foe.desc) + ')' }) : tr('noFoe');
+    center(t, L.LH * (P ? 0.9 : 0.84), `700 ${P ? 24 : 21}px system-ui, sans-serif`, foe ? COL.enemy : COL.dim);
+  }
+  center(tr('pickKeys'), L.LH * (P ? 0.95 : 0.91), '600 18px system-ui, sans-serif', COL.dim);
+}
+
+function wrapC(text: string, cx: number, y: number, w: number, lh: number) {
+  let line = '';
+  for (const wd of text.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { ctx.fillText(line, cx, y); y += lh; line = wd; } else line = t; }
+  if (line) ctx.fillText(line, cx, y);
 }
 
 function drawEnd(time: number) {

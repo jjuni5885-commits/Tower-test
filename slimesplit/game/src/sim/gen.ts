@@ -17,11 +17,11 @@ export const LEVELS = [
   { mass: 3, maxSize: 2, walls: [1, 2], pits: [1, 2], cats: 0 },
   { mass: 5, maxSize: 3, walls: [1, 3], pits: [1, 3], cats: 1 },
   { mass: 6, maxSize: 3, walls: [2, 3], pits: [2, 3], cats: 1 },
-  { mass: 8, maxSize: 4, walls: [2, 4], pits: [2, 3], cats: 1 },
-  { mass: 9, maxSize: 4, walls: [2, 4], pits: [2, 4], cats: 1 },
-  { mass: 10, maxSize: 4, walls: [2, 4], pits: [2, 4], cats: 2 },
-  { mass: 12, maxSize: 4, walls: [3, 5], pits: [2, 4], cats: 2 },
-  { mass: 14, maxSize: 4, walls: [3, 5], pits: [3, 4], cats: 2 },
+  { mass: 9, maxSize: 4, walls: [2, 4], pits: [2, 3], cats: 1 },
+  { mass: 10, maxSize: 4, walls: [2, 4], pits: [2, 4], cats: 1 },
+  { mass: 12, maxSize: 4, walls: [2, 4], pits: [2, 4], cats: 2 },
+  { mass: 14, maxSize: 4, walls: [3, 5], pits: [2, 4], cats: 2 },
+  { mass: 16, maxSize: 4, walls: [3, 5], pits: [3, 4], cats: 2 },
 ];
 
 function sizes(r: () => number, mass: number, maxSize: number): number[] {
@@ -33,7 +33,7 @@ function sizes(r: () => number, mass: number, maxSize: number): number[] {
   return out.sort((a, b) => b - a);
 }
 
-export function genIsland(seed: number, level: number, roster: number[]): State {
+export function genIsland(seed: number, level: number, roster: number[], extraCats = 0): State {
   const L = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, level - 1))];
   const w = RULES.w, h = RULES.h;
   for (let attempt = 0; ; attempt++) {
@@ -51,6 +51,7 @@ export function genIsland(seed: number, level: number, roster: number[]): State 
     put(T_WALL, ri(L.walls[0], L.walls[1]), 2, 5);
     put(T_PIT, ri(L.pits[0], L.pits[1]), 1, 6);
     put(T_CAT, L.cats, 3, 4);
+    if (extraCats) put(T_CAT, extraCats, 2, 6);
 
     const s: State = { w, h, tiles, units: [], nextId: 1, turn: 1, actionsLeft: RULES.actionsPerTurn, result: 0, rng: (seed ^ (level * 2654435761)) >>> 0, stats: newStats(), ev: null };
     const occupied = (x: number, y: number) => s.units.some((u) => u.x === x && u.y === y);

@@ -1,6 +1,9 @@
 // 런(섬 8개 연속) 시뮬: npm run run -- <런 수>
 import { genIsland, nextRoster } from '../src/sim/gen';
 import { RULES } from '../src/sim/config';
+import { offer, enemyMut, modsFor } from '../src/game/mutations';
+import { actionsOf } from '../src/sim/rules';
+const MUTS = process.env.MUTS !== '0';
 import { playGame, greedyBot, randomBot, W_BALANCED, W_SPREAD, W_CLUMP, Bot } from '../src/sim/bot';
 Object.assign(RULES, JSON.parse(process.env.RULES_JSON || '{}'));
 const N = Number(process.argv[2] || 50);
@@ -11,9 +14,14 @@ for (const [name, mk] of bots) {
   let turns = 0, clears = 0, chains = 0;
   for (let seed = 1; seed <= N; seed++) {
     let roster = [4, 2, 1];
+    const muts: Record<string, number> = {};
     let i = 1;
     for (; i <= 8; i++) {
-      const r = playGame(genIsland(seed * 101 + i, i, roster), mk(seed * 7 + i));
+      if (MUTS && i > 1) { const o = offer(seed, i, muts); const m = o[(seed + i) % o.length]; if (m) muts[m.id] = (muts[m.id] || 0) + 1; }
+      const foe = MUTS ? enemyMut(seed, i) : null;
+      const st = genIsland(seed * 101 + i, i, roster, foe?.id === 'cats' ? 2 : 0);
+      st.mods = MUTS ? modsFor(muts, foe) : {}; st.actionsLeft = actionsOf(st);
+      const r = playGame(st, mk(seed * 7 + i));
       turns += r.turns; chains += r.stats.chain;
       if (r.result !== 1) break;
       roster = nextRoster(r.survivors, RULES.runRegen, RULES.runMaxMass);

@@ -58,6 +58,7 @@ export interface State {
   actionsLeft: number;
   result: 0 | 1 | 2; // 0 진행, 1 승리, 2 패배
   rng: number;
+  mods?: Record<string, number>; // 변이: 'p.fly' 아군, 'e.tough' 적 (src/game/mutations.ts)
   stats: Stats;
   ev: Ev[] | null; // 화면용 사건 기록. 시뮬레이션에서는 null
 }
@@ -82,6 +83,10 @@ export function clone(s: State): State {
 
 export const moveRange = (size: number) => (size <= 2 ? RULES.moveSmall : RULES.moveBig);
 export const flyDist = (size: number) => (size >= 3 ? RULES.slamDist : 1);
+// 변이 값(없으면 0)
+export const mod = (s: State, side: Side, k: string) => s.mods?.[(side ? 'e.' : 'p.') + k] ?? 0;
+export const flyOf = (s: State, u: Unit) => (u.size >= 3 || (u.size >= 2 && mod(s, u.side, 'heavy')) ? RULES.slamDist : 1) + mod(s, u.side, 'fly');
+export const actionsOf = (s: State) => RULES.actionsPerTurn + mod(s, 0, 'hands');
 export const inb = (s: State, x: number, y: number) => x >= 0 && y >= 0 && x < s.w && y < s.h;
 export function unitAt(s: State, x: number, y: number): Unit | undefined {
   for (const u of s.units) if (u.x === x && u.y === y) return u;
@@ -141,6 +146,7 @@ function fly(s: State, side: Side, size: number, x: number, y: number, dir: numb
   for (let step = 0; step < dist; step++) {
     const nx = x + DX[dir], ny = y + DY[dir];
     if (!inb(s, nx, ny) || s.tiles[ny * s.w + nx] === T_WALL) {
+      if (mod(s, side, 'tough')) break; // 질긴 막: 줄지 않고 그 앞에 멈춤
       if (side === 1) s.stats.crush++;
       if (RULES.edge === 'crush' || size <= 1) {
         lose(s, side, size);
@@ -202,6 +208,7 @@ export function hit(s: State, t: Unit, dir: number, dist: number, depth = 0) {
 // 이웃한 같은 편 코어를 합친다(합이 4 이하일 때만). 큰 쪽 자리로, 같으면 먼저 생긴 쪽
 export function mergeAll(s: State) {
   let any = false;
+  const shock: number[] = [];
   for (;;) {
     let done = true;
     const us = s.units.slice().sort((a, b) => a.id - b.id);
@@ -213,14 +220,29 @@ export function mergeAll(s: State) {
         const gone = host === a ? b : a;
         host.size += gone.size; // 예고는 남는 쪽(host) 것만 유지, 흡수된 쪽 예고는 사라짐
         removeUnit(s, gone);
-        if (host.side === 0) s.stats.merges++;
+        if (host.side === 0) { s.stats.merges++; if (mod(s, 0, 'shock') && !shock.includes(host.id)) shock.push(host.id); }
         s.ev?.push({ t: 'merge', into: host.id, from: gone.id, size: host.size });
         done = false;
         any = true;
         break outer;
       }
     }
-    if (done) { if (any) snap(s); return; }
+    if (done) {
+      if (any) snap(s);
+      // 합체 충격: 합쳐진 아군 옆 적을 바깥으로 한 번 때림
+      let hitAny = false;
+      for (const id of shock) {
+        const h = byId(s, id); if (!h) continue;
+        for (let d = 0; d < 4; d++) {
+          const e = unitAt(s, h.x + DX[d], h.y + DY[d]);
+          if (!e || e.side !== 1) continue;
+          s.ev?.push({ t: 'hit', src: h.id, dst: e.id, dir: d });
+          hit(s, e, d, 1); hitAny = true;
+        }
+      }
+      if (hitAny) { snap(s); mergeAll(s); }
+      return;
+    }
   }
 }
 
@@ -229,7 +251,7 @@ export function reach(s: State, u: Unit): number[] {
   const out = [u.y * s.w + u.x];
   const seen = new Set(out);
   let front = out.slice();
-  for (let r = 0; r < moveRange(u.size); r++) {
+  for (let r = 0, n = moveRange(u.size) + (u.size <= 2 ? mod(s, u.side, 'quick') : 0); r < n; r++) {
     const nf: number[] = [];
     for (const c of front) {
       const x = c % s.w, y = (c / s.w) | 0;
@@ -289,6 +311,7 @@ export function apply(s: State, a: Action): boolean {
     fly(s, 0, big, u.x, u.y, d1, 1, 0);
     fly(s, 0, small, u.x, u.y, d2, 1, 0);
     s.stats.selfSplits++;
+    if (mod(s, 0, 'freesplit')) { snap(s); check(s); return true; } // 빠른 분열: 행동을 안 씀
   } else {
     if (a.to !== u.y * s.w + u.x) {
       if (!reach(s, u).includes(a.to)) return false;
@@ -301,7 +324,7 @@ export function apply(s: State, a: Action): boolean {
       const t = unitAt(s, u.x + DX[a.atk], u.y + DY[a.atk]);
       if (t && t.side === 1) {
         s.ev?.push({ t: 'hit', src: u.id, dst: t.id, dir: a.atk });
-        hit(s, t, a.atk, flyDist(u.size));
+        hit(s, t, a.atk, flyOf(s, u));
       }
     }
   }
@@ -321,7 +344,7 @@ function check(s: State) {
 function strikeValue(s: State, e: Unit, t: Unit, dir: number): number {
   if (t.size === 1) return 40;
   let v = 10 + t.size * 2;
-  const dist = flyDist(e.size);
+  const dist = flyOf(s, e);
   const small = Math.floor(t.size / 2), big = t.size - small;
   for (const [sd, ps] of [[(dir + 1) % 4, big], [(dir + 3) % 4, small]]) {
     let x = t.x, y = t.y;
@@ -397,7 +420,7 @@ function enemyMove(s: State) {
       if (st.d >= 0) {
         const t = unitAt(s, e.x + DX[st.d], e.y + DY[st.d])!;
         s.ev?.push({ t: 'hit', src: e.id, dst: t.id, dir: st.d });
-        hit(s, t, st.d, flyDist(e.size));
+        hit(s, t, st.d, flyOf(s, e));
         snap(s);
         check(s);
       }
@@ -430,7 +453,7 @@ export function resolveIntents(s: State) {
     if (!t) continue;
     if (t.side === 1) s.stats.ff++;
     s.ev?.push({ t: 'hit', src: e.id, dst: t.id, dir });
-    hit(s, t, dir, flyDist(e.size));
+    hit(s, t, dir, flyOf(s, e));
     snap(s);
   }
   mergeAll(s);
@@ -441,14 +464,14 @@ export function endTurn(s: State) {
   resolveIntents(s);
   if (s.result) return;
   s.ev?.push({ t: 'phase', p: 'enemy' });
-  enemyMove(s);
+  if (!(s.turn === 1 && mod(s, 0, 'ambush'))) enemyMove(s); // 기습: 첫 턴 적이 가만히
   mergeAll(s);
   check(s);
   if (s.result) return;
   if (RULES.enemyMode === 'telegraph') telegraph(s);
   for (const u of s.units) u.acted = false;
   s.turn++;
-  s.actionsLeft = RULES.actionsPerTurn;
+  s.actionsLeft = actionsOf(s);
   if (s.turn > RULES.maxTurns) s.result = 2;
   s.ev?.push({ t: 'phase', p: 'player' });
 }
