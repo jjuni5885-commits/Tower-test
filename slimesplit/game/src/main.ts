@@ -9,6 +9,7 @@ import { COVER } from './render/cover_data';
 const coverImg = new Image(); coverImg.src = COVER;
 import type { RunSave } from './core/save';
 import { SFX, unlock, muted, setMuted } from './core/sfx';
+import { bgmPlay } from './core/bgm';
 
 const cv = document.getElementById('game') as HTMLCanvasElement;
 const ctx = cv.getContext('2d')!;
@@ -79,8 +80,8 @@ cv.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && touchMode) setTouch(false);
   const p = toLogical(e);
   cv.focus();
-  unlock();
-  if (p.x >= muteBtn.x && p.x <= muteBtn.x + muteBtn.w && p.y >= muteBtn.y && p.y <= muteBtn.y + muteBtn.h) { setMuted(!muted); SFX.button(); return; }
+  unlock(); bgmPlay(muted);
+  if (p.x >= muteBtn.x && p.x <= muteBtn.x + muteBtn.w && p.y >= muteBtn.y && p.y <= muteBtn.y + muteBtn.h) { setMuted(!muted); bgmPlay(muted); SFX.button(); return; }
   if (scene === 'title') {
     for (const b of titleBtns) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { begin(true); return; }
     begin(false);
@@ -94,8 +95,8 @@ cv.addEventListener('pointerdown', (e) => {
 cv.addEventListener('pointermove', (e) => { if (scene === 'battle' && battle && e.pointerType === 'mouse') { const p = toLogical(e); battle.hover(L, p.x, p.y); } });
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
-  unlock();
-  if (e.key === 'm' || e.key === 'M') { setMuted(!muted); return; }
+  unlock(); bgmPlay(muted);
+  if (e.key === 'm' || e.key === 'M') { setMuted(!muted); bgmPlay(muted); return; }
   if (['Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
   if (scene === 'battle' && battle) battle.key(e.key);
   else if (e.key === 'Enter' || e.key === ' ') {
