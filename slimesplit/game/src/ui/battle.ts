@@ -3,6 +3,7 @@ import { State, Unit, Ev, Action, clone, apply, endTurn, reach, unitAt, mass, DX
 import { RULES } from '../sim/config';
 import { COL, drawTile, drawSlime, arrow, drawHand, slimeRadius } from '../render/art';
 import { tr, touchMode } from '../core/i18n';
+import { SFX } from '../core/sfx';
 import { STEPS, Target } from './guide';
 
 export interface Layout { LW: number; LH: number; bx: number; by: number; cell: number; px: number; py: number; pw: number; ph: number; portrait: boolean; fs: number }
@@ -39,6 +40,10 @@ export class Battle {
   buttons: Btn[] = [];
   shake = 0;
   hitStop = 0;
+  clock = 0;
+  wob = new Map<number, number>();   // 출렁임 시작 시각
+  hurt = new Map<number, number>();  // 맞아서 하얗게 번쩍인 시각
+  glows: { x: number; y: number; t: number; color: string }[] = [];
   intro = false; // 첫 섬 목표 카드
   pops: { x: number; y: number; t: number; text: string; color: string; n?: number }[] = [];
   flash: { x: number; y: number; t: number }[] = [];
@@ -173,7 +178,7 @@ export class Battle {
     const t = st.target;
     if (t.kind === 'button') { if (btn === t.id) { this.step++; this.button(btn); } return true; }
     if (btn || c !== t.y * this.S.w + t.x) return true;
-    if (st.sel) { const u = unitAt(this.S, t.x, t.y); if (u) { this.sel = u.id; this.step++; } return true; }
+    if (st.sel) { const u = unitAt(this.S, t.x, t.y); if (u) { this.sel = u.id; this.step++; SFX.select(); } return true; }
     const a = typeof st.act === 'function' ? st.act(this.S) : st.act;
     if (a) { this.step++; this.act(a); }
     return true;
@@ -206,6 +211,7 @@ export class Battle {
     }
     if (t && t.side === 0) {
       this.sel = t.acted ? -1 : t.id; this.ghost = -1; this.splitMode = false;
+      if (!t.acted) SFX.select((t.x / (this.S.w - 1)) * 1.6 - 0.8);
       return;
     }
     if (!u) return;
@@ -222,6 +228,7 @@ export class Battle {
   }
 
   button(id: string) {
+    SFX.button();
     if (id === 'end') this.endTurn();
     else if (id === 'undo') this.undo();
     else if (id === 'split') this.toggleSplit();
@@ -255,7 +262,7 @@ export class Battle {
       if (!mine.length) return;
       const i = mine.findIndex((u) => u.id === this.sel);
       const n = mine[(i + 1) % mine.length];
-      this.sel = n.id; this.ghost = -1; this.cursor = n.y * S.w + n.x;
+      this.sel = n.id; this.ghost = -1; this.cursor = n.y * S.w + n.x; SFX.select();
       return;
     }
     const dirs: Record<string, number> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
@@ -276,6 +283,16 @@ export class Battle {
     const a = this.anim!;
     const seg = a.segs[a.i];
     if (!seg) return;
+    if (a.i > 0) this.landed(a.segs[a.i - 1]);
+    const pan = (cx: number) => (cx / (this.S.w - 1)) * 1.6 - 0.8;
+    for (const e of seg.evs) {
+      if (e.t === 'move') { const d = seg.from.find((u) => u.id === e.id); SFX.move(d ? pan(d.x) : 0); }
+      else if (e.t === 'hit') { const d = seg.from.find((u) => u.id === e.dst), sr = seg.from.find((u) => u.id === e.src); if (d) { SFX.hit(pan(d.x), (sr?.size ?? 1) >= 3); this.hurt.set(d.id, this.clock); this.wob.set(d.id, this.clock); this.glows.push({ x: d.x, y: d.y, t: 0, color: d.side ? COL.enemy : COL.ally }); } if (sr) this.wob.set(sr.id, this.clock); }
+      else if (e.t === 'split') { const d = seg.from.find((u) => u.id === e.id); if (d) SFX.split(pan(d.x)); }
+      else if (e.t === 'gone') { const gx = e.at % this.S.w; if (e.why === 'fall') SFX.fall(pan(gx)); else if (e.why === 'pop') SFX.pop(pan(gx)); else SFX.splat(pan(gx)); }
+      else if (e.t === 'merge') { const h = seg.to.find((u) => u.id === e.into); if (h) { SFX.merge(pan(h.x)); this.wob.set(h.id, this.clock + 0.15); } }
+      else if (e.t === 'phase' && e.p === 'enemy') SFX.enemyTurn();
+    }
     for (const e of seg.evs) {
       if (e.t === 'hit') {
         const d = seg.from.find((u) => u.id === e.dst);
@@ -295,6 +312,21 @@ export class Battle {
   }
 
   // 같은 순간 같은 글이면 하나로 모아 가운데에 띄운다
+  // 앞 구간에서 움직였던 슬라임이 내려앉음: 출렁
+  private landed(seg: Seg) {
+    for (const b of seg.to) {
+      const a = seg.from.find((u) => u.id === b.id);
+      if (!a || a.x !== b.x || a.y !== b.y) this.wob.set(b.id, this.clock);
+    }
+  }
+  wobble(id: number) {
+    const t0 = this.wob.get(id); if (t0 === undefined) return 0;
+    const t = this.clock - t0; if (t < 0) return 0;
+    if (t > 1) { this.wob.delete(id); return 0; }
+    return 0.3 * Math.exp(-5 * t) * Math.cos(17 * t);
+  }
+  hurtK(id: number) { const t0 = this.hurt.get(id); if (t0 === undefined) return 0; const t = this.clock - t0; return t < 0.25 ? 1 - t / 0.25 : 0; }
+
   private pop(x: number, y: number, text: string, color: string) {
     const o = this.pops.find((q) => q.t === 0 && q.text === text);
     if (o) { o.n = (o.n || 1) + 1; o.x += (x - o.x) / o.n; o.y += (y - o.y) / o.n; return; }
@@ -314,6 +346,9 @@ export class Battle {
 
   update(dt: number) {
     if (this.hitStop > 0) { this.hitStop -= dt; dt = Math.min(dt, 0.004); }
+    this.clock += dt;
+    for (const g of this.glows) g.t += dt;
+    this.glows = this.glows.filter((g) => g.t < 0.6);
     for (const q of this.pops) q.t += dt;
     this.pops = this.pops.filter((q) => q.t < 1);
     if (this.anim) {
@@ -322,7 +357,7 @@ export class Battle {
       while (this.anim && a.t >= a.segs[a.i].dur) {
         a.t -= a.segs[a.i].dur;
         a.i++;
-        if (a.i >= a.segs.length) { this.anim = null; a.done(); break; }
+        if (a.i >= a.segs.length) { this.landed(a.segs[a.segs.length - 1]); this.anim = null; a.done(); break; }
         this.startSeg();
       }
     }
@@ -375,6 +410,22 @@ export class Battle {
       }
     }
 
+    // 코어 빛이 석판에 비침
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const v of S.units) {
+      const p = cc(v.y * S.w + v.x), r = c * (0.7 + 0.1 * v.size);
+      const g = ctx.createRadialGradient(p.x, p.y + c * 0.15, 0, p.x, p.y + c * 0.15, r);
+      g.addColorStop(0, v.side ? 'rgba(255,122,47,0.16)' : 'rgba(47,224,200,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(p.x - r, p.y + c * 0.15 - r, r * 2, r * 2);
+    }
+    for (const gl of this.glows) {
+      const p = cc(gl.y * S.w + gl.x), r = c * (0.4 + gl.t * 2.2), al = (1 - gl.t / 0.6) * 0.5;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      g.addColorStop(0, `rgba(255,255,255,${al})`); g.addColorStop(0.4, gl.color + '55'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+    }
+    ctx.restore();
+
     // 슬라임
     this.drawUnits(ctx, L, time);
 
@@ -393,6 +444,9 @@ export class Battle {
       const p = cc(u.y * S.w + u.x);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(p.x, p.y, slimeRadius(c, u.size) * 1.3 + Math.sin(time * 6) * 2, 0, Math.PI * 2); ctx.stroke();
+      const pk = (time * 1.2) % 1;
+      ctx.strokeStyle = `rgba(47,224,200,${0.6 * (1 - pk)})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, slimeRadius(c, u.size) * (1.3 + pk * 0.9), 0, Math.PI * 2); ctx.stroke();
       if (this.ghost >= 0) { const g = cc(this.ghost); drawSlime(ctx, g.x, g.y, c, u.size, 0, { time, phase: 0, ghost: true }); }
       if (this.splitMode) {
         for (const ax of [0, 1] as const) {
@@ -547,7 +601,7 @@ export class Battle {
     const px = (x: number) => L.bx + (x + 0.5) * c, py = (y: number) => L.by + (y + 0.5) * c;
     if (!this.anim) {
       const list = S.units.slice().sort((a, b) => a.y - b.y);
-      for (const u of list) drawSlime(ctx, px(u.x), py(u.y), c, u.size, u.side, { time, phase: u.id * 1.7, dim: u.side === 0 && u.acted });
+      for (const u of list) drawSlime(ctx, px(u.x), py(u.y), c, u.size, u.side, { time, phase: u.id * 1.7, dim: u.side === 0 && u.acted, squash: 1 + this.wobble(u.id), flash: this.hurtK(u.id) });
       return;
     }
     const seg = this.anim.segs[this.anim.i];
@@ -559,8 +613,9 @@ export class Battle {
       const b = toMap.get(a.id);
       if (b) {
         const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e, sz = a.size + (b.size - a.size) * e;
-        const hop = a.x !== b.x || a.y !== b.y ? Math.sin(Math.PI * k) * c * 0.18 : 0;
-        draws.push({ y, f: () => drawSlime(ctx, px(x), py(y) - hop, c, sz, a.side, { time, phase: a.id * 1.7, squash: 1 + 0.25 * Math.sin(Math.PI * k) * (hop ? 1 : 0) }) });
+        const hop = a.x !== b.x || a.y !== b.y ? Math.sin(Math.PI * k) * c * 0.22 : 0;
+        const st = hop ? 0.32 * Math.sin(Math.PI * k) * (a.x !== b.x ? 1 : -1) : 0; // 가는 방향으로 늘어남
+        draws.push({ y, f: () => drawSlime(ctx, px(x), py(y) - hop, c, sz, a.side, { time, phase: a.id * 1.7, squash: 1 + st + this.wobble(a.id), flash: this.hurtK(a.id) }) });
         continue;
       }
       const mg = seg.evs.find((v) => v.t === 'merge' && v.from === a.id) as Extract<Ev, { t: 'merge' }> | undefined;

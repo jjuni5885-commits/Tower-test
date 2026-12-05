@@ -5,6 +5,7 @@ import { tr, setTouch, touchMode } from './core/i18n';
 import { load, store, Save } from './core/save';
 import { newRun, advance, ISLANDS } from './game/run';
 import type { RunSave } from './core/save';
+import { SFX, unlock, muted, setMuted } from './core/sfx';
 
 const cv = document.getElementById('game') as HTMLCanvasElement;
 const ctx = cv.getContext('2d')!;
@@ -34,7 +35,7 @@ function persist() { save.run = run; store(save); }
 
 function startBattle() {
   if (!run) return;
-  battle = new Battle(run.state, run.island === 1, () => { if (run && battle) { run.state = battle.S; persist(); } }, onResult);
+  battle = new Battle(run.state, run.island === 1, () => { if (run && battle) { run.state = battle.S; persist(); SFX.yourTurn(); } }, onResult);
   scene = 'battle';
   persist();
 }
@@ -42,6 +43,7 @@ function startBattle() {
 function onResult(r: 1 | 2) {
   if (!run || !battle) return;
   run.state = battle.S;
+  if (r === 1) SFX.win(); else SFX.lose();
   if (r === 1) {
     regenShown = advance(run);
     if (run.island > ISLANDS) {
@@ -72,6 +74,8 @@ cv.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && touchMode) setTouch(false);
   const p = toLogical(e);
   cv.focus();
+  unlock();
+  if (p.x >= muteBtn.x && p.x <= muteBtn.x + muteBtn.w && p.y >= muteBtn.y && p.y <= muteBtn.y + muteBtn.h) { setMuted(!muted); SFX.button(); return; }
   if (scene === 'title') {
     for (const b of titleBtns) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { begin(true); return; }
     begin(false);
@@ -85,6 +89,8 @@ cv.addEventListener('pointerdown', (e) => {
 cv.addEventListener('pointermove', (e) => { if (scene === 'battle' && battle && e.pointerType === 'mouse') { const p = toLogical(e); battle.hover(L, p.x, p.y); } });
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
+  unlock();
+  if (e.key === 'm' || e.key === 'M') { setMuted(!muted); return; }
   if (['Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
   if (scene === 'battle' && battle) battle.key(e.key);
   else if (e.key === 'Enter' || e.key === ' ') {
@@ -154,6 +160,27 @@ function drawEnd(time: number) {
   center(tr('again'), L.LH * 0.8, '700 28px system-ui, sans-serif', `rgba(47,224,200,${0.6 + 0.4 * Math.sin(time * 4)})`);
 }
 
+let muteBtn = { x: 0, y: 0, w: 0, h: 0 };
+// 소리 켜고 끄기 단추(오른쪽 위)
+function drawMute() {
+  const s = L.portrait ? 64 : 44;
+  muteBtn = { x: L.LW - s - 14, y: 10, w: s, h: s };
+  const x = muteBtn.x + s / 2, y = muteBtn.y + s / 2, k = s / 44;
+  ctx.save();
+  ctx.fillStyle = 'rgba(20,24,34,0.8)'; ctx.beginPath(); ctx.arc(x, y, s / 2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = muted ? COL.dim : COL.text; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2.5 * k; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 11 * k, y - 5 * k); ctx.lineTo(x - 5 * k, y - 5 * k); ctx.lineTo(x + 2 * k, y - 11 * k); ctx.lineTo(x + 2 * k, y + 11 * k); ctx.lineTo(x - 5 * k, y + 5 * k); ctx.lineTo(x - 11 * k, y + 5 * k); ctx.closePath(); ctx.fill();
+  if (muted) { ctx.beginPath(); ctx.moveTo(x + 7 * k, y - 6 * k); ctx.lineTo(x + 15 * k, y + 6 * k); ctx.moveTo(x + 15 * k, y - 6 * k); ctx.lineTo(x + 7 * k, y + 6 * k); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.arc(x + 3 * k, y, 7 * k, -0.8, 0.8); ctx.stroke(); ctx.beginPath(); ctx.arc(x + 3 * k, y, 12 * k, -0.8, 0.8); ctx.stroke(); }
+  ctx.restore();
+}
+// 가장자리 어둡게
+function vignette() {
+  const g = ctx.createRadialGradient(L.LW / 2, L.LH / 2, Math.min(L.LW, L.LH) * 0.35, L.LW / 2, L.LH / 2, Math.max(L.LW, L.LH) * 0.75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, L.LW, L.LH);
+}
+
 let last = performance.now(), time = 0;
 function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
@@ -166,6 +193,8 @@ function frame(now: number) {
   else if (scene === 'battle' && battle) { drawHeader(); battle.draw(ctx, L, time); }
   else if (scene === 'reward') drawReward(time);
   else drawEnd(time);
+  vignette();
+  drawMute();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
