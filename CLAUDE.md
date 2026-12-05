@@ -9,6 +9,7 @@
 - 지인 판: `node tools/build.js` → out/index.html을 timeflex/index.html로 덮어써 올림
 - 포털판: `node tools/build.js portal` → out_portal/index.html(커밋하지 않음)
 - 저장 키(localStorage timeflex.v1)를 바꾸지 않는다(지인 진행이 사라짐)
+- 게임 확인, 스프라이트 도구: gamekit/ (모든 게임 공용, 쓰는 법 .claude/skills/gamekit/SKILL.md). 애니메이션, 소리, 속도를 고친 뒤 contact.png, audio_check 그림으로 직접 확인한다
 
 ## 프로젝트 역할 (팀장 2026-11-28 정리)
 - 게임 만들기, 고치기: Claude "게임 만들기" 프로젝트(Code). 이 저장소 원본만 고친다
