@@ -34,6 +34,10 @@ header{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
 #beat i.on{background:var(--gold2);transform:scale(1.35);box-shadow:0 0 10px var(--gold)}
 #beat i.on.b1{background:#fff}
 #hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:rgba(255,240,220,.7);pointer-events:none;text-shadow:0 1px 3px #000;transition:opacity .4s}
+#lyr{position:absolute;left:10px;right:10px;top:46%;transform:translateY(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+#lyr.on{opacity:1}
+#lyr b{display:inline-block;font-size:21px;font-weight:800;padding:3px 12px;border-radius:10px;background:rgba(10,6,3,.62);color:#fff;line-height:1.35}
+#lyr span{display:block;margin-top:5px;font-size:14px;color:rgba(255,240,220,.85);text-shadow:0 1px 4px #000,0 0 2px #000}
 #stroke{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:3px;pointer-events:none}
 #stroke i{font-style:normal;min-width:18px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:rgba(255,240,220,.6);background:rgba(0,0,0,.35);transition:all .05s}
 #stroke i.bt{margin-left:5px}#stroke i.big{font-size:17px;color:rgba(255,240,220,.85)}
@@ -155,7 +159,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
    <canvas id="strings"></canvas>
    <div id="now"><div class="n" id="nowName">C</div><div class="x" id="nowSub"></div></div>
    <div id="beat"></div>
-   <div id="stroke"></div><div id="hint"></div>
+   <div id="lyr"></div><div id="stroke"></div><div id="hint"></div>
    <div id="count"></div><div id="fx"></div>
    <div id="load"><span id="loadTx"></span></div>
   </div>
@@ -274,7 +278,7 @@ const STR={
  ko:{app:'코드 기타',song:'곡',key:'조',tone:'음색',pattern:'반주 리듬',next:'다음',loading:'기타 소리 준비 중',tapStart:'화면을 누르면 소리가 켜집니다',
   hintStop:'▶ 누르면 리듬 반주 / 줄을 손가락으로 쓸면 직접 치기',hintPlay:'숫자가 뜬 단추를 누르세요. 미리 눌러도 제때 바뀌어요',
   songs:'곡 고르기',newSong:'새 곡 만들기',edit:'고치기',del:'지우기',save:'저장',cancel:'취소',title:'제목',
-  chordsHelp:'악보에 적힌 코드를 순서대로 적거나, 악보 글을 통째로 붙여 넣으세요. 코드만 골라냅니다. 마디는 | 로 나눠도 됩니다.',
+  chordsHelp:'악보에 적힌 코드를 순서대로 적거나, 가사가 있는 악보를 통째로 붙여 넣으세요. 코드 줄 아래 가사 줄, 또는 [C]가사 모양이면 가사가 코드에 맞춰 흘러갑니다. 마디는 | 로 나눕니다. 넣은 가사는 이 기기에만 저장돼요.',
   found:'찾은 코드',none:'아직 없음',addChord:'코드 더하기',root:'근음',quality:'종류',bass:'베이스(분수 코드)',noBass:'없음',add:'더하기',
   byKey:'이 조의 기본 코드 한 번에',settings:'설정',capo:'카포',capoHelp:'악보에 "카포 2"라고 적혀 있으면 2로. 코드 이름은 그대로, 소리만 올라갑니다',
   transpose:'조옮김',transHelp:'내 목소리에 맞게 올리고 내립니다. 코드 이름도 바뀝니다',volume:'소리 크기',lang:'언어',
@@ -284,7 +288,7 @@ const STR={
  en:{app:'Chord Strum',song:'Song',key:'Key',tone:'Tone',pattern:'Rhythm',next:'Next',loading:'Loading guitar',tapStart:'Tap to turn on sound',
   hintStop:'▶ for rhythm backing / swipe the strings to strum',hintPlay:'Tap the counting button on the beat',
   songs:'Songs',newSong:'New song',edit:'Edit',del:'Delete',save:'Save',cancel:'Cancel',title:'Title',
-  chordsHelp:'Type the chords from your sheet in order, or paste the whole sheet. Only chords are picked out. Use | for bars if you like.',
+  chordsHelp:'Type the chords in order, or paste a whole sheet with lyrics. Lyrics under a chord line, or [C]lyric style, scroll along with the chords. Use | for bars. Lyrics you add stay on this device only.',
   found:'Chords found',none:'None yet',addChord:'Add chord',root:'Root',quality:'Type',bass:'Bass (slash chord)',noBass:'None',add:'Add',
   byKey:'All basic chords of a key',settings:'Settings',capo:'Capo',capoHelp:'If the sheet says "capo 2", set 2. Names stay, pitch goes up',
   transpose:'Transpose',transHelp:'Move to fit your voice. Chord names change too',volume:'Volume',lang:'Language',
@@ -336,25 +340,39 @@ const mode=()=>{ const s=song(); return s.mode||(s.auto?'auto':'wait'); };
 const pat=()=>PATS.find(p=>p.id===song().pat)||PATS[0];
 
 // ===== 곡 글 → 코드 목록 =====
-function tokenize(text){
-  const seq=[]; const lines=(text||'').replace(/[，,]/g,' ').split(/\n/);
-  let sec=null;
-  for(let line of lines){
-    line=line.replace(/\[([^\]]+)\]/g,(m,a)=>{ sec=a.trim(); return ' '; });
-    for(let tk of line.split(/\s+/)){
-      if(!tk)continue;
-      if(/^\|+:?$|^:?\|+$/.test(tk)){ if(seq.length&&seq[seq.length-1]!=='|')seq.push('|'); continue; }
+function tokenize(text,out){
+  // 코드 줄 + 가사 줄(아래 줄), 코드와 가사가 한 줄에 섞인 것, [C]가사 모양 모두 받음
+  const seq=[]; const lines=(text||'').replace(/[，,]/g,' ').split(/\n/); const lyr=[];
+  let sec=null, lastLine=null;
+  for(let raw of lines){
+    let pro=false;
+    let line=raw.replace(/\[([^\]]+)\]/g,(m,a)=>{ a=a.trim(); if(parseChord(a)){ pro=true; return ' '+a+' '; } sec=a; return ' '; });
+    const toks=line.split(/\s+/).filter(Boolean);
+    const isBar=t=>/^[|:]+$/.test(t);
+    const chordish=t=>t.split('|').every(p=>{ p=p.replace(/^[(]+|[)]+$/g,'').replace(/[.]+$/,''); return !p||parseChord(p); });
+    const words=toks.filter(t=>!isBar(t)&&!chordish(t));
+    const nCh=toks.filter(t=>!isBar(t)&&chordish(t)).length;
+    if(!toks.length)continue;
+    // 글이 대부분인 줄은 가사로 봄
+    if(!pro&&!line.includes('|')&&words.length&&(nCh===0||words.length>=nCh*2&&words.length>=2)){
+      const ly=raw.replace(/\[[^\]]*\]/g,'').trim(); if(!ly)continue;
+      if(lastLine&&lastLine.ly==null){ lastLine.ly=lyr.length; } lyr.push(ly); continue; }
+    const lo={ly:null}; let any=false;
+    for(let tk of toks){
+      if(isBar(tk)){ if(seq.length&&seq[seq.length-1]!=='|')seq.push('|'); continue; }
       const parts=tk.split('|');
-      parts.forEach((p,i)=>{ if(i>0&&seq.length&&seq[seq.length-1]!=='|')seq.push('|'); p=p.replace(/^[\[(]+|[\])]+$/g,'').replace(/[.]+$/,''); if(!p)return; const c=parseChord(p); if(c){ if(sec){ c.sec=sec; sec=null; } seq.push(c); } });
+      parts.forEach((p,i)=>{ if(i>0&&seq.length&&seq[seq.length-1]!=='|')seq.push('|'); p=p.replace(/^[(]+|[)]+$/g,'').replace(/[.]+$/,''); if(!p)return; const c=parseChord(p); if(c){ if(sec){ c.sec=sec; sec=null; } c.lo=lo; seq.push(c); any=true; } });
     }
+    if(any){ if(words.length){ lo.ly=lyr.length; lyr.push(pro?raw.replace(/\[[^\]]*\]/g,'').trim():words.join(' ')); } lastLine=lo; }
   }
   while(seq[0]==='|')seq.shift(); while(seq[seq.length-1]==='|')seq.pop();
+  if(out)out.lyr=lyr;
   return seq;
 }
 const ckey=c=>c.root+'|'+c.q+'|'+c.bass;
-let SEQ=[],UNI=[],idx=0,curChord=null;
+let SEQ=[],UNI=[],idx=0,curChord=null,LYR=[];
 function rebuild(){
-  const s=song(); SEQ=tokenize(s.text); const seen={}; UNI=[];
+  const s=song(); const o={}; SEQ=tokenize(s.text,o); LYR=o.lyr; const seen={}; UNI=[];
   for(const c of SEQ.concat(s.extra.map(parseChord).filter(Boolean))){ if(c==='|')continue; const k=ckey(c); if(!seen[k]){seen[k]=1;UNI.push(c);} }
   if(!UNI.length){ const c=parseChord('C'); UNI.push(c); }
   idx=Math.min(idx,Math.max(0,SEQ.length-1)); while(SEQ[idx]==='|')idx++; buildTL();
@@ -650,6 +668,7 @@ function drawLane(now){
   for(let p=Math.ceil(pos-.2*LW/LPX);p<pos+LW/LPX;p++){ const x=X(p); g.fillStyle=((p%b)+b)%b===0?'rgba(255,210,140,.55)':'rgba(255,255,255,.18)'; g.beginPath(); g.arc(x,LH*.22,((p%b)+b)%b===0?2.4:1.6,0,7); g.fill(); }
   // 지금 선
   g.fillStyle='#fff'; g.fillRect(px-1.5,3,3,LH-6); g.beginPath(); g.moveTo(px-6,2); g.lineTo(px+6,2); g.lineTo(px,9); g.fill();
+  showLyric(pos>=0?tlAt(pos):tlAt(lanePos()+.6));
   // 다음 코드까지 박 수 → 단추에 3, 2, 1
   let cd=0, nk=null;
   if(playing&&nc){ const left=nc.at-pos; nk=ckey(TL[nc.k].c); if(left<=3.02&&left>0)cd=Math.ceil(left-.02); }
@@ -664,6 +683,14 @@ function drawLane(now){
     $('hint').textContent=waiting?T('waitHint'):playing?T('hintPlay'):T('hintStop');
     if(playing&&curK>=0){ const ni=nc?TL[nc.k]:null; $('nowSub').textContent=waiting&&need?T('tapNow').replace('%',shown(TL[curK].c)):ni?T('nextIs')+' '+shown(ni.c):''; if(need)$('nowName').textContent=shown(curChord); }
   }
+}
+let lastLy='';
+function showLyric(k){ // k: 시간표 칸
+  if(!LYR.length||k<0||!TL[k]){ if(lastLy!==''){ lastLy=''; $('lyr').className=''; } return; }
+  let cur=TL[k].c.lo?TL[k].c.lo.ly:null; let j=k; while(cur==null&&j>0){ j--; cur=TL[j].c.lo?TL[j].c.lo.ly:null; }
+  let nx=null; for(let m=1;m<TL.length;m++){ const e=TL[(k+m)%TL.length]; const l=e.c.lo?e.c.lo.ly:null; if(l!=null&&l!==cur){ nx=l; break; } }
+  const key=cur+'/'+nx; if(key===lastLy)return; lastLy=key;
+  $('lyr').innerHTML=(cur!=null?`<b>${esc(LYR[cur])}</b>`:'')+(nx!=null?`<span>${esc(LYR[nx])}</span>`:''); $('lyr').className=cur!=null||nx!=null?'on':'';
 }
 function rr2(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 // ===== 화면 =====
@@ -746,6 +773,7 @@ window.addEventListener('keydown',e=>{
 
 // ===== 노래책: 널리 알려진 곡의 코드 진행(가사 없음, 원곡 키와 다를 수 있음) =====
 const LIB=[
+ {t:'너를 만나',a:'폴킴',bpm:70,pat:'ballad',kr:1,text:'[벌스]\n| C G | F/A G | F Em | Dm Gsus4 |\n| Fm C G | Bb Asus4 | G A7 Dm G Em | Am Dm Fm C Dm Em |\n[프리코러스]\n| F | Em Am | Dm G | Gm C |\n| F | Em Am | Dm Gsus4 |\n[후렴]\n| G C G | F/A Em | F Em | Am Dm G |'},
  {t:'흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야',a:'장범준',bpm:84,pat:'pop16',capo:4,kr:1,text:'[전주]\n| G D | Em D | C D | G |\n[벌스]\n| G Bm | Em Bm | C D Bm Em | Am D |\n| G Bm | Em Bm | C D Bm Em | Am D |\n[후렴]\n| G D Em | D C D G | G D Em | D C D G |\n[브릿지]\n| C B7 Em | D Am G D | Bm Em | Am | Ammaj7 Am7 | D |'},
  {t:'주저하는 연인들을 위해',a:'잔나비',bpm:76,pat:'travis',capo:3,kr:1,text:'[벌스]\n| G Bm | C Cm G | Cm Bm E | Am D |\n| G Bm | C Cm G | Cm Bm E | Am D |\n[후렴]\n| G B7 Em G | C Cm G | C F#7 | Bm Em | C D G |\n[간주]\n| C F#7 Bm Em | C Cm G |'},
  {t:'밤편지',a:'아이유',bpm:64,pat:'ballad',capo:3,kr:1,text:'[벌스]\n| F G | Em Am | F G Em Asus4 A | Dm Gsus4 G |\n| C F C F |\n| F G | Em Am | F G | Gm7 Asus4 A | Dm Gsus4 G |\n| F Em Dm C | Em F G/F |\n[후렴]\n| F Fm | Em Am | Dm | E7 |\n| Am G/B C | Em F | Fm | Em Asus4 A | Dm Fm |'},
