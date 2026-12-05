@@ -1,9 +1,9 @@
 // 전투 화면: 입력, 미리보기, 단계별 재생
-import { State, Unit, Ev, Action, clone, apply, endTurn, reach, unitAt, mass, DX, DY, actionsOf } from '../sim/rules';
+import { State, Unit, Ev, Action, clone, apply, endTurn, reach, unitAt, mass, DX, DY, actionsOf, puzzleApply } from '../sim/rules';
 import { ALLY, ENEMY } from '../game/mutations';
 import { RULES } from '../sim/config';
 import { COL, drawTile, drawSlime, arrow, drawHand, slimeRadius } from '../render/art';
-import { tr, touchMode } from '../core/i18n';
+import { tr, touchMode, Key } from '../core/i18n';
 import { SFX } from '../core/sfx';
 import { STEPS, Target } from './guide';
 
@@ -53,10 +53,15 @@ export class Battle {
   step = -1; // 첫 섬 따라 하기 단계(-1 끝)
   onTurnStart: () => void;
   onResult: (r: 1 | 2) => void;
+  // 퍼즐 모드: 적 차례 없음, 수 제한
+  puzzle: { par: number; limit: number; hint: Key | null } | null = null;
+  start: State | null = null;
+  failed = false;
 
-  constructor(S: State, tutorial: boolean, onTurnStart: () => void, onResult: (r: 1 | 2) => void) {
+  constructor(S: State, tutorial: boolean, onTurnStart: () => void, onResult: (r: 1 | 2) => void, puzzle?: { par: number; limit: number; hint: Key | null }) {
     this.S = S; this.tutorial = tutorial; this.onTurnStart = onTurnStart; this.onResult = onResult;
     this.S.ev = null;
+    if (puzzle) { this.puzzle = puzzle; this.S.actionsLeft = 99; this.start = clone(S); }
     if (tutorial && S.turn === 1) { this.step = 0; this.intro = true; }
     this.computePreview();
   }
@@ -82,7 +87,7 @@ export class Battle {
     const before = this.S.units.map((u) => ({ ...u }));
     const snap = clone(this.S); snap.ev = null;
     this.S.ev = [];
-    if (!apply(this.S, a)) { this.S.ev = null; return; }
+    if (!(this.puzzle ? puzzleApply(this.S, a) : apply(this.S, a))) { this.S.ev = null; return; }
     this.hist.push(snap);
     if (this.step >= 0 && !STEPS[this.step]?.target) this.step = -1;
     const evs = this.S.ev; this.S.ev = null;
@@ -90,7 +95,16 @@ export class Battle {
     this.play(before, evs, () => this.afterChange());
   }
 
+  get used() { return this.S.turn - 1; }
+
+  retry() {
+    if (!this.start || this.anim) return;
+    this.S = clone(this.start); this.S.ev = null;
+    this.hist = []; this.failed = false; this.sel = -1; this.ghost = -1; this.splitMode = false; this.pending = null;
+  }
+
   endTurn() {
+    if (this.puzzle) return;
     if (this.anim || this.S.result) return;
     const before = this.S.units.map((u) => ({ ...u }));
     this.S.ev = [];
@@ -107,17 +121,20 @@ export class Battle {
   undo() {
     if (this.anim || !this.hist.length) return;
     this.S = this.hist.pop()!;
+    this.failed = false;
     this.sel = -1; this.ghost = -1; this.splitMode = false;
     this.computePreview();
   }
 
   private afterChange() {
     if (this.S.result) { const r = this.S.result; setTimeout(() => this.onResult(r as 1 | 2), 500); return; }
+    if (this.puzzle && this.used >= this.puzzle.limit) { this.failed = true; SFX.deny(); }
     this.computePreview();
   }
 
   // 지금 턴을 끝내면 적이 무엇을 하는지(결정적이라 실제와 같다)
   computePreview() {
+    if (this.puzzle) { this.plans = []; this.doomed.clear(); this.loss = 0; this.doom = false; return; }
     const p = clone(this.S); p.ev = [];
     endTurn(p);
     const plans = new Map<number, Plan>();
@@ -195,6 +212,7 @@ export class Battle {
       return;
     }
     for (const b of this.buttons) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { this.button(b.id); return; }
+    if (this.failed) return;
     const c = this.cellOf(L, x, y);
     if (c < 0) { this.sel = -1; this.ghost = -1; this.splitMode = false; return; }
     const sx = (x - L.bx) / L.cell - (c % this.S.w) - 0.5, sy = (y - L.by) / L.cell - Math.floor(c / this.S.w) - 0.5;
@@ -233,6 +251,7 @@ export class Battle {
     SFX.button();
     if (id === 'end') this.endTurn();
     else if (id === 'undo') this.undo();
+    else if (id === 'retry') this.retry();
     else if (id === 'split') this.toggleSplit();
   }
 
@@ -255,6 +274,8 @@ export class Battle {
     const gt = this.guideTarget();
     if (gt) { if ((k === ' ' || k === 'Enter') && gt.kind === 'button') this.guideClick(-1, gt.id); return; }
     const S = this.S;
+    if (this.puzzle && (k === 'r' || k === 'R' || (k === ' ' && this.failed))) { this.retry(); return; }
+    if (this.failed && k !== 'z' && k !== 'Z') return;
     if (k === ' ') { this.endTurn(); return; }
     if (k === 'z' || k === 'Z') { this.undo(); return; }
     if (k === 's' || k === 'S') { this.toggleSplit(); return; }
@@ -457,7 +478,10 @@ export class Battle {
           const ds = ax === 0 ? [1, 3] : [0, 2];
           for (const d of ds) arrow(ctx, p.x, p.y, p.x + DX[d] * c * 0.85, p.y + DY[d] * c * 0.85, COL.ally, 4);
         }
-      } else this.drawAttackPreview(ctx, L, u, time);
+      } else {
+        if (this.puzzle) this.drawSides(ctx, L, u, time);
+        this.drawAttackPreview(ctx, L, u, time);
+      }
     }
 
     // 효과
@@ -484,9 +508,97 @@ export class Battle {
       ctx.restore();
     }
 
+    // 퍼즐: 수를 다 씀
+    if (this.failed && !this.anim) {
+      const bw = S.w * c, bh = S.h * c;
+      ctx.fillStyle = 'rgba(6,8,14,0.72)'; ctx.fillRect(L.bx, L.by, bw, bh);
+      ctx.textAlign = 'center';
+      ctx.font = `900 ${Math.round(c * 0.5)}px system-ui, sans-serif`; ctx.fillStyle = '#ffb15e';
+      ctx.fillText(tr('pzOut'), L.bx + bw / 2, L.by + bh / 2 - c * 0.1);
+      ctx.font = `700 ${Math.round(c * 0.28)}px system-ui, sans-serif`; ctx.fillStyle = `rgba(232,238,247,${0.7 + 0.3 * Math.sin(time * 4)})`;
+      ctx.fillText(tr('pzOutSub'), L.bx + bw / 2, L.by + bh / 2 + c * 0.5);
+      ctx.textAlign = 'left';
+    }
+
     ctx.restore();
     this.drawPanel(ctx, L, time);
     this.drawGuide(ctx, L, time);
+  }
+
+  // 퍼즐: 고른 슬라임이 때릴 수 있는 적의 옆마다 작은 화살표
+  private drawSides(ctx: CanvasRenderingContext2D, L: Layout, u: Unit, time: number) {
+    const S = this.S, c = L.cell, R = new Set(reach(S, u));
+    const k = 0.55 + 0.45 * Math.sin(time * 5);
+    for (const e of S.units) {
+      if (e.side !== 1) continue;
+      for (let atk = 0; atk < 4; atk++) {
+        const ax = e.x - DX[atk], ay = e.y - DY[atk];
+        if (ax < 0 || ay < 0 || ax >= S.w || ay >= S.h || !R.has(ay * S.w + ax)) continue;
+        const cx = L.bx + (e.x + 0.5) * c - DX[atk] * c * 0.44, cy = L.by + (e.y + 0.5) * c - DY[atk] * c * 0.44;
+        const fx = DX[atk], fy = DY[atk], r = c * 0.11;
+        ctx.fillStyle = `rgba(255,255,255,${0.45 + 0.45 * k})`;
+        ctx.beginPath();
+        ctx.moveTo(cx + fx * r, cy + fy * r);
+        ctx.lineTo(cx - fx * r - fy * r, cy - fy * r + fx * r);
+        ctx.lineTo(cx - fx * r + fy * r, cy - fy * r - fx * r);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+
+  private drawPuzzlePanel(ctx: CanvasRenderingContext2D, L: Layout, time: number) {
+    const S = this.S, P = this.puzzle!;
+    this.buttons = [];
+    const fs = L.fs;
+    ctx.save();
+    ctx.translate(L.px, L.py); ctx.scale(fs, fs);
+    const x = 0, w = L.pw / fs;
+    let y = 0;
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    // 목표
+    ctx.font = '800 24px system-ui, sans-serif'; ctx.fillStyle = COL.enemy;
+    y = wrap(ctx, tr('pzGoal'), x, y - 4, w, 30) + 18;
+    // 남은 수
+    const left = Math.max(0, P.limit - this.used);
+    ctx.font = '700 22px system-ui, sans-serif'; ctx.fillStyle = COL.dim;
+    ctx.fillText(tr('pzLeft'), x, y + 26);
+    const lw2 = ctx.measureText(tr('pzLeft')).width + 16;
+    ctx.font = '900 48px system-ui, sans-serif'; ctx.fillStyle = left === 0 ? COL.danger : left === 1 ? '#ffb15e' : COL.ally;
+    ctx.fillText(String(left), x + lw2, y + 34);
+    for (let i = 0; i < P.limit; i++) {
+      ctx.fillStyle = i < left ? COL.ally : '#2a3140';
+      ctx.beginPath(); ctx.arc(x + lw2 + 50 + i * 26, y + 18, 9, 0, Math.PI * 2); ctx.fill();
+    }
+    y += 52;
+    ctx.font = '600 18px system-ui, sans-serif'; ctx.fillStyle = '#ffe14d';
+    ctx.fillText('★★★ ' + tr('pzPar', { n: P.par }), x, y + 10);
+    y += 30;
+    // 단추
+    const bh = 64;
+    const btn = (id: string, bx: number, by: number, bw: number, label: string, on: boolean, main = false) => {
+      this.buttons.push({ id, x: L.px + bx * fs, y: L.py + by * fs, w: bw * fs, h: bh * fs });
+      const pulse = main && this.failed;
+      ctx.fillStyle = main ? (pulse ? `rgba(47,224,200,${0.75 + 0.25 * Math.sin(time * 6)})` : '#1f6f66') : on ? '#2a3244' : '#181c26';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill();
+      ctx.strokeStyle = main ? COL.ally : '#3c4660'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = on ? (pulse ? '#06221f' : COL.text) : '#4b546a';
+      ctx.textAlign = 'center'; ctx.font = `700 ${main ? 22 : 19}px system-ui, sans-serif`;
+      ctx.fillText(label, bx + bw / 2, by + bh / 2 + 8);
+      ctx.textAlign = 'left';
+    };
+    const third = (w - 20) / 3;
+    const su = this.mySel();
+    btn('undo', x, y, third, tr('undo'), this.hist.length > 0);
+    btn('retry', x + third + 10, y, third, tr('pzRetry'), this.used > 0 || this.failed, this.failed);
+    btn('split', x + (third + 10) * 2, y, third, tr('split'), !!su && su.size >= 2);
+    y += bh + 22;
+    // 이 판 도움말
+    if (P.hint) { ctx.font = '700 20px system-ui, sans-serif'; ctx.fillStyle = '#ffe14d'; y = wrap(ctx, tr(P.hint), x, y, w, 27) + 14; }
+    ctx.fillStyle = COL.dim; ctx.font = '16px system-ui, sans-serif';
+    const lines = [this.splitMode ? tr('hintSplitAxis') : tr('pzKeys1')];
+    if (!L.portrait) lines.push(tr('pzKeys'));
+    for (const ln of lines) { y = wrap(ctx, ln, x, y, w, 22) + 8; }
+    ctx.restore();
   }
 
   // 따라 하기: 누를 곳만 밝히고 손가락과 큰 안내 글
@@ -651,6 +763,7 @@ export class Battle {
   }
 
   private drawPanel(ctx: CanvasRenderingContext2D, L: Layout, time: number) {
+    if (this.puzzle) { this.drawPuzzlePanel(ctx, L, time); return; }
     const S = this.S;
     this.buttons = [];
     const fs = L.fs;

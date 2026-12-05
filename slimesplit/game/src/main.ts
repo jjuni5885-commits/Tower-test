@@ -3,7 +3,9 @@ import { Battle, Layout, makeLayout, wrap } from './ui/battle';
 import { COL, drawSlime } from './render/art';
 import { tr, setTouch, touchMode } from './core/i18n';
 import { load, store, Save } from './core/save';
-import { newRun, advance, choose, ISLANDS } from './game/run';
+import { newRun, advance, choose, ISLANDS, fromRows } from './game/run';
+import { PUZZLES } from './game/levels';
+import type { Key } from './core/i18n';
 import { ALLY, enemyMut } from './game/mutations';
 import { COVER } from './render/cover_data';
 const coverImg = new Image(); coverImg.src = COVER;
@@ -26,7 +28,7 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-type Scene = 'title' | 'battle' | 'reward' | 'end';
+type Scene = 'title' | 'battle' | 'reward' | 'end' | 'pclear';
 let scene: Scene = 'title';
 const save: Save = load();
 let run: RunSave | null = save.run;
@@ -36,6 +38,31 @@ let endWon = false, endIsland = 0, endTurns = 0;
 let titleBtns: { id: string; x: number; y: number; w: number; h: number }[] = [];
 
 function persist() { save.run = run; store(save); }
+
+// ---------- 퍼즐 모드(기본): 적 차례 없음 ----------
+let pzIndex = -1, pzUsed = 0, pzStars = 0;
+const HINTS: Key[] = ['pzH1', 'pzH2', 'pzH3', 'pzH4', 'pzH5'];
+const stars = () => (save.pz || []).reduce((a, b) => a + (b || 0), 0);
+const solved = () => (save.pz || []).filter((b) => b > 0).length;
+function nextPuzzle(): number { const i = PUZZLES.findIndex((_, k) => !(save.pz?.[k])); return i < 0 ? PUZZLES.length - 1 : i; }
+function startPuzzle(i: number) {
+  pzIndex = i;
+  const P = PUZZLES[i];
+  battle = new Battle(fromRows(P.rows, 1), false, () => {}, onPuzzleResult, { par: P.par, limit: P.par + 1, hint: HINTS[i] ?? null });
+  scene = 'battle';
+}
+function onPuzzleResult(r: 1 | 2) {
+  if (!battle) return;
+  if (r === 2) { SFX.lose(); battle.retry(); return; }
+  pzUsed = battle.used; pzStars = pzUsed <= PUZZLES[pzIndex].par ? 3 : 2;
+  save.pz = save.pz || [];
+  save.pz[pzIndex] = Math.max(save.pz[pzIndex] || 0, pzStars);
+  SFX.win();
+  battle = null; scene = 'pclear';
+  persist();
+}
+function afterClear() { if (pzIndex + 1 < PUZZLES.length) startPuzzle(pzIndex + 1); else scene = 'title'; }
+function goHome() { battle = null; scene = 'title'; }
 
 function startBattle() {
   if (!run) return;
@@ -82,10 +109,11 @@ cv.addEventListener('pointerdown', (e) => {
   cv.focus();
   unlock(); bgmPlay(muted);
   if (p.x >= muteBtn.x && p.x <= muteBtn.x + muteBtn.w && p.y >= muteBtn.y && p.y <= muteBtn.y + muteBtn.h) { setMuted(!muted); bgmPlay(muted); SFX.button(); return; }
+  if (scene !== 'title' && p.x >= homeBtn.x && p.x <= homeBtn.x + homeBtn.w && p.y >= homeBtn.y && p.y <= homeBtn.y + homeBtn.h) { SFX.button(); goHome(); return; }
   if (scene === 'title') {
-    for (const b of titleBtns) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { begin(true); return; }
-    begin(false);
-  } else if (scene === 'battle' && battle) {
+    for (const b of titleBtns) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { SFX.button(); if (b.id === 'chal') begin(false); else startPuzzle(nextPuzzle()); return; }
+  } else if (scene === 'pclear') afterClear();
+  else if (scene === 'battle' && battle) {
     if (e.button === 2) { battle.key('Escape'); return; }
     battle.hover(L, p.x, p.y);
     battle.click(L, p.x, p.y);
@@ -100,10 +128,14 @@ addEventListener('keydown', (e) => {
   if (['Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
   if (scene === 'battle' && battle) battle.key(e.key);
   else if (e.key === 'Enter' || e.key === ' ') {
-    if (scene === 'title') begin(false);
+    if (scene === 'title') startPuzzle(nextPuzzle());
+    else if (scene === 'pclear') afterClear();
     else if (scene === 'reward') { /* 카드를 골라야 함 */ }
     else if (scene === 'end') scene = 'title';
   } else if ((e.key === 'n' || e.key === 'N') && scene === 'title') begin(true);
+  else if ((e.key === 'c' || e.key === 'C') && scene === 'title') begin(false);
+  else if ((e.key === 'r' || e.key === 'R') && scene === 'pclear') startPuzzle(pzIndex);
+  else if (e.key === 'Escape' && scene !== 'title') goHome();
   else if (scene === 'reward' && ['1', '2', '3'].includes(e.key)) pickCard(Number(e.key) - 1);
 });
 
@@ -140,30 +172,33 @@ function drawTitle(time: number) {
   ctx.restore();
   center(tr('subtitle'), cy + 30, '600 24px system-ui, sans-serif', COL.text);
   const k = 0.6 + 0.4 * Math.sin(time * 4);
-  {
-    const t = run ? tr('cont', { n: run.island }) : tr('play'), py = L.LH * (run ? 0.75 : 0.86);
-    ctx.font = '800 30px system-ui, sans-serif'; const tw = ctx.measureText(t).width + 70;
-    ctx.save(); ctx.fillStyle = 'rgba(6,10,16,0.82)'; ctx.shadowColor = COL.ally; ctx.shadowBlur = 12 + 10 * k;
-    ctx.beginPath(); ctx.roundRect(L.LW / 2 - tw / 2, py - 42, tw, 62, 31); ctx.fill();
-    ctx.strokeStyle = `rgba(47,224,200,${0.5 + 0.5 * k})`; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
-    center(t, py, '800 30px system-ui, sans-serif', COL.ally);
-  }
   titleBtns = [];
-  if (run) {
-    const w = 220, h = 54, x = L.LW / 2 - w / 2, y = L.LH * 0.84;
-    titleBtns.push({ id: 'new', x, y, w, h });
-    ctx.fillStyle = '#1b202c'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill();
-    ctx.strokeStyle = '#3c4660'; ctx.lineWidth = 2; ctx.stroke();
-    center(tr('newRun'), y + 35, '600 22px system-ui, sans-serif', COL.text);
-  }
-  if (save.best > 0) center(save.best > ISLANDS ? tr('bestClear', { n: save.clears }) : tr('best', { n: save.best }), L.LH * 0.96, '18px system-ui, sans-serif', COL.dim);
+  const pill = (id: string, t: string, py: number, main: boolean) => {
+    ctx.font = `800 ${main ? 30 : 22}px system-ui, sans-serif`; const tw = ctx.measureText(t).width + (main ? 70 : 50), h = main ? 62 : 50;
+    titleBtns.push({ id, x: L.LW / 2 - tw / 2, y: py - h + 20, w: tw, h });
+    ctx.save(); ctx.fillStyle = 'rgba(6,10,16,0.82)';
+    if (main) { ctx.shadowColor = COL.ally; ctx.shadowBlur = 12 + 10 * k; }
+    ctx.beginPath(); ctx.roundRect(L.LW / 2 - tw / 2, py - h + 20, tw, h, h / 2); ctx.fill();
+    ctx.strokeStyle = main ? `rgba(47,224,200,${0.5 + 0.5 * k})` : 'rgba(255,140,80,0.7)'; ctx.lineWidth = main ? 3 : 2; ctx.stroke(); ctx.restore();
+    center(t, py - (main ? 0 : 3), `800 ${main ? 30 : 22}px system-ui, sans-serif`, main ? COL.ally : '#ffb37a');
+  };
+  pill('play', tr('pzPlay', { n: nextPuzzle() + 1 }), L.LH * 0.74, true);
+  pill('chal', run ? tr('chalCont', { n: run.island }) : tr('chal'), L.LH * 0.85, false);
+  const info = [tr('pzProg', { n: solved(), t: PUZZLES.length, s: stars() })];
+  if (save.best > 0) info.push(save.best > ISLANDS ? tr('bestClear', { n: save.clears }) : tr('best', { n: save.best }));
+  center(info.join('   ·   '), L.LH * 0.95, '18px system-ui, sans-serif', COL.dim);
 }
 
 function drawHeader() {
-  if (!run || !battle) return;
   const y = L.portrait ? 90 : 50;
+  if (battle && battle.puzzle) {
+    ctx.font = `800 ${L.portrait ? 42 : 30}px system-ui, sans-serif`; ctx.fillStyle = COL.text; ctx.textAlign = 'left';
+    ctx.fillText(tr('pzTitle', { n: pzIndex + 1 }) + ` / ${PUZZLES.length}`, L.bx - 8 + homeW(), y);
+    return;
+  }
+  if (!run || !battle) return;
   ctx.font = `800 ${L.portrait ? 42 : 30}px system-ui, sans-serif`; ctx.fillStyle = COL.text; ctx.textAlign = 'left';
-  ctx.fillText(tr('island', { n: run.island }), L.bx - 8, y);
+  ctx.fillText(tr('island', { n: run.island }), L.bx - 8 + homeW(), y);
   ctx.font = `600 ${L.portrait ? 32 : 22}px system-ui, sans-serif`; ctx.fillStyle = COL.dim; ctx.textAlign = 'right';
   ctx.fillText(tr('turn', { n: battle.S.turn }), L.bx + battle.S.w * L.cell + 8, y);
   ctx.textAlign = 'left';
@@ -230,6 +265,36 @@ function drawEnd(time: number) {
 }
 
 let muteBtn = { x: 0, y: 0, w: 0, h: 0 };
+let homeBtn = { x: -99, y: -99, w: 0, h: 0 };
+const homeW = () => (L.portrait ? 76 : 56);
+// 처음 화면으로(왼쪽 위)
+function drawHome() {
+  const s = L.portrait ? 64 : 44;
+  homeBtn = { x: L.bx - 10, y: L.portrait ? 44 : 14, w: s, h: s };
+  const x = homeBtn.x + s / 2, y = homeBtn.y + s / 2, k = s / 44;
+  ctx.save();
+  ctx.fillStyle = 'rgba(20,24,34,0.8)'; ctx.beginPath(); ctx.arc(x, y, s / 2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = COL.text; ctx.lineWidth = 3 * k; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x + 5 * k, y - 10 * k); ctx.lineTo(x - 6 * k, y); ctx.lineTo(x + 5 * k, y + 10 * k); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPClear(time: number) {
+  const P = L.portrait;
+  center(tr('pzClear'), L.LH * 0.28, `900 ${P ? 52 : 58}px system-ui, sans-serif`, COL.ally);
+  ctx.save(); ctx.font = `900 ${P ? 90 : 96}px system-ui, sans-serif`; ctx.textAlign = 'center';
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = i < pzStars ? '#ffe14d' : '#2a3140';
+    if (i < pzStars) { ctx.shadowColor = '#ffb300'; ctx.shadowBlur = 20 + 8 * Math.sin(time * 4 + i); } else ctx.shadowBlur = 0;
+    ctx.fillText('★', L.LW / 2 + (i - 1) * (P ? 110 : 120), L.LH * 0.46);
+  }
+  ctx.restore();
+  center(tr('pzUsed', { n: pzUsed }) + '   ·   ' + tr('pzPar', { n: PUZZLES[pzIndex]?.par ?? 0 }), L.LH * 0.56, '600 26px system-ui, sans-serif', COL.text);
+  drawSlime(ctx, L.LW / 2, L.LH * 0.68, 110, 3, 0, { time, phase: 0 });
+  const last = pzIndex + 1 >= PUZZLES.length;
+  center(last ? tr('pzAll') : tr('pzNext'), L.LH * 0.84, '700 28px system-ui, sans-serif', `rgba(47,224,200,${0.6 + 0.4 * Math.sin(time * 4)})`);
+  center('R ' + tr('pzRetry'), L.LH * 0.91, '18px system-ui, sans-serif', COL.dim);
+}
 // 소리 켜고 끄기 단추(오른쪽 위)
 function drawMute() {
   const s = L.portrait ? 64 : 44;
@@ -261,9 +326,11 @@ function frame(now: number) {
   if (scene === 'title') drawTitle(time);
   else if (scene === 'battle' && battle) { drawHeader(); battle.draw(ctx, L, time); }
   else if (scene === 'reward') drawReward(time);
+  else if (scene === 'pclear') drawPClear(time);
   else drawEnd(time);
   vignette();
   drawMute();
+  if (scene !== 'title') drawHome(); else homeBtn = { x: -99, y: -99, w: 0, h: 0 };
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

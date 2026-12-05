@@ -475,3 +475,16 @@ export function endTurn(s: State) {
   if (s.turn > RULES.maxTurns) s.result = 2;
   s.ev?.push({ t: 'phase', p: 'player' });
 }
+
+// 퍼즐 모드: 적 차례 없음. 한 수 = 행동 하나. 수마다 바로 합체하고, 모든 코어가 다시 움직일 수 있다
+export function puzzleApply(s: State, a: Action): boolean {
+  if (a.k === 'end') return false;
+  s.actionsLeft = 99;
+  for (const u of s.units) u.acted = false;
+  if (!apply(s, a)) return false;
+  mergeAll(s);
+  check(s);
+  for (const u of s.units) u.acted = false;
+  s.turn++;
+  return true;
+}
