@@ -4,6 +4,7 @@
 - KNOCK ALLEY 원본: knockalley/index.html과 knockalley/art/(빌드 없음). 포털판은 knockalley/portal/README.md
 - BOOMARC 원본: boomarc/game/(TS + Vite). `cd boomarc/game && npm run build` → boomarc/index.html, boomarc/art/. 포털판은 `npm run portal`(out_portal, 커밋하지 않음). 저장 키 boomarc.v1
 - 슬라임 분열 전쟁(가제, 새 게임 4단계): slimesplit/game(TS + Vite). `cd slimesplit/game && npm run build` → slimesplit/index.html. 저장 키 slimesplit.v1. 규칙 균형 기록 docs/BALANCE.md
+- 고철 거인(JUNK COLOSSUS, 새 대작, 모바일 세로 액션 로그라이트): colossus/index.html(빌드 없음, 한 파일). 저장 키 colossus.v1. 시험용 손잡이 window.__jc. 기획안 https://claude.ai/artifact/6fGWJWvn7kXtfS28js7TUf
 - 네뷸라 브릭샷(세로 공 쏘기 벽돌깨기): brickshot/index.html(빌드 없음, 한 파일). 저장 키 brickshot.v1. 시험용 손잡이 window.__bs
 - 코드 기타(게임 아님, 기타 반주 앱): chordguitar/index.html(빌드 없음). 링크는 따로 https://jjuni5885-commits.github.io/Tower-test/chordguitar/ , 게임 모음 첫 화면에 넣지 않는다(팀장 12/5). 저장 키 chordguitar.v1. 노래책은 가사 없이 코드만
 - 지인 판: `node tools/build.js` → out/index.html을 timeflex/index.html로 덮어써 올림
