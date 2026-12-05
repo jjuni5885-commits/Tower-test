@@ -9,6 +9,7 @@
 - 타워플렉스: https://jjuni5885-commits.github.io/Tower-test/towerflex/
 - KNOCK ALLEY(벨트스크롤 격투): https://jjuni5885-commits.github.io/Tower-test/knockalley/
 - BOOMARC(턴제 포격 대전): https://jjuni5885-commits.github.io/Tower-test/boomarc/
+- 네뷸라 브릭샷(세로 공 쏘기 벽돌깨기): https://jjuni5885-commits.github.io/Tower-test/brickshot/
 
 ## 폴더
 
@@ -23,6 +24,7 @@
 | `knockalley/index.html` | KNOCK ALLEY 원본(빌드 없음, 소리는 코드). 그림은 `knockalley/art/`(제미나이 원화를 잘라 만든 스프라이트, 칸 142x105). 저장 키 `knockalley.v1` |
 | `boomarc/index.html`, `boomarc/art/` | BOOMARC 빌드본(한 파일)과 그림. 저장 키 `boomarc.v1` |
 | `boomarc/game/` | BOOMARC 원본 소스(TS + Vite). 빌드와 포털판은 `boomarc/game/README.md` |
+| `brickshot/` | 네뷸라 브릭샷 원본(index.html 한 파일, 빌드 없음, 소리는 Web Audio 합성). 저장 키 `brickshot.v1` |
 | `chordguitar/` | 코드 기타(게임 아님, 별도 링크 https://jjuni5885-commits.github.io/Tower-test/chordguitar/ , 첫 화면 목록에 넣지 않음). index.html 한 파일, 기타 소리 `snd/`(CC BY 3.0, 출처 `snd/README.md`). 저장 키 `chordguitar.v1` |
 | `knockalley/portal/` | KNOCK ALLEY 포털(CrazyGames) 제출용: 빌드, 요건 점검, 표지, 영상, 제출 문구. `portal/README.md` |
 
