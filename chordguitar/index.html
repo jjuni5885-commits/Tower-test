@@ -34,9 +34,24 @@ header{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
 #beat i.on{background:var(--gold2);transform:scale(1.35);box-shadow:0 0 10px var(--gold)}
 #beat i.on.b1{background:#fff}
 #hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:rgba(255,240,220,.7);pointer-events:none;text-shadow:0 1px 3px #000;transition:opacity .4s}
+#stroke{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:3px;pointer-events:none}
+#stroke i{font-style:normal;min-width:18px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:rgba(255,240,220,.6);background:rgba(0,0,0,.35);transition:all .05s}
+#stroke i.bt{margin-left:5px}#stroke i.big{font-size:17px;color:rgba(255,240,220,.85)}
+#stroke i.on{background:#ffd08a;color:#2a1606;transform:scale(1.2)}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,7,4,.55);font-size:14px;color:var(--sub);backdrop-filter:blur(2px)}
 #load.hide{display:none}
 #prog{display:flex;align-items:center;gap:6px;padding:10px 10px 4px}
+#lane{flex:1;min-width:0;height:62px;display:block}
+#modeBtn{flex:none;width:82px;height:62px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+#modeBtn b{font-size:13px}#modeBtn span{font-size:10px;color:var(--dim)}
+#modeBtn.on{border-color:var(--teal);background:#16302b}#modeBtn.on b{color:var(--teal)}
+.cb[data-cd]:before{content:attr(data-cd);position:absolute;right:-6px;top:-8px;width:30px;height:30px;border-radius:50%;background:#57d6c0;color:#062420;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(87,214,192,.3),0 4px 12px rgba(0,0,0,.5);z-index:2}
+.cb.nx{animation:nxp 1s infinite}@keyframes nxp{50%{box-shadow:0 3px 0 #0b0806,0 0 0 4px rgba(240,179,90,.55)}}
+.cb.go{animation:gop .5s infinite;border-color:#ff7a66}@keyframes gop{50%{box-shadow:0 3px 0 #0b0806,0 0 0 5px rgba(255,122,102,.6)}}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.8);opacity:0;pointer-events:none}
+#count.on{opacity:1;animation:cpop .25s}@keyframes cpop{from{transform:scale(1.4);opacity:.3}}
+#fx{position:absolute;left:0;right:0;top:42%;text-align:center;font-size:30px;font-weight:900;opacity:0;pointer-events:none;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+#fx.on{animation:fxa .8s ease-out}@keyframes fxa{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
 #chips{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;scroll-behavior:smooth}
 #chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-width:42px;height:34px;padding:0 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:15px;color:var(--sub)}
@@ -137,11 +152,12 @@ input[type=range]{width:100%;accent-color:var(--gold)}
    <canvas id="strings"></canvas>
    <div id="now"><div class="n" id="nowName">C</div><div class="x" id="nowSub"></div></div>
    <div id="beat"></div>
-   <div id="hint"></div>
+   <div id="stroke"></div><div id="hint"></div>
+   <div id="count"></div><div id="fx"></div>
    <div id="load"><span id="loadTx"></span></div>
   </div>
   <div id="side">
-   <div id="prog"><div id="chips"></div></div>
+   <div id="prog"><canvas id="lane"></canvas><button id="modeBtn"></button></div>
    <div id="grid"></div>
   </div>
  </div>
@@ -253,25 +269,25 @@ function voicing(c){ const k=c.root+'|'+c.q+'|'+c.bass; if(vcache[k])return vcac
 const LANG0=(navigator.language||'en').toLowerCase().startsWith('ko')?'ko':'en';
 const STR={
  ko:{app:'코드 기타',song:'곡',key:'조',tone:'음색',pattern:'반주 리듬',next:'다음',loading:'기타 소리 준비 중',tapStart:'화면을 누르면 소리가 켜집니다',
-  hintStop:'▶ 누르면 리듬 반주 / 줄을 손가락으로 쓸면 직접 치기',hintPlay:'코드만 누르세요. 다음 박부터 바뀝니다',
+  hintStop:'▶ 누르면 리듬 반주 / 줄을 손가락으로 쓸면 직접 치기',hintPlay:'숫자가 뜬 단추를 박자에 맞춰 누르세요',
   songs:'곡 고르기',newSong:'새 곡 만들기',edit:'고치기',del:'지우기',save:'저장',cancel:'취소',title:'제목',
   chordsHelp:'악보에 적힌 코드를 순서대로 적거나, 악보 글을 통째로 붙여 넣으세요. 코드만 골라냅니다. 마디는 | 로 나눠도 됩니다.',
   found:'찾은 코드',none:'아직 없음',addChord:'코드 더하기',root:'근음',quality:'종류',bass:'베이스(분수 코드)',noBass:'없음',add:'더하기',
   byKey:'이 조의 기본 코드 한 번에',settings:'설정',capo:'카포',capoHelp:'악보에 "카포 2"라고 적혀 있으면 2로. 코드 이름은 그대로, 소리만 올라갑니다',
   transpose:'조옮김',transHelp:'내 목소리에 맞게 올리고 내립니다. 코드 이름도 바뀝니다',volume:'소리 크기',lang:'언어',
-  credit:'기타 소리: 실제 기타 녹음 샘플 (tonejs-instruments, Nicholaus Brosowsky, CC BY 3.0)',keys:'PC 키: 1~9 코드 / Space 반주 시작, 멈춤 / → 다음 코드 / ↓↑ 직접 치기 / [ ] 빠르기',
+  credit:'기타 소리: 실제 기타 녹음 샘플 (tonejs-instruments, Nicholaus Brosowsky, CC BY 3.0)',keys:'PC 키: 1~9 코드 / Space 반주 시작, 멈춤 / A 자동 넘김 / → 다음 코드 / ↓↑ 직접 치기 / [ ] 빠르기',
   tap:'박자 맞춰 여러 번 누르기',deleted:'지웠어요',saved:'저장했어요',noChord:'코드를 하나 이상 적어 주세요',sure:'정말 지울까요? 한 번 더 누르면 지웁니다',
-  beats:'박',nextIs:'다음',search:'노래 이름이나 가수로 찾기',mine:'내 곡',book:'노래책 (바로 쳐 보기)',bookNote:'널리 알려진 코드 진행입니다. 원곡 키와 다를 수 있고, 고치기로 바꿀 수 있어요. 가사는 넣지 않았어요.',notFound:'노래책에 아직 없는 곡이에요. 위 "새 곡 만들기"에 악보의 코드를 붙여 넣으면 바로 칠 수 있어요.'},
+  beats:'박',nextIs:'다음',rec:'추천 리듬',recSong:'이 곡 추천',strokeTip:'↓ 아래로, ↑ 위로, ✕ 줄 막고 탁, B 베이스, 숫자 높은 줄부터',perfect:'딱 맞아요!',early:'조금 빨라요',late:'조금 늦어요',autoOn:'자동 넘김',autoSub:'노래만 불러요',pressOn:'내가 누르기',pressSub:'반짝일 때 눌러요',autoTip:'코드가 알아서 바뀝니다. 노래만 부르세요',pressTip:'숫자 3, 2, 1이 뜨는 단추를 0에 누르세요',search:'노래 이름이나 가수로 찾기',mine:'내 곡',book:'노래책 (바로 쳐 보기)',bookNote:'널리 알려진 코드 진행입니다. 원곡 키와 다를 수 있고, 고치기로 바꿀 수 있어요. 가사는 넣지 않았어요.',notFound:'노래책에 아직 없는 곡이에요. 위 "새 곡 만들기"에 악보의 코드를 붙여 넣으면 바로 칠 수 있어요.'},
  en:{app:'Chord Strum',song:'Song',key:'Key',tone:'Tone',pattern:'Rhythm',next:'Next',loading:'Loading guitar',tapStart:'Tap to turn on sound',
-  hintStop:'▶ for rhythm backing / swipe the strings to strum',hintPlay:'Just tap chords. They change on the next beat',
+  hintStop:'▶ for rhythm backing / swipe the strings to strum',hintPlay:'Tap the counting button on the beat',
   songs:'Songs',newSong:'New song',edit:'Edit',del:'Delete',save:'Save',cancel:'Cancel',title:'Title',
   chordsHelp:'Type the chords from your sheet in order, or paste the whole sheet. Only chords are picked out. Use | for bars if you like.',
   found:'Chords found',none:'None yet',addChord:'Add chord',root:'Root',quality:'Type',bass:'Bass (slash chord)',noBass:'None',add:'Add',
   byKey:'All basic chords of a key',settings:'Settings',capo:'Capo',capoHelp:'If the sheet says "capo 2", set 2. Names stay, pitch goes up',
   transpose:'Transpose',transHelp:'Move to fit your voice. Chord names change too',volume:'Volume',lang:'Language',
-  credit:'Guitar sound: real guitar recordings (tonejs-instruments, Nicholaus Brosowsky, CC BY 3.0)',keys:'Keys: 1-9 chords / Space start, stop / → next chord / ↓↑ strum / [ ] tempo',
+  credit:'Guitar sound: real guitar recordings (tonejs-instruments, Nicholaus Brosowsky, CC BY 3.0)',keys:'Keys: 1-9 chords / Space start, stop / A auto / → next chord / ↓↑ strum / [ ] tempo',
   tap:'Tap along to the beat',deleted:'Deleted',saved:'Saved',noChord:'Please enter at least one chord',sure:'Delete for sure? Tap again to delete',
-  beats:'beats',nextIs:'next',search:'Search by song or artist',mine:'My songs',book:'Songbook (play right away)',bookNote:'Well-known chord progressions. Keys may differ from the original; edit freely. No lyrics included.',notFound:'Not in the songbook yet. Use "New song" above and paste the chords from your sheet.'}
+  beats:'beats',nextIs:'next',rec:'Rhythm',recSong:'Best for this song',strokeTip:'↓ down, ↑ up, ✕ muted slap, B bass, numbers = high strings',perfect:'Perfect!',early:'A bit early',late:'A bit late',autoOn:'Auto',autoSub:'Just sing',pressOn:'I press',pressSub:'Tap on the glow',autoTip:'Chords change by themselves. Just sing',pressTip:'Tap the button showing 3, 2, 1 when it hits 0',search:'Search by song or artist',mine:'My songs',book:'Songbook (play right away)',bookNote:'Well-known chord progressions. Keys may differ from the original; edit freely. No lyrics included.',notFound:'Not in the songbook yet. Use "New song" above and paste the chords from your sheet.'}
 };
 // ===== 음색, 리듬 =====
 const TONES=[
@@ -318,12 +334,14 @@ const pat=()=>PATS.find(p=>p.id===song().pat)||PATS[0];
 // ===== 곡 글 → 코드 목록 =====
 function tokenize(text){
   const seq=[]; const lines=(text||'').replace(/[，,]/g,' ').split(/\n/);
-  for(const line of lines){
+  let sec=null;
+  for(let line of lines){
+    line=line.replace(/\[([^\]]+)\]/g,(m,a)=>{ sec=a.trim(); return ' '; });
     for(let tk of line.split(/\s+/)){
       if(!tk)continue;
       if(/^\|+:?$|^:?\|+$/.test(tk)){ if(seq.length&&seq[seq.length-1]!=='|')seq.push('|'); continue; }
       const parts=tk.split('|');
-      parts.forEach((p,i)=>{ if(i>0&&seq.length&&seq[seq.length-1]!=='|')seq.push('|'); p=p.replace(/^[\[(]+|[\])]+$/g,'').replace(/[.]+$/,''); if(!p)return; const c=parseChord(p); if(c)seq.push(c); });
+      parts.forEach((p,i)=>{ if(i>0&&seq.length&&seq[seq.length-1]!=='|')seq.push('|'); p=p.replace(/^[\[(]+|[\])]+$/g,'').replace(/[.]+$/,''); if(!p)return; const c=parseChord(p); if(c){ if(sec){ c.sec=sec; sec=null; } seq.push(c); } });
     }
   }
   while(seq[0]==='|')seq.shift(); while(seq[seq.length-1]==='|')seq.pop();
@@ -335,9 +353,22 @@ function rebuild(){
   const s=song(); SEQ=tokenize(s.text); const seen={}; UNI=[];
   for(const c of SEQ.concat(s.extra.map(parseChord).filter(Boolean))){ if(c==='|')continue; const k=ckey(c); if(!seen[k]){seen[k]=1;UNI.push(c);} }
   if(!UNI.length){ const c=parseChord('C'); UNI.push(c); }
-  idx=Math.min(idx,Math.max(0,SEQ.length-1)); while(SEQ[idx]==='|')idx++;
+  idx=Math.min(idx,Math.max(0,SEQ.length-1)); while(SEQ[idx]==='|')idx++; buildTL();
   if(!curChord||!UNI.some(c=>ckey(c)===ckey(curChord)))curChord=SEQ.find(c=>c!=='|')||UNI[0];
 }
+// 시간표: 마디(|) 하나 = 박자표 한 마디, 마디 안 코드는 똑같이 나눔. | 가 없으면 코드 하나 = 한 마디
+let TL=[],TLB=0;
+function buildTL(){
+  TL=[]; const b=pat().b; let beat=0;
+  if(!SEQ.includes('|')){ SEQ.forEach((c,i)=>{ TL.push({c,s:beat,n:b,i}); beat+=b; }); }
+  else { let bar=[]; const flush=()=>{ if(!bar.length)return; const n=b/bar.length; bar.forEach(([c,i],k)=>TL.push({c,s:beat+k*n,n,i})); beat+=b; bar=[]; };
+    SEQ.forEach((c,i)=>{ if(c==='|')flush(); else bar.push([c,i]); }); flush(); }
+  TLB=beat;
+}
+function tlAt(pos){ if(!TL.length)return -1; pos=((pos%TLB)+TLB)%TLB; for(let k=TL.length-1;k>=0;k--) if(TL[k].s<=pos+1e-6)return k; return 0; }
+// 지금 위치 다음에 코드가 실제로 바뀌는 곳
+function nextChange(pos){ if(TL.length<2)return null; const k0=tlAt(pos); const ck=ckey(TL[k0].c); const base=pos-((pos%TLB)+TLB)%TLB;
+  for(let j=1;j<=TL.length;j++){ const k=(k0+j)%TL.length; const wrap=k0+j>=TL.length?TLB:0; if(ckey(TL[k].c)!==ck)return {k,at:base+TL[k].s+wrap}; } return null; }
 const shown=c=>chordName(c,song().tr);
 function soundChord(c){ // 실제로 울릴 줄별 음 (카포 + 조옮김 반영)
   const s=song(); let shift=s.tr+s.capo; let cc=c;
@@ -447,13 +478,24 @@ function strSel(tok,sc){ // 아르페지오 줄 고르기
 }
 
 // ===== 박자 진행(오디오 시계 기준이라 화면 주사율과 상관없음) =====
-let playing=false,step=0,nextT=0,timer=null;
+let playing=false,step=0,nextT=0,timer=null,gb=0,startOff=0,streak=0;
+const BEATS=[]; // {t, gb} 실제 박 시각
+const UIQ=[];   // 자동 넘김 화면 반영 예약
+function songPos(now){ // 곡 안의 박 위치(소수). 준비 박 동안은 음수
+  for(let k=BEATS.length-1;k>=0;k--) if(BEATS[k].t<=now) return BEATS[k].gb+(now-BEATS[k].t)/(60/song().bpm)+startOff;
+  return BEATS.length?BEATS[0].gb-(BEATS[0].t-now)/(60/song().bpm)+startOff:startOff-pat().b; }
+function click(t,hi){ const o=ctx.createOscillator(); o.frequency.value=hi?1750:1150; const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(hi?.5:.32,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.06); o.connect(g); g.connect(comp); o.start(t); o.stop(t+.08); }
 const BEATV=[]; // 박 표시 예약
+const STV=[];
 function stepLen(p,i){ const base=60/song().bpm/p.s; if(p.sw&&p.s===2) return base*2*(i%2===0?p.sw:1-p.sw); return base; }
 function schedStep(i,t){
   const p=pat(), tok=p.st[i]; const sc=soundChord(curChord);
   const onBeat=i%p.s===0, first=i===0; const acc=first?1:onBeat?.88:.72; const hv=(Math.random()-.5)*.08;
-  if(onBeat)BEATV.push({t,b:i/p.s});
+  STV.push({t,k:i}); if(onBeat){ BEATV.push({t,b:i/p.s}); BEATS.push({t,gb}); if(BEATS.length>64)BEATS.shift(); gb++; }
+  const sp=(gb-1)+(i%p.s)/p.s+startOff; // 이 칸의 곡 위치
+  if(gb-1<0&&TL.length>1){ if(onBeat)click(t,first); return; } // 준비 박: 똑딱만
+  if(song().auto&&TL.length>1){ const k=tlAt(sp); if(ckey(TL[k].c)!==ckey(curChord)||(i===0)){ curChord=TL[k].c; UIQ.push({t,i:TL[k].i}); } }
+  const sc2=soundChord(curChord);
   const tt=t+(Math.random()-.5)*.006;
   switch(tok){
     case 'D': strum(tt,'D',.92*acc+hv,'all'); break;
@@ -461,9 +503,9 @@ function schedStep(i,t){
     case 'U': strum(tt,'U',.66*acc+hv,'top4'); break;
     case 'u': strum(tt,'U',.5*acc+hv,'top3'); break;
     case 'X': chuck(tt,.85); break;
-    case 'P': pick(tt,strSel('B',sc),.9); pick(tt+.004,strSel('1',sc),.62); break;
+    case 'P': pick(tt,strSel('B',sc2),.9); pick(tt+.004,strSel('1',sc2),.62); break;
     case '.': break;
-    default: pick(tt,strSel(tok,sc),tok==='B'||tok==='A'?.86*acc:.58*acc+hv);
+    default: pick(tt,strSel(tok,sc2),tok==='B'||tok==='A'?.86*acc:.58*acc+hv);
   }
 }
 function tick(){
@@ -471,9 +513,12 @@ function tick(){
   while(nextT<ctx.currentTime+.09){ schedStep(step,nextT); nextT+=stepLen(p,step); step=(step+1)%n; }
 }
 function start(){
-  if(!ready())return; playing=true; step=0; nextT=ctx.currentTime+.05; tick(); clearInterval(timer); timer=setInterval(tick,20); ui();
+  if(!ready())return; playing=true; step=0; nextT=ctx.currentTime+.08; streak=0; BEATS.length=0; UIQ.length=0;
+  const has=TL.length>1; gb=has?-pat().b:0; // 곡이면 한 마디 준비 박
+  if(has){ const k=Math.max(0,TL.findIndex(e=>e.i===idx)); startOff=Math.floor(TL[k].s/pat().b)*pat().b; const k2=tlAt(startOff); curChord=TL[k2].c; idx=TL[k2].i; } else startOff=0;
+  tick(); clearInterval(timer); timer=setInterval(tick,20); ui();
 }
-function stop(){ playing=false; clearInterval(timer); BEATV.length=0; ui(); }
+function stop(){ playing=false; clearInterval(timer); BEATV.length=0; STV.length=0; UIQ.length=0; ui(); }
 function ready(){ initAudio(); if(ctx.state!=='running')ctx.resume(); if(!BUF[tone().set]){ loadSet(tone().set); return false; } return true; }
 
 // ===== 코드 누르기 =====
@@ -484,8 +529,18 @@ function setChord(c,fromSeq){
   }
   if(!ready()){ ui(); return; }
   if(!playing){ const t=ctx.currentTime+.01; strum(t,'D',.8,'all'); }
+  else if(TL.length>1&&!song().auto) judge(c);
   ui();
 }
+function judge(c){ // 바뀌는 때에 맞춰 눌렀는지
+  const pos=songPos(ctx.currentTime+.03); let best=99;
+  for(let k=0;k<TL.length;k++){ const e=TL[k]; if(ckey(e.c)!==ckey(c))continue; const prev=TL[(k-1+TL.length)%TL.length]; if(TL.length>1&&ckey(prev.c)===ckey(c))continue;
+    for(const w of [-TLB,0,TLB]){ const at=Math.floor(pos/TLB)*TLB+e.s+w; const d=pos-at; if(Math.abs(d)<Math.abs(best))best=d; } }
+  if(Math.abs(best)<=.35){ streak++; fx(T('perfect')+(streak>2?' '+streak:''),'#ffd28a'); }
+  else if(Math.abs(best)<=.8){ streak++; fx(best<0?T('early'):T('late'),'#9fe6d8'); }
+  else { streak=0; }
+}
+let fxT=0; function fx(txt,col){ const e=$('fx'); e.textContent=txt; e.style.color=col; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 function nextChord(dir){
   if(!SEQ.length)return; let j=idx; do{ j=(j+(dir||1)+SEQ.length)%SEQ.length; }while(SEQ[j]==='|');
   idx=j; setChord(SEQ[j],true);
@@ -500,6 +555,9 @@ function draw(){
   requestAnimationFrame(draw); if(!W)return;
   const now=ctx?ctx.currentTime:0;
   for(let k=VIS.length-1;k>=0;k--){ if(VIS[k].t<=now){ const e=VIS[k]; if(e.str<0){ flash=1; for(let i=0;i<6;i++)amp[i]*=.15; } else amp[e.str]=Math.max(amp[e.str]*.5,e.a); VIS.splice(k,1); } }
+  for(let k=STV.length-1;k>=0;k--){ if(STV[k].t<=now){ strokeOn(STV[k].k); STV.splice(0,k+1); break; } }
+  for(let k=UIQ.length-1;k>=0;k--){ if(UIQ[k].t<=now){ idx=UIQ[k].i; UIQ.splice(k,1); ui(); } }
+  drawLane(now);
   for(let k=BEATV.length-1;k>=0;k--){ if(BEATV[k].t<=now){ beatOn(BEATV[k].b); BEATV.splice(k,1); } }
   const g=g2; g.setTransform(DPR,0,0,DPR,0,0);
   const tn=tone(), el=tn.set==='elec';
@@ -548,6 +606,45 @@ cv.addEventListener('pointermove',e=>{ const p=ptr[e.pointerId]; if(!p||!BUF[ton
 const pend=e=>{ const p=ptr[e.pointerId]; delete ptr[e.pointerId]; if(!p||p.moved||!BUF[tone().set])return; let b=0,bd=1e9; for(let i=0;i<6;i++){ const d=Math.abs(strY(i)-p.y0); if(d<bd){bd=d;b=i;} } if(bd<H*.07)pick(ctx.currentTime,b,.7); };
 cv.addEventListener('pointerup',pend); cv.addEventListener('pointercancel',e=>delete ptr[e.pointerId]);
 
+// ===== 흐르는 코드 줄(노래방 자막처럼 왼쪽으로 흘러감) =====
+const lc=document.getElementById('lane'), lg=lc.getContext('2d'); let LW=0,LH=0,LPX=40,lastMark='';
+function laneResize(){ const r=lc.getBoundingClientRect(); LW=r.width; LH=r.height; lc.width=LW*DPR; lc.height=LH*DPR; }
+function lanePos(){ if(playing)return songPos(ctx.currentTime); const k=TL.findIndex(e=>e.i===idx); return k>=0?TL[k].s-.5:0; }
+function drawLane(now){
+  if(!TL.length||TL.length<2||!LW)return; const g=lg; g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,LW,LH);
+  const b=pat().b; LPX=Math.max(22,Math.min(70,LW/(b*2.6))); const px=LW*.2; const pos=lanePos(); const X=p=>px+(p-pos)*LPX;
+  // 바탕
+  g.fillStyle='#16110c'; rr2(g,0,0,LW,LH,12); g.fill();
+  const cut=Math.floor(pos/TLB);
+  const curK=pos>=0?tlAt(pos):-1, nc=pos>=0?nextChange(pos):{k:tlAt(startOff),at:startOff};
+  for(let w=cut-1;w<=cut+2;w++){ if(w<0&&playing&&pos<TLB)continue; for(let k=0;k<TL.length;k++){ const e=TL[k]; const s0=w*TLB+e.s, x0=X(s0), x1=X(s0+e.n); if(x1<0||x0>LW)continue;
+      const isCur=w===cut&&k===curK&&playing&&pos>=0; const past=s0+e.n<=pos;
+      // 마디 선
+      if(Math.abs((s0/b)-Math.round(s0/b))<1e-6){ g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(x0-1,6,1.5,LH-12); }
+      const same=k>0&&ckey(TL[k-1].c)===ckey(e.c);
+      g.fillStyle=isCur?'#f0a94a':past?'rgba(255,255,255,.05)':'#2b2119'; rr2(g,x0+2,LH*.3,Math.max(4,x1-x0-4),LH*.6,8); g.fill();
+      if(!isCur&&!past){ g.strokeStyle=nc&&w*TLB+e.s===nc.at?'#f0b35a':'#3d3026'; g.lineWidth=nc&&w*TLB+e.s===nc.at?2:1; g.stroke(); }
+      if(!same||isCur){ g.fillStyle=isCur?'#2a1606':past?'rgba(255,255,255,.25)':'#f6efe4'; g.font='800 '+Math.round(LH*.3)+'px system-ui,sans-serif'; g.textBaseline='middle'; g.fillText(shown(e.c),x0+9,LH*.6,Math.max(20,x1-x0-12)); }
+      if(e.c.sec){ g.fillStyle='#57d6c0'; g.font='700 '+Math.round(LH*.17)+'px system-ui,sans-serif'; g.textBaseline='top'; g.fillText(e.c.sec,x0+4,3); }
+  } }
+  // 박 점
+  for(let p=Math.ceil(pos-.2*LW/LPX);p<pos+LW/LPX;p++){ const x=X(p); g.fillStyle=((p%b)+b)%b===0?'rgba(255,210,140,.55)':'rgba(255,255,255,.18)'; g.beginPath(); g.arc(x,LH*.22,((p%b)+b)%b===0?2.4:1.6,0,7); g.fill(); }
+  // 지금 선
+  g.fillStyle='#fff'; g.fillRect(px-1.5,3,3,LH-6); g.beginPath(); g.moveTo(px-6,2); g.lineTo(px+6,2); g.lineTo(px,9); g.fill();
+  // 다음 코드까지 박 수 → 단추에 3, 2, 1
+  let cd=0, nk=null;
+  if(playing&&nc){ const left=nc.at-pos; nk=ckey(TL[nc.k].c); if(left<=3.02&&left>0)cd=Math.ceil(left-.02); }
+  if(playing&&pos<0){ cd=Math.ceil(-pos-.02); }
+  const need=playing&&pos>=0&&!song().auto&&curK>=0&&ckey(TL[curK].c)!==ckey(curChord)?ckey(TL[curK].c):'';
+  const mark=(nk||'')+'/'+cd+'/'+need+'/'+(curChord?ckey(curChord):'')+'/'+playing;
+  if(mark!==lastMark){ lastMark=mark; document.querySelectorAll('.cb[data-u]').forEach(el=>{ const c=UNI[+el.dataset.u]; const k=ckey(c);
+      el.classList.toggle('on',curChord&&k===ckey(curChord)); el.classList.toggle('nx',!!(playing&&k===nk&&k!==ckey(curChord)));
+      el.classList.toggle('go',k===need); if(playing&&k===nk&&cd&&pos>=0)el.dataset.cd=cd; else delete el.dataset.cd; });
+    const big=$('count'); if(playing&&pos<0&&cd){ big.textContent=cd; big.className='on'; } else big.className='';
+    if(playing&&curK>=0){ const ni=nc?TL[nc.k]:null; $('nowSub').textContent=ni?T('nextIs')+' '+shown(ni.c):''; if(need)$('nowName').textContent=shown(curChord); }
+  }
+}
+function rr2(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 // ===== 화면 =====
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -564,6 +661,9 @@ function diag(v){
   return s+'</svg>';
 }
 function fancy(n){ const m=/^([A-G][#b]?)(.*)$/.exec(n); return m?esc(m[1])+(m[2]?`<i>${esc(m[2])}</i>`:''):esc(n); }
+const GLY={D:'↓',d:'↓',U:'↑',u:'↑',X:'✕','.':'·',B:'B',A:'B',P:'B',1:'1',2:'2',3:'3',4:'4'};
+function strokeHTML(){ const p=pat(); return p.st.split('').map((c,i)=>`<i data-k="${i}" class="${'DXBP'.includes(c)?'big':''}${i%p.s===0?' bt':''}">${GLY[c]}</i>`).join(''); }
+function strokeOn(k){ const e=$('stroke'); if(!e)return; const a=e.children; for(let i=0;i<a.length;i++)a[i].classList.toggle('on',i===k); }
 function beatOn(b){ const d=$('beat').children; for(let i=0;i<d.length;i++)d[i].classList.toggle('on',i===b); setTimeout(()=>{ if(d[b])d[b].classList.remove('on'); },120); }
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1800); }
 const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
@@ -580,13 +680,13 @@ function ui(){
   $('nextTx').textContent=T('next'); $('next').hidden=SEQ.length<2;
   const nm=curChord?shown(curChord):''; $('nowName').textContent=nm;
   const ni=nextIdx(); $('nowSub').textContent=ni>=0&&SEQ.length>1?T('nextIs')+' '+shown(SEQ[ni]):'';
-  $('hint').textContent=playing?T('hintPlay'):T('hintStop');
+  $('hint').textContent=playing?T('hintPlay'):T('hintStop'); $('stroke').innerHTML=strokeHTML(); $('stroke').title=T('strokeTip');
   // 박 점
   const bt=$('beat'); if(bt.children.length!==p.b){ bt.innerHTML=''; for(let i=0;i<p.b;i++){ const d=document.createElement('i'); if(i===0)d.className='b1'; bt.appendChild(d);} }
-  // 진행표
-  const ch=$('chips'); let h=''; SEQ.forEach((c,i)=>{ if(c==='|')h+='<span class="chip bar"></span>'; else h+=`<button class="chip${i===idx&&curChord&&ckey(c)===ckey(curChord)?' cur':i===ni?' nx':''}" data-i="${i}">${esc(shown(c))}</button>`; });
-  ch.innerHTML=h; const cur=ch.querySelector('.cur'); if(cur){ const l=cur.offsetLeft-ch.clientWidth/2+cur.clientWidth/2; ch.scrollLeft=l; }
-  $('prog').style.display=SEQ.length>1?'':'none';
+  // 흐르는 코드 줄
+  $('prog').style.display=TL.length>1?'':'none';
+  $('modeBtn').innerHTML=s.auto?`<b>${T('autoOn')}</b><span>${T('autoSub')}</span>`:`<b>${T('pressOn')}</b><span>${T('pressSub')}</span>`; $('modeBtn').classList.toggle('on',!!s.auto);
+  lastMark='';
   // 코드 단추
   const nxk=ni>=0?ckey(SEQ[ni]):null; let gh='';
   UNI.forEach((c,i)=>{ const on=curChord&&ckey(c)===ckey(curChord); const v=soundChord(c).v;
@@ -598,7 +698,8 @@ function showLoad(f){ const l=$('load'); if(f>=1){ l.classList.add('hide'); retu
 
 // 누르는 즉시 반응하도록 pointerdown 사용
 $('grid').addEventListener('pointerdown',e=>{ const b=e.target.closest('.cb'); if(!b)return; if(b.id==='addC'){ openAdd(); return; } const c=UNI[+b.dataset.u]; if(c){ b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),110); setChord(c); } });
-$('chips').addEventListener('click',e=>{ const b=e.target.closest('.chip[data-i]'); if(!b)return; idx=+b.dataset.i; setChord(SEQ[idx],true); });
+$('modeBtn').onclick=()=>{ song().auto=!song().auto; save(); ui(); toast(song().auto?T('autoTip'):T('pressTip')); };
+$('lane').addEventListener('click',e=>{ if(playing||!TL.length)return; const r=e.target.getBoundingClientRect(); const x=e.clientX-r.left; const pos=lanePos()+(x-LW*.2)/LPX; const k=tlAt(pos); idx=TL[k].i; setChord(TL[k].c,true); });
 $('play').addEventListener('click',()=>{ if(playing)stop(); else { if(!curChord)curChord=UNI[0]; start(); if(!playing)toast(T('loading')); } });
 $('next').addEventListener('pointerdown',e=>{ e.preventDefault(); nextChord(1); });
 $('bpmDn').onclick=()=>setBpm(song().bpm-(song().bpm>140?4:2)); $('bpmUp').onclick=()=>setBpm(song().bpm+(song().bpm>=140?4:2));
@@ -617,12 +718,16 @@ window.addEventListener('keydown',e=>{
   else if(k==='ArrowLeft'){ e.preventDefault(); nextChord(-1); }
   else if(k==='ArrowDown'){ e.preventDefault(); if(ready())strum(ctx.currentTime,'D',.85,'all'); }
   else if(k==='ArrowUp'){ e.preventDefault(); if(ready())strum(ctx.currentTime,'U',.65,'top4'); }
+  else if(k==='a'||k==='A'){ $('modeBtn').click(); }
   else if(k==='['){ setBpm(song().bpm-2); } else if(k===']'){ setBpm(song().bpm+2); }
 });
 
 
 // ===== 노래책: 널리 알려진 곡의 코드 진행(가사 없음, 원곡 키와 다를 수 있음) =====
 const LIB=[
+ {t:'흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야',a:'장범준',bpm:84,pat:'pop16',capo:4,kr:1,text:'[전주]\n| G D | Em D | C D | G |\n[벌스]\n| G Bm | Em Bm | C D Bm Em | Am D |\n| G Bm | Em Bm | C D Bm Em | Am D |\n[후렴]\n| G D Em | D C D G | G D Em | D C D G |\n[브릿지]\n| C B7 Em | D Am G D | Bm Em | Am | Ammaj7 Am7 | D |'},
+ {t:'주저하는 연인들을 위해',a:'잔나비',bpm:76,pat:'travis',capo:3,kr:1,text:'[벌스]\n| G Bm | C Cm G | Cm Bm E | Am D |\n| G Bm | C Cm G | Cm Bm E | Am D |\n[후렴]\n| G B7 Em G | C Cm G | C F#7 | Bm Em | C D G |\n[간주]\n| C F#7 Bm Em | C Cm G |'},
+ {t:'밤편지',a:'아이유',bpm:64,pat:'ballad',capo:3,kr:1,text:'[벌스]\n| F G | Em Am | F G Em Asus4 A | Dm Gsus4 G |\n| C F C F |\n| F G | Em Am | F G | Gm7 Asus4 A | Dm Gsus4 G |\n| F Em Dm C | Em F G/F |\n[후렴]\n| F Fm | Em Am | Dm | E7 |\n| Am G/B C | Em F | Fm | Em Asus4 A | Dm Fm |'},
  {t:'벚꽃 엔딩',a:'버스커 버스커',bpm:100,pat:'folk',kr:1,text:'[전주]\n| Am7 D7 | G D7 | Am7 D7 | G D7 Em |\n[벌스]\n| Am7 D7 | G D7 Em | Am7 D7 | G D7 Em |\n| Am7 D7 | G D7 Em | Am7 D7 | G D7 G |\n[후렴]\n| Am7 D7 | G D7 Em | Am7 D7 | G D7 Em |\n| Am7 D7 | G D7 Em | Am7 D7 | G D7 Em |\n[브릿지]\n| Am7 | G | C | Dsus4 D |'},
  {t:'걱정말아요 그대',a:'전인권 / 이적',bpm:72,pat:'ballad',kr:1,text:'[벌스]\n| C G | Am G | F G | Csus4 C |\n| F Em | Am G F |\n[후렴]\n| C G | Am Em | F G | Csus4 C |\n| C G | Am Em | F G | C |'},
  {t:'먼지가 되어',a:'이윤수 / 김광석',bpm:76,pat:'folk',kr:1,text:'[벌스]\n| Am E7 | Am E7 |\n| Am G | F E7 | Am G | F E7 |\n[후렴]\n| Dm G | C Am | Dm G | C A7 |\n| Dm G | C Am | Dm G | C E7 |\n[간주]\n| Am Am/G | Am/F E7 |'},
@@ -660,9 +765,9 @@ function openSheet(html,bind){ $('sheetBody').innerHTML=html; $('sheet').classLi
 function closeSheet(){ $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); }
 $('scrim').onclick=closeSheet;
 function openPat(){
-  const cur=song().pat;
-  openSheet(`<h3>${T('pattern')}</h3>`+PATS.map(p=>`<button class="opt${p.id===cur?' on':''}" data-p="${p.id}"><span class="ic">${p.b===3?'¾':p.s===3?'⁶⁄₈':p.s===4?'♬':/[B1-4P]/.test(p.st)?'☝':'♪'}</span><span class="tx"><b>${p[L()]}</b><span>${p['d'+L()]}</span><span class="pat">${p.st.split('').map(c=>({D:'↓',d:'↓',U:'↑',u:'↑',X:'✕','.':'·'}[c]||c)).join(' ')}</span></span></button>`).join(''),
-   b=>b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{ song().pat=x.dataset.p; save(); if(playing){ step=0; } closeSheet(); ui(); }));
+  const cur=song().pat; const lb=LIB.find(x=>x.t===song().lib); const recId=lb?lb.pat:null;
+  openSheet(`<h3>${T('pattern')}</h3>`+PATS.map(p=>`<button class="opt${p.id===cur?' on':''}" data-p="${p.id}"><span class="ic">${p.b===3?'¾':p.s===3?'⁶⁄₈':p.s===4?'♬':/[B1-4P]/.test(p.st)?'☝':'♪'}</span><span class="tx"><b>${p[L()]}${p.id===recId?` <span style="color:var(--teal);font-size:12px">★ ${T('recSong')}</span>`:''}</b><span>${p['d'+L()]}</span><span class="pat">${p.st.split('').map(c=>({D:'↓',d:'↓',U:'↑',u:'↑',X:'✕','.':'·'}[c]||c)).join(' ')}</span></span></button>`).join(''),
+   b=>b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{ song().pat=x.dataset.p; save(); buildTL(); if(playing){ stop(); start(); } closeSheet(); ui(); }));
 }
 function openTone(){
   openSheet(`<h3>${T('tone')}</h3>`+TONES.map(t=>`<button class="opt${t.id===S.tone?' on':''}" data-t="${t.id}"><span class="ic">${t.ic}</span><span class="tx"><b>${t[L()]}</b><span>${t['d'+L()]}</span></span></button>`).join('')+`<p class="small">${T('credit')}</p>`,
@@ -696,7 +801,7 @@ function openSongs(q){
    <h4>${T('mine')}</h4>`+S.songs.filter(s=>!q||sTitle(s).toLowerCase().includes(q.toLowerCase())).map(s=>`<div class="opt${s.id===S.cur?' on':''}" style="padding:0;gap:0"><button data-s="${s.id}" style="flex:1;display:flex;gap:12px;align-items:center;padding:12px;text-align:left;min-width:0"><span class="ic">🎵</span><span class="tx"><b>${esc(sTitle(s))}</b><span class="pat">${esc(tokenize(s.text).map(c=>c==='|'?'|':chordName(c)).join(' ').slice(0,60))}</span></span></button><button class="gbtn" data-e="${s.id}" style="height:40px;margin-right:8px">${T('edit')}</button></div>`).join('')+
    `<button class="pbtn" id="newS" style="width:100%;margin-top:6px">+ ${T('newSong')}${q?' ('+esc(q)+')':''}</button>
    <h4>📖 ${T('book')}</h4><p class="small" style="margin-top:-4px">${T('bookNote')}</p>`+
-   (res.length?res.map((s,i)=>`<button class="opt" data-l="${LIB.indexOf(s)}"><span class="ic">📖</span><span class="tx"><b>${esc(L()==='ko'&&s.ko?s.ko+' ('+s.t+')':s.t)}</b><span>${esc(s.a)}${s.capo?' / '+T('capo')+' '+s.capo:''}</span><span class="pat">${esc(tokenize(s.text).filter(c=>c!=='|').map(c=>chordName(c)).filter((c,i,a)=>a.indexOf(c)===i).join(' '))}</span></span></button>`).join(''):`<p class="small">${T('notFound')}</p>`),
+   (res.length?res.map((s,i)=>`<button class="opt" data-l="${LIB.indexOf(s)}"><span class="ic">📖</span><span class="tx"><b>${esc(L()==='ko'&&s.ko?s.ko+' ('+s.t+')':s.t)}</b><span>${esc(s.a)}${s.capo?' / '+T('capo')+' '+s.capo:''} / ${T('rec')} ${esc(PATS.find(p=>p.id===s.pat)[L()])}</span><span class="pat">${esc(tokenize(s.text).filter(c=>c!=='|').map(c=>chordName(c)).filter((c,i,a)=>a.indexOf(c)===i).join(' '))}</span></span></button>`).join(''):`<p class="small">${T('notFound')}</p>`),
    b=>{ const sq=b.querySelector('#sq'); sq.oninput=()=>{ const v=sq.value; clearTimeout(sq._t); sq._t=setTimeout(()=>{ openSongs(v); const n=$('sq'); n.focus(); n.setSelectionRange(v.length,v.length); },250); };
      b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{ S.cur=x.dataset.s; save(); idx=0; curChord=null; rebuild(); closeSheet(); ui(); });
      b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>useLib(LIB[+x.dataset.l]));
@@ -744,8 +849,8 @@ function keyChords(k){ const minor=k.endsWith('m'); const root=pcOf(minor?k.slic
 function addExtra(names){ const s=song(); for(const n of names){ const c=parseChord(n); if(c&&!UNI.some(u=>ckey(u)===ckey(c)))s.extra.push(n); } save(); rebuild(); ui(); }
 
 // ===== 시작 =====
-window.addEventListener('resize',()=>{ resize(); }); 
-rebuild(); resize(); ui(); showLoad(0); requestAnimationFrame(draw);
+window.addEventListener('resize',()=>{ resize(); laneResize(); }); 
+rebuild(); resize(); laneResize(); ui(); showLoad(0); requestAnimationFrame(draw);
 // 소리 파일은 바로 받아 두기(재생은 첫 터치 후)
 try{ initAudio(); }catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
