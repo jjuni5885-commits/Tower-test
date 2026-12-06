@@ -4,7 +4,7 @@
 
 ## 만들기 (저장소 맨 위에서)
 ```
-python3 jellyturf/portal/build.py <출력 폴더>   # 포털판 index.html 한 파일(약 0.84MB, 그림/배경음 포함). 커밋하지 않음
+python3 jellyturf/portal/build.py <출력 폴더>   # 포털판 index.html 한 파일(약 1.0MB, 그림/배경음 포함). 커밋하지 않음
 python3 jellyturf/portal/cover.py               # 표지 3장 → jellyturf/portal/covers/
 ```
 미리보기 영상(videos/, 10초, 가로 1280x720, 세로 540x960)은 첫 화면 데모(봇끼리 땅따먹기)를 찍은 것:
@@ -19,7 +19,7 @@ python3 gamekit/capture.py jellyturf/index.html --out /tmp/v --size 1280x720 --f
 | 카카오톡, 앱 안 브라우저에서 크롬으로 넘기기 | 있음 | 뺌 |
 | 홈 화면 설치(manifest, 아이콘), 서비스 워커 | 있음 | 뺌 |
 | 시험용 손잡이 `window.__jt` | 있음 | 뺌 |
-| 그림 art/jellies.webp, 배경음 snd/bgm.mp3 | 파일 | 파일 안에(data URL) |
+| 그림 art/jellies*.webp(기본, 놀람, 기쁨), 배경음 snd/bgm.mp3 | 파일 | 파일 안에(data URL) |
 | 나머지(게임, 한국어/영어 자동, 저장 키 jellyturf.v1) | 같음 | 같음 |
 
 ## 요건 자체 점검 (v1.6.2, 2026-12-06, 헤드리스 크롬으로 포털판 실행)

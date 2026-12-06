@@ -29,6 +29,8 @@ cut(r'<link rel="apple-touch-icon"[^>]*>\n?')
 cut(r"if\('serviceWorker' in navigator\)navigator\.serviceWorker\.register\('sw\.js'\)\.catch\(\(\)=>\{\}\);\n")
 cut(r'// 시험용 손잡이\nwindow\.__jt=\{.*?\};\n', flags=re.S)
 swap("JIMG.src='art/jellies.webp'", "JIMG.src='" + data('art/jellies.webp', 'image/webp') + "'")
+swap("JSHK.src='art/jellies_shock.webp'", "JSHK.src='" + data('art/jellies_shock.webp', 'image/webp') + "'")
+swap("JHAP.src='art/jellies_happy.webp'", "JHAP.src='" + data('art/jellies_happy.webp', 'image/webp') + "'")
 swap("fetch('snd/bgm.mp3')", "fetch('" + data('snd/bgm.mp3', 'audio/mpeg') + "')")
 
 left = sorted(set(re.findall(r'''["'(](?:https?:)?//[^"')\s]+|["'](?:art|snd)/[^"']+|sw\.js|manifest\.webmanifest|window\.__jt=|ontouchstart|maxTouchPoints|requestFullscreen''', s)))

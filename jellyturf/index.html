@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.8.1 (2026-12-06)
+  버전 v1.8.2 (2026-12-06)
+  - v1.8.2: 젤리 표정(제미나이 그림): 적이 가까우면 놀란 얼굴, 땅을 먹으면 웃는 얼굴(art/jellies_shock.webp, jellies_happy.webp)
   - v1.8.1: 난이도 올림: 3판 뒤부터 보호막 8초, 봇이 내 꼬리를 피하지 않고 짧은 꼬리도 노림, 봇 공격성 .3~1/쫓는 범위 넓힘/도는 빠르기 14, 쫓다가도 꼬리가 위험하면 집으로, 1등이면 더 노림. 승리는 끝까지 살아남기 또는 75%(전 50%)
   - v1.8.0: 규칙: 탈락한 상대는 다시 나오지 않음(마지막까지 남으면 승리, 50% 정복도 승리), 꼬리를 밟아 잡으면 그 땅을 통째로 가져감, 남은 젤리 수 표시
   - v1.7.3: 전체 점검: 첫 화면 선물 알림이 사탕/최고 기록 칸을 가리던 것 위로, 한글 제목 글자 겹침 풀기, 길게 눌러도 메뉴 안 뜸. 터치: 빠른 움직임은 바로, 느린 움직임도 놓치지 않게 두 갈래로 읽음, 내 젤리 도는 빠르기 60
@@ -167,7 +168,10 @@ const SKINS=[
   {c:'#f77ab5',p:300},{c:'#4fd0b5',p:400},{c:'#fb9a72',p:500},{c:'#5560c8',p:600}];
 const LEMON='#f5e03a';
 // 젤리 그림(제미나이가 그린 9색 + 레몬, 칸 180x160, 아래 가운데가 발밑)
-const JIMG=new Image();let jReady=false;JIMG.onload=()=>jReady=true;JIMG.src='art/jellies.webp';const JCW=180,JCH=160;
+const JIMG=new Image();let jReady=false;JIMG.onload=()=>jReady=true;JIMG.src='art/jellies.webp';
+// 표정: 놀람(적이 가까울 때), 기쁨(땅을 먹었을 때). 같은 칸 배치
+const JSHK=new Image(),JHAP=new Image();JSHK.src='art/jellies_shock.webp';JHAP.src='art/jellies_happy.webp';
+const JCW=180,JCH=160;
 const SKEY='jellyturf.v1';
 let save={coins:0,best:0,skin:0,face:0,owned:[0],faces:[0],sound:1,day:'',streak:0,plays:0,wins:0,map:0,mb:{},music:1};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s)save=Object.assign(save,s);}catch(e){}
@@ -384,7 +388,7 @@ const SPD=8.4,TURN_P=60,TURN_B=14; // v1.7.1 1.5배 빠르게(꺾는 반경은 �
 let ents=[],byId=[],player=null;
 function makeEnt(id,color,name,bot,face,spr){
   return {id,color,deep:shade(color,-.48),dark:shade(color,-.3),rim:shade(color,.45),light:shade(color,.38),name,bot,face:face||0,spr:spr==null?-1:spr,
-    x:0,y:0,ang:0,tang:0,alive:false,owned:0,trailCells:[],trailPts:[],ci:-1,rush:0,joy:0,fear:0,kills:0,maxPct:0,phase:Math.random()*6,
+    x:0,y:0,ang:0,tang:0,alive:false,owned:0,trailCells:[],trailPts:[],ci:-1,rush:0,joy:0,smile:0,fear:0,kills:0,maxPct:0,phase:Math.random()*6,
     respawn:0,think:0,b:bot?{mode:'plan',wps:[],agg:0,maxT:20,home:null,chase:null}:null,crown:false,spawnT:0};
 }
 function spawn(e){
@@ -442,7 +446,7 @@ function capture(e){
   }
   const got=e.trailCells.slice();
   for(let c=0;c<N2;c++){if(!vis[c]&&!wall[c]&&owner[c]!==e.id){if(owner[c])byId[owner[c]].owned--;owner[c]=e.id;e.owned++;got.push(c);}}
-  e.trailCells=[];e.trailPts=[];e.joy=Math.min(.7,.35+got.length/600);
+  e.trailCells=[];e.trailPts=[];e.joy=Math.min(.7,.35+got.length/600);e.smile=1.6;
   terrDirty=true;
   flashes.push({cells:got,t:0,col:e.rim});
   for(const o of ents)if(o.alive&&o!==e&&o.owned<=0)kill(o,e,'land');
@@ -470,7 +474,7 @@ function kill(v,by,why){
   particles.push({x:v.x,y:v.y,ring:1,t:0,life:.45,col:v.color});
   const near=player&&Math.hypot(player.x-v.x,player.y-v.y)<14;
   if(near)sfx('pop');
-  if(by&&by!==v){by.kills++;
+  if(by&&by!==v){by.kills++;by.smile=2;
     if(by===player){shake=8;vib(40);
       let bonus=v.crown?30:0;if(bonus)coinsRun+=bonus;
       toast(v.crown?T.crownKo(v.name):T.ko(v.name));
@@ -627,7 +631,7 @@ function step(dt){
     let d=e.tang-e.ang;d=Math.atan2(Math.sin(d),Math.cos(d));
     const tr=(e.bot?TURN_B:TURN_P)*dt;e.ang+=Math.max(-tr,Math.min(tr,d));if(e.ang>Math.PI*4||e.ang<-Math.PI*4)e.ang=Math.atan2(Math.sin(e.ang),Math.cos(e.ang));
     if(e.rush>0)e.rush-=dt;
-    if(e.joy>0)e.joy-=dt;
+    if(e.joy>0)e.joy-=dt;if(e.smile>0)e.smile-=dt;
     {let f=0;if(e.trailCells.length){for(const o of ents)if(o!==e&&o.alive){const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<5)f=Math.max(f,1-dd/5);}}e.fear+=(f-e.fear)*Math.min(1,dt*6);}
     const sp=SPD*(e.rush>0?1.45:1)*dt;
     let nx=e.x+Math.cos(e.ang)*sp,ny=e.y+Math.sin(e.ang)*sp;
@@ -708,7 +712,7 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=inne
 addEventListener('resize',()=>{resize();fitOv();});resize();
 const cam={x:G/2,y:G/2,z:1};let vig=null;
 function cellPx(){const base=Math.sqrt(W*H/380);return Math.max(22,base)*cam.z;}
-function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t,spr,joy,fear){
+function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t,spr,joy,fear,smile){
   if(jReady&&spr!=null&&spr>=0){
     const wob=Math.sin(ph*.55)*.035,mx=Math.cos(ang),my=Math.sin(ang);
     let sx=1+wob+Math.abs(mx)*.05,sy=1-wob-Math.abs(mx)*.04+my*.03;
@@ -718,7 +722,7 @@ function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t,spr,joy,fear)
     g.fillStyle='rgba(50,20,120,.25)';g.beginPath();g.ellipse(x,y+r*.5,r*1.05,r*.34,0,0,7);g.fill();
     g.save();g.translate(x,y+r*.62);g.transform(sx,0,-mx*.16,sy,0,0);
     if(rush){g.shadowColor='#fff27a';g.shadowBlur=r*1.4;}
-    g.drawImage(JIMG,spr*JCW,0,JCW,JCH,-w/2,-h,w,h);g.shadowBlur=0;
+    g.drawImage(smile>0&&JHAP.complete&&JHAP.naturalWidth?JHAP:fear>.3&&JSHK.complete&&JSHK.naturalWidth?JSHK:JIMG,spr*JCW,0,JCW,JCH,-w/2,-h,w,h);g.shadowBlur=0;
     if(crown){g.translate(0,-h-r*.05);g.fillStyle='#ffd23c';g.strokeStyle='#c98400';g.lineWidth=r*.07;
       g.beginPath();g.moveTo(-r*.38,0);g.lineTo(-r*.42,-r*.4);g.lineTo(-r*.18,-r*.18);g.lineTo(0,-r*.5);g.lineTo(r*.18,-r*.18);g.lineTo(r*.42,-r*.4);g.lineTo(r*.38,0);g.closePath();g.fill();g.stroke();}
     g.restore();
@@ -806,7 +810,7 @@ function render(now){
   const al=ents.filter(e=>e.alive).sort((a,b)=>a.y-b.y);
   for(const e of al){
     const pop=Math.min(1,e.spawnT*4);const r=.82*(pop<1?(1-Math.pow(1-pop,3))*1.1:1);
-    drawJelly(ctx,e.x,e.y,r,e.color,e.dark,e.light,e.ang,e.phase,e.face,e.crown,e.rush>0,now,e.spr,e.joy,e.fear);
+    drawJelly(ctx,e.x,e.y,r,e.color,e.dark,e.light,e.ang,e.phase,e.face,e.crown,e.rush>0,now,e.spr,e.joy,e.fear,e.smile);
   }
   // 조각
   for(const p of particles){const k=p.t/p.life;
@@ -1077,7 +1081,7 @@ function demoStep(dt){
   for(const e of ents){
     if(!e.alive){e.respawn-=dt;if(e.respawn<=0)spawn(e);continue;}
     e.spawnT+=dt;e.think-=dt;if(e.think<=0){e.think=.12;botThink(e);}
-    if(e.joy>0)e.joy-=dt;
+    if(e.joy>0)e.joy-=dt;if(e.smile>0)e.smile-=dt;
     let d=e.tang-e.ang;d=Math.atan2(Math.sin(d),Math.cos(d));const tr=TURN_B*dt;e.ang+=Math.max(-tr,Math.min(tr,d));
     if(e.rush>0)e.rush-=dt;
     const sp=SPD*(e.rush>0?1.45:1)*dt;let nx=e.x+Math.cos(e.ang)*sp,ny=e.y+Math.sin(e.ang)*sp;
