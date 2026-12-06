@@ -1,0 +1,62 @@
+// 녹음처럼 만든 소리 덮어쓰기(모든 화투 놀이 공용). 페이지의 sfx(), say()보다 뒤에 불러온다.
+// snd/: 화투 "짝!"(모포 위 패 + 채찍 맺힘), 뒤집기, 쓸어 담기, 꽹과리/징/장구 가락(gostop 밖 /tmp 합성 스크립트로 만듦)
+// voice/m: 우리말 외침(Microsoft 음성 합성으로 만든 파일). 파일이 없으면 원래 합성음, 기기 음성으로 돌아간다
+(function () {
+  'use strict';
+  const S = {}; // 이름 → AudioBuffer
+  const RAW = {}; // 이름 → ArrayBuffer(받는 중)
+  const FILES = ['slap0', 'slap1', 'slap2', 'slap3', 'place0', 'place1', 'place2', 'flip0', 'flip1', 'flip2', 'deal', 'take',
+    'kk_short', 'kk_fanfare', 'kk_big', 'jing', 'go_drum', 'ppeok_drum', 'lose'].map(n => ['snd/' + n + '.mp3', n]);
+  const VOICE = { '나가리': 'nagari', '따닥': 'ttadak', '보너스': 'bonus', '뻑 먹었다': 'eatppeok', '뻑': 'ppeok', '스톱': 'stop', '싹쓸이': 'sseul',
+    '이겼습니다': 'win', '자뻑': 'jappeok', '쪽': 'jjok', '총통': 'chong', '폭탄': 'bomb', '흔들었습니다': 'shake', '흔들기': 'shake',
+    '1고': 'go1', '2고': 'go2', '3고': 'go3', '4고': 'go4', '5고': 'go5', '고도리': 'godori', '홍단': 'hong', '청단': 'cheong', '초단': 'cho',
+    '삼광': 'gwang3', '사광': 'gwang4', '오광': 'gwang5', '비삼광': 'bigwang', '피박': 'pibak', '광박': 'gwangbak', '멍따': 'mungtta', '고박': 'gobak',
+    '졌습니다': 'lose', '다이': 'die', '콜': 'call', '하프': 'half', '체크': 'check', '삼팔광땡': 'gd38', '일팔광땡': 'gd', '일삼광땡': 'gd', '장땡': 'jang',
+    '뽕': 'ppong', '피 한 장': 'steal', '3뻑': 'ppeok3', '쓰리 뻑': 'ppeok3' };
+  const VKEYS = [...new Set(Object.values(VOICE).concat('ttaeng'))];
+  const vset = ['m'];
+  vset.forEach(v => VKEYS.forEach(k => FILES.push(['voice/' + v + '/' + k + '.mp3', v + ':' + k])));
+  FILES.forEach(([u, n]) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; if (typeof AC !== 'undefined' && AC) dec(n); } }).catch(() => {}));
+  function dec(n) { const b = RAW[n]; if (!b || S[n] || b._d) return; b._d = 1; AC.decodeAudioData(b.slice(0)).then(x => S[n] = x).catch(() => {}); }
+  function decAll() { for (const n in RAW) dec(n); }
+  function play(n, vol, rate, delay) {
+    const ac = audio(); if (!ac) return false; decAll();
+    const b = S[n]; if (!b) return false;
+    const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate || 1;
+    const g = ac.createGain(); g.gain.value = vol == null ? 1 : vol; s.connect(g); g.connect(master); s.start(ac.currentTime + (delay || 0)); return true;
+  }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const jit = () => 0.94 + Math.random() * 0.12;
+  const MAP = {
+    slap: a => play(pick(a ? ['slap0', 'slap1', 'slap2', 'slap3'] : ['place0', 'place1', 'place2']), a ? 1.25 : 0.95, jit()),
+    flip: () => play(pick(['flip0', 'flip1', 'flip2']), 0.8, jit()),
+    deal: () => play('deal', 0.6, jit()),
+    take: () => play('take', 0.85, jit()),
+    swish: () => play('take', 0.6, 1.1),
+    sweep: () => play('take', 0.9, 0.9) && play('kk_short', 0.7, 1, 0.15),
+    jjok: () => play('kk_short', 0.6),
+    fanfare: k => play(k === 'big' ? 'kk_big' : 'kk_fanfare', 0.8),
+    win: () => play('kk_fanfare', 0.85),
+    go: () => play('go_drum', 1),
+    stop: () => play('jing', 0.8),
+    ppeok: () => play('ppeok_drum', 1),
+    lose: () => play('lose', 0.8),
+    bomb: () => play('slap0', 1.3, 0.8) && play('jing', 0.7, 1, 0.05),
+    steal: () => play(pick(['place0', 'place1']), 0.7, 1.15),
+  };
+  const _sfx = window.sfx;
+  window.sfx = function (name, a) {
+    if (!save.sound) return;
+    const f = MAP[name]; if (f && f(a)) return;
+    return _sfx(name, a);
+  };
+  const _say = window.say;
+  window.say = function (text) {
+    if (!save.sound) return;
+    const t = String(text).trim(), k = VOICE[t] || (t.endsWith('이겼습니다') ? 'win' : null);
+    if (k && play(vset[0] + ':' + k, 1.15)) return;
+    if (!k && /^\d+고$/.test(text) && play(vset[0] + ':go5', 1.15)) return;
+    if (!k && /땡$/.test(text) && play(vset[0] + ':ttaeng', 1.15)) return;
+    return _say(text);
+  };
+})();

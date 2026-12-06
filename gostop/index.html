@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.7.0 (2026-12-06)
+  버전 v1.8.0 (2026-12-06)
+  - v1.8.0: 소리 새로(snd.js + snd/ + voice/m). 화투 "짝!" 맺히는 소리 4가지, 뒤집기/쓸어 담기, 꽹과리/징/장구 가락, 사람 같은 외침 42가지("쓰리 고", "뻑", "싹쓸이" 등, Microsoft 음성 합성으로 미리 만든 파일). 네 놀이 모두 적용
   - v1.7.0: 같이 하기(방 번호 4자리, 무료 공개 중계 net.js + 방 화면 lobby.js). 고스톱 2~3명, 나이롱뽕 2~6명, 빈 자리는 컴퓨터(방장이 대신 둠). 모두 같은 씨앗으로 같은 판을 돌리고 행동만 주고받음
   - v1.6.0: 고스톱 3명(3점 나기, 진 사람마다 정산, 고박), 4명 광팔기(컴퓨터 한 명 쉼), 나이롱뽕 6명까지
   - v1.5.0: 섯다, 도리짓고땡, 나이롱뽕 인원 고르기(2~4명, 컴퓨터 상대)
@@ -852,5 +853,6 @@ window.__gs = { GS, get st() { return st; }, set st(v) {}, render, startGame, sa
   pt(id) { const r = stage.getBoundingClientRect(); const e = id === 'X' ? Object.keys(els).filter(k => k.startsWith('X0_')).map(k => els[k]).find(e => e.style.display !== 'none') : els[id]; if (!e) return null; return [r.left + e._p.x, r.top + e._p.y]; } };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
+<script src="snd.js"></script>
 </body>
 </html>
