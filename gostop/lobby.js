@@ -54,6 +54,7 @@ function guestWait() {
 }
 NET.onRoom = r => {
   if (!r || r.closed) { if (ON || NET.code) { ON = null; toast('방이 닫혔어요', 2500); NET.leave(); if (!LOBBY.playing()) closeOv(); else LOBBY.title(); } return; }
+  if (!NET.host && r.v !== NET.V) { NET.onOld(); return; }
   if (r.started && r.seats && r.seats.includes(NET.id)) {
     if (!ON || ON.gameNo !== r.gameNo) { ON = JSON.parse(JSON.stringify(r)); closeOv(); LOBBY.start(); }
     else { const gone = ON.seats.filter((x, i) => x !== r.seats[i]); ON.seats = r.seats.slice(); ON.players = r.players; if (gone.length) toast('한 분이 나가서 그 자리는 컴퓨터가 해요', 2500); }
@@ -61,7 +62,8 @@ NET.onRoom = r => {
   }
   if (NET.host) hostRoom(); else guestWait();
 };
-NET.onAct = a => NET.push(a);
+NET.onStatus = t => toast(t, 2200);
+NET.onOld = () => { overlay('<h2>새 판이 나왔어요</h2><p>방장 화면과 판이 달라요.<br>아래 단추로 새로고침한 뒤 다시 들어와 주세요.</p><button class="big b-red" id="rl">새로고침</button>'); $('rl').onclick = () => location.reload(); };
 addEventListener('pagehide', () => { if (NET.code) NET.leave(); });
 
 NET.onFull = () => { overlay('<h2>자리가 없어요</h2><p>이미 시작했거나 꽉 찬 방이에요</p><button class="big b-gray" id="cx">닫기</button>'); $('cx').onclick = () => { NET.leave(); closeOv(); }; };

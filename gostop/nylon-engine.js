@@ -6,7 +6,7 @@
 // - 뽕: 상대가 버린 패와 같은 달 두 장이 있으면 순서 없이 뽕. 세 장을 내려놓고 한 장 더 버려 손에 두 장
 //   두 장이 같은 달일 때 상대가 그 달을 버리면 뽕으로 다 털고 끝(버린 사람 바가지 +30)
 // - 스톱: 뽕을 한 뒤 손 두 장 합이 10 이하면 내 차례 처음에 스톱. 상대 합이 같거나 작으면 스톱바가지 +30
-// - 더미가 떨어지면 끝. 손에 남은 패의 달 숫자 합이 점수(낮을수록 이김), 점 차이만큼 돈이 오감
+// - 더미가 떨어지면 버린 패(맨 위 한 장 빼고)를 섞어 한 바퀴 더(모두 두 바퀴). 두 번째도 떨어지면 끝. 손에 남은 패의 달 숫자 합이 점수(낮을수록 이김), 점 차이만큼 돈이 오감
 (function (root) {
 'use strict';
 function month(id) { return Math.floor(id / 4) + 1; }
@@ -54,7 +54,7 @@ function deal(first, rnd, n) {
 // ask: 'stop'(true/false), 'combo'(true/false), 'discard'(패 번호), 'ppong'(true/false)
 // 끝나면 return {end, score:[a,b], why:[..], combo:[..]}
 function* round(st) {
-  var H = st.hands, N = H.length, D = st.deck, ppd = [], melds = [], p = st.first, top = null;
+  var H = st.hands, N = H.length, D = st.deck, ppd = [], melds = [], p = st.first, top = null, pile = [], laps = 1, rnd = st.rnd || Math.random;
   for (var q = 0; q < N; q++) { ppd.push(false); melds.push([]); }
   st.melds = melds; st.ppd = ppd;
   function fin(kind, extra) {
@@ -75,6 +75,11 @@ function* round(st) {
           });
         }
       }
+      if (!D.length && laps < (st.laps || 2) && pile.length > 1) {
+        var keep = pile.pop(); D = pile; pile = [keep]; laps++;
+        for (var z = D.length - 1; z > 0; z--) { var y = Math.floor(rnd() * (z + 1)); var tz = D[z]; D[z] = D[y]; D[y] = tz; }
+        st.deck = D; yield { ev: 'reshuffle', n: D.length, lap: laps };
+      }
       if (!D.length) return fin('deck');
       var c = D.pop(); H[p].push(c);
       yield { ev: 'draw', p: p, id: c };
@@ -89,7 +94,7 @@ function* round(st) {
     while (true) {
       var d = yield { ask: 'discard', p: who };
       if (H[who].indexOf(d) < 0) d = H[who][0];
-      H[who].splice(H[who].indexOf(d), 1); top = d; st.top = d;
+      H[who].splice(H[who].indexOf(d), 1); top = d; st.top = d; pile.push(d);
       yield { ev: 'discard', p: who, id: d };
       // 뽕: 버린 사람 다음 차례부터 먼저
       var taker = -1;
@@ -102,7 +107,7 @@ function* round(st) {
       if (taker < 0) break;
       var m = month(d), pair = H[taker].filter(function (x) { return month(x) === m; }).slice(0, 2);
       H[taker] = H[taker].filter(function (x) { return pair.indexOf(x) < 0; }); st.hands = H;
-      melds[taker].push([pair[0], pair[1], d]); ppd[taker] = true; st.top = null;
+      melds[taker].push([pair[0], pair[1], d]); ppd[taker] = true; st.top = null; pile.pop();
       yield { ev: 'ppong', p: taker, id: d, pair: pair, from: who };
       if (!H[taker].length) {
         var disc = who, tk = taker;

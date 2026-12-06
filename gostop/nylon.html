@@ -74,6 +74,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #seats.two .seat .melds{display:none}
 .nbtn .big{font-size:19px;padding:10px 0;margin-top:4px}
 .nbtn .big.on{outline:4px solid #ffd23f;outline-offset:2px}
+.newb{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#1251a8;color:#fff;font-size:13px;font-weight:900;padding:2px 7px;border-radius:9px;white-space:nowrap;z-index:2}
 </style>
 </head>
 <body>
@@ -144,7 +145,7 @@ function drawHands() {
   const mh = $('myHand'); mh.innerHTML = '';
   st.hands[ME].slice().sort((a, b) => a - b).forEach(id => {
     const e = cardEl(id, true); size(e, G.big); e.innerHTML += `<span class="num">${NY.month(id)}월</span>`;
-    e.onclick = () => tapCard(id); if (id === sel) e.classList.add('sel'); mh.appendChild(e);
+    e.onclick = () => tapCard(id); if (id === sel) e.classList.add('sel'); if (id === G.drawn) e.innerHTML += '<span class="newb">받은 패</span>'; mh.appendChild(e);
   });
   mh.style.gap = '6px';
   for (let p = 1; p < N; p++) { const oh = seatHd(p); oh.innerHTML = ''; (st.hands[p] || []).forEach(id => { const e = cardEl(id, !!st.reveal); e.dataset.id = id; size(e, G.ow); oh.appendChild(e); }); }
@@ -212,11 +213,12 @@ function buildSeats() {
   layout();
 }
 async function play() {
-  if (ON) { N = ON.n; NMS = netNames(N, k => '컴퓨터' + k); NET.reset(); } else NMS = null;
+  if (ON) { N = ON.n; NMS = netNames(N, k => '컴퓨터' + k); NET.reset(ON.gameNo); } else NMS = null;
   buildSeats();
   let first = ON ? ON.first : (save.nyFirst || 0) % N;
-  const d = NY.deal(first, ON ? NET.rng(ON.seed) : null, N);
-  if (ON && MY) { d.hands = d.hands.slice(MY).concat(d.hands.slice(0, MY)); first = (first - MY + N) % N; } st = Object.assign(d, { first, big: ON ? (ON.big || 66) : (save.nyBig || 66), top: null, melds: d.hands.map(() => []), ppd: d.hands.map(() => false) });
+  const R = ON ? NET.rng(ON.seed) : Math.random;
+  const d = NY.deal(first, R, N);
+  if (ON && MY) { d.hands = d.hands.slice(MY).concat(d.hands.slice(0, MY)); first = (first - MY + N) % N; } st = Object.assign(d, { rnd: R, first, big: ON ? (ON.big || 66) : (save.nyBig || 66), top: null, melds: d.hands.map(() => []), ppd: d.hands.map(() => false) });
   const full = d.hands.map(h => h.slice()); st.hands = d.hands.map(() => []);
   say2('패를 나눠요'); drawHands();
   for (let i = 0; i < 5; i++) for (let k = 0; k < N; k++) { const p = (first + k) % N; if (i < full[p].length) { st.hands[p].push(full[p][i]); sfx('deal'); drawHands(); await wait(90); } }
@@ -226,13 +228,17 @@ async function play() {
     const q = x.value; let ans;
     if (q.ev === 'draw') {
       drawHands(); const host = q.p === ME ? $('myHand') : seatHd(q.p); const last = [...host.children].find(e => +e.dataset.id === q.id) || host.lastChild;
-      if (q.p === ME) { last.style.visibility = 'hidden'; await fly(q.id, $('deck'), last, true, G.tw, G.big, 380); last.style.visibility = ''; sfx('flip'); }
+      if (q.p === ME) { G.drawn = q.id; drawHands(); const l2 = [...host.children].find(e => +e.dataset.id === q.id) || host.lastChild; l2.style.visibility = 'hidden'; await fly(q.id, $('deck'), l2, true, G.tw, G.big, 380); l2.style.visibility = ''; sfx('flip'); }
       else { last.style.visibility = 'hidden'; await fly(q.id, $('deck'), last, false, G.tw, G.ow, 320); last.style.visibility = ''; sfx('deal'); }
     } else if (q.ev === 'discard') {
+      if (q.p === ME) G.drawn = null;
       const from = q.p === ME ? $('myHand') : seatHd(q.p);
       say2(NM(q.p) + ': ' + NY.month(q.id) + '월 버림');
       st.top = null; drawHands(); await fly(q.id, from, $('pile'), true, q.p === ME ? G.big : G.ow, G.tw, 380);
       st.top = q.id; drawHands(); sfx('slap', true); puffAt($('pile')); shakeScreen(3); await wait(250);
+    } else if (q.ev === 'reshuffle') {
+      st.deck = q.deck || st.deck; drawHands(); sfx('take'); say2('버린 패를 섞어 한 바퀴 더!');
+      await banner('한 바퀴 더!', { color: 'blue', sub: '버린 패 ' + q.n + '장을 섞었어요', dur: 1100 });
     } else if (q.ev === 'ppong') {
       drawHands(); sfx('bomb'); say('뽕');
       await banner('뽕!', { color: q.p === ME ? '' : 'red', cards: [q.pair[0], q.pair[1], q.id], wobble: true, dur: 1100, confetti: q.p === ME ? 30 : 0 });
