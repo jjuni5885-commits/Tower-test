@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.7.2 (2026-12-06)
+  버전 v1.7.3 (2026-12-06)
+  - v1.7.3: 전체 점검: 첫 화면 선물 알림이 사탕/최고 기록 칸을 가리던 것 위로, 한글 제목 글자 겹침 풀기, 길게 눌러도 메뉴 안 뜸. 터치: 빠른 움직임은 바로, 느린 움직임도 놓치지 않게 두 갈래로 읽음, 내 젤리 도는 빠르기 60
   - v1.7.2: 조작: 손가락 움직임을 짧게 모아 방향(떨림 없음, 꺾으면 바로), 젤리 들판 바닥에 사탕 무늬(막대사탕, 포장 사탕, 하트, 젤리빈), 다른 나라 무늬도 조금 더. 작은 지도 새로: 크게(120px), 상대 젤리 색 점(흰 테두리)과 꼬리, 1등 왕관, 내 위치 고리와 방향, 지금 보는 범위 점선, 매 화면 갱신
   - v1.7.1: 젤리 속도 1.5배(꺾는 빠르기도 1.5배라 도는 반경은 같음), 봇 판단 더 자주, 터치 조작 원(조그) 없앰, 손가락 반응 빠르게(내 젤리는 거의 바로 돎)
   - v1.7.0: 처음 하는 사람 지키기. 처음 2판은 30초, 그 뒤는 18초 동안 꼬리 보호막(흰 점선), 봇은 쫓을 때만 내 꼬리로 오고 짧은 꼬리(6칸 미만)는 안 노림, 노리는 정도는 30초에 걸쳐 서서히
@@ -70,6 +71,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .logo{font-size:min(15vw,72px);font-weight:900;line-height:.95;text-align:center;letter-spacing:-1px}
 .logo span{display:inline-block;text-shadow:0 2px 0 rgba(0,0,0,.12),0 6px 0 var(--d),0 10px 14px rgba(40,10,120,.35);
   animation:wob 2.4s ease-in-out infinite}
+:lang(ko) .logo{font-size:min(13.5vw,66px);letter-spacing:3px;line-height:1.08}
 .logo .sub{font-size:.42em;display:block;margin-top:6px;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #5a35c8}
 @keyframes wob{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-5px) scale(.96,1.05)}55%{transform:translateY(0) scale(1.06,.94)}}
 .big{min-width:230px;height:70px;border-radius:24px;font-size:28px;font-weight:900;color:#fff;
@@ -376,7 +378,7 @@ function drawTerrain(){
 }
 
 // ---------- 캐릭터 ----------
-const SPD=8.4,TURN_P=32,TURN_B=9.75; // v1.7.1 1.5배 빠르게(꺾는 반경은 그대로)
+const SPD=8.4,TURN_P=60,TURN_B=9.75; // v1.7.1 1.5배 빠르게(꺾는 반경은 그대로)
 let ents=[],byId=[],player=null;
 function makeEnt(id,color,name,bot,face,spr){
   return {id,color,deep:shade(color,-.48),dark:shade(color,-.3),rim:shade(color,.45),light:shade(color,.38),name,bot,face:face||0,spr:spr==null?-1:spr,
@@ -878,7 +880,7 @@ function updHud(){
   drawMini();
 }
 let toastT=0;
-function toast(s){ui.toast.textContent=s;ui.toast.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>ui.toast.style.opacity=0,1700);}
+function toast(s){ui.toast.style.top=running?'':'calc(env(safe-area-inset-top) + 50px)';ui.toast.textContent=s;ui.toast.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>ui.toast.style.opacity=0,1700);}
 
 // ---------- 입력 ----------
 const keys={};
@@ -890,20 +892,22 @@ function keyDir(){
   let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),y=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
   if(!x&&!y)return null;return Math.atan2(y,x);
 }
-const touch={on:false,id:-1,ax:0,ay:0,x:0,y:0,vx:0,vy:0};
+const touch={on:false,id:-1,ax:0,ay:0,x:0,y:0,vx:0,vy:0,sx:0,sy:0};
 addEventListener('pointerdown',()=>unlockAudio(),{capture:true});
 cv.addEventListener('pointerdown',e=>{unlockAudio();
   if(e.pointerType==='mouse'){mouseSteer(e);return;}
-  touch.on=true;touch.id=e.pointerId;touch.ax=touch.x=e.clientX;touch.ay=touch.y=e.clientY;touch.vx=touch.vy=0;});
+  touch.on=true;touch.id=e.pointerId;touch.ax=touch.x=e.clientX;touch.ay=touch.y=e.clientY;touch.vx=touch.vy=touch.sx=touch.sy=0;});
 addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'){if(running)mouseSteer(e);return;}
   if(!touch.on||e.pointerId!==touch.id)return;
   // 손가락이 움직인 방향을 그대로: 움직임을 짧게 모아(옛 움직임은 빨리 잊음) 떨림은 없애고 꺾음은 바로 따라감
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
   for(const q of (evs.length?evs:[e])){const dx=q.clientX-touch.x,dy=q.clientY-touch.y;touch.x=q.clientX;touch.y=q.clientY;
-    touch.vx=touch.vx*.7+dx;touch.vy=touch.vy*.7+dy;
-    if(Math.hypot(touch.vx,touch.vy)>=3)inputAng=Math.atan2(touch.vy,touch.vx);}
+    touch.vx=touch.vx*.5+dx;touch.vy=touch.vy*.5+dy;touch.sx=touch.sx*.85+dx;touch.sy=touch.sy*.85+dy;
+    if(Math.hypot(touch.vx,touch.vy)>=4.5)inputAng=Math.atan2(touch.vy,touch.vx); // 빠른 움직임: 바로
+    else if(Math.hypot(touch.sx,touch.sy)>=6.5)inputAng=Math.atan2(touch.sy,touch.sx);} // 느린 움직임도 놓치지 않음
 });
+addEventListener('contextmenu',e=>e.preventDefault());
 function endTouch(e){if(e.pointerId===touch.id)touch.on=false;}
 addEventListener('pointerup',endTouch);addEventListener('pointercancel',endTouch);
 function mouseSteer(e){const dx=e.clientX-playerScreen.x,dy=e.clientY-playerScreen.y;if(Math.hypot(dx,dy)>14)inputAng=Math.atan2(dy,dx);}
