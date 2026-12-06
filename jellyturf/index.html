@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.7.0 (2026-12-06)
+  버전 v1.7.1 (2026-12-06)
+  - v1.7.1: 젤리 속도 1.5배(꺾는 빠르기도 1.5배라 도는 반경은 같음), 봇 판단 더 자주, 터치 조작 원(조그) 없앰
   - v1.7.0: 처음 하는 사람 지키기. 처음 2판은 30초, 그 뒤는 18초 동안 꼬리 보호막(흰 점선), 봇은 쫓을 때만 내 꼬리로 오고 짧은 꼬리(6칸 미만)는 안 노림, 노리는 정도는 30초에 걸쳐 서서히
   - v1.6.2: 포털판 빌드(portal/build.py), 낮은 창(폰 가로)에서 첫 화면이 다 들어오게 줄임, 안내 글을 아래로(젤리를 안 가림)
   - v1.6.1: 땅을 먹으면 젤리가 통통 튐, 적이 가까우면 땀방울 + 떨림
@@ -365,7 +366,7 @@ function drawTerrain(){
 }
 
 // ---------- 캐릭터 ----------
-const SPD=5.6,TURN_P=9,TURN_B=6.5;
+const SPD=8.4,TURN_P=13.5,TURN_B=9.75; // v1.7.1 1.5배 빠르게(꺾는 반경은 그대로)
 let ents=[],byId=[],player=null;
 function makeEnt(id,color,name,bot,face,spr){
   return {id,color,deep:shade(color,-.48),dark:shade(color,-.3),rim:shade(color,.45),light:shade(color,.38),name,bot,face:face||0,spr:spr==null?-1:spr,
@@ -599,7 +600,7 @@ function step(dt){
   for(const e of ents){
     if(!e.alive){if(e.bot&&running){e.respawn-=dt;if(e.respawn<=0)spawn(e);}continue;}
     e.spawnT+=dt;
-    if(e.bot){e.think-=dt;if(e.think<=0){e.think=.1+Math.random()*.06;botThink(e);}}
+    if(e.bot){e.think-=dt;if(e.think<=0){e.think=.07+Math.random()*.04;botThink(e);}}
     let d=e.tang-e.ang;d=Math.atan2(Math.sin(d),Math.cos(d));
     const tr=(e.bot?TURN_B:TURN_P)*dt;e.ang+=Math.max(-tr,Math.min(tr,d));if(e.ang>Math.PI*4||e.ang<-Math.PI*4)e.ang=Math.atan2(Math.sin(e.ang),Math.cos(e.ang));
     if(e.rush>0)e.rush-=dt;
@@ -805,10 +806,6 @@ function render(now){
   ctx.globalAlpha=1;
   if(!vig||vig.w!==W||vig.h!==H){vig=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vig.addColorStop(0,'rgba(60,20,150,0)');vig.addColorStop(1,'rgba(60,20,150,.28)');vig.w=W;vig.h=H;}
   ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
-  // 끌기 손잡이(터치할 때만)
-  if(touch.on&&inputAng!==null){const ca=Math.cos(inputAng),sa=Math.sin(inputAng),cx=touch.x-ca*34,cy=touch.y-sa*34;
-    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,46,0,7);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(cx+ca*34,cy+sa*34,18,0,7);ctx.fill();}
   // 화면 밖 별사탕 방향 표시 없음(단순하게)
   if(player){playerScreen.x=ox+player.x*cp;playerScreen.y=oy+player.y*cp;}
 }
@@ -870,7 +867,7 @@ addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'){if(running)mouseSteer(e);return;}
   if(!touch.on||e.pointerId!==touch.id)return;
   touch.x=e.clientX;touch.y=e.clientY;
-  // 손가락이 움직인 쪽으로 바로(9px마다 방향 갱신), 손잡이 원은 손가락을 30px 뒤에서 따라옴
+  // 손가락이 움직인 쪽으로 바로(9px마다 방향 갱신). 화면에 조작 원은 그리지 않음
   const dx=touch.x-touch.ax,dy=touch.y-touch.ay,l=Math.hypot(dx,dy);
   if(l>=9){inputAng=Math.atan2(dy,dx);touch.ax=touch.x;touch.ay=touch.y;}
 });
