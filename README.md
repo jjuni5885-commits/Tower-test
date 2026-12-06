@@ -25,6 +25,7 @@
 | `boomarc/index.html`, `boomarc/art/` | BOOMARC 빌드본(한 파일)과 그림. 저장 키 `boomarc.v1` |
 | `boomarc/game/` | BOOMARC 원본 소스(TS + Vite). 빌드와 포털판은 `boomarc/game/README.md` |
 | `brickshot/` | 네뷸라 브릭샷 원본(index.html 한 파일, 빌드 없음, 소리는 Web Audio 합성). 저장 키 `brickshot.v1` |
+| `gostop/` | 한판 고스톱(어르신도 쉬운 맞고, 별도 링크 https://jjuni5885-commits.github.io/Tower-test/gostop/ ). index.html + engine.js, 그림 `cards/`(CC BY-SA 4.0, 출처 `cards/README.md`). 저장 키 `gostop.v1` |
 | `chordguitar/` | 코드 기타(게임 아님, 별도 링크 https://jjuni5885-commits.github.io/Tower-test/chordguitar/ , 첫 화면 목록에 넣지 않음). index.html 한 파일, 기타 소리 `snd/`(CC BY 3.0, 출처 `snd/README.md`). 저장 키 `chordguitar.v1` |
 | `knockalley/portal/` | KNOCK ALLEY 포털(CrazyGames) 제출용: 빌드, 요건 점검, 표지, 영상, 제출 문구. `portal/README.md` |
 
