@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.2.0 (2026-12-06)
+  버전 v1.3.0 (2026-12-06)
+  - v1.3.0: 그래픽: 두꺼운 젤리 판 땅(여러 겹 옆면, 바닥 그림자, 안쪽 빛 테두리), 쿠션 타일 바닥, 도톰한 꼬리 리본, 젤리 테두리, 착지 먼지, 화면 가장자리 어둠
   - v1.2.0: 내 꼬리를 밟으면 터지지 않고 꼬리 고리 안이 내 땅이 됨
   - v1.1.0: 땅 가장자리 매끈한 곡선(차이킨), 봇 더 조심하고 더 사냥, 젤리 크게, 안내문 위로
   - 땅따먹기 장르(선을 그어 둘러싸면 내 땅, 꼬리를 밟히면 탈락). 이름, 캐릭터, 그림은 독창.
@@ -201,10 +202,14 @@ function drawBoard(){
   const ip=marchPath(inside);
   b.save();b.translate(0,10);b.fillStyle='#5a3ec4';b.fill(ip);b.lineWidth=14;b.strokeStyle='#5a3ec4';b.lineJoin='round';b.stroke(ip);b.restore();
   b.lineWidth=14;b.strokeStyle='#fff';b.lineJoin='round';b.stroke(ip);
-  b.fillStyle='#f5f0ff';b.fill(ip);
+  b.fillStyle='#d9cdfb';b.fill(ip);
   b.save();b.clip(ip);
-  b.fillStyle='#ebe3ff';
-  for(let j=0;j<G;j++)for(let i=0;i<G;i++)if((i+j)&1)b.fillRect(i*S,j*S,S,S);
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+    const x=i*S,y=j*S,odd=(i+j)&1;
+    b.fillStyle=odd?'#e6ddff':'#efe9ff';b.beginPath();b.roundRect?b.roundRect(x+1.5,y+1.5,S-3,S-3,6):b.rect(x+1.5,y+1.5,S-3,S-3);b.fill();
+    b.fillStyle='rgba(255,255,255,.55)';b.fillRect(x+5,y+3,S-10,2);
+    b.fillStyle='rgba(120,90,210,.10)';b.fillRect(x+4,y+S-4,S-8,2);
+  }
   // 부드러운 빛
   const g=b.createRadialGradient(G*S*.4,G*S*.35,0,G*S*.5,G*S*.5,G*S*.7);
   g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(160,130,240,.18)');b.fillStyle=g;b.fillRect(0,0,G*S,G*S);
@@ -216,7 +221,7 @@ drawBoard();
 const terr=document.createElement('canvas');terr.width=terr.height=G*S;
 const tctx=terr.getContext('2d');
 let terrDirty=true;
-const DEP=7;
+const DEP=11;
 // 땅 윤곽: 마칭 스퀘어 선분을 고리로 잇고 차이킨 다듬기 2번 → 매끈한 곡선
 const SEG=[[],[['L','T']],[['T','R']],[['L','R']],[['R','B']],[['T','R'],['B','L']],[['T','B']],[['L','B']],
   [['B','L']],[['T','B']],[['L','T'],['R','B']],[['R','B']],[['L','R']],[['T','R']],[['L','T']],[]];
@@ -248,9 +253,18 @@ function drawTerrain(){
   const list=ents.filter(e=>e.owned>0);
   const paths=list.map(e=>{const id=e.id;return smoothPath((i,j)=>i>=0&&j>=0&&i<G&&j<G&&owner[j*G+i]===id);});
   tctx.lineJoin='round';tctx.lineCap='round';tctx.lineWidth=2;
-  list.forEach((e,k)=>{tctx.save();tctx.translate(0,DEP);tctx.fillStyle=e.dark;tctx.fill(paths[k],'evenodd');tctx.restore();});
+  // 바닥에 지는 그림자
+  tctx.save();tctx.shadowColor='rgba(60,25,150,.35)';tctx.shadowBlur=14;tctx.shadowOffsetY=DEP+6;
+  list.forEach((e,k)=>{tctx.fillStyle=e.dark;tctx.fill(paths[k],'evenodd');});tctx.restore();
+  // 옆면: 위에서 아래로 여러 겹(두께감)
+  for(let d=DEP;d>0;d-=3)list.forEach((e,k)=>{tctx.save();tctx.translate(0,d);tctx.fillStyle=d>DEP-3?e.deep:e.dark;tctx.fill(paths[k],'evenodd');tctx.restore();});
   list.forEach((e,k)=>{tctx.save();tctx.translate(0,-2);tctx.fillStyle=e.rim;tctx.fill(paths[k],'evenodd');tctx.restore();});
   list.forEach((e,k)=>{tctx.fillStyle=e.color;tctx.fill(paths[k],'evenodd');tctx.strokeStyle=e.color;tctx.stroke(paths[k]);});
+  // 윗면 안쪽 빛 테두리와 아래쪽 그늘(젤리 판 볼록함)
+  list.forEach((e,k)=>{tctx.save();tctx.clip(paths[k],'evenodd');
+    tctx.translate(0,4);tctx.lineWidth=7;tctx.strokeStyle=e.rim;tctx.globalAlpha=.55;tctx.stroke(paths[k]);
+    tctx.translate(0,-9);tctx.lineWidth=6;tctx.strokeStyle=e.dark;tctx.globalAlpha=.22;tctx.stroke(paths[k]);
+    tctx.restore();});
   // 윗면 은은한 체크(땅 안쪽만)
   tctx.save();tctx.globalCompositeOperation='source-atop';tctx.fillStyle='rgba(255,255,255,.08)';
   for(let j=0;j<G;j++)for(let i=0;i<G;i++)if(owner[j*G+i]&&((i+j)&1))tctx.fillRect(i*S,j*S,S,S);
@@ -261,7 +275,7 @@ function drawTerrain(){
 const SPD=5.6,TURN_P=9,TURN_B=6.5;
 let ents=[],byId=[],player=null;
 function makeEnt(id,color,name,bot,face){
-  return {id,color,dark:shade(color,-.32),rim:shade(color,.45),light:shade(color,.38),name,bot,face:face||0,
+  return {id,color,deep:shade(color,-.48),dark:shade(color,-.3),rim:shade(color,.45),light:shade(color,.38),name,bot,face:face||0,
     x:0,y:0,ang:0,tang:0,alive:false,owned:0,trailCells:[],trailPts:[],ci:-1,rush:0,kills:0,maxPct:0,phase:Math.random()*6,
     respawn:0,think:0,b:bot?{mode:'plan',wps:[],agg:0,maxT:20,home:null,chase:null}:null,crown:false,spawnT:0};
 }
@@ -499,7 +513,9 @@ function step(dt){
       if(!isWall(nx,e.y))ny=e.y;else if(!isWall(e.x,ny))nx=e.x;else{nx=e.x;ny=e.y;}
       if(e===player&&inputAng===null&&keyDir()===null){e.tang=Math.atan2(G/2-e.y,G/2-e.x);}
     }
-    e.x=nx;e.y=ny;e.phase+=dt*(e.rush>0?16:11);
+    e.x=nx;e.y=ny;const pph=e.phase;e.phase+=dt*(e.rush>0?16:11);
+    if(Math.floor(pph/Math.PI)!==Math.floor(e.phase/Math.PI)&&Math.hypot(e.x-cam.x,e.y-cam.y)<16){ // 착지 먼지
+      for(let q=0;q<2;q++)particles.push({x:e.x-Math.cos(e.ang)*.35+(Math.random()-.5)*.5,y:e.y+.35,vx:-Math.cos(e.ang)*.8+(Math.random()-.5),vy:-.3-Math.random()*.4,life:.35,t:0,col:'rgba(255,255,255,.8)',r:.12+Math.random()*.08,puff:1});}
     const c=cellAt(e.x,e.y);
     if(c!==e.ci){
       const oi=e.ci%G,oj=(e.ci-oi)/G,ni=c%G,nj=(c-ni)/G;
@@ -561,7 +577,7 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
 addEventListener('resize',resize);resize();
-const cam={x:G/2,y:G/2,z:1};
+const cam={x:G/2,y:G/2,z:1};let vig=null;
 function cellPx(){const base=Math.sqrt(W*H/380);return Math.max(22,base)*cam.z;}
 function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t){
   const hop=Math.abs(Math.sin(ph)),land=1-hop;
@@ -576,7 +592,8 @@ function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t){
   g.shadowBlur=0;
   // 몸
   const gr=g.createRadialGradient(-r*.35,-r*1.35,r*.1,0,-r,r*1.25);gr.addColorStop(0,light);gr.addColorStop(.55,col);gr.addColorStop(1,col);
-  g.fillStyle=gr;g.beginPath();g.ellipse(0,-r*1.0,r,r*.9,0,0,7);g.fill();
+  g.fillStyle=gr;g.beginPath();g.ellipse(0,-r*1.0,r,r*.9,0,0,7);g.fill();g.strokeStyle=dark;g.globalAlpha=.5;g.lineWidth=r*.06;g.stroke();g.globalAlpha=1;
+  g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(0,-r*1.25,r*.75,r*.5,0,0,7);g.fill();
   // 광택
   g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(-r*.42,-r*1.42,r*.26,r*.14,-.5,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(-r*.12,-r*1.6,r*.07,0,7);g.fill();
@@ -605,9 +622,11 @@ function drawTrail(e,cp){
   const pts=e.trailPts;if(!pts.length)return;
   ctx.lineCap='round';ctx.lineJoin='round';
   const path=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)ctx.lineTo(pts[k][0],pts[k][1]);ctx.lineTo(e.x,e.y);};
-  ctx.save();ctx.translate(0,.16);path();ctx.strokeStyle=e.dark;ctx.globalAlpha=.55;ctx.lineWidth=.72;ctx.stroke();ctx.restore();
-  path();ctx.globalAlpha=1;ctx.strokeStyle=e.rush>0?'#fff27a':e.light;ctx.lineWidth=.72;ctx.stroke();
-  path();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.16;ctx.setLineDash([.35,.45]);ctx.stroke();ctx.setLineDash([]);
+  ctx.save();ctx.translate(0,.32);path();ctx.strokeStyle='rgba(60,25,150,.22)';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(0,.16);path();ctx.strokeStyle=e.dark;ctx.lineWidth=.74;ctx.stroke();ctx.restore();
+  path();ctx.globalAlpha=1;ctx.strokeStyle=e.rush>0?'#fff27a':e.light;ctx.lineWidth=.74;ctx.stroke();
+  ctx.save();ctx.translate(0,-.1);path();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.22;ctx.stroke();ctx.restore();
+  
 }
 function render(now){
   if(terrDirty)drawTerrain();
@@ -660,6 +679,8 @@ function render(now){
     ctx.font='900 '+(f.big?30:22)+'px sans-serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(60,25,150,.85)';ctx.strokeText(f.txt,0,0);
     ctx.fillStyle=f.col||'#fff36b';ctx.fillText(f.txt,0,0);ctx.restore();}
   ctx.globalAlpha=1;
+  if(!vig||vig.w!==W||vig.h!==H){vig=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vig.addColorStop(0,'rgba(60,20,150,0)');vig.addColorStop(1,'rgba(60,20,150,.28)');vig.w=W;vig.h=H;}
+  ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
   // 끌기 손잡이(터치할 때만)
   if(touch.on){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(touch.ax,touch.ay,46,0,7);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(touch.ax+Math.max(-46,Math.min(46,touch.x-touch.ax)),touch.ay+Math.max(-46,Math.min(46,touch.y-touch.ay)),18,0,7);ctx.fill();}
