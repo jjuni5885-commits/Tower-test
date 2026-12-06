@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.7.3 (2026-12-06)
+  버전 v1.8.0 (2026-12-06)
+  - v1.8.0: 규칙: 탈락한 상대는 다시 나오지 않음(마지막까지 남으면 승리, 50% 정복도 승리), 꼬리를 밟아 잡으면 그 땅을 통째로 가져감, 남은 젤리 수 표시
   - v1.7.3: 전체 점검: 첫 화면 선물 알림이 사탕/최고 기록 칸을 가리던 것 위로, 한글 제목 글자 겹침 풀기, 길게 눌러도 메뉴 안 뜸. 터치: 빠른 움직임은 바로, 느린 움직임도 놓치지 않게 두 갈래로 읽음, 내 젤리 도는 빠르기 60
   - v1.7.2: 조작: 손가락 움직임을 짧게 모아 방향(떨림 없음, 꺾으면 바로), 젤리 들판 바닥에 사탕 무늬(막대사탕, 포장 사탕, 하트, 젤리빈), 다른 나라 무늬도 조금 더. 작은 지도 새로: 크게(120px), 상대 젤리 색 점(흰 테두리)과 꼬리, 1등 왕관, 내 위치 고리와 방향, 지금 보는 범위 점선, 매 화면 갱신
   - v1.7.1: 젤리 속도 1.5배(꺾는 빠르기도 1.5배라 도는 반경은 같음), 봇 판단 더 자주, 터치 조작 원(조그) 없앰, 손가락 반응 빠르게(내 젤리는 거의 바로 돎)
@@ -57,7 +58,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #lb .me{color:#fff59a}
 #pause{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;border-radius:14px;
   background:rgba(50,25,130,.38);color:#fff;font-size:18px;font-weight:900;pointer-events:auto}
-#kills{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 62px);font-size:14px;font-weight:800;text-shadow:0 2px 0 rgba(60,30,140,.5)}
+#kills{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 80px);font-size:14px;font-weight:800;text-shadow:0 2px 0 rgba(60,30,140,.5)}
 #toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);font-weight:900;font-size:17px;
   background:rgba(255,255,255,.95);color:#5a2fd6;padding:7px 16px;border-radius:20px;box-shadow:0 4px 0 rgba(70,30,170,.3);
   opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
@@ -141,22 +142,22 @@ const KO=(navigator.language||'').toLowerCase().startsWith('ko');
 document.documentElement.lang=KO?'ko':'en';if(!KO)document.title='JELLY TURF';
 const T=KO?{
   title:'젤리 땅따먹기',sub:'JELLY TURF',play:'시작!',keys:'끌어서 방향 바꾸기 / PC: 방향키, WASD, 마우스',
-  hint1:'끌어서 방향을 바꿔요',hint1k:'방향키, WASD, 마우스로 방향을 바꿔요',hint2:'내 땅 밖으로 나가 크게 돌아 들어오면 내 땅!',hint3:'꼬리를 밟히면 탈락! 남의 꼬리를 밟으면 잡아요',shield:n=>'처음 '+n+'초는 꼬리 보호막!',
+  hint1:'끌어서 방향을 바꿔요',hint1k:'방향키, WASD, 마우스로 방향을 바꿔요',hint2:'내 땅 밖으로 나가 크게 돌아 들어오면 내 땅!',hint3:'꼬리를 밟히면 탈락! 남의 꼬리를 밟으면 그 땅이 내 것',shield:n=>'처음 '+n+'초는 꼬리 보호막!',
   best:'최고',kills:'잡음',pause:'잠깐 멈춤',resume:'계속',home:'처음으로',snd1:'효과음 켜짐',snd0:'효과음 꺼짐',mus1:'음악 켜짐',mus0:'음악 꺼짐',
   over:'으앗, 터졌다!',win:'정복 성공!',again:'다시 하기',land:'최고 땅',rank:'순위',time:'버틴 시간',coins:'얻은 사탕',
   newBest:'새 최고 기록!',byWall:'',bySelf:'내 꼬리를 밟았어요',byOther:n=>n+'에게 꼬리를 밟혔어요',crash:n=>n+'와 부딪혔어요',lost:n=>n+'에게 땅을 다 뺏겼어요',
   ko:n=>n+' 잡았다!',crownKo:n=>'👑 1등 '+n+' 잡았다! +30',rush:'별사탕 질주!',select:'고르기',selected:'사용 중',buy:p=>'🍬 '+p+' 사기',need:p=>'🍬 '+p+' 필요',
-  gift:(c,s)=>'오늘의 선물 🍬 +'+c+(s>1?' ('+s+'일 연속)':''),you:'나',goal:'50% 정복하면 승리',mapLock:n=>'🔒 '+n+'에서 땅 10%',locked:'잠김',
+  gift:(c,s)=>'오늘의 선물 🍬 +'+c+(s>1?' ('+s+'일 연속)':''),you:'나',goal:'50% 정복하거나 끝까지 살아남으면 승리',left:n=>'남은 상대 '+n+'!',alive:n=>'남은 젤리 '+n,mapLock:n=>'🔒 '+n+'에서 땅 10%',locked:'잠김',
   skins:['딸기','망고','라임','소다','포도','풍선껌','민트','복숭아','블루베리'],faces:['동글 눈','웃는 눈','반짝 눈','졸린 눈'],
   bots:['모찌','푸딩','버블','구미','토피','스프링클','말랑이','마시멜로','젤리빈','피즈','누가','퐁퐁','태피','봉봉','컵케이크'],
 }:{
   title:'JELLY TURF',sub:'LAND GRAB',play:'PLAY!',keys:'Drag to steer / PC: Arrow keys, WASD or mouse',
-  hint1:'Drag to steer',hint1k:'Steer with arrow keys, WASD or mouse',hint2:'Leave your land, loop around and come back to claim it!',hint3:'If someone touches your tail you pop. Touch theirs to pop them!',shield:n=>'Tail shield for the first '+n+'s!',
+  hint1:'Drag to steer',hint1k:'Steer with arrow keys, WASD or mouse',hint2:'Leave your land, loop around and come back to claim it!',hint3:'If someone touches your tail you pop. Touch theirs to take their land!',shield:n=>'Tail shield for the first '+n+'s!',
   best:'Best',kills:'KOs',pause:'Paused',resume:'Resume',home:'Home',snd1:'Sound on',snd0:'Sound off',mus1:'Music on',mus0:'Music off',
   over:'Splat!',win:'Turf conquered!',again:'Play again',land:'Best land',rank:'Rank',time:'Time',coins:'Candy earned',
   newBest:'New best!',bySelf:'You touched your own tail',byOther:n=>n+' touched your tail',crash:n=>'You bumped into '+n,lost:n=>n+' took all your land',
   ko:n=>'You popped '+n+'!',crownKo:n=>'👑 Popped the leader '+n+'! +30',rush:'Star candy rush!',select:'Select',selected:'Selected',buy:p=>'Buy 🍬 '+p,need:p=>'Need 🍬 '+p,
-  gift:(c,s)=>'Daily gift 🍬 +'+c+(s>1?' ('+s+' day streak)':''),you:'You',goal:'Claim 50% to win',mapLock:n=>'🔒 Claim 10% in '+n,locked:'Locked',
+  gift:(c,s)=>'Daily gift 🍬 +'+c+(s>1?' ('+s+' day streak)':''),you:'You',goal:'Claim 50% or be the last jelly to win',left:n=>n+' rival'+(n>1?'s':'')+' left!',alive:n=>n+' left',mapLock:n=>'🔒 Claim 10% in '+n,locked:'Locked',
   skins:['Strawberry','Mango','Lime','Soda','Grape','Bubblegum','Mint','Peach','Blueberry'],faces:['Round eyes','Happy eyes','Sparkle eyes','Sleepy eyes'],
   bots:['Mochi','Pudding','Bubbles','Gummy','Toffee','Sprinkle','Wobble','Marsh','Jellybean','Fizz','Nougat','Puffy','Taffy','Bonbon','Cupcake'],
 };
@@ -458,7 +459,10 @@ function kill(v,by,why){
   if(!v.alive)return;
   v.alive=false;
   for(const c of v.trailCells)if(trail[c]===v.id)trail[c]=0;
-  for(let c=0;c<N2;c++)if(owner[c]===v.id)owner[c]=0;
+  // 꼬리를 밟아 잡으면 그 땅을 통째로 가져감. 그 밖에는 땅이 사라짐
+  const take=why==='tail'&&by&&by!==v&&by.alive?by:null,got=[];
+  for(let c=0;c<N2;c++)if(owner[c]===v.id){if(take){owner[c]=take.id;take.owned++;got.push(c);}else owner[c]=0;}
+  if(take&&got.length){flashes.push({cells:got,t:0,col:take.rim});if(take===player){const pc=got.length/TOTAL*100;floats.push({x:take.x,y:take.y-2,txt:'+'+(pc<1?pc.toFixed(1):Math.round(pc))+'%',t:0,big:pc>=3});take.joy=.6;}}
   v.owned=0;v.trailCells=[];v.trailPts=[];terrDirty=true;
   for(let k=0;k<26;k++){const a=Math.random()*Math.PI*2,s=2+Math.random()*6;
     particles.push({x:v.x,y:v.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.6+Math.random()*.5,t:0,col:k%3?v.color:v.light,r:.18+Math.random()*.22,drop:1});}
@@ -474,7 +478,8 @@ function kill(v,by,why){
   if(v===player){
     shake=12;vib([60,40,80]);sfx('die');
     overInfo={why,by:by&&by!==v?by.name:''};overT=1.3;
-  }else v.respawn=2.5+Math.random()*2;
+  }else{v.respawn=2.5+Math.random()*2; // 데모에서만 다시 나옴
+    if(running&&player&&player.alive){const left=ents.filter(e=>e.alive&&e!==player).length;if(left>0&&left<=3)setTimeout(()=>{if(running)toast(T.left(left));},900);}}
 }
 function headClash(){
   for(let a=0;a<ents.length;a++){const A=ents[a];if(!A.alive)continue;
@@ -529,16 +534,18 @@ function planOut(e){
   }
   b.wps=[[MCX,MCY]];b.mode='plan';
 }
+let aliveN=10;
 function botThink(e){
   const b=e.b,out=e.trailCells.length>0;
   // 사냥: 가까운 남의 꼬리
-  if(b.agg>.3&&e.trailCells.length<b.maxT*.5){
-    let tgt=null,td=5+b.agg*7;
+  const late=running&&aliveN<=3; // 셋 이하로 남으면 모두 사냥꾼(끝이 늘어지지 않게)
+  if((b.agg>.3||late)&&e.trailCells.length<b.maxT*.5){
+    let tgt=null,td=5+b.agg*7+(late?12:0);
     for(const o of ents){if(o===e||!o.alive||!o.trailPts.length)continue;
       if(o===player&&(gameT<graceT()||o.trailCells.length<6||Math.random()>Math.min(1,(gameT-graceT())/30)))continue; // 처음엔 봐주고, 짧은 꼬리는 노리지 않음, 30초에 걸쳐 서서히
       for(let k=0;k<o.trailPts.length;k+=2){const p=o.trailPts[k];if(Math.hypot(p[0]-o.x,p[1]-o.y)<2.5)continue;const d=Math.hypot(p[0]-e.x,p[1]-e.y);if(d<td){td=d;tgt=p;}}
     }
-    if(tgt&&Math.random()<Math.min(1,b.agg*1.3)){b.mode='chase';b.chase=tgt;}
+    if(tgt&&Math.random()<Math.min(1,(late?.9:b.agg)*1.3)){b.mode='chase';b.chase=tgt;}
     else if(b.mode==='chase')b.mode=out?'home':'plan';
   }else if(b.mode==='chase')b.mode=out?'home':'plan';
   if(out&&b.mode!=='chase'){
@@ -610,7 +617,7 @@ function step(dt){
     const kd=keyDir();if(kd!==null)player.tang=kd;else if(inputAng!==null)player.tang=inputAng;
   }
   for(const e of ents){
-    if(!e.alive){if(e.bot&&running){e.respawn-=dt;if(e.respawn<=0)spawn(e);}continue;}
+    if(!e.alive)continue; // 탈락하면 다시 나오지 않음(최후의 1인)
     e.spawnT+=dt;
     if(e.bot){e.think-=dt;if(e.think<=0){e.think=.07+Math.random()*.04;botThink(e);}}
     let d=e.tang-e.ang;d=Math.atan2(Math.sin(d),Math.cos(d));
@@ -645,10 +652,11 @@ function step(dt){
   for(const e of ents)if(e.alive&&e.trailCells.length===0&&e.trailPts.length)e.trailPts=[];
   // 1등 왕관
   let lead=null;for(const e of ents)if(e.alive&&(!lead||e.owned>lead.owned))lead=e;
+  aliveN=ents.filter(e=>e.alive).length;
   for(const e of ents)e.crown=e===lead&&e.owned>TOTAL*.04;
   // 진행
   if(player.alive){const pc=player.owned/TOTAL*100;if(pc>player.maxPct)player.maxPct=pc;
-    if(pc>=50&&!won){won=true;overInfo={why:'win'};overT=1.2;sfx('win');shake=6;
+    if((pc>=50||!ents.some(e=>e.alive&&e!==player))&&!won){won=true;overInfo={why:'win'};overT=1.2;sfx('win');shake=6;
       for(let k=0;k<60;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;particles.push({x:player.x,y:player.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1+Math.random(),t:0,col:SKINS[k%9].c,r:.2,star:1});}}}
   if(overT>0){overT-=dt;if(overT<=0)gameOver();}
   // 효과
@@ -871,7 +879,7 @@ function updHud(){
   ui.pctNum.textContent=(pc<10?pc.toFixed(1):Math.floor(pc))+'%';
   ui.barFill.style.width=Math.min(100,pc/50*100)+'%';
   ui.bar.querySelectorAll('.star').forEach(s=>s.classList.toggle('on',player.maxPct>=+s.dataset.v));
-  ui.kills.textContent=player.kills?'💥 '+player.kills:'';
+  ui.kills.textContent='🍮 '+T.alive(ents.filter(e=>e.alive).length)+(player.kills?'  💥 '+player.kills:'');
   const L=ents.filter(e=>e.alive||e===player).sort((a,b)=>b.owned-a.owned);
   let h='';const myR=L.indexOf(player);
   L.slice(0,5).forEach((e,k)=>{h+=`<div class="${e===player?'me':''}"><b>${k+1}</b><i style="background:${e.color}"></i><span>${e.name}</span>${(e.owned/TOTAL*100).toFixed(1)}%</div>`;});
