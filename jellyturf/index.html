@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.8.0 (2026-12-06)
+  버전 v1.8.1 (2026-12-06)
+  - v1.8.1: 난이도 올림: 3판 뒤부터 보호막 8초, 봇이 내 꼬리를 피하지 않고 짧은 꼬리도 노림, 봇 공격성 .3~1/쫓는 범위 넓힘/도는 빠르기 14, 쫓다가도 꼬리가 위험하면 집으로, 1등이면 더 노림. 승리는 끝까지 살아남기 또는 75%(전 50%)
   - v1.8.0: 규칙: 탈락한 상대는 다시 나오지 않음(마지막까지 남으면 승리, 50% 정복도 승리), 꼬리를 밟아 잡으면 그 땅을 통째로 가져감, 남은 젤리 수 표시
   - v1.7.3: 전체 점검: 첫 화면 선물 알림이 사탕/최고 기록 칸을 가리던 것 위로, 한글 제목 글자 겹침 풀기, 길게 눌러도 메뉴 안 뜸. 터치: 빠른 움직임은 바로, 느린 움직임도 놓치지 않게 두 갈래로 읽음, 내 젤리 도는 빠르기 60
   - v1.7.2: 조작: 손가락 움직임을 짧게 모아 방향(떨림 없음, 꺾으면 바로), 젤리 들판 바닥에 사탕 무늬(막대사탕, 포장 사탕, 하트, 젤리빈), 다른 나라 무늬도 조금 더. 작은 지도 새로: 크게(120px), 상대 젤리 색 점(흰 테두리)과 꼬리, 1등 왕관, 내 위치 고리와 방향, 지금 보는 범위 점선, 매 화면 갱신
@@ -147,7 +148,7 @@ const T=KO?{
   over:'으앗, 터졌다!',win:'정복 성공!',again:'다시 하기',land:'최고 땅',rank:'순위',time:'버틴 시간',coins:'얻은 사탕',
   newBest:'새 최고 기록!',byWall:'',bySelf:'내 꼬리를 밟았어요',byOther:n=>n+'에게 꼬리를 밟혔어요',crash:n=>n+'와 부딪혔어요',lost:n=>n+'에게 땅을 다 뺏겼어요',
   ko:n=>n+' 잡았다!',crownKo:n=>'👑 1등 '+n+' 잡았다! +30',rush:'별사탕 질주!',select:'고르기',selected:'사용 중',buy:p=>'🍬 '+p+' 사기',need:p=>'🍬 '+p+' 필요',
-  gift:(c,s)=>'오늘의 선물 🍬 +'+c+(s>1?' ('+s+'일 연속)':''),you:'나',goal:'50% 정복하거나 끝까지 살아남으면 승리',left:n=>'남은 상대 '+n+'!',alive:n=>'남은 젤리 '+n,mapLock:n=>'🔒 '+n+'에서 땅 10%',locked:'잠김',
+  gift:(c,s)=>'오늘의 선물 🍬 +'+c+(s>1?' ('+s+'일 연속)':''),you:'나',goal:'끝까지 살아남거나 75% 정복하면 승리',left:n=>'남은 상대 '+n+'!',alive:n=>'남은 젤리 '+n,mapLock:n=>'🔒 '+n+'에서 땅 10%',locked:'잠김',
   skins:['딸기','망고','라임','소다','포도','풍선껌','민트','복숭아','블루베리'],faces:['동글 눈','웃는 눈','반짝 눈','졸린 눈'],
   bots:['모찌','푸딩','버블','구미','토피','스프링클','말랑이','마시멜로','젤리빈','피즈','누가','퐁퐁','태피','봉봉','컵케이크'],
 }:{
@@ -157,7 +158,7 @@ const T=KO?{
   over:'Splat!',win:'Turf conquered!',again:'Play again',land:'Best land',rank:'Rank',time:'Time',coins:'Candy earned',
   newBest:'New best!',bySelf:'You touched your own tail',byOther:n=>n+' touched your tail',crash:n=>'You bumped into '+n,lost:n=>n+' took all your land',
   ko:n=>'You popped '+n+'!',crownKo:n=>'👑 Popped the leader '+n+'! +30',rush:'Star candy rush!',select:'Select',selected:'Selected',buy:p=>'Buy 🍬 '+p,need:p=>'Need 🍬 '+p,
-  gift:(c,s)=>'Daily gift 🍬 +'+c+(s>1?' ('+s+' day streak)':''),you:'You',goal:'Claim 50% or be the last jelly to win',left:n=>n+' rival'+(n>1?'s':'')+' left!',alive:n=>n+' left',mapLock:n=>'🔒 Claim 10% in '+n,locked:'Locked',
+  gift:(c,s)=>'Daily gift 🍬 +'+c+(s>1?' ('+s+' day streak)':''),you:'You',goal:'Be the last jelly or claim 75% to win',left:n=>n+' rival'+(n>1?'s':'')+' left!',alive:n=>n+' left',mapLock:n=>'🔒 Claim 10% in '+n,locked:'Locked',
   skins:['Strawberry','Mango','Lime','Soda','Grape','Bubblegum','Mint','Peach','Blueberry'],faces:['Round eyes','Happy eyes','Sparkle eyes','Sleepy eyes'],
   bots:['Mochi','Pudding','Bubbles','Gummy','Toffee','Sprinkle','Wobble','Marsh','Jellybean','Fizz','Nougat','Puffy','Taffy','Bonbon','Cupcake'],
 };
@@ -379,7 +380,7 @@ function drawTerrain(){
 }
 
 // ---------- 캐릭터 ----------
-const SPD=8.4,TURN_P=60,TURN_B=9.75; // v1.7.1 1.5배 빠르게(꺾는 반경은 그대로)
+const SPD=8.4,TURN_P=60,TURN_B=14; // v1.7.1 1.5배 빠르게(꺾는 반경은 그대로)
 let ents=[],byId=[],player=null;
 function makeEnt(id,color,name,bot,face,spr){
   return {id,color,deep:shade(color,-.48),dark:shade(color,-.3),rim:shade(color,.45),light:shade(color,.38),name,bot,face:face||0,spr:spr==null?-1:spr,
@@ -408,7 +409,7 @@ function spawn(e){
   }
   e.ci=cellAt(e.x,e.y);
   e.ang=e.tang=Math.atan2(MCY-cy,MCX-cx)+(Math.random()-.5);
-  if(e.b){e.b.mode='plan';e.b.wps=[];e.b.agg=Math.random();e.b.maxT=10+Math.floor(Math.random()*26);e.think=.5+Math.random();}
+  if(e.b){e.b.mode='plan';e.b.wps=[];e.b.agg=.3+Math.random()*.7;e.b.maxT=12+Math.floor(Math.random()*28);e.think=.5+Math.random();}
   terrDirty=true;
 }
 
@@ -508,10 +509,11 @@ function nearestOwn(e){
   return null;
 }
 // 처음 몇 판은 더 오래 봐줌
-function graceT(){return (save.plays||0)<3?30:18;}
+function graceT(){return (save.plays||0)<3?30:8;}
+function novice(){return (save.plays||0)<3;}
 function safeDir(e,a){
   const ca=Math.cos(a),sa=Math.sin(a),n=e.trailCells.length;
-  const gr=player&&e!==player&&(gameT<graceT()||!e.b||e.b.mode!=='chase'); // 쫓을 때만 내 꼬리로 감(우연히 밟혀 죽는 일 줄임)
+  const gr=player&&e!==player&&(gameT<graceT()||(novice()&&(!e.b||e.b.mode!=='chase'))); // 쫓을 때만 내 꼬리로 감(우연히 밟혀 죽는 일 줄임)
   for(const k of (gr?[0.7,1.3,2.0,2.8,3.6]:[0.7,1.3,2.0,2.8])){
     const x=e.x+ca*k,y=e.y+sa*k,c=cellAt(x,y);
     if(c<0||wall[c])return false;
@@ -540,15 +542,16 @@ function botThink(e){
   // 사냥: 가까운 남의 꼬리
   const late=running&&aliveN<=3; // 셋 이하로 남으면 모두 사냥꾼(끝이 늘어지지 않게)
   if((b.agg>.3||late)&&e.trailCells.length<b.maxT*.5){
-    let tgt=null,td=5+b.agg*7+(late?12:0);
+    let tgt=null,td=6+b.agg*9+(late?12:0);
     for(const o of ents){if(o===e||!o.alive||!o.trailPts.length)continue;
-      if(o===player&&(gameT<graceT()||o.trailCells.length<6||Math.random()>Math.min(1,(gameT-graceT())/30)))continue; // 처음엔 봐주고, 짧은 꼬리는 노리지 않음, 30초에 걸쳐 서서히
-      for(let k=0;k<o.trailPts.length;k+=2){const p=o.trailPts[k];if(Math.hypot(p[0]-o.x,p[1]-o.y)<2.5)continue;const d=Math.hypot(p[0]-e.x,p[1]-e.y);if(d<td){td=d;tgt=p;}}
+      if(o===player&&(gameT<graceT()||o.trailCells.length<(novice()?6:2)||Math.random()>Math.min(1,(gameT-graceT())/(novice()?30:8))))continue; // 처음엔 봐주고, 짧은 꼬리는 노리지 않음, 30초에 걸쳐 서서히
+      for(let k=0;k<o.trailPts.length;k+=2){const p=o.trailPts[k];if(Math.hypot(p[0]-o.x,p[1]-o.y)<2.5)continue;const d=Math.hypot(p[0]-e.x,p[1]-e.y)-(o===player&&o.crown&&!novice()?5:0);if(d<td){td=d;tgt=p;}}
     }
     if(tgt&&Math.random()<Math.min(1,(late?.9:b.agg)*1.3)){b.mode='chase';b.chase=tgt;}
     else if(b.mode==='chase')b.mode=out?'home':'plan';
   }else if(b.mode==='chase')b.mode=out?'home':'plan';
-  if(out&&b.mode!=='chase'){
+  if(out){ // 쫓는 중에도 내 꼬리가 위험하면 집으로
+    const chasing=b.mode==='chase';
     const h=nearestOwn(e);b.home=h;
     const hd=h?Math.hypot(h[0]-e.x,h[1]-e.y):99;
     let danger=99;
@@ -556,7 +559,8 @@ function botThink(e){
       const pts=e.trailPts;
       for(let k=0;k<pts.length;k+=3){const d=Math.hypot(o.x-pts[k][0],o.y-pts[k][1]);if(d<danger)danger=d;}
       const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<danger)danger=d;}
-    if(danger<hd+3+(1-b.agg)*4||e.trailCells.length>b.maxT)b.mode='home';
+    if(chasing){if(danger<hd*.8+2.5)b.mode='home';}
+    else if(danger<hd+3.5+(1-b.agg)*4||e.trailCells.length>b.maxT)b.mode='home';
   }
   if(!out&&b.mode!=='chase'&&(b.mode!=='plan'||!b.wps.length))planOut(e);
   let tx,ty;
@@ -656,7 +660,7 @@ function step(dt){
   for(const e of ents)e.crown=e===lead&&e.owned>TOTAL*.04;
   // 진행
   if(player.alive){const pc=player.owned/TOTAL*100;if(pc>player.maxPct)player.maxPct=pc;
-    if((pc>=50||!ents.some(e=>e.alive&&e!==player))&&!won){won=true;overInfo={why:'win'};overT=1.2;sfx('win');shake=6;
+    if((pc>=75||!ents.some(e=>e.alive&&e!==player))&&!won){won=true;overInfo={why:'win'};overT=1.2;sfx('win');shake=6;
       for(let k=0;k<60;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;particles.push({x:player.x,y:player.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1+Math.random(),t:0,col:SKINS[k%9].c,r:.2,star:1});}}}
   if(overT>0){overT-=dt;if(overT<=0)gameOver();}
   // 효과
@@ -836,7 +840,7 @@ const playerScreen={x:0,y:0};
 const ui={};
 ['hud','pctNum','barFill','lb','kills','toast','hint','title','logo','coinT','bestT','skinName','skinAct','playBtn','keysT','pauseOv','pzT','resBtn','homeBtn1','sndBtn','overOv','goT','goSub','goStats','againBtn','homeBtn2','pause','skL','skR','skinCv','bar','mpL','mpR','mapName','mini','musBtn','musT'].forEach(k=>ui[k]=document.getElementById(k));
 ui.over=ui.overOv;
-[10,25,50].forEach(v=>{const s=document.createElement('div');s.className='star';s.style.left=(v/50*100)+'%';s.textContent='⭐';s.dataset.v=v;ui.bar.appendChild(s);});
+[10,35,75].forEach(v=>{const s=document.createElement('div');s.className='star';s.style.left=(v/75*100)+'%';s.textContent='⭐';s.dataset.v=v;ui.bar.appendChild(s);});
 let hudT=0;const mmc=document.createElement('canvas');
 // 작은 전체 지도: 땅은 1/4초마다, 꼬리, 젤리 점, 보는 범위는 매 화면
 function drawMini(){
@@ -877,7 +881,7 @@ function drawMiniLive(){
 function updHud(){
   const pc=player.owned/TOTAL*100;
   ui.pctNum.textContent=(pc<10?pc.toFixed(1):Math.floor(pc))+'%';
-  ui.barFill.style.width=Math.min(100,pc/50*100)+'%';
+  ui.barFill.style.width=Math.min(100,pc/75*100)+'%';
   ui.bar.querySelectorAll('.star').forEach(s=>s.classList.toggle('on',player.maxPct>=+s.dataset.v));
   ui.kills.textContent='🍮 '+T.alive(ents.filter(e=>e.alive).length)+(player.kills?'  💥 '+player.kills:'');
   const L=ents.filter(e=>e.alive||e===player).sort((a,b)=>b.owned-a.owned);
