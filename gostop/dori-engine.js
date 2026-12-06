@@ -39,11 +39,12 @@ function versus(a, b) {
   if (a.rank === b.rank) return { winner: -1, mul: 0 };
   return a.rank > b.rank ? { winner: 0, mul: a.mul } : { winner: 1, mul: b.mul };
 }
+function dealN(n, rnd) { rnd = rnd || Math.random; var d = DECK.slice(); for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = d[i]; d[i] = d[j]; d[j] = t; } var h = []; for (var k = 0; k < n; k++) h.push(d.slice(k * 5, k * 5 + 5)); return h; }
 function deal(rnd) {
   rnd = rnd || Math.random; var d = DECK.slice();
   for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = d[i]; d[i] = d[j]; d[j] = t; }
   return [d.slice(0, 5), d.slice(5, 10)];
 }
-var api = { DECK: DECK, month: month, pair: pair, best: best, judge: judge, versus: versus, deal: deal };
+var api = { DECK: DECK, month: month, pair: pair, best: best, judge: judge, versus: versus, deal: deal, dealN: dealN };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DR = api;
 })(this);

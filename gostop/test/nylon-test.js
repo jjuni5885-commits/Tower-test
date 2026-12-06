@@ -15,18 +15,17 @@ eq(N.canPpong([c(3), c(3, 2), c(8)], c(3, 1)), true, '뽕 가능');
 // 많은 판 자동 대국: 패 수 보존, 끝 종류
 const games = +process.argv[2] || 20000; const kinds = {}; let wins = [0, 0, 0], pp = 0, maxLen = 0;
 for (let g = 0; g < games; g++) {
-  const st = N.deal(g % 2); st.first = g % 2; const it = N.round(st); let x = it.next(), steps = 0;
+  const n = 2 + (g % 3), fst = g % n; const st = N.deal(fst, null, n); st.first = fst; const it = N.round(st); let x = it.next(), steps = 0;
   while (!x.done) {
     const q = x.value; steps++;
     if (q.ev === 'ppong') pp++;
-    const tot = st.hands[0].length + st.hands[1].length + st.deck.length + (st.melds ? st.melds.flat().length : 0);
-    x = it.next(q.ask ? N.aiAnswer(q, st) : undefined);
+        x = it.next(q.ask ? N.aiAnswer(q, st) : undefined);
     if (steps > 2000) { f++; console.log('FAIL loop'); break; }
   }
   const r = x.value; kinds[r.end] = (kinds[r.end] || 0) + 1; maxLen = Math.max(maxLen, steps);
-  const all = st.hands[0].concat(st.hands[1], st.deck, st.melds.flat());
+  const all = [].concat(...st.hands, st.deck, st.melds.flat());
   // 버린 패(바닥)는 위 목록에 없음: 겹치는 패가 없어야 함
   if (new Set(all).size !== all.length) { f++; console.log('FAIL dup'); }
-  if (r.score[0] === r.score[1]) wins[2]++; else wins[r.score[0] < r.score[1] ? 0 : 1]++;
+  const mn = Math.min(...r.score); const ws = r.score.filter(x => x === mn).length; if (ws > 1) wins[2]++; else wins[r.score.indexOf(mn) === 0 ? 0 : 1]++; if (r.score.length !== n) { f++; console.log('FAIL n'); }
 }
 console.log(f ? f + ' FAIL' : 'ALL OK', JSON.stringify({ kinds, wins, ppongPerGame: (pp / games).toFixed(2), maxSteps: maxLen }));

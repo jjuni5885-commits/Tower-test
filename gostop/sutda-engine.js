@@ -95,6 +95,40 @@ function strength(h) { return STR[key(h)]; }
 function strength1(id) {
   var s = 0, n = 0; DECK.forEach(function (c) { if (c.id !== id) { s += strength([id, c.id]); n++; } }); return s / n;
 }
-var api = { DECK: DECK, BY: BY, base: base, showdown: showdown, deal: deal, strength: strength, strength1: strength1 };
+
+// 여러 사람 패 비교(살아 있는 사람만). 결과 {winner: 번호|-1(재경기), names:{번호:이름}, why, base, ranks, tied}
+function showdownN(hands, alive) {
+  var b = {}, r = {}, names = {}, note = '';
+  alive.forEach(function (p) { b[p] = base(hands[p]); r[p] = b[p].rank; names[p] = b[p].name; });
+  function others(p) { return alive.filter(function (q) { return q !== p; }); }
+  alive.forEach(function (p) {
+    var os = others(p);
+    if (b[p].special === 'amhaeng') {
+      if (os.some(function (q) { return b[q].rank === 900; })) { r[p] = 950; note = '암행어사가 광땡을 잡았어요'; }
+      else { r[p] = 1; names[p] = '암행어사(1끗)'; }
+    }
+    if (b[p].special === 'ttaengjabi') {
+      if (os.some(function (q) { return b[q].kind === 'ttaeng' && b[q].rank < 810; })) { r[p] = 809.5; note = '땡잡이가 땡을 잡았어요'; }
+      else { r[p] = 0; names[p] = '땡잡이(망통)'; }
+    }
+  });
+  for (var i = 0; i < alive.length; i++) {
+    var p = alive[i], mo = Math.max.apply(null, others(p).map(function (q) { return r[q]; }));
+    if (b[p].special === 'sagu') {
+      if (mo <= 706) return { winner: -1, names: names, why: '구사! 다시 해요', base: b, ranks: r };
+      names[p] = '구사(3끗)'; r[p] = 3;
+    }
+    if (b[p].special === 'mungsagu') {
+      if (mo <= 809) return { winner: -1, names: names, why: '멍텅구리 구사! 다시 해요', base: b, ranks: r };
+      names[p] = '멍텅구리 구사(3끗)'; r[p] = 3;
+    }
+  }
+  var top = Math.max.apply(null, alive.map(function (q) { return r[q]; }));
+  var tied = alive.filter(function (q) { return r[q] === top; });
+  if (tied.length > 1) return { winner: -1, names: names, why: '비겼어요! 다시 해요', base: b, ranks: r, tied: tied };
+  return { winner: tied[0], names: names, why: note, base: b, ranks: r };
+}
+function dealN(n, rnd) { var d = shuffle(DECK.map(function (c) { return c.id; }), rnd || Math.random), h = []; for (var i = 0; i < n; i++) h.push([d[i], d[i + n]]); return h; }
+var api = { DECK: DECK, BY: BY, base: base, showdown: showdown, showdownN: showdownN, deal: deal, dealN: dealN, strength: strength, strength1: strength1 };
 if (typeof module !== 'undefined') module.exports = api; else root.SD = api;
 })(this);

@@ -41,11 +41,11 @@ function aiDiscard(h) {
 function near(h, m) { return h.some(function (x) { var d = Math.abs(month(x) - m); return d === 1; }); }
 // 컴퓨터 스톱: 합이 작을수록 잘 함
 function aiStop(h, rnd) { var s = sum(h); return s <= 4 || (s <= 7 && (rnd || Math.random)() < 0.5) || (s <= 10 && (rnd || Math.random)() < 0.15); }
-function deal(first, rnd) {
-  rnd = rnd || Math.random; var d = []; for (var i = 0; i < 48; i++) d.push(i);
+function deal(first, rnd, n) {
+  rnd = rnd || Math.random; n = n || 2; var d = []; for (var i = 0; i < 48; i++) d.push(i);
   for (var k = d.length - 1; k > 0; k--) { var j = Math.floor(rnd() * (k + 1)); var t = d[k]; d[k] = d[j]; d[j] = t; }
-  var hands = [[], []];
-  for (var n = 0; n < 5; n++) { hands[0].push(d.pop()); hands[1].push(d.pop()); }
+  var hands = []; for (var q = 0; q < n; q++) hands.push([]);
+  for (var c = 0; c < 5; c++) for (q = 0; q < n; q++) hands[q].push(d.pop());
   hands[first].push(d.pop());
   return { hands: hands, deck: d };
 }
@@ -54,24 +54,24 @@ function deal(first, rnd) {
 // ask: 'stop'(true/false), 'combo'(true/false), 'discard'(패 번호), 'ppong'(true/false)
 // 끝나면 return {end, score:[a,b], why:[..], combo:[..]}
 function* round(st) {
-  var H = st.hands, D = st.deck, ppd = [false, false], melds = [[], []], p = st.first, top = null;
+  var H = st.hands, N = H.length, D = st.deck, ppd = [], melds = [], p = st.first, top = null;
+  for (var q = 0; q < N; q++) { ppd.push(false); melds.push([]); }
   st.melds = melds; st.ppd = ppd;
   function fin(kind, extra) {
-    var sc = [sum(H[0]), sum(H[1])], why = ['', ''], cb = [null, null];
+    var sc = H.map(sum), why = H.map(function () { return ''; }), cb = H.map(function () { return null; });
     if (extra) extra(sc, why, cb);
     return { end: kind, score: sc, why: why, combo: cb };
   }
   var needDraw = false; // 선은 6장으로 시작: 처음엔 받지 않고 버림
   while (true) {
-    var o = 1 - p;
     if (needDraw) {
-      // 스톱
       if (ppd[p] && H[p].length === 2 && sum(H[p]) <= 10) {
         var stop = yield { ask: 'stop', p: p };
         if (stop) {
           return fin('stop', function (sc, why) {
             why[p] = '스톱';
-            if (sc[o] <= sc[p]) { sc[p] += 30; why[p] = '스톱 바가지 +30'; }
+            var bad = false; for (var o = 0; o < N; o++) if (o !== p && sc[o] <= sc[p]) bad = true;
+            if (bad) { sc[p] += 30; why[p] = '스톱 바가지 +30'; }
           });
         }
       }
@@ -85,28 +85,32 @@ function* round(st) {
       }
     }
     needDraw = true;
-    // 버리기(뽕이 이어지면 계속)
     var who = p;
     while (true) {
       var d = yield { ask: 'discard', p: who };
       if (H[who].indexOf(d) < 0) d = H[who][0];
       H[who].splice(H[who].indexOf(d), 1); top = d; st.top = d;
       yield { ev: 'discard', p: who, id: d };
-      var other = 1 - who;
-      if (!canPpong(H[other], d)) break;
-      var go = yield { ask: 'ppong', p: other, id: d };
-      if (!go) break;
-      var m = month(d), pair = H[other].filter(function (x) { return month(x) === m; }).slice(0, 2);
-      H[other] = H[other].filter(function (x) { return pair.indexOf(x) < 0; }); st.hands = H;
-      melds[other].push([pair[0], pair[1], d]); ppd[other] = true; st.top = null;
-      yield { ev: 'ppong', p: other, id: d, pair: pair };
-      if (!H[other].length) {
-        var disc = who;
-        return fin('out', function (sc, why) { sc[other] = 0; why[other] = '다 털었어요'; sc[disc] += 30; why[disc] = '뽕 바가지 +30'; });
+      // 뽕: 버린 사람 다음 차례부터 먼저
+      var taker = -1;
+      for (var k = 1; k < N; k++) {
+        var other = (who + k) % N;
+        if (!canPpong(H[other], d)) continue;
+        var go = yield { ask: 'ppong', p: other, id: d };
+        if (go) { taker = other; break; }
       }
-      who = other; // 뽕 한 사람이 한 장 더 버림
+      if (taker < 0) break;
+      var m = month(d), pair = H[taker].filter(function (x) { return month(x) === m; }).slice(0, 2);
+      H[taker] = H[taker].filter(function (x) { return pair.indexOf(x) < 0; }); st.hands = H;
+      melds[taker].push([pair[0], pair[1], d]); ppd[taker] = true; st.top = null;
+      yield { ev: 'ppong', p: taker, id: d, pair: pair, from: who };
+      if (!H[taker].length) {
+        var disc = who, tk = taker;
+        return fin('out', function (sc, why) { sc[tk] = 0; why[tk] = '다 털었어요'; sc[disc] += 30; why[disc] = '뽕 바가지 +30'; });
+      }
+      who = taker; // 뽕 한 사람이 한 장 더 버림
     }
-    p = 1 - who; // 마지막에 버린 사람 다음
+    p = (who + 1) % N; // 마지막에 버린 사람 다음
   }
 }
 function aiAnswer(q, st) {

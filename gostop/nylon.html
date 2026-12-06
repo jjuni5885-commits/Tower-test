@@ -61,15 +61,24 @@ button{font-family:inherit;cursor:pointer;border:0}
 #acts .big small{font-size:min(13px,3.4vw);white-space:nowrap}
 #acts .big[disabled]{filter:grayscale(1) brightness(.6);box-shadow:none}
 #stage .top .ttl{font-size:min(20px,5vw)}
+#seats{position:absolute;left:4px;right:4px;top:48px;display:flex;justify-content:space-around}
+.seat{text-align:center;position:relative;flex:1;min-width:0}
+.seat .nm{font-weight:900;font-size:min(17px,4.3vw);text-shadow:0 2px 3px #000;white-space:nowrap}
+.seat.turn .nm{color:#ffe08a}
+.seat .hd{display:flex;justify-content:center;margin-top:4px}
+.seat .hd .cd{position:relative}
+.seat .hd .cd+.cd{margin-left:var(--ov)}
+.seat .melds{position:static;display:flex;justify-content:center;gap:4px;margin-top:12px;flex-wrap:wrap}
+.nbtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px}
+.nbtn .big{font-size:20px;padding:10px 2px;margin-top:4px}
+.nbtn .big.on{outline:4px solid #ffd23f;outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="felt"></div>
 <div id="stage">
   <div class="top"><button id="bBack">← 처음</button><span class="ttl">나이롱뽕</span><button id="bSound">🔊</button><span class="money" id="money"></span></div>
-  <div class="who" id="oppWho">컴퓨터</div>
-  <div class="hand" id="oppHand"></div>
-  <div class="melds" id="oppMeld"></div>
+  <div id="seats"></div>
   <div id="table"><div id="deck"><div id="deckN"></div></div><div id="pile"><div id="pileL">버린 패</div></div></div>
   <div id="say"></div>
   <div class="melds" id="myMeld"></div>
@@ -84,17 +93,21 @@ button{font-family:inherit;cursor:pointer;border:0}
 <script src="nylon-engine.js"></script>
 <script>
 const stage = $('stage');
-const PER = 300, ME = 0, AI = 1;
+const PER = 300, ME = 0;
+let N = save.nyN || 2;
+const NM = p => p === ME ? '나' : N === 2 ? '컴퓨터' : '컴퓨터' + p;
+const seatHd = p => $('seat' + p).querySelector('.hd');
 let st = null, sel = null, G = {};
 function layout() {
   const W = stage.clientWidth, H = stage.clientHeight;
-  G.ow = Math.min((W - 40) / 7, H * 0.056);
+  const seatW = (W - 8) / Math.max(1, N - 1);
+  G.ow = N === 2 ? Math.min((W - 40) / 7, H * 0.056) : Math.min(seatW / 3.2, H * 0.056);
+  G.ov = N === 2 ? 5 : -(G.ow * 6 - seatW + 10) / 5;
   G.big = Math.min((W - 16 - 5 * 6) / 6, H * 0.12);
   G.tw = Math.min(W * 0.2, H * 0.078); G.mw = Math.min(W * 0.07, H * 0.032);
   const mh = G.mw * 1.631 + 6, th = G.tw * 1.631;
-  let y = 48; $('oppWho').style.top = y + 'px'; y += 26;
-  $('oppHand').style.top = y + 'px'; y += G.ow * 1.631 + 16;
-  $('oppMeld').style.top = y + 'px'; y += mh + 6;
+  document.querySelectorAll('.seat').forEach(e => e.style.setProperty('--ov', Math.min(5, G.ov) + 'px'));
+  let y = 48 + 24 + G.ow * 1.631 + 16 + mh + 6;
   const actsH = H < 700 ? 74 : 84;
   const myTop = H - actsH - 32 - G.big * 1.631;
   $('myHand').style.top = myTop + 'px';
@@ -105,7 +118,7 @@ function layout() {
   $('say').style.top = (tTop + th + 26 + Math.min(gap * .5, 16)) + 'px';
   for (const e of [$('deck'), $('pile')]) size(e, G.tw);
   document.querySelectorAll('#deck .cd,#pile .cd').forEach(e => size(e, G.tw));
-  document.querySelectorAll('#oppHand .cd').forEach(e => size(e, G.ow));
+  document.querySelectorAll('.seat .cd').forEach(e => size(e, G.ow));
   document.querySelectorAll('#myHand .cd').forEach(e => size(e, G.big));
   document.querySelectorAll('.meld div').forEach(e => size(e, G.mw));
 }
@@ -124,9 +137,9 @@ function drawHands() {
     const e = cardEl(id, true); size(e, G.big); e.innerHTML += `<span class="num">${NY.month(id)}월</span>`;
     e.onclick = () => tapCard(id); if (id === sel) e.classList.add('sel'); mh.appendChild(e);
   });
-  const oh = $('oppHand'); oh.innerHTML = ''; oh.style.gap = '5px'; mh.style.gap = '6px';
-  st.hands[AI].forEach(id => { const e = cardEl(id, false); size(e, G.ow); oh.appendChild(e); });
-  for (const [p, box] of [[ME, $('myMeld')], [AI, $('oppMeld')]]) {
+  mh.style.gap = '6px';
+  for (let p = 1; p < N; p++) { const oh = seatHd(p); oh.innerHTML = ''; (st.hands[p] || []).forEach(id => { const e = cardEl(id, !!st.reveal); e.dataset.id = id; size(e, G.ow); oh.appendChild(e); }); }
+  for (let p = 0; p < N; p++) { const box = p === ME ? $('myMeld') : $('seat' + p).querySelector('.melds');
     box.innerHTML = '';
     (st.melds ? st.melds[p] : []).forEach(m => { const d = document.createElement('div'); d.className = 'meld';
       d.innerHTML = '<b>뽕</b>' + m.map(id => `<div style="background-image:url('${IMG(id)}')"></div>`).join(''); box.appendChild(d); });
@@ -181,31 +194,38 @@ async function fly(id, fromEl, toEl, up, w0, w1, ms) {
   await e.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s}) rotate(-12deg)` }, { transform: `translate(${dx * .4}px,${dy * .4 - 40}px) scale(${(s + 1.2) / 2}) rotate(6deg)`, offset: .55 }, { transform: 'translate(0,0) scale(1) rotate(0)' }], { duration: sp(ms || 360), easing: 'cubic-bezier(.3,.6,.4,1)' }).finished;
   e.remove();
 }
+function buildSeats() {
+  const box = $('seats'); box.innerHTML = '';
+  for (let p = 1; p < N; p++) { const d = document.createElement('div'); d.className = 'seat'; d.id = 'seat' + p;
+    d.innerHTML = `<div class="nm">${NM(p)}</div><div class="hd"></div><div class="melds"></div>`; box.appendChild(d); }
+  layout();
+}
 async function play() {
-  const first = save.nyFirst || 0;
-  const d = NY.deal(first); st = Object.assign(d, { first, top: null, melds: [[], []], ppd: [false, false] });
-  st.hands = [d.hands[0].slice(), d.hands[1].slice()]; const full = st.hands; st.hands = [[], []];
+  buildSeats();
+  const first = (save.nyFirst || 0) % N;
+  const d = NY.deal(first, null, N); st = Object.assign(d, { first, top: null, melds: d.hands.map(() => []), ppd: d.hands.map(() => false) });
+  const full = d.hands.map(h => h.slice()); st.hands = d.hands.map(() => []);
   say2('패를 나눠요'); drawHands();
-  for (let i = 0; i < 6; i++) for (const p of [first, 1 - first]) { if (i < full[p].length) { st.hands[p].push(full[p][i]); sfx('deal'); drawHands(); await wait(90); } }
+  for (let i = 0; i < 6; i++) for (let k = 0; k < N; k++) { const p = (first + k) % N; if (i < full[p].length) { st.hands[p].push(full[p][i]); sfx('deal'); drawHands(); await wait(90); } }
   st.hands = full; drawHands();
   const it = NY.round(st); let x = it.next();
   while (!x.done) {
     const q = x.value; let ans;
     if (q.ev === 'draw') {
-      drawHands(); const host = q.p === ME ? $('myHand') : $('oppHand'); const last = [...host.children].find(e => +e.dataset.id === q.id) || host.lastChild;
+      drawHands(); const host = q.p === ME ? $('myHand') : seatHd(q.p); const last = [...host.children].find(e => +e.dataset.id === q.id) || host.lastChild;
       if (q.p === ME) { last.style.visibility = 'hidden'; await fly(q.id, $('deck'), last, true, G.tw, G.big, 380); last.style.visibility = ''; sfx('flip'); }
       else { last.style.visibility = 'hidden'; await fly(q.id, $('deck'), last, false, G.tw, G.ow, 320); last.style.visibility = ''; sfx('deal'); }
     } else if (q.ev === 'discard') {
-      const from = q.p === ME ? $('myHand') : $('oppHand');
-      say2((q.p === ME ? '나' : '컴퓨터') + ': ' + NY.month(q.id) + '월 버림');
+      const from = q.p === ME ? $('myHand') : seatHd(q.p);
+      say2(NM(q.p) + ': ' + NY.month(q.id) + '월 버림');
       st.top = null; drawHands(); await fly(q.id, from, $('pile'), true, q.p === ME ? G.big : G.ow, G.tw, 380);
       st.top = q.id; drawHands(); sfx('slap', true); puffAt($('pile')); shakeScreen(3); await wait(250);
     } else if (q.ev === 'ppong') {
       drawHands(); sfx('bomb'); say('뽕');
       await banner('뽕!', { color: q.p === ME ? '' : 'red', cards: [q.pair[0], q.pair[1], q.id], wobble: true, dur: 1100, confetti: q.p === ME ? 30 : 0 });
-      say2(q.p === ME ? '뽕! 한 장 더 버려요' : '컴퓨터가 뽕 했어요');
+      say2(q.p === ME ? '뽕! 한 장 더 버려요' : NM(q.p) + '가 뽕 했어요');
     } else if (q.ask) {
-      if (q.p === AI) { await wait(q.ask === 'discard' ? 650 : 400); ans = NY.aiAnswer(q, st);
+      if (q.p !== ME) { if (N > 2) $('seat' + q.p).classList.add('turn'); await wait(q.ask === 'discard' ? (N > 2 ? 500 : 650) : 400); ans = NY.aiAnswer(q, st); $('seat' + q.p).classList.remove('turn');
         if (q.ask === 'stop' && ans) { sfx('stop'); say('스톱'); await banner('스톱!', { color: 'blue', dur: 1000 }); }
         if (q.ask === 'combo' && ans) { sfx('fanfare'); await banner(q.combo.name + '!', { color: 'red', dur: 1100 }); }
       } else { ans = await ask(q);
@@ -221,19 +241,21 @@ async function play() {
 async function finish(r) {
   setActs(null);
   // 컴퓨터 패 공개
-  const oh = $('oppHand'); oh.querySelectorAll('.cd').forEach(e => e.classList.remove('down')); sfx('flip'); await wait(700);
-  const [a, b] = r.score; const diff = Math.abs(a - b);
-  let w = a < b ? ME : b < a ? AI : -1, gain = 0;
-  if (w === ME) { gain = Math.min(diff * PER, 300000); save.money += gain; save.nyWin = (save.nyWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); }
-  else if (w === AI) { gain = -Math.min(diff * PER, save.money); save.money += gain; save.nyLose = (save.nyLose || 0) + 1; sfx('lose'); }
+  st.reveal = true; drawHands(); sfx('flip'); await wait(700);
+  const sc = r.score, mn = Math.min(...sc), winners = sc.map((v, p) => v === mn ? p : -1).filter(p => p >= 0);
+  const w = winners.length === 1 ? winners[0] : -1;
+  // 다른 사람마다 점수 차이 × 점당
+  let gain = 0; for (let p = 1; p < N; p++) gain += (sc[p] - sc[ME]) * PER;
+  gain = Math.max(-save.money, Math.min(gain, 500000)); save.money += gain;
+  if (w === ME) { save.nyWin = (save.nyWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); }
+  else if (gain < 0) { save.nyLose = (save.nyLose || 0) + 1; sfx('lose'); }
   save.nyFirst = w === -1 ? (save.nyFirst || 0) : w; persist(); updMoney();
   const endTxt = { deck: '더미가 다 떨어졌어요', stop: '스톱으로 끝', combo: '여섯 장 완성으로 끝', out: '뽕으로 다 털었어요' }[r.end];
-  let html = `<h2>${w === ME ? '🎉 이겼어요!' : w === AI ? '아이고, 졌어요' : '비겼어요'}</h2><p style="font-size:17px">${endTxt}<br>점수가 낮은 쪽이 이겨요</p>
-    <div class="res-line"><span>내 점수</span><span>${a}점 ${r.why[ME] ? '(' + r.why[ME] + ')' : ''}</span></div>
-    <div class="res-line"><span>컴퓨터 점수</span><span>${b}점 ${r.why[AI] ? '(' + r.why[AI] + ')' : ''}</span></div>
-    <div class="res-total" style="color:${gain > 0 ? '#1b6e20' : gain < 0 ? '#b71c1c' : '#1251a8'}">${gain > 0 ? '+' : gain < 0 ? '-' : ''}${won(Math.abs(gain))}원</div><p>${diff}점 차이 × ${PER}원<br>내 돈 <b>${won(save.money)}원</b></p>`;
+  let lines = ''; for (let p = 0; p < N; p++) lines += `<div class="res-line"><span>${p === ME ? '내 점수' : NM(p)}${p === w ? ' 👑' : ''}</span><span>${sc[p]}점 ${r.why[p] ? '(' + r.why[p] + ')' : ''}</span></div>`;
+  let html = `<h2>${w === ME ? '🎉 이겼어요!' : gain < 0 ? '아이고, 졌어요' : gain > 0 ? '조금 땄어요' : '비겼어요'}</h2><p style="font-size:17px">${endTxt}<br>점수가 낮은 쪽이 이겨요</p>${lines}
+    <div class="res-total" style="color:${gain > 0 ? '#1b6e20' : gain < 0 ? '#b71c1c' : '#1251a8'}">${gain > 0 ? '+' : gain < 0 ? '-' : ''}${won(Math.abs(gain))}원</div><p style="font-size:16px">${N > 2 ? '한 사람마다 ' : ''}점수 차이 × ${PER}원<br>내 돈 <b>${won(save.money)}원</b></p>`;
   if (save.money < 1000000) html += '<button class="big b-gold" id="rf">💰 돈 채우기 <small>100만원 더 받기(공짜)</small></button>';
-  html += '<button class="big b-red" id="again">한 판 더!</button><div style="display:flex;gap:8px"><button class="big b-blue" id="rul" style="font-size:19px;padding:10px">규칙 보기</button><button class="big b-gray" id="home" style="font-size:19px;padding:10px">다른 놀이</button></div>';
+  html += '<button class="big b-red" id="again">한 판 더!</button><div style="display:flex;gap:8px"><button class="big b-blue" id="rul" style="font-size:19px;padding:10px">규칙, 인원</button><button class="big b-gray" id="home" style="font-size:19px;padding:10px">다른 놀이</button></div>';
   await wait(500);
   $('panel').innerHTML = html; $('ov').classList.remove('hide');
   if ($('rf')) $('rf').onclick = () => { save.money += 1000000; persist(); updMoney(); sfx('coin'); confetti(40, ['#ffd23f', '#ffe08a']); toast('100만원 채웠어요!'); $('rf').remove(); };
@@ -245,19 +267,20 @@ function rules(after) {
   $('panel').innerHTML = `<h2>나이롱뽕</h2><p style="font-size:16px;text-align:left;line-height:1.5">
     • 손에 남은 패의 <b>달 숫자 합</b>이 점수예요. <b>낮을수록 이겨요</b><br>
     • 내 차례: 한 장 받고, 한 장 버려요(큰 숫자부터 버리면 좋아요)<br>
-    • <b>뽕</b>: 상대가 버린 패와 같은 달이 두 장 있으면 세 장을 내려놓고, 한 장 더 버려요<br>
-    • 뽕 뒤 남은 두 장 합이 10 이하면 <b>스톱</b>. 상대가 더 낮으면 30점 벌점<br>
-    • 남은 두 장이 짝일 때 상대가 그 달을 버리면 다 털고 승리(상대 30점 벌점)<br>
+    • <b>뽕</b>: 남이 버린 패와 같은 달이 두 장 있으면 세 장을 내려놓고, 한 장 더 버려요<br>
+    • 뽕 뒤 남은 두 장 합이 10 이하면 <b>스톱</b>. 나보다 낮은 사람이 있으면 30점 벌점<br>
+    • 남은 두 장이 짝일 때 누가 그 달을 버리면 다 털고 승리(버린 사람 30점 벌점)<br>
     • 여섯 장 완성: 세 쌍 0점, 포카+한 쌍 -50, 여섯 달 연속 -합, 합 10 이하나 66 이상 -100<br>
-    • 1점에 ${PER}원</p><button class="big b-red" id="ok">${after ? '시작하기' : '알겠어요'}</button>`;
+    • 1점에 ${PER}원</p><p style="margin:4px 0 2px">몇 명이서 할까요?</p><div class="nbtn">${[2, 3, 4].map(n => `<button class="big ${n === N ? 'b-red on' : 'b-gray'}" data-n="${n}">${n}명</button>`).join('')}</div><button class="big b-red" id="ok">${after ? '시작하기' : '알겠어요'}</button>`;
   $('ov').classList.remove('hide');
+  document.querySelectorAll('.nbtn .big').forEach(b => b.onclick = () => { N = +b.dataset.n; save.nyN = N; persist(); sfx('tick'); buildSeats(); rules(after); });
   $('ok').onclick = () => { $('ov').classList.add('hide'); if (after) { sfx('slap', true); play(); } };
 }
 $('bBack').onclick = () => { location.href = 'index.html'; };
 $('bSound').onclick = () => { save.sound = save.sound ? 0 : 1; persist(); $('bSound').textContent = save.sound ? '🔊' : '🔇'; };
 $('bSound').textContent = save.sound ? '🔊' : '🔇';
 addEventListener('resize', () => { layout(); });
-layout(); updMoney(); setActs(null);
+buildSeats(); updMoney(); setActs(null);
 window.__ny = { get st() { return st; }, NY, save };
 rules(true);
 </script>

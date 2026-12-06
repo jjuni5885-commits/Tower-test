@@ -48,15 +48,26 @@ button{font-family:inherit;cursor:pointer;border:0}
 #acts .big small{font-size:min(13px,3.4vw);white-space:nowrap}
 #acts .big[disabled]{filter:grayscale(1) brightness(.6);box-shadow:none}
 .fly{position:fixed;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffc21a 50%,#c07800);border:2px solid #e8a000;z-index:8000;pointer-events:none}
+#seats{position:absolute;left:4px;right:4px;top:48px;display:flex;justify-content:space-around}
+.seat{text-align:center;position:relative;flex:1;min-width:0}
+.seat .nm{font-weight:900;font-size:min(18px,4.6vw);text-shadow:0 2px 3px #000;white-space:nowrap}
+.seat .hd{display:flex;justify-content:center;gap:6px;margin-top:4px;position:relative}
+.seat .hd .cd{position:relative}
+.seat .lb{font-weight:900;font-size:min(19px,4.8vw);color:#ffe08a;text-shadow:0 2px 0 #5a2a00,0 3px 8px rgba(0,0,0,.7);margin-top:6px;min-height:24px;white-space:nowrap}
+.seat .act{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:900;font-size:min(22px,5.6vw);background:rgba(0,0,0,.72);border:2px solid #ffe08a;border-radius:12px;padding:2px 10px;white-space:nowrap;opacity:0;transition:opacity .2s;z-index:3}
+.seat.dead .hd{filter:grayscale(1) brightness(.55)}
+.seat.win .hd .cd .f{box-shadow:0 0 0 4px #ffd23f,0 0 18px 6px rgba(255,210,63,.8)}
+.seat.turn .nm{color:#ffe08a}
+.nbtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.nbtn .big{font-size:22px;padding:12px 2px}
+.nbtn .big.on{outline:4px solid #ffd23f;outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="felt"></div>
 <div id="stage">
   <div class="top"><button id="bBack">← 처음</button><span class="ttl">섯다</span><button id="bSound">소리 켬</button><span class="money" id="money"></span></div>
-  <div class="who" id="oppWho">상대(컴퓨터)</div>
-  <div class="hand" id="oppHand"></div>
-  <div class="jokbo" id="oppJ"></div>
+  <div id="seats"></div>
   <div id="pot"><div class="coins" id="coins"></div><div class="amt" id="potAmt">판돈 0원</div></div>
   <div id="say"></div>
   <div class="jokbo" id="myJ"></div>
@@ -74,45 +85,53 @@ button{font-family:inherit;cursor:pointer;border:0}
 <script src="sutda-engine.js"></script>
 <script>
 const stage = $('stage');
-const ANTE = 10000, ME = 0, AI = 1, CAP = 3;
-let S = null; // 판 상태
+const ANTE = 10000, ME = 0, CAP = 3;
+let S = null, N = save.sdN || 2;
 let cw = 100;
+const NAMES = n => n === 2 ? ['나', '컴퓨터'] : ['나', '컴퓨터1', '컴퓨터2', '컴퓨터3'].slice(0, n);
 function layout() {
   const W = stage.clientWidth, H = stage.clientHeight;
   const big = Math.min(W * 0.36, H * 0.135);
-  const ow = Math.min(W * 0.24, H * 0.095);
-  $('oppWho').style.top = '48px';
-  $('oppHand').style.top = '76px'; $('oppHand').dataset.w = ow;
-  const oppJ = 80 + ow * 1.631; $('oppJ').style.top = oppJ + 'px';
+  const seatW = (W - 8) / Math.max(1, N - 1);
+  const ow = Math.min(seatW * 0.36, W * 0.24, H * 0.095);
+  S && (S.ow = ow);
+  const seatsH = 24 + ow * 1.631 + 36;
   const actsH = H < 700 ? 74 : 84;
   const myTop = H - actsH - 16 - big * 1.631;
   $('myHand').style.top = myTop + 'px'; $('myHand').dataset.w = big;
   const myJ = myTop - 58; $('myJ').style.top = myJ + 'px';
-  // 가운데: 판돈(동전+금액)과 안내 한 줄
-  const mT = oppJ + 34, avail = myJ - mT;
+  const mT = 48 + seatsH + 8, avail = myJ - mT;
   const coinsH = Math.max(28, Math.min(70, avail - 90));
   $('coins').style.height = coinsH + 'px';
   const potH = coinsH + 42, gap = Math.max(0, (avail - potH - 40) / 2);
   $('pot').style.top = (mT + gap * .6) + 'px';
   $('say').style.top = (mT + gap * .6 + potH + 4) + 'px';
-  document.querySelectorAll('#oppHand .cd').forEach(e => size(e, ow));
+  document.querySelectorAll('.seat .cd').forEach(e => size(e, ow));
   document.querySelectorAll('#myHand .cd').forEach(e => size(e, big));
+  window._ow = ow;
 }
 function size(e, w) { e.style.width = w + 'px'; e.style.height = (w * 1.631) + 'px'; }
 function cardEl(id, up) {
   const e = document.createElement('div'); e.className = 'cd' + (up ? '' : ' down');
   e.innerHTML = `<div class="in"><div class="f" style="background-image:url('${IMG(id)}')"></div><div class="b"></div></div>`; return e;
 }
+function buildSeats() {
+  const box = $('seats'); box.innerHTML = '';
+  for (let p = 1; p < N; p++) { const d = document.createElement('div'); d.className = 'seat'; d.id = 'seat' + p;
+    d.innerHTML = `<div class="nm">${NAMES(N)[p]}</div><div class="hd"><div class="act"></div></div><div class="lb"></div>`; box.appendChild(d); }
+  layout();
+}
+const handEl = p => p === ME ? $('myHand') : $('seat' + p).querySelector('.hd');
+const lbl = (p, t) => { if (p === ME) return; $('seat' + p).querySelector('.lb').textContent = t; };
 function updMoney() { $('money').textContent = won(save.money) + '원'; }
 function setPot() {
   $('potAmt').textContent = '판돈 ' + won(S.pot) + '원';
-  const n = Math.min(14, Math.ceil(S.pot / 10000)), c = $('coins');
+  const n = Math.min(16, Math.ceil(S.pot / 10000)), c = $('coins');
   while (c.children.length < n) { const d = document.createElement('div'); d.className = 'coin'; const k = c.children.length;
     d.style.left = (58 + Math.cos(k * 2.4) * (8 + k * 3)) + 'px'; d.style.top = (c.clientHeight / 2 - 17 - k * 1.5 + Math.sin(k * 2.4) * 6) + 'px'; c.appendChild(d); }
   while (c.children.length > n) c.lastChild.remove();
 }
 function say2(t) { $('say').textContent = t; $('say').style.opacity = t ? 1 : 0; }
-// 돈 날리기 연출
 function flyCoins(from, n) {
   const pr = $('coins').getBoundingClientRect(); const fr = from.getBoundingClientRect();
   for (let i = 0; i < Math.min(n, 6); i++) {
@@ -127,36 +146,43 @@ function flyCoins(from, n) {
 function pay(p, amt) {
   if (p === ME) { amt = Math.min(amt, save.money); save.money -= amt; persist(); updMoney(); }
   S.pot += amt; S.put[p] += amt;
-  flyCoins(p === ME ? $('myHand') : $('oppHand'), Math.max(1, Math.round(amt / 10000)));
+  if (amt > 0) flyCoins(handEl(p), Math.max(1, Math.round(amt / 10000)));
   setTimeout(setPot, sp(500));
   return amt;
 }
+const alive = () => S.order.filter(p => !S.dead[p]);
 // ---------- 판 진행 ----------
 async function newRound(rematch) {
-  const keepPot = rematch ? S.pot : 0, keepPut = rematch ? S.put : [0, 0];
-  S = { pot: keepPot, put: keepPut, hands: SD.deal(), dead: -1, first: save.sdFirst || 0 };
-  $('myHand').innerHTML = ''; $('oppHand').innerHTML = ''; $('myJ').innerHTML = ''; $('oppJ').innerHTML = '';
+  const keepPot = rematch ? S.pot : 0, keepPut = rematch ? S.put : Array(N).fill(0);
+  const first = (save.sdFirst || 0) % N;
+  const order = []; for (let i = 0; i < N; i++) order.push((first + i) % N);
+  S = { pot: keepPot, put: keepPut, hands: SD.dealN(N), dead: Array(N).fill(false), order };
+  if (rematch && rematch.only) for (let p = 0; p < N; p++) S.dead[p] = !rematch.only.includes(p);
+  $('myHand').innerHTML = ''; $('myJ').innerHTML = '';
+  for (let p = 1; p < N; p++) { const h = handEl(p); h.querySelectorAll('.cd').forEach(e => e.remove()); lbl(p, ''); $('seat' + p).className = 'seat' + (S.dead[p] ? ' dead' : ''); }
   setPot(); updMoney(); showActs(false);
-  if (!rematch) { say2('기본 판돈을 걸어요'); pay(ME, ANTE); pay(AI, ANTE); await wait(700); }
+  if (!rematch) { say2('기본 판돈을 걸어요'); for (const p of order) pay(p, ANTE); await wait(700); }
   else { say2('판돈 그대로 다시 해요!'); await wait(800); }
-  // 한 장씩
-  await dealCard(0); await dealCard(1);
+  if (S.dead[ME]) { say2('이번 재경기는 구경해요'); }
+  for (let k = 0; k < 2; k++) for (const p of alive()) await dealCard(p, k);
   await betRound(1);
-  if (S.dead >= 0) return endByDie();
-  await dealCard(2); await dealCard(3);
-  await betRound(2);
-  if (S.dead >= 0) return endByDie();
+  if (alive().length > 1) {
+    for (const p of alive()) await dealCard(p, 1, true);
+    await betRound(2);
+  }
+  if (alive().length === 1) return endByDie();
   return showdown();
 }
-async function dealCard(k) {
-  // k: 0=나 1장, 1=상대 1장, 2=나 2장, 3=상대 2장
-  const p = k % 2, idx = k >> 1, id = S.hands[p][idx];
-  const host = p === ME ? $('myHand') : $('oppHand'); const w = +host.dataset.w;
+async function dealCard(p, idx, second) {
+  // 첫 바퀴는 한 장(k=0)만, 두 번째 장은 1차 베팅 뒤
+  if (idx === 1 && !second) return;
+  const id = S.hands[p][idx];
+  const host = handEl(p); const w = p === ME ? +host.dataset.w : window._ow;
   const e = cardEl(id, false); size(e, w); host.appendChild(e);
   const hr = e.getBoundingClientRect(), pr = $('coins').getBoundingClientRect();
-  e.animate([{ transform: `translate(${pr.left + pr.width / 2 - hr.left - w / 2}px,${pr.top - hr.top - w}px) rotate(-20deg) scale(.6)` }, { transform: 'translate(0,0) rotate(0) scale(1)' }], { duration: sp(380), easing: 'cubic-bezier(.2,.8,.3,1)' });
+  e.animate([{ transform: `translate(${pr.left + pr.width / 2 - hr.left - w / 2}px,${pr.top - hr.top - w}px) rotate(-20deg) scale(.6)` }, { transform: 'translate(0,0) rotate(0) scale(1)' }], { duration: sp(340), easing: 'cubic-bezier(.2,.8,.3,1)' });
   sfx('flip');
-  await wait(380);
+  await wait(N > 2 ? 260 : 380);
   sfx('slap'); puff2(e);
   if (p === ME) { await wait(120); e.classList.remove('down'); sfx('flip'); await wait(300); showMyJ(); }
 }
@@ -165,36 +191,46 @@ function showMyJ() {
   const h = S.hands[ME]; const n = $('myHand').children.length;
   if (n < 2) { const c = SD.BY[h[0]]; $('myJ').innerHTML = `${c.m}월 한 장<small>두 번째 장을 기다려요</small>`; return; }
   const b = SD.base(h), s = SD.strength(h);
-  const stars = '★'.repeat(Math.max(1, Math.round(s * 5))) + '☆'.repeat(5 - Math.max(1, Math.round(s * 5)));
-  $('myJ').innerHTML = `내 패: ${b.name}<small>${b.special ? specialHint(b.special) : '좋은 정도 ' + stars}</small>`;
+  const st = Math.max(1, Math.round(s * 5));
+  $('myJ').innerHTML = `내 패: ${b.name}<small>${b.special ? specialHint(b.special) : '좋은 정도 ' + '★'.repeat(st) + '☆'.repeat(5 - st)}</small>`;
 }
 function specialHint(sp) { return { amhaeng: '광땡을 잡는 패(없으면 1끗)', ttaengjabi: '1~9땡을 잡는 패(없으면 망통)', sagu: '상대가 알리 이하면 다시 해요', mungsagu: '상대가 9땡 이하면 다시 해요' }[sp]; }
-// 베팅 한 바퀴
+// 베팅 한 바퀴(여러 명)
 async function betRound(r) {
-  let turn = S.first, raises = 0, toCall = [0, 0], acted = [false, false];
+  const c = Array(N).fill(0); let cur = 0, raises = 0, acted = new Set(), i = 0;
   while (true) {
-    const o = 1 - turn;
+    const al = alive(); if (al.length <= 1) return;
+    if (al.every(p => acted.has(p) && c[p] === cur)) return;
+    const p = S.order[i % N]; i++;
+    if (S.dead[p]) continue;
+    const toCall = cur - c[p];
+    if (acted.has(p) && toCall === 0) continue;
     let act;
-    if (turn === ME) act = await askMe(toCall[ME], raises, r);
-    else { say2('상대가 생각 중...'); await wait(700); act = aiAct(toCall[AI], raises, r); }
-    acted[turn] = true;
-    if (act === 'die') { S.dead = turn; await announce(turn, '다이'); return; }
-    if (act === 'check') { await announce(turn, '체크'); if (acted[o] && toCall[o] === 0) return; turn = o; continue; }
-    if (act === 'call') { pay(turn, toCall[turn]); toCall[turn] = 0; await announce(turn, '콜'); return; }
+    if (p !== ME) $('seat' + p).classList.add('turn');
+    if (p === ME) act = await askMe(toCall, raises, r);
+    else { say2(NAMES(N)[p] + ' 생각 중...'); await wait(N > 2 ? 550 : 700); act = aiAct(p, toCall, raises, r); }
+    if (p !== ME) $('seat' + p).classList.remove('turn');
+    acted.add(p);
+    if (act === 'call' && toCall === 0) act = 'check';
+    if (act === 'die') { S.dead[p] = true; if (p !== ME) $('seat' + p).classList.add('dead'); await announce(p, '다이'); continue; }
+    if (act === 'check') { await announce(p, '체크'); continue; }
+    if (act === 'call') { pay(p, toCall); c[p] += toCall; await announce(p, '콜'); continue; }
     if (act === 'half') {
-      const add = toCall[turn] + Math.round((S.pot + toCall[turn]) / 2 / 1000) * 1000;
-      pay(turn, add); toCall[o] += add - toCall[turn]; toCall[turn] = 0; raises++;
-      await announce(turn, '하프'); turn = o; continue;
+      const add = toCall + Math.round((S.pot + toCall) / 2 / 1000) * 1000;
+      pay(p, add); c[p] += add; cur = c[p]; raises++; acted = new Set([p]);
+      await announce(p, '하프');
     }
   }
 }
 async function announce(p, word) {
-  say2((p === ME ? '나: ' : '상대: ') + word + '!');
+  say2((p === ME ? '나' : NAMES(N)[p]) + ': ' + word + '!');
+  if (p !== ME) { const a = $('seat' + p).querySelector('.act'); a.textContent = word; a.style.opacity = 1; setTimeout(() => a.style.opacity = 0, sp(900)); }
   if (word === '하프') { sfx('go'); say(word); } else if (word === '다이') { sfx('lose'); say(word); } else { sfx('tick'); say(word); }
-  await wait(650);
+  await wait(N > 2 ? 520 : 650);
 }
-function aiAct(toCall, raises, r) {
-  const h = S.hands[AI]; const s = r === 1 ? SD.strength1(h[0]) : SD.strength(h); const q = Math.random();
+function aiAct(p, toCall, raises, r) {
+  const h = S.hands[p]; let s = r === 1 ? SD.strength1(h[0]) : SD.strength(h); const q = Math.random();
+  s = Math.pow(s, Math.max(1, alive().length - 1) * 0.8);
   if (toCall > 0) {
     if (s < 0.3 && q < 0.75 && r === 2) return 'die';
     if (s < 0.2 && q < 0.4) return 'die';
@@ -202,7 +238,7 @@ function aiAct(toCall, raises, r) {
     return 'call';
   }
   if (s > 0.62 && q < 0.7 && raises < CAP) return 'half';
-  if (s < 0.25 && q < 0.12 && raises < CAP) return 'half'; // 가끔 허세
+  if (s < 0.25 && q < 0.1 && raises < CAP) return 'half'; // 가끔 허세
   return 'check';
 }
 let actRes = null;
@@ -215,68 +251,82 @@ function showActs(on, toCall, raises) {
   $('aHalf').disabled = raises >= CAP || save.money < half;
 }
 function askMe(toCall, raises, r) {
-  say2(toCall > 0 ? `상대가 걸었어요. 콜 하려면 ${won(toCall)}원` : '내 차례예요. 어떻게 할까요?');
+  say2(toCall > 0 ? `누가 더 걸었어요. 콜 하려면 ${won(toCall)}원` : '내 차례예요. 어떻게 할까요?');
   showActs(true, toCall, raises);
-  return new Promise(res => { actRes = a => { showActs(false); res(a === 'call' && toCall === 0 ? 'check' : a); }; });
+  return new Promise(res => { actRes = a => { actRes = null; showActs(false); res(a); }; });
 }
 $('aDie').onclick = () => actRes && actRes('die');
 $('aCall').onclick = () => actRes && actRes('call');
 $('aHalf').onclick = () => { if (!$('aHalf').disabled && actRes) actRes('half'); };
-async function revealAI() {
-  const cs = $('oppHand').children;
-  for (const e of cs) { e.classList.remove('down'); sfx('slap', true); puff2(e); await wait(420); }
+async function revealAll() {
+  for (let p = 1; p < N; p++) {
+    const cs = [...handEl(p).querySelectorAll('.cd')]; if (!cs.length) continue;
+    for (const e of cs) { if (e.classList.contains('down')) { e.classList.remove('down'); sfx('slap', true); puff2(e); await wait(N > 2 ? 200 : 380); } }
+    if (S.hands[p].length && cs.length === 2) lbl(p, SD.base(S.hands[p]).name);
+  }
 }
 async function endByDie() {
-  const w = 1 - S.dead;
-  await revealAI();
-  $('oppJ').innerHTML = SD.base(S.hands[AI]).name;
-  return finish(w, w === ME ? '상대가 다이! 판돈을 가져와요' : '다이 했어요');
+  const w = alive()[0];
+  await revealAll();
+  for (let p = 1; p < N; p++) if (S.dead[p]) lbl(p, '다이');
+  return finish(w, w === ME ? '모두 다이! 판돈을 가져와요' : NAMES(N)[w] + '만 남았어요');
 }
 async function showdown() {
   say2('패를 열어요!'); await wait(500);
-  await revealAI();
-  const r = SD.showdown(S.hands[ME], S.hands[AI]);
-  $('oppJ').innerHTML = r.names[AI]; $('myJ').innerHTML = '내 패: ' + r.names[ME];
-  const bw = r.winner === -1 ? null : r.base[r.winner];
-  if (r.winner === -1) { sfx('shake'); say('다시'); await banner(r.why.split('!')[0] + '!', { color: 'blue', sub: '판돈 그대로 다시 해요' }); return newRound(true); }
-  const nm = r.names[r.winner];
+  await revealAll();
+  const al = alive();
+  const r = SD.showdownN(S.hands, al);
+  for (let p = 1; p < N; p++) lbl(p, S.dead[p] ? '다이' : r.names[p]);
+  if (!S.dead[ME]) $('myJ').innerHTML = '내 패: ' + r.names[ME];
+  if (r.winner === -1) {
+    sfx('shake'); say('다시'); await banner(r.why.split('!')[0] + '!', { color: 'blue', sub: '판돈 그대로 다시 해요' });
+    return newRound({ only: r.tied || al });
+  }
+  const bw = r.base[r.winner], nm = r.names[r.winner];
+  if (r.winner !== ME) $('seat' + r.winner).classList.add('win');
   const big = bw.rank >= 800 || bw.special;
-  if (big) { sfx('fanfare', 'big'); say(nm); await banner(nm + '!', { rays: true, confetti: 50, cards: S.hands[r.winner], sub: (r.winner === ME ? '내가 이겼어요' : '상대가 이겼어요') + (r.why ? ' (' + r.why + ')' : ''), color: r.winner === ME ? '' : 'red', dur: 1500 }); }
-  return finish(r.winner, (r.winner === ME ? '내 ' : '상대 ') + nm + ' 승!');
+  if (big) { sfx('fanfare', 'big'); say(nm); await banner(nm + '!', { rays: true, confetti: 50, cards: S.hands[r.winner], sub: (r.winner === ME ? '내가 이겼어요' : NAMES(N)[r.winner] + '가 이겼어요') + (r.why ? ' (' + r.why + ')' : ''), color: r.winner === ME ? '' : 'red', dur: 1500 }); }
+  return finish(r.winner, (r.winner === ME ? '내 ' : NAMES(N)[r.winner] + ' ') + nm + ' 승!', r);
 }
-async function finish(w, text) {
+async function finish(w, text, r) {
   const pot = S.pot;
   if (w === ME) { save.money += pot; save.sdWin = (save.sdWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); }
   else { save.sdLose = (save.sdLose || 0) + 1; sfx('lose'); }
   save.sdFirst = w; persist(); updMoney();
-  // 판돈 이동
-  const target = w === ME ? $('myHand') : $('oppHand'); const tr = target.getBoundingClientRect(), pr = $('coins').getBoundingClientRect();
+  const target = handEl(w); const tr = target.getBoundingClientRect(), pr = $('coins').getBoundingClientRect();
   [...$('coins').children].forEach((c, i) => c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${tr.left + tr.width / 2 - pr.left - 75}px,${tr.top - pr.top}px)`, opacity: 0 }], { duration: sp(600), delay: i * 30, fill: 'forwards' }));
-  await wait(700);
+  await wait(900);
   S.pot = 0; setPot();
-  let html = `<h2>${w === ME ? '🎉 이겼어요!' : '아이고, 졌어요'}</h2><p>${text}</p>
-    <div class="res-total" style="color:${w === ME ? '#1b6e20' : '#b71c1c'}">${w === ME ? '+' + won(pot - S.put[ME]) : '-' + won(S.put[ME])}원</div><p>내 돈 <b>${won(save.money)}원</b></p>`;
+  const net = w === ME ? pot - S.put[ME] : -S.put[ME];
+  let lines = '';
+  if (N > 2 || r) for (let p = 0; p < N; p++) lines += `<div class="res-line"><span>${p === ME ? '나' : NAMES(N)[p]}${p === w ? ' 👑' : ''}</span><span>${S.dead[p] ? '다이' : r ? r.names[p] : SD.base(S.hands[p]).name}</span></div>`;
+  let html = `<h2>${w === ME ? '🎉 이겼어요!' : '아이고, 졌어요'}</h2><p>${text}</p>${lines}
+    <div class="res-total" style="color:${net >= 0 ? '#1b6e20' : '#b71c1c'}">${net >= 0 ? '+' : '-'}${won(Math.abs(net))}원</div><p>내 돈 <b>${won(save.money)}원</b></p>`;
   if (save.money < 1000000) html += '<button class="big b-gold" id="rf">💰 돈 채우기 <small>100만원 더 받기(공짜)</small></button>';
-  html += '<button class="big b-red" id="again">한 판 더!</button><button class="big b-gray" id="home" style="font-size:19px;padding:10px">다른 놀이 고르기</button>';
+  html += '<button class="big b-red" id="again">한 판 더!</button><div style="display:flex;gap:8px"><button class="big b-blue" id="ppl" style="font-size:19px;padding:10px">인원 바꾸기</button><button class="big b-gray" id="home" style="font-size:19px;padding:10px">다른 놀이</button></div>';
   $('panel').innerHTML = html; $('ov').classList.remove('hide');
   if ($('rf')) $('rf').onclick = () => { save.money += 1000000; persist(); updMoney(); sfx('coin'); confetti(40, ['#ffd23f', '#ffe08a']); toast('100만원 채웠어요!'); $('rf').remove(); };
   $('again').onclick = () => { $('ov').classList.add('hide'); newRound(false); };
+  $('ppl').onclick = intro;
   $('home').onclick = () => { location.href = 'index.html'; };
 }
 $('bBack').onclick = () => { location.href = 'index.html'; };
 $('bSound').onclick = () => { save.sound = save.sound ? 0 : 1; persist(); $('bSound').textContent = save.sound ? '소리 켬' : '소리 끔'; };
 $('bSound').textContent = save.sound ? '소리 켬' : '소리 끔';
 addEventListener('resize', layout);
-layout(); updMoney(); showActs(false); say2('');
-window.__sd = { get S() { return S; }, SD, save };
-// 처음 화면에서 들어오면 바로 시작
-(function () {
+updMoney(); showActs(false); say2('');
+window.__sd = { get S() { return S; }, SD, save, get N() { return N; } };
+function intro() {
+  const nb = [2, 3, 4].map(n => `<button class="big ${n === N ? 'b-red on' : 'b-gray'}" data-n="${n}">${n}명<small>${n === 2 ? '나+컴퓨터' : '나+컴퓨터 ' + (n - 1)}</small></button>`).join('');
   $('panel').innerHTML = `<h2>섯다</h2><p>두 장으로 승부!<br>좋은 패면 <b>하프</b>로 돈을 더 걸고,<br>나쁘면 <b>다이</b>로 포기해요.</p>
     <p style="font-size:16px">족보: 삼팔광땡 > 광땡 > 장땡 > 9땡~1땡 > 알리 > 독사 > 구삥 > 장삥 > 장사 > 세륙 > 갑오(9끗) ~ 망통(0끗)<br>암행어사, 땡잡이, 구사도 있어요</p>
+    <p style="margin-bottom:4px">몇 명이서 할까요?</p><div class="nbtn">${nb}</div>
     <button class="big b-red" id="go">시작하기</button>`;
   $('ov').classList.remove('hide');
-  $('go').onclick = () => { $('ov').classList.add('hide'); sfx('slap', true); newRound(false); };
-})();
+  document.querySelectorAll('.nbtn .big').forEach(b => b.onclick = () => { N = +b.dataset.n; save.sdN = N; persist(); sfx('tick'); intro(); });
+  $('go').onclick = () => { $('ov').classList.add('hide'); buildSeats(); sfx('slap', true); newRound(false); };
+}
+buildSeats(); intro();
 </script>
 </body>
 </html>
