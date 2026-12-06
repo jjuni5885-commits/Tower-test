@@ -7,7 +7,8 @@
 <title>고철 거인 JUNK COLOSSUS</title>
 <!--
   고철 거인 (JUNK COLOSSUS), 가제
-  버전 v0.6.0 (2026-12-06) 강화 카드 고르기(카메라 계단 1,2,3,5,7..번째, 새 무기/Mk/패시브 5종, 1~3 키), 부품 드롭 대신 체력 상자, 새 적 자폭 굴렁쇠(멈추고 빨간 원 깜빡인 뒤 폭발), 고철량 조정, PC 첫 화면 줌 고침
+  버전 v0.7.0 (2026-12-06) 고철 줍는 맛: 고철을 톱니바퀴/너트/볼트/파이프/스프링/H빔 모양으로, 먹은 조각이 몸에 붙어 쌓임, 자석 범위 4.2R→2.5R(직접 주우러 감), 고철이 튀어 올라 통통 떨어짐, 조각 크게, 연속 먹기 음계 상승+'+N' 묶음 숫자, 몸에 붙는 불꽃, 진동, 진공 자석(화면 고철 한꺼번에), 첫 카드는 8초 뒤
+  v0.6.0 (2026-12-06) 강화 카드 고르기(카메라 계단 1,2,3,5,7..번째, 새 무기/Mk/패시브 5종, 1~3 키), 부품 드롭 대신 체력 상자, 새 적 자폭 굴렁쇠(멈추고 빨간 원 깜빡인 뒤 폭발), 고철량 조정, PC 첫 화면 줌 고침
   v0.5.0 (2026-12-06) 알아보기 쉽게: 카메라 계단(로봇이 화면에서 20~30% 커진 뒤 시야 넓어짐), 노리는 적 꺾쇠 표시, 굵고 밝은 탄, 금빛 고철(끌려올 때 꼬리), 먹으면 몸 부풂/키 숫자 튐, 진화 막대 %, 첫 판 안내 4단계, 시작 적 5마리
   v0.4.0 (2026-12-06) 직접 작곡 배경음악 3층(32초 반복, 단계와 보스에 따라 층이 더해짐), 위험도 1~5(보스 이기면 열림, 볼트 x1.35씩), 오늘의 도전 5종(첫 완료 볼트 2배, 연속 일수)
   v0.3.0 (2026-12-06) 적 떼 정리(위협 적 최대 20, 밟는 잔챙이는 회색), 첫 화면 출격/정비고 단추, 합성 배경음악(단계별 층, 보스 때 빨라짐, 소리 끄기 M), 구역 바닥(공장/폐차장/도시), 위험 경고 가장자리 빛
@@ -45,11 +46,11 @@ const MUS={a:'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjE
 const KO=/^ko/i.test(navigator.language||'');
 const T=KO?{
   title:'고철 거인',sub:'JUNK COLOSSUS',tap:'눌러서 시작',drag:'끌어서 움직이기',keys:'PC: WASD / 방향키',
-  t2:'중형 진화!',t3:'거인 진화!',over:'고철로 돌아갔다',height:'키',time:'시간',kills:'부순 수',best:'최고',again:'다시 하기',pick:'강화 하나 고르기',newW:'새 무기 장착',mkW:'더 세고 빠르게',pk_mag:'자석 코일',pkd_mag:'고철 끌어오는 범위 +35%',pk_quake:'충격 다리',pkd_quake:'디딜 때마다 주변에 충격파',pk_regen:'자가 수리',pkd_regen:'초당 체력 회복 +1.5',pk_speed:'다리 강화',pkd_speed:'이동 속도 +12%',pk_armor:'두꺼운 장갑',pkd_armor:'최대 체력 +25%, 모두 회복',lv:'단계',roller:'자폭 굴렁쇠',tut1:'무기가 가까운 적을 알아서 쏩니다',tut2:'빛나는 고철을 주우세요',tut3:'고철을 먹으면 커집니다!',tut4:'작은 적은 밟으면 부서져요!',grow:'커졌다!',toM:'중형까지',toC:'거인까지',heat:'위험도',heatnew:'위험도 {n} 열림!',daily:'오늘의 도전',dailyrw:'볼트 2배',dailydone:'오늘 완료',streak:'연속 {n}일',dm_saw:'톱날 군단',dm_glass:'유리 대포',dm_swarm:'벌레 폭풍',dm_brute:'전차 행렬',dm_rush:'요새 급습',dmd_saw:'톱날 2개로 시작',dmd_glass:'장갑 절반, 무기 2배',dmd_swarm:'잔챙이 2배, 고철 1.3배',dmd_brute:'전차만 몰려옴',dmd_rush:'보스가 4:30에',garage:'정비고',back:'돌아가기',canup:'강화 가능',start:'출격',
+  t2:'중형 진화!',t3:'거인 진화!',over:'고철로 돌아갔다',height:'키',time:'시간',kills:'부순 수',best:'최고',again:'다시 하기',vac:'진공 자석!',scrapN:'고철',pick:'강화 하나 고르기',newW:'새 무기 장착',mkW:'더 세고 빠르게',pk_mag:'자석 코일',pkd_mag:'고철 끌어오는 범위 +35%',pk_quake:'충격 다리',pkd_quake:'디딜 때마다 주변에 충격파',pk_regen:'자가 수리',pkd_regen:'초당 체력 회복 +1.5',pk_speed:'다리 강화',pkd_speed:'이동 속도 +12%',pk_armor:'두꺼운 장갑',pkd_armor:'최대 체력 +25%, 모두 회복',lv:'단계',roller:'자폭 굴렁쇠',tut1:'무기가 가까운 적을 알아서 쏩니다',tut2:'빛나는 고철을 주우세요',tut3:'고철을 먹으면 커집니다!',tut4:'작은 적은 밟으면 부서져요!',grow:'커졌다!',toM:'중형까지',toC:'거인까지',heat:'위험도',heatnew:'위험도 {n} 열림!',daily:'오늘의 도전',dailyrw:'볼트 2배',dailydone:'오늘 완료',streak:'연속 {n}일',dm_saw:'톱날 군단',dm_glass:'유리 대포',dm_swarm:'벌레 폭풍',dm_brute:'전차 행렬',dm_rush:'요새 급습',dmd_saw:'톱날 2개로 시작',dmd_glass:'장갑 절반, 무기 2배',dmd_swarm:'잔챙이 2배, 고철 1.3배',dmd_brute:'전차만 몰려옴',dmd_rush:'보스가 4:30에',garage:'정비고',back:'돌아가기',canup:'강화 가능',start:'출격',
   newb:'새 기록!',bolts:'볼트',shop:'정비고',uphp:'장갑 강화',upmag:'자석 범위',uppow:'무기 출력',upstart:'시작 고철',max:'최대',warn:'경고: 철거 요새 접근',boss:'철거 요새',win:'철거 요새 격파!',winsub:'고철 왕이 되었다',shield:'방어막',cannon:'기관포',saw:'톱날',missile:'미사일',tesla:'전격 코일',full:'소켓 가득: 고철로',m:'m'
 }:{
   title:'JUNK COLOSSUS',sub:'GROW. STOMP. CONQUER.',tap:'Tap to start',drag:'Drag to move',keys:'PC: WASD / Arrow keys',
-  t2:'MEDIUM CLASS!',t3:'COLOSSUS CLASS!',over:'Back to scrap',height:'Height',time:'Time',kills:'Smashed',best:'Best',again:'Play again',pick:'Pick an upgrade',newW:'Mount new weapon',mkW:'Harder and faster',pk_mag:'Magnet Coil',pkd_mag:'Scrap pull range +35%',pk_quake:'Quake Legs',pkd_quake:'Every step sends a shockwave',pk_regen:'Self Repair',pkd_regen:'+1.5 HP per second',pk_speed:'Leg Boost',pkd_speed:'Move speed +12%',pk_armor:'Thick Armor',pkd_armor:'Max HP +25%, full heal',lv:'Lv',roller:'Rolling Bomb',tut1:'Your weapons shoot nearby enemies by themselves',tut2:'Grab the glowing scrap',tut3:'Scrap makes you bigger!',tut4:'Small enemies: just stomp them!',grow:'BIGGER!',toM:'to MEDIUM',toC:'to COLOSSUS',heat:'Heat',heatnew:'Heat {n} unlocked!',daily:'Daily challenge',dailyrw:'2x Bolts',dailydone:'Done today',streak:'{n}-day streak',dm_saw:'Saw Legion',dm_glass:'Glass Cannon',dm_swarm:'Bug Storm',dm_brute:'Tank Parade',dm_rush:'Fortress Rush',dmd_saw:'Start with 2 saws',dmd_glass:'Half armor, 2x weapons',dmd_swarm:'2x swarms, 1.3x scrap',dmd_brute:'Tanks only',dmd_rush:'Boss at 4:30',garage:'Garage',back:'Back',canup:'Upgrade ready',start:'Deploy',
+  t2:'MEDIUM CLASS!',t3:'COLOSSUS CLASS!',over:'Back to scrap',height:'Height',time:'Time',kills:'Smashed',best:'Best',again:'Play again',vac:'VACUUM MAGNET!',scrapN:'scrap',pick:'Pick an upgrade',newW:'Mount new weapon',mkW:'Harder and faster',pk_mag:'Magnet Coil',pkd_mag:'Scrap pull range +35%',pk_quake:'Quake Legs',pkd_quake:'Every step sends a shockwave',pk_regen:'Self Repair',pkd_regen:'+1.5 HP per second',pk_speed:'Leg Boost',pkd_speed:'Move speed +12%',pk_armor:'Thick Armor',pkd_armor:'Max HP +25%, full heal',lv:'Lv',roller:'Rolling Bomb',tut1:'Your weapons shoot nearby enemies by themselves',tut2:'Grab the glowing scrap',tut3:'Scrap makes you bigger!',tut4:'Small enemies: just stomp them!',grow:'BIGGER!',toM:'to MEDIUM',toC:'to COLOSSUS',heat:'Heat',heatnew:'Heat {n} unlocked!',daily:'Daily challenge',dailyrw:'2x Bolts',dailydone:'Done today',streak:'{n}-day streak',dm_saw:'Saw Legion',dm_glass:'Glass Cannon',dm_swarm:'Bug Storm',dm_brute:'Tank Parade',dm_rush:'Fortress Rush',dmd_saw:'Start with 2 saws',dmd_glass:'Half armor, 2x weapons',dmd_swarm:'2x swarms, 1.3x scrap',dmd_brute:'Tanks only',dmd_rush:'Boss at 4:30',garage:'Garage',back:'Back',canup:'Upgrade ready',start:'Deploy',
   newb:'New record!',bolts:'Bolts',shop:'Garage',uphp:'Armor',upmag:'Magnet range',uppow:'Weapon power',upstart:'Head-start scrap',max:'MAX',warn:'WARNING: WRECKING FORTRESS',boss:'Wrecking Fortress',win:'FORTRESS DESTROYED!',winsub:'You are the Junk King',shield:'Shield',cannon:'Autocannon',saw:'Buzzsaw',missile:'Missiles',tesla:'Tesla coil',full:'Sockets full: scrap',m:'m'
 };
 document.title=KO?'고철 거인':'Junk Colossus';
@@ -79,12 +80,14 @@ function tone(f0,f1,dur,type,vol,when){if(!AC)return;const t=AC.currentTime+(whe
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.02);}
 function noise(dur,f,q,vol,type){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=type||'lowpass';fl.frequency.value=f;fl.Q.value=q||1;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random()*.5);s.stop(t+dur+.02);}
-function sfx(k,v){if(!AC)return;const now=performance.now();const gap={shot:55,clink:40,boom:60,step:70,zap:80,saw:90,crush:45}[k]||0;if(sndT[k]&&now-sndT[k]<gap)return;sndT[k]=now;v=v||1;
+function sfx(k,v){if(!AC)return;const now=performance.now();const gap={gem:28,shot:55,clink:40,boom:60,step:70,zap:80,saw:90,crush:45}[k]||0;if(sndT[k]&&now-sndT[k]<gap)return;sndT[k]=now;v=v||1;
   switch(k){
   case 'shot':tone(320,90,.07,'square',.06*v);noise(.05,2500,1,.05*v,'bandpass');break;
   case 'boom':tone(140,35,.35,'sine',.35*v);noise(.35,900,.7,.28*v);break;
   case 'big':tone(90,25,.9,'sine',.5);noise(.9,500,.6,.4);tone(60,30,1.2,'triangle',.25,.05);break;
   case 'clink':tone(rnd(1400,2000),rnd(700,900),.08,'triangle',.05);break;
+  case 'gem':{const sc=[0,2,4,7,9,12,14,16,19,21,24,26,28,31],f=660*Math.pow(2,sc[Math.min(sc.length-1,v|0)]/12);tone(f,f*1.01,.12,'triangle',.08);tone(f*2,f*2,.06,'sine',.035);noise(.03,6000,2,.03,'highpass');break;}
+  case 'vac':tone(200,1600,.7,'sawtooth',.07);noise(.8,2500,1.5,.18,'bandpass');tone(1200,2400,.4,'sine',.08,.3);break;
   case 'step':tone(95*v,38*v,.18,'sine',.3);noise(.1,300,.7,.12);break;
   case 'crush':noise(.12,1600,.8,.14);tone(500,120,.08,'square',.04);break;
   case 'zap':noise(.15,4000,3,.12,'bandpass');tone(900,1800,.12,'sawtooth',.04);break;
@@ -245,11 +248,12 @@ function rollerBoom(e,armed){const Rr=R(),er=e.er||Rr*2+e.r*.5;e.boomed=1;explod
   for(const o of G.en){if(o!==e&&!o.dead&&o.type!=='boss'&&Math.hypot(o.x-e.x,o.y-e.y)<er+o.r)damage(o,o.mhp*.6);}kill(e);}
 function damage(e,d,hx,hy){if(e.dead)return;e.hp-=d;e.hit=1;if(e.type!=='boss'&&hx!=null){const dx=e.x-hx,dy=e.y-hy,dd=Math.hypot(dx,dy)||1,k=Math.min(e.r*.12,R()*.05*R()/e.r);e.x+=dx/dd*k;e.y+=dy/dd*k;}if(e.hp<=0)kill(e);}
 function kill(e,crush){if(e.dead)return;if(e.type==='roller'&&!e.boomed){rollerBoom(e,false);return;}if(e.type==='boss'){bossDown(e);return;}if(crush&&e.r<R()*.36&&!save.tut4&&save.tut){save.tut4=1;store();G.tip=T.tut4;G.tipT=2.6;}e.dead=true;G.kills++;const Rr=R(),big=e.r>Rr*.5;
-  const mass=(e.r/18)*(e.r/18)*({mite:1,drone:1.3,brute:2,roller:1.2}[e.type])*2.2*(e.r>=Rr*.36?1.7:1)*G.mod.mass;
+  const mass=(e.r/18)*(e.r/18)*({mite:1,drone:1.3,brute:2,roller:1.2}[e.type])*2.6*(e.r>=Rr*.36?1.7:1)*G.mod.mass;
   explode(e.x,e.y,e.r,crush?'#c9c2b5':'#ff8a3d',big);
-  const n=Math.min(7,1+Math.floor(e.r/Rr*6));for(let i=0;i<n;i++)G.drops.push({k:'scrap',x:e.x+rnd(-e.r,e.r)*.6,y:e.y+rnd(-e.r,e.r)*.6,vx:rnd(-1,1)*e.r*4,vy:rnd(-1,1)*e.r*4,m:mass/n,s:Math.max(e.r*.32,Rr*.08),a:rnd(0,TAU),va:rnd(-8,8),t:0,c:Math.floor(rnd(0,4))});
+  const n=Math.min(7,1+Math.floor(e.r/Rr*6));for(let i=0;i<n;i++)G.drops.push({k:'scrap',x:e.x+rnd(-e.r,e.r)*.6,y:e.y+rnd(-e.r,e.r)*.6,vx:rnd(-1,1)*e.r*4,vy:rnd(-1,1)*e.r*4,m:mass/n,s:Math.max(e.r*.38,Rr*.15),a:rnd(0,TAU),va:rnd(-8,8),t:0,c:Math.floor(rnd(0,4)),j:Math.floor(rnd(0,6))});
   if(e.r>=Rr*.36){const forced=(G.kills>=5&&G.partsGiven===0)||(G.kills>=16&&G.partsGiven===1);
-    if(Math.random()<.035&&G.hp<G.maxhp*.8)G.drops.push({k:'heal',x:e.x,y:e.y,vx:0,vy:0,s:Rr*.36,t:0});}
+    if((e.type==='brute'||e.type==='roller')&&Math.random()<.12||G.t-(G.lastVac||0)>50&&G.t>30){G.lastVac=G.t;G.drops.push({k:'vac',x:e.x,y:e.y,vx:0,vy:0,s:Rr*.4,t:0});}
+    else if(Math.random()<.035&&G.hp<G.maxhp*.8)G.drops.push({k:'heal',x:e.x,y:e.y,vx:0,vy:0,s:Rr*.36,t:0});}
   if(big){G.stop=Math.max(G.stop,.05);G.shake=Math.min(1,G.shake+.25);sfx('boom',1);}else sfx(crush?'crush':'boom',.55);
 }
 function explode(x,y,r,col,big){const n=big?26:12;for(let i=0;i<n;i++)spark(x,y,rnd(0,TAU),r*rnd(3,10),i%3?col:'#fff3c2');
@@ -292,7 +296,7 @@ function step(dt){
   // 물건: 작으면 밟아 부수고, 크면 막힘
   forProps(p.x-Rr*2,p.y-Rr*2,p.x+Rr*2,p.y+Rr*2,0,pr=>{const d=Math.hypot(pr.x-p.x,pr.y-p.y),rr=pr.s*.62;
     if(d<Rr*.85+rr){if(pr.s<Rr*.55){G.crushed.add(pr.key);G.kills+=0;const m=(pr.s/18)*(pr.s/18)*2;explode(pr.x,pr.y,pr.s*.7,'#d6c7a8',false);sfx('crush');
-        const n=Math.min(5,1+Math.floor(pr.s/Rr*6));for(let i=0;i<n;i++)G.drops.push({k:'scrap',x:pr.x,y:pr.y,vx:rnd(-1,1)*pr.s*4,vy:rnd(-1,1)*pr.s*4,m:m/n,s:Math.max(pr.s*.3,Rr*.08),a:rnd(0,TAU),va:rnd(-8,8),t:0,c:Math.floor(rnd(0,4))});
+        const n=Math.min(5,1+Math.floor(pr.s/Rr*6));for(let i=0;i<n;i++)G.drops.push({k:'scrap',x:pr.x,y:pr.y,vx:rnd(-1,1)*pr.s*4,vy:rnd(-1,1)*pr.s*4,m:m/n,s:Math.max(pr.s*.3,Rr*.15),a:rnd(0,TAU),va:rnd(-8,8),t:0,c:Math.floor(rnd(0,4)),j:Math.floor(rnd(0,6))});
         if(pr.s>Rr*.3){G.shake=Math.min(1,G.shake+.12);}}
       else{const nx=(p.x-pr.x)/(d||1),ny=(p.y-pr.y)/(d||1),push=Rr*.85+rr-d;p.x+=nx*push;p.y+=ny*push;}}});
   // 다리
@@ -300,7 +304,7 @@ function step(dt){
   // 성장
   let S2=Math.cbrt(1+G.mass/16);if(S2>8)S2=8+(S2-8)*.25;G.S=lerp(G.S,S2,Math.min(1,dt*3));
   const tr=tierOf(G.S);if(tr>G.tier){G.tier=tr;evolve();}
-  if(G.pendPick>0){G.pendPick-=dt;if(G.pendPick<=0&&!G.boss)openChoice();}
+  if(G.pendPick>0){G.pendPick-=dt;if(G.pendPick<=0&&!G.boss){if(G.t<8)G.pendPick=.2;else openChoice();}}
   if(!G.camR)G.camR=R();if(R()>G.camR*((G.steps||0)<2?1.2:1.3)){G.camR=R();G.steps=(G.steps||0)+1;sfx('step',.55);if(G.steps%2===1||G.steps<=2)G.pendPick=.6;G.shake=Math.min(1,G.shake+.35);txt(T.grow+'  '+(G.S*3.2).toFixed(1)+T.m,'#ffd27a',1.3);if(!save.tut3){save.tut3=1;store();G.tipT=3;G.tip=T.tut3;}}
   G.zoom=lerp(G.zoom,targetZoom(),Math.min(1,dt*2.2));
   spawnLogic(dt);weapons(dt);enemies(dt);projectiles(dt);pickups(dt);updFx(dt);
@@ -377,7 +381,7 @@ function bossAI(e,dt,dx,dy,d){const p=G.p,Rr=R();let sp=115*Math.pow(G.S,.78)*.3
   const st=Math.floor(e.t*2.2);if(st!==e.lst){e.lst=st;G.shake=Math.min(1,G.shake+.08);sfx('step',.55);}}
 function bossDown(e){e.dead=true;G.kills+=10;G.boss=null;G.win=true;G.stop=.4;G.flash=1;G.flashC='#fff';G.shake=1;sfx('big');
   for(let k=0;k<7;k++)setTimeout(()=>{if(!G)return;explode(e.x+rnd(-1,1)*e.r*.7,e.y+rnd(-1,1)*e.r*.7,e.r*.6,'#ff8a3d',true);sfx('boom',1);G.shake=1;},k*180);
-  for(let i=0;i<24;i++)G.drops.push({k:'scrap',x:e.x+rnd(-e.r,e.r)*.6,y:e.y+rnd(-e.r,e.r)*.6,vx:rnd(-1,1)*e.r*3,vy:rnd(-1,1)*e.r*3,m:30,s:R()*.3,a:rnd(0,TAU),va:rnd(-8,8),t:0,c:Math.floor(rnd(0,4))});
+  for(let i=0;i<24;i++)G.drops.push({k:'scrap',x:e.x+rnd(-e.r,e.r)*.6,y:e.y+rnd(-e.r,e.r)*.6,vx:rnd(-1,1)*e.r*3,vy:rnd(-1,1)*e.r*3,m:30,s:R()*.3,a:rnd(0,TAU),va:rnd(-8,8),t:0,c:Math.floor(rnd(0,4)),j:Math.floor(rnd(0,6))});
   G.banner={s:T.win,t:0};G.winT=3.2;for(const b of G.eb)explode(b.x,b.y,b.r,'#ff4d6d',false);G.eb=[];for(const x of G.en)if(x!==e&&!x.dead){x.dead=true;explode(x.x,x.y,x.r,'#ff8a3d',false);}}
 function hurt(d){d*=Math.min(1,.45+G.t/110)*G.mod.edmg;G.hurtFlash=.6;if(G.shield>0){const s=Math.min(G.shield,d);G.shield-=s;d-=s;}G.hp-=d;G.flash=Math.max(G.flash,.25);G.flashC='#ff3030';G.shake=Math.min(1,G.shake+.3);sfx('hurt');}
 function projectiles(dt){const Rr=R(),p=G.p;
@@ -392,14 +396,18 @@ function projectiles(dt){const Rr=R(),p=G.p;
   for(const b of G.eb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if((b.x-p.x)**2+(b.y-p.y)**2<(Rr*.85+b.r)**2){b.life=0;hurt(b.dmg);explode(b.x,b.y,b.r,'#ff4d6d',false);}}
   G.eb=G.eb.filter(b=>b.life>0);
   for(const z of G.zaps)z.life-=dt;G.zaps=G.zaps.filter(z=>z.life>0);}
-function pickups(dt){const p=G.p,Rr=R(),mag=Rr*4.2*(1+.15*save.up.mag)*(1+.35*G.pk.mag);
+function pickups(dt){const p=G.p,Rr=R(),mag=Rr*2.5*(1+.15*save.up.mag)*(1+.35*G.pk.mag);
+  G.comboT=Math.max(0,(G.comboT||0)-dt);if(G.comboT<=0&&G.combo){if(G.combo>=8)txt('+'+G.combo+' '+T.scrapN+'!','#ffd27a',1+Math.min(.6,G.combo/60));G.combo=0;}
+  G.vacT=Math.max(0,(G.vacT||0)-dt);
   for(const d of G.drops){d.t+=dt;const dx=p.x-d.x,dy=p.y-d.y,dist=Math.hypot(dx,dy)||1;
-    if(d.t>.35&&dist<mag){d.mg=1;const pull=Rr*(10+d.t*14);d.vx=lerp(d.vx,dx/dist*pull,Math.min(1,dt*6));d.vy=lerp(d.vy,dy/dist*pull,Math.min(1,dt*6));}
+    if(d.vz==null){d.z=0;d.vz=Rr*rnd(2.2,3.6);}if(d.z>0||d.vz>0){d.z+=d.vz*dt;d.vz-=Rr*16*dt;if(d.z<=0){d.z=0;d.vz=d.vz<-Rr*1.2?-d.vz*.38:0;d.vx*=.5;d.vy*=.5;}}
+    if(d.t>.35&&(dist<mag||G.vacT>0&&d.k==='scrap')){d.mg=1;const pull=Rr*(10+d.t*14);d.vx=lerp(d.vx,dx/dist*pull,Math.min(1,dt*6));d.vy=lerp(d.vy,dy/dist*pull,Math.min(1,dt*6));}
     else{d.vx*=Math.pow(.05,dt);d.vy*=Math.pow(.05,dt);}
     d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.a!=null)d.a+=d.va*dt;
-    if(d.t>.35&&dist<Rr*.8){d.got=true;if(d.k==='scrap'){const h0=G.S;G.mass+=d.m*(1+.7*Math.max(0,1-G.t/150));G.pulse=1;G.hpop=1;G.eat=(G.eat||0)+1;sfx('clink');if(Math.random()<.45||d.s>Rr*.25)addPlate();}else if(d.k==='heal'){G.hp=Math.min(G.maxhp,G.hp+G.maxhp*.2);txt('+HP','#7dff9a');sfx('part');}else pickPart(d.w);}}
+    if(d.t>.35&&dist<Rr*.8){d.got=true;if(d.k==='scrap'){G.mass+=d.m*(1+.7*Math.max(0,1-G.t/150));G.pulse=1;G.hpop=1;G.eat=(G.eat||0)+1;G.combo=(G.combo||0)+1;G.comboT=.9;{const a=Math.atan2(d.y-p.y,d.x-p.x)-p.face+Math.PI/2;G.stuck=G.stuck||[];G.stuck.push({a,d:rnd(.62,1),j:d.j||0,c:d.c,rot:rnd(0,TAU),s:rnd(.15,.24),pop:1});if(G.stuck.length>34)G.stuck.shift();}sfx('gem',G.combo-1);if(!G.vibT||G.t-G.vibT>.09){vib(5);G.vibT=G.t;}
+        {const a=Math.atan2(-dy,-dx);for(let k=0;k<2;k++)spark(p.x+Math.cos(a)*Rr*.7,p.y+Math.sin(a)*Rr*.7,a+rnd(-.7,.7),Rr*rnd(3,6),'#ffe08a');}if(Math.random()<.12)addPlate();}else if(d.k==='vac'){G.vacT=1.4;G.banner={s:T.vac,t:0};sfx('vac');G.rings.push({x:p.x,y:p.y,r:Rr,mr:Math.max(W,H)/G.zoom*.7,life:.6,ml:.6,w:Rr*.2,c:'#9fe8ff'});}else if(d.k==='heal'){G.hp=Math.min(G.maxhp,G.hp+G.maxhp*.2);txt('+HP','#7dff9a');sfx('part');}else pickPart(d.w);}}
   G.drops=G.drops.filter(d=>!d.got&&d.t<40);
-  G.plates.forEach(pl=>pl.pop=Math.max(0,pl.pop-dt*4));G.pulse=Math.max(0,(G.pulse||0)-dt*5);G.hpop=Math.max(0,(G.hpop||0)-dt*4);G.tipT=Math.max(0,(G.tipT||0)-dt);
+  G.plates.forEach(pl=>pl.pop=Math.max(0,pl.pop-dt*4));if(G.stuck)for(const q of G.stuck)q.pop=Math.max(0,q.pop-dt*3);G.pulse=Math.max(0,(G.pulse||0)-dt*5);G.hpop=Math.max(0,(G.hpop||0)-dt*4);G.tipT=Math.max(0,(G.tipT||0)-dt);
   if(G.kills>0&&!G.k1t)G.k1t=G.t;if(!save.tut&&(G.eat||0)>=3&&G.t>7&&G.t-G.k1t>3){save.tut=1;store();}}
 function updFx(dt){for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
     if(q.k==='spark'){q.vx*=Math.pow(.02,dt);q.vy*=Math.pow(.02,dt);}
@@ -416,6 +424,23 @@ function gameOver(){if(mode==='over')return;mode='over';G.over=0;const dly=G.mod
 
 // ---------- 그리기 ----------
 const MET=['#6e6a64','#8a6a48','#5f625f','#9a6a3a'];
+
+// 고철 조각 그림(코드): 0 톱니바퀴 1 육각 너트 2 볼트 3 굽은 파이프 4 스프링 5 H빔 조각
+const JC=[['#9aa3ab','#5d656d','#d9e0e6'],['#b0643a','#6e3a20','#e39a6a'],['#c9a24a','#7a5d22','#f2d58a'],['#7f8a80','#4a524b','#c3ccc4']];
+function junk(c,s,j,col){const P=JC[col%4],lw=Math.max(s*.14,.6);c.lineJoin='round';c.lineCap='round';c.strokeStyle='#15110e';c.lineWidth=lw;
+  if(j===0){c.beginPath();const n=8;for(let k=0;k<n*2;k++){const a0=k/(n*2)*TAU,r1=k%2?s*.78:s;c.lineTo(Math.cos(a0-.12)*r1,Math.sin(a0-.12)*r1);c.lineTo(Math.cos(a0+.12)*r1,Math.sin(a0+.12)*r1);}c.closePath();c.fillStyle=P[0];c.fill();c.stroke();
+    c.fillStyle=P[1];c.beginPath();c.arc(0,0,s*.5,0,TAU);c.fill();c.fillStyle='#15110e';c.beginPath();c.arc(0,0,s*.22,0,TAU);c.fill();c.strokeStyle=P[2];c.lineWidth=lw*.6;c.beginPath();c.arc(0,0,s*.66,-2.6,-1.2);c.stroke();}
+  else if(j===1){c.beginPath();for(let k=0;k<6;k++){const a0=k/6*TAU+.5;c.lineTo(Math.cos(a0)*s*.85,Math.sin(a0)*s*.85);}c.closePath();c.fillStyle=P[0];c.fill();c.stroke();c.fillStyle='#15110e';c.beginPath();c.arc(0,0,s*.36,0,TAU);c.fill();
+    c.strokeStyle=P[2];c.lineWidth=lw*.6;c.beginPath();c.moveTo(-s*.6,-s*.45);c.lineTo(0,-s*.75);c.stroke();}
+  else if(j===2){c.fillStyle=P[1];c.beginPath();c.rect(-s*.18,-s*.2,s*.36,s*1.15);c.fill();c.stroke();c.strokeStyle='#15110e';c.lineWidth=lw*.5;for(let k=0;k<5;k++){c.beginPath();c.moveTo(-s*.18,s*.05+k*s*.19);c.lineTo(s*.18,s*-.02+k*s*.19);c.stroke();}
+    c.lineWidth=lw;c.beginPath();for(let k=0;k<6;k++){const a0=k/6*TAU;c.lineTo(Math.cos(a0)*s*.5,-s*.45+Math.sin(a0)*s*.32);}c.closePath();c.fillStyle=P[0];c.fill();c.stroke();c.strokeStyle=P[2];c.lineWidth=lw*.5;c.beginPath();c.moveTo(-s*.3,-s*.6);c.lineTo(s*.2,-s*.62);c.stroke();}
+  else if(j===3){c.lineWidth=s*.5+lw*2;c.strokeStyle='#15110e';c.beginPath();c.moveTo(-s*.85,s*.4);c.lineTo(-s*.2,s*.4);c.quadraticCurveTo(s*.4,s*.4,s*.4,-s*.2);c.lineTo(s*.4,-s*.8);c.stroke();
+    c.lineWidth=s*.5;c.strokeStyle=P[0];c.stroke();c.lineWidth=s*.12;c.strokeStyle=P[2];c.beginPath();c.moveTo(-s*.8,s*.3);c.lineTo(-s*.2,s*.3);c.quadraticCurveTo(s*.3,s*.3,s*.3,-s*.2);c.stroke();
+    c.fillStyle='#15110e';c.beginPath();c.ellipse(s*.4,-s*.82,s*.27,s*.1,0,0,TAU);c.fill();}
+  else if(j===4){c.lineWidth=s*.2+lw;c.strokeStyle='#15110e';c.beginPath();for(let k=0;k<=40;k++){const t=k/40,a0=t*TAU*4;c.lineTo(-s*.7+t*s*1.4,Math.sin(a0)*s*.42);}c.stroke();
+    c.lineWidth=s*.2;c.strokeStyle=P[0];c.stroke();c.lineWidth=s*.07;c.strokeStyle=P[2];c.beginPath();for(let k=0;k<=40;k++){const t=k/40,a0=t*TAU*4;c.lineTo(-s*.7+t*s*1.4,Math.sin(a0)*s*.42-s*.06);}c.stroke();}
+  else{c.fillStyle=P[0];c.beginPath();c.moveTo(-s*.9,-s*.55);c.lineTo(s*.8,-s*.62);c.lineTo(s*.9,-s*.3);c.lineTo(s*.15,-s*.25);c.lineTo(s*.12,s*.25);c.lineTo(s*.85,s*.32);c.lineTo(s*.7,s*.62);c.lineTo(-s*.85,s*.55);c.lineTo(-s*.9,s*.25);c.lineTo(-s*.18,s*.22);c.lineTo(-s*.15,-s*.2);c.lineTo(-s*.95,-s*.25);c.closePath();c.fill();c.stroke();
+    c.fillStyle=P[1];c.fillRect(-s*.15,-s*.22,s*.27,s*.45);c.fillStyle='rgba(150,75,30,.45)';c.beginPath();c.arc(s*.45,s*.42,s*.2,0,TAU);c.fill();c.strokeStyle=P[2];c.lineWidth=lw*.5;c.beginPath();c.moveTo(-s*.8,-s*.48);c.lineTo(s*.6,-s*.55);c.stroke();}}
 function plateShape(c,s,sh){c.beginPath();if(sh===0){c.rect(-s,-s*.7,s*2,s*1.4);}else if(sh===1){c.moveTo(-s,-s*.6);c.lineTo(s*.8,-s*.8);c.lineTo(s,s*.5);c.lineTo(-s*.6,s*.8);c.closePath();}else{for(let k=0;k<6;k++){const a=k/6*TAU;c.lineTo(Math.cos(a)*s,Math.sin(a)*s*.8);}c.closePath();}}
 function drawGround(x0,y0,x1,y1){const z=G?G.zoom:1;
   // 구역: 공장 바닥 -> 폐차장(녹슨 흙) -> 도시 잔해(아스팔트), 거인 단계에 따라 서서히 바뀜
@@ -540,6 +565,8 @@ function drawBody(){const p=G.p,Rr=R(),t=G.tier,B=BODY[t];cx.save();cx.translate
     if(pl.pop>0){cx.fillStyle='rgba(255,230,160,'+pl.pop+')';plateShape(cx,Rr*pl.s,pl.sh);cx.fill();}
     cx.restore();});
   const sq=G.squash||0,pl=(G.pulse||0)*.06;cx.save();cx.scale(1+.035*sq+pl,1-.035*sq+pl);spr(B.k,Rr*B.D,G.hurtFlash||0);cx.restore();
+  // 먹은 고철이 몸에 붙음
+  if(G.stuck)for(const q of G.stuck){const sc=1+q.pop*.8;cx.save();cx.translate(Math.cos(q.a)*Rr*q.d,Math.sin(q.a)*Rr*q.d);cx.rotate(q.rot);cx.scale(sc,sc);junk(cx,Rr*q.s,q.j,q.c);if(q.pop>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=q.pop*.7;junk(cx,Rr*q.s,q.j,2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';}cx.restore();}
   // 코어 빛(거인은 통풍구)
   const pulse=.5+.5*Math.sin(G.t*5);cx.globalCompositeOperation='lighter';
   const cy=t===3?Rr*.42:0,cr=t===3?Rr*.5:Rr*.42;const cg=cx.createRadialGradient(0,cy,0,0,cy,cr);cg.addColorStop(0,'rgba(255,170,60,'+(.35+.25*pulse)+')');cg.addColorStop(1,'rgba(255,90,20,0)');
@@ -592,6 +619,7 @@ function drawTutArrow(){if(tutStage()!==2)return;let b=null,bd=1e18;for(const d 
   const Rr=R(),a=Math.atan2(b.y-G.p.y,b.x-G.p.x),dd=Math.sqrt(bd),r0=Math.min(dd-b.s*1.5,Rr*1.9+Math.sin(G.t*6)*Rr*.12);if(r0<Rr*1.2)return;
   cx.save();cx.translate(G.p.x+Math.cos(a)*r0,G.p.y+Math.sin(a)*r0);cx.rotate(a);const k=Rr*.42;cx.fillStyle='#ffd27a';cx.strokeStyle='#3a2a10';cx.lineWidth=k*.12;
   cx.beginPath();cx.moveTo(k,0);cx.lineTo(-k*.6,-k*.7);cx.lineTo(-k*.25,0);cx.lineTo(-k*.6,k*.7);cx.closePath();cx.fill();cx.stroke();cx.restore();}
+function drawCombo(){if(!G.combo||G.combo<3)return;const Rr=R(),z=G.zoom,k=Math.min(1,G.comboT/.25),sz=(16+Math.min(14,G.combo*.4))/z;cx.save();cx.globalAlpha=k;cx.font='900 '+sz+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=sz*.18;cx.strokeStyle='rgba(20,14,4,.85)';const t='+'+G.combo,y=G.p.y-Rr*2.1-(1-k)*Rr*.4;cx.strokeText(t,G.p.x,y);cx.fillStyle='#ffd27a';cx.fillText(t,G.p.x,y);cx.restore();}
 function drawAim(){const Rr=R(),seen=[];for(const s of G.sockets){if(s&&s.tg&&!s.tg.dead&&s.tg.r>=Rr*.36&&!seen.includes(s.tg))seen.push(s.tg);}
   seen.sort((a,b)=>b.r-a.r);const z=G.zoom;
   for(const e of seen.slice(0,2)){const r=e.r*1.35+6/z,a0=G.t*2.2,L=r*.32;cx.save();cx.translate(e.x,e.y);cx.rotate(a0);cx.strokeStyle='rgba(255,70,50,.95)';cx.lineWidth=Math.max(2.2/z,r*.05);cx.lineCap='round';
@@ -620,7 +648,10 @@ function drawWorld(){const p=G.p,z=G.zoom;const p0=G.p;let sx=0,sy=0;if(G.shake>
   // 떨어진 고철, 부품
   cx.globalCompositeOperation='lighter';for(const d of G.drops){if(d.k!=='scrap')continue;const s=d.s,pu=.55+.25*Math.sin(d.t*7+d.c);const g=cx.createRadialGradient(d.x,d.y,0,d.x,d.y,s*1.5);g.addColorStop(0,'rgba(255,205,90,'+pu+')');g.addColorStop(1,'rgba(255,160,40,0)');cx.fillStyle=g;cx.beginPath();cx.arc(d.x,d.y,s*1.5,0,TAU);cx.fill();
     if(d.mg){cx.strokeStyle='rgba(255,210,110,.5)';cx.lineWidth=s*.35;cx.lineCap='round';cx.beginPath();cx.moveTo(d.x,d.y);cx.lineTo(d.x-d.vx*.06,d.y-d.vy*.06);cx.stroke();}}cx.globalCompositeOperation='source-over';
-  for(const d of G.drops){if(d.k==='scrap'){cx.save();cx.translate(d.x,d.y);cx.rotate(d.a);cx.fillStyle=['#e0a83a','#c9c2b5','#d98a3a','#f0c75a'][d.c];cx.strokeStyle='#3a2a10';cx.lineWidth=d.s*.12;plateShape(cx,d.s*.5,d.c%3);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(-d.s*.12,-d.s*.12,d.s*.1,0,TAU);cx.fill();cx.restore();}
+  for(const d of G.drops){if(d.k==='scrap'&&d.z>0){cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(d.x,d.y,d.s*.45,d.s*.3,0,0,TAU);cx.fill();}}
+  for(const d of G.drops){if(d.k==='scrap'){cx.save();cx.translate(d.x,d.y-(d.z||0));cx.rotate(d.a);junk(cx,d.s*.8,d.j||0,d.c);cx.restore();}
+    else if(d.k==='vac'){const s=d.s,bob=Math.sin(d.t*5)*s*.15,pu=.6+.4*Math.sin(d.t*8);cx.save();cx.translate(d.x,d.y+bob);cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(0,0,0,0,0,s*2.2);g.addColorStop(0,'rgba(140,220,255,'+pu+')');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s*2.2,0,TAU);cx.fill();cx.globalCompositeOperation='source-over';
+      cx.rotate(Math.sin(d.t*3)*.3);cx.lineCap='butt';cx.strokeStyle='#d9343a';cx.lineWidth=s*.45;cx.beginPath();cx.arc(0,-s*.1,s*.5,Math.PI,0,false);cx.stroke();cx.strokeStyle='#e9eef5';cx.beginPath();cx.moveTo(-s*.5,-s*.1);cx.lineTo(-s*.5,s*.45);cx.moveTo(s*.5,-s*.1);cx.lineTo(s*.5,s*.45);cx.stroke();cx.strokeStyle='#d9343a';cx.beginPath();cx.moveTo(-s*.5,-s*.1);cx.lineTo(-s*.5,s*.15);cx.moveTo(s*.5,-s*.1);cx.lineTo(s*.5,s*.15);cx.stroke();cx.restore();}
     else if(d.k==='heal'){const s=d.s,bob=Math.sin(d.t*4)*s*.1;cx.save();cx.translate(d.x,d.y+bob);cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(0,0,0,0,0,s*1.6);g.addColorStop(0,'rgba(90,255,140,.8)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s*1.6,0,TAU);cx.fill();cx.globalCompositeOperation='source-over';
       cx.fillStyle='#1d3a26';cx.strokeStyle='#7dff9a';cx.lineWidth=s*.1;cx.beginPath();cx.roundRect(-s*.6,-s*.6,s*1.2,s*1.2,s*.25);cx.fill();cx.stroke();cx.fillStyle='#e9fff0';cx.fillRect(-s*.12,-s*.4,s*.24,s*.8);cx.fillRect(-s*.4,-s*.12,s*.8,s*.24);cx.restore();}
     else{const Rr=R(),s=d.s,bob=Math.sin(d.t*4)*s*.1;cx.save();cx.translate(d.x,d.y+bob);cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(0,0,0,0,0,s*1.6);g.addColorStop(0,WCOL[d.w]);g.addColorStop(1,'rgba(0,0,0,0)');cx.globalAlpha=.5+.3*Math.sin(d.t*6);cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s*1.6,0,TAU);cx.fill();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
@@ -634,7 +665,7 @@ function drawWorld(){const p=G.p,z=G.zoom;const p0=G.p;let sx=0,sy=0;if(G.shake>
   // 탄
   cx.globalCompositeOperation='lighter';
   cx.globalCompositeOperation='lighter';for(const b of G.pb){cx.strokeStyle='rgba(255,170,60,.45)';cx.lineWidth=b.r*3;cx.lineCap='round';cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(b.x-b.vx*.04,b.y-b.vy*.04);cx.stroke();cx.strokeStyle='#fff4c2';cx.lineWidth=b.r*1.3;cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);cx.stroke();}cx.globalCompositeOperation='source-over';
-  drawAim();drawTutArrow();
+  drawAim();drawTutArrow();drawCombo();
   for(const b of G.eb){const g=cx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*2);g.addColorStop(0,'#fff');g.addColorStop(.35,'#ff4d6d');g.addColorStop(1,'rgba(255,40,80,0)');cx.fillStyle=g;cx.beginPath();cx.arc(b.x,b.y,b.r*2,0,TAU);cx.fill();}
   for(const m of G.ms){if(m.delay>0)continue;cx.fillStyle='#ffd08a';cx.beginPath();cx.arc(m.x,m.y,m.r,0,TAU);cx.fill();cx.fillStyle='rgba(255,140,40,.6)';cx.beginPath();cx.arc(m.x-m.vx*.015,m.y-m.vy*.015,m.r*1.6,0,TAU);cx.fill();}
   cx.globalCompositeOperation='source-over';
@@ -670,7 +701,7 @@ function drawHud(){const top=Math.max(10,(window.visualViewport?0:0))+12,S=G.S,h
   if(G.banner){const b=G.banner,k=clamp(b.t/.25,0,1),out=clamp((b.t-1.7)/.5,0,1),sc=1+(1-k)*1.4;cx.save();cx.globalAlpha=1-out;cx.translate(W/2,H*.4);cx.scale(sc,sc);
     slant(-W*.45,-34,W*.9,68,'rgba(255,179,26,.92)');cx.font='900 44px sans-serif';const bfs=Math.min(44,W*.1,44*W*.8/cx.measureText(b.s).width);txtC(b.s,0,2,bfs,'#16181b',900,0);cx.restore();}
   // 처음: 끌기 안내
-  if(!G.moved&&G.t>.6){const a=.6+.4*Math.sin(G.t*4),hx=W/2+Math.sin(G.t*2.2)*40,hy=H*.72;cx.globalAlpha=a;cx.fillStyle='rgba(255,255,255,.9)';cx.beginPath();cx.arc(hx,hy,16,0,TAU);cx.fill();cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=3;cx.beginPath();cx.arc(W/2,hy,52,0,TAU);cx.stroke();
+  if(!G.moved&&G.t>.6&&!G.choice){const a=.6+.4*Math.sin(G.t*4),hx=W/2+Math.sin(G.t*2.2)*40,hy=H*.72;cx.globalAlpha=a;cx.fillStyle='rgba(255,255,255,.9)';cx.beginPath();cx.arc(hx,hy,16,0,TAU);cx.fill();cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=3;cx.beginPath();cx.arc(W/2,hy,52,0,TAU);cx.stroke();
     cx.globalAlpha=1;txtC(T.drag,W/2,hy+80,20,'#fff');txtC(T.keys,W/2,hy+104,12,'#c9ced6',700);}
   // 끌기 고리
   if(ptr&&mode==='play'){const dx=ptr.x-ptr.ox,dy=ptr.y-ptr.oy,d=Math.hypot(dx,dy),k=Math.min(1,d/JR),a=Math.atan2(dy,dx);
