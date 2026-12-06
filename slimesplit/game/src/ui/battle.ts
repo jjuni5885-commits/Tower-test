@@ -239,7 +239,6 @@ export class Battle {
     if (t && t.side === 1) {
       const p = this.attackPlan(u, t, prefAtk);
       if (!p) return;
-      if (touchMode && !this.puzzle && !(this.pending && this.pending.eid === t.id && this.pending.atk === p.atk)) { this.pending = { eid: t.id, atk: p.atk }; return; }
       this.pending = null;
       this.act({ k: 'act', id: u.id, to: p.to, atk: p.atk });
       return;

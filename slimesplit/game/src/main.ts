@@ -18,14 +18,19 @@ const ctx = cv.getContext('2d')!;
 let L: Layout = makeLayout(innerWidth, innerHeight);
 let scale = 1, ox = 0, oy = 0;
 
+// 화면 크기: 휴대폰 주소창이 들어가고 나와도 보이는 영역(innerWidth/innerHeight)에 정확히 맞춘다
 function resize() {
   const dpr = Math.min(2, devicePixelRatio || 1);
-  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
-  L = makeLayout(innerWidth, innerHeight);
+  const W = innerWidth, H = innerHeight;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  L = makeLayout(W, H);
   scale = Math.min(cv.width / L.LW, cv.height / L.LH);
   ox = (cv.width - L.LW * scale) / 2; oy = (cv.height - L.LH * scale) / 2;
 }
 addEventListener('resize', resize);
+window.visualViewport?.addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 200));
 resize();
 
 type Scene = 'title' | 'battle' | 'reward' | 'end' | 'pclear';
@@ -103,8 +108,8 @@ function begin(fresh: boolean) {
 // ---------- 입력 ----------
 function toLogical(e: PointerEvent) {
   const r = cv.getBoundingClientRect();
-  const dpr = cv.width / r.width;
-  return { x: ((e.clientX - r.left) * dpr - ox) / scale, y: ((e.clientY - r.top) * dpr - oy) / scale };
+  const kx = cv.width / r.width, ky = cv.height / r.height; // 가로세로 따로(늘어난 화면에서도 누른 곳이 맞게)
+  return { x: ((e.clientX - r.left) * kx - ox) / scale, y: ((e.clientY - r.top) * ky - oy) / scale };
 }
 cv.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'touch' && !touchMode) setTouch(true);
