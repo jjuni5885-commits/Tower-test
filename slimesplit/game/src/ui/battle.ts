@@ -13,7 +13,8 @@ export function makeLayout(w: number, h: number): Layout {
     const LH = Math.round(Math.max(1100, Math.min(1700, (720 * h) / w)));
     return { LW: 720, LH, bx: 24, by: 130, cell: 84, px: 24, py: 668, pw: 672, ph: LH - 690, portrait: true, fs: 1.45 };
   }
-  return { LW: 1280, LH: 720, bx: 44, by: 96, cell: 88, px: 800, py: 56, pw: 440, ph: 620, portrait: false, fs: 1 };
+  // 가로 폰(낮은 화면)은 옆 글자를 조금 키운다
+  return { LW: 1280, LH: 720, bx: 44, by: 96, cell: 88, px: 800, py: 56, pw: 440, ph: 620, portrait: false, fs: h < 500 ? 1.15 : 1 };
 }
 
 interface Seg { from: Unit[]; to: Unit[]; evs: Ev[]; dur: number }
@@ -516,7 +517,7 @@ export class Battle {
       ctx.font = `900 ${Math.round(c * 0.5)}px system-ui, sans-serif`; ctx.fillStyle = '#ffb15e';
       ctx.fillText(tr('pzOut'), L.bx + bw / 2, L.by + bh / 2 - c * 0.1);
       ctx.font = `700 ${Math.round(c * 0.28)}px system-ui, sans-serif`; ctx.fillStyle = `rgba(232,238,247,${0.7 + 0.3 * Math.sin(time * 4)})`;
-      ctx.fillText(tr('pzOutSub'), L.bx + bw / 2, L.by + bh / 2 + c * 0.5);
+      ctx.fillText(tr(touchMode ? 'pzOutSubT' : 'pzOutSub'), L.bx + bw / 2, L.by + bh / 2 + c * 0.5);
       ctx.textAlign = 'left';
     }
 
@@ -593,11 +594,12 @@ export class Battle {
     btn('split', x + (third + 10) * 2, y, third, tr('split'), !!su && su.size >= 2);
     y += bh + 22;
     // 이 판 도움말
-    if (P.hint) { ctx.font = '700 20px system-ui, sans-serif'; ctx.fillStyle = '#ffe14d'; y = wrap(ctx, tr(P.hint), x, y, w, 27) + 14; }
-    ctx.fillStyle = COL.dim; ctx.font = '16px system-ui, sans-serif';
+    const big = L.portrait; // 폰 세로: 글자를 키움(판 아래 자리가 넉넉함)
+    if (P.hint) { ctx.font = `700 ${big ? 24 : 20}px system-ui, sans-serif`; ctx.fillStyle = '#ffe14d'; y = wrap(ctx, tr(P.hint), x, y, w, big ? 32 : 27) + 14; }
+    ctx.fillStyle = COL.dim; ctx.font = `${big ? 19 : 16}px system-ui, sans-serif`;
     const lines = [this.splitMode ? tr('hintSplitAxis') : tr('pzKeys1')];
-    if (!L.portrait) lines.push(tr('pzKeys'));
-    for (const ln of lines) { y = wrap(ctx, ln, x, y, w, 22) + 8; }
+    if (!L.portrait && !touchMode) lines.push(tr('pzKeys'));
+    for (const ln of lines) { y = wrap(ctx, ln, x, y, w, L.portrait ? 26 : 22) + 8; }
     ctx.restore();
   }
 
@@ -673,7 +675,7 @@ export class Battle {
   // 첫 섬 시작 전 목표 카드
   private drawIntro(ctx: CanvasRenderingContext2D, L: Layout, time: number) {
     ctx.save();
-    ctx.fillStyle = 'rgba(5,7,12,0.82)'; ctx.fillRect(0, 0, L.LW, L.LH);
+    ctx.fillStyle = 'rgba(5,7,12,0.98)'; ctx.fillRect(-2000, -2000, L.LW + 4000, L.LH + 4000);
     const cx = L.LW / 2, cy = L.LH / 2, big = L.portrait ? 40 : 44, sm = L.portrait ? 26 : 24;
     const wrap = (t: string, f: number, maxW: number) => { ctx.font = `800 ${f}px system-ui, sans-serif`; const out: string[] = []; let ln = ''; for (const w of t.split(' ')) { const tt = ln ? ln + ' ' + w : w; if (ctx.measureText(tt).width > maxW && ln) { out.push(ln); ln = w; } else ln = tt; } if (ln) out.push(ln); return out; };
     const maxW = Math.min(L.LW - 60, 900);
@@ -831,10 +833,10 @@ export class Battle {
     btn('split', x + half + 14, y, half, tr('split'), !!su && su.size >= 2);
     y += bh + 26;
     // 안내
-    ctx.fillStyle = COL.dim; ctx.font = '16px system-ui, sans-serif';
+    ctx.fillStyle = COL.dim; ctx.font = `${L.portrait ? 19 : 16}px system-ui, sans-serif`;
     const lines = [this.splitMode ? tr('hintSplitAxis') : tr('keys1')];
-    if (!L.portrait) lines.push(tr('keys2'));
-    for (const ln of lines) { y = wrap(ctx, ln, x, y, w, 22) + 8; }
+    if (!L.portrait && !touchMode) lines.push(tr('keys2'));
+    for (const ln of lines) { y = wrap(ctx, ln, x, y, w, L.portrait ? 26 : 22) + 8; }
     // 변이 표시
     const tags: [string, string][] = [];
     for (const m of ALLY) { const n = S.mods?.['p.' + m.id] || 0; if (n) tags.push([tr(m.name) + (n > 1 ? ' x' + n : ''), COL.ally]); }

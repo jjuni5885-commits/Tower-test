@@ -17,6 +17,7 @@ const cv = document.getElementById('game') as HTMLCanvasElement;
 const ctx = cv.getContext('2d')!;
 let L: Layout = makeLayout(innerWidth, innerHeight);
 let scale = 1, ox = 0, oy = 0;
+let VR = { x: 0, y: 0, w: 1, h: 1 }; // 화면 전체(논리 좌표): 남는 띠까지 배경으로 채움
 
 // 화면 크기: 휴대폰 주소창이 들어가고 나와도 보이는 영역(innerWidth/innerHeight)에 정확히 맞춘다
 function resize() {
@@ -27,6 +28,7 @@ function resize() {
   L = makeLayout(W, H);
   scale = Math.min(cv.width / L.LW, cv.height / L.LH);
   ox = (cv.width - L.LW * scale) / 2; oy = (cv.height - L.LH * scale) / 2;
+  VR = { x: -ox / scale, y: -oy / scale, w: cv.width / scale, h: cv.height / scale };
 }
 addEventListener('resize', resize);
 window.visualViewport?.addEventListener('resize', resize);
@@ -117,12 +119,13 @@ cv.addEventListener('pointerdown', (e) => {
   const p = toLogical(e);
   cv.focus();
   unlock(); bgmPlay(muted);
-  if (p.x >= muteBtn.x && p.x <= muteBtn.x + muteBtn.w && p.y >= muteBtn.y && p.y <= muteBtn.y + muteBtn.h) { setMuted(!muted); bgmPlay(muted); SFX.button(); return; }
-  if (scene !== 'title' && p.x >= homeBtn.x && p.x <= homeBtn.x + homeBtn.w && p.y >= homeBtn.y && p.y <= homeBtn.y + homeBtn.h) { SFX.button(); goHome(); return; }
+  const near = (b: { x: number; y: number; w: number; h: number }, pad = 18) => p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad;
+  if (near(muteBtn)) { setMuted(!muted); bgmPlay(muted); SFX.button(); return; }
+  if (scene !== 'title' && near(homeBtn)) { SFX.button(); goHome(); return; }
   if (scene === 'title') {
     for (const b of titleBtns) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { SFX.button(); if (b.id === 'chal') begin(false); else startPuzzle(nextPuzzle()); return; }
     startPuzzle(nextPuzzle()); // 단추 밖 아무 곳이나 눌러도 퍼즐 시작
-  } else if (scene === 'pclear') afterClear();
+  } else if (scene === 'pclear') { if (near(pcRetry, 0)) { SFX.button(); startPuzzle(pzIndex); } else afterClear(); }
   else if (scene === 'battle' && battle) {
     if (e.button === 2) { battle.key('Escape'); return; }
     battle.hover(L, p.x, p.y);
@@ -153,7 +156,7 @@ addEventListener('keydown', (e) => {
 function bg(time: number) {
   const g = ctx.createRadialGradient(L.LW * 0.4, L.LH * 0.4, 50, L.LW * 0.5, L.LH * 0.5, Math.max(L.LW, L.LH));
   g.addColorStop(0, COL.bg1); g.addColorStop(1, COL.bg0);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, L.LW, L.LH);
+  ctx.fillStyle = g; ctx.fillRect(VR.x, VR.y, VR.w, VR.h);
   ctx.strokeStyle = 'rgba(216,192,138,0.05)'; ctx.lineWidth = 2;
   for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(L.LW * 0.5, L.LH * 0.5, 260 + i * 140 + Math.sin(time * 0.3 + i) * 6, 0, Math.PI * 2); ctx.stroke(); }
 }
@@ -167,12 +170,12 @@ function drawTitle(time: number) {
   // 장식 슬라임
   if (coverImg.complete && coverImg.naturalWidth) {
     // Gemini 표지를 화면에 꽉 차게, 천천히 숨쉬듯 확대
-    const k = Math.max(L.LW / coverImg.naturalWidth, L.LH / coverImg.naturalHeight) * (1.03 + 0.02 * Math.sin(time * 0.4));
+    const k = Math.max(VR.w / coverImg.naturalWidth, VR.h / coverImg.naturalHeight) * (1.03 + 0.02 * Math.sin(time * 0.4));
     const w = coverImg.naturalWidth * k, h = coverImg.naturalHeight * k;
-    ctx.drawImage(coverImg, (L.LW - w) / 2, (L.LH - h) / 2 + (L.portrait ? L.LH * 0.08 : 0), w, h);
-    const g = ctx.createLinearGradient(0, 0, 0, L.LH);
+    ctx.drawImage(coverImg, VR.x + (VR.w - w) / 2, VR.y + (VR.h - h) / 2 + (L.portrait ? L.LH * 0.08 : 0), w, h);
+    const g = ctx.createLinearGradient(0, VR.y, 0, VR.y + VR.h);
     g.addColorStop(0, 'rgba(8,10,16,0.85)'); g.addColorStop(0.35, 'rgba(8,10,16,0.25)'); g.addColorStop(0.7, 'rgba(8,10,16,0.2)'); g.addColorStop(1, 'rgba(8,10,16,0.9)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, L.LW, L.LH);
+    ctx.fillStyle = g; ctx.fillRect(VR.x, VR.y, VR.w, VR.h);
   } else {
     const demo: [number, number, number, 0 | 1][] = [[-260, 40, 4, 0], [-120, 80, 2, 0], [150, 60, 3, 1], [270, 100, 1, 1], [40, 120, 1, 0]];
     for (const [dx, dy, s, side] of demo) drawSlime(ctx, L.LW / 2 + dx * (L.portrait ? 0.7 : 1), cy + 120 + dy, 110, s, side, { time, phase: dx });
@@ -276,6 +279,7 @@ function drawEnd(time: number) {
 
 let muteBtn = { x: 0, y: 0, w: 0, h: 0 };
 let homeBtn = { x: -99, y: -99, w: 0, h: 0 };
+let pcRetry = { x: -99, y: -99, w: 0, h: 0 };
 const homeW = () => (L.portrait ? 76 : 56);
 // 처음 화면으로(왼쪽 위)
 function drawHome() {
@@ -302,8 +306,21 @@ function drawPClear(time: number) {
   center(tr('pzUsed', { n: pzUsed }) + '   ·   ' + tr('pzPar', { n: PUZZLES[pzIndex]?.par ?? 0 }), L.LH * 0.56, '600 26px system-ui, sans-serif', COL.text);
   drawSlime(ctx, L.LW / 2, L.LH * 0.68, 110, 3, 0, { time, phase: 0 });
   const last = pzIndex + 1 >= PUZZLES.length;
-  center(last ? tr('pzAll') : tr('pzNext'), L.LH * 0.84, '700 28px system-ui, sans-serif', `rgba(47,224,200,${0.6 + 0.4 * Math.sin(time * 4)})`);
-  center('R ' + tr('pzRetry'), L.LH * 0.91, '18px system-ui, sans-serif', COL.dim);
+  {
+    const t = last ? tr('pzAll') : tr('pzNext') + '  ▶';
+    ctx.font = '800 28px system-ui, sans-serif'; const tw = Math.min(L.LW - 40, ctx.measureText(t).width + 70), py = L.LH * 0.84;
+    ctx.save(); ctx.fillStyle = 'rgba(6,10,16,0.85)'; ctx.shadowColor = COL.ally; ctx.shadowBlur = 14 + 8 * Math.sin(time * 4);
+    ctx.beginPath(); ctx.roundRect(L.LW / 2 - tw / 2, py - 42, tw, 62, 31); ctx.fill();
+    ctx.strokeStyle = COL.ally; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    center(t, py, '800 28px system-ui, sans-serif', COL.ally);
+  }
+  // 다시 하기 단추(누르기 쉽게), 나머지 곳은 다음 퍼즐
+  ctx.font = '700 22px system-ui, sans-serif';
+  const rt = (touchMode ? '' : 'R  ') + tr('pzRetry'), rw = ctx.measureText(rt).width + 60;
+  pcRetry = { x: L.LW / 2 - rw / 2, y: L.LH * 0.9 - 4, w: rw, h: 50 };
+  ctx.fillStyle = 'rgba(20,24,34,0.9)'; ctx.beginPath(); ctx.roundRect(pcRetry.x, pcRetry.y, rw, 50, 25); ctx.fill();
+  ctx.strokeStyle = '#3c4660'; ctx.lineWidth = 2; ctx.stroke();
+  center(rt, pcRetry.y + 33, '700 22px system-ui, sans-serif', COL.text);
 }
 // 소리 켜고 끄기 단추(오른쪽 위)
 function drawMute() {
@@ -322,7 +339,7 @@ function drawMute() {
 function vignette() {
   const g = ctx.createRadialGradient(L.LW / 2, L.LH / 2, Math.min(L.LW, L.LH) * 0.35, L.LW / 2, L.LH / 2, Math.max(L.LW, L.LH) * 0.75);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, L.LW, L.LH);
+  ctx.fillStyle = g; ctx.fillRect(VR.x, VR.y, VR.w, VR.h);
 }
 
 let last = performance.now(), time = 0;
