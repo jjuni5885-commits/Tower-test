@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.9.1 (2026-12-06)
+  버전 v1.9.2 (2026-12-06)
+  - v1.9.2: 나이롱뽕 멈춤 고침(패 날아가는 연출이 멈춰도 게임은 이어지게, 고스톱 배너와 패 내리기도 같이), 모두 5장으로 시작(선도 한 장 받고 시작), 큰 합 규칙 66 또는 60 이상 고르기(같이 하기는 방장 설정)
   - v1.9.1: 패 돌릴 때, 짝 없이 바닥에 놓을 때 소리를 모포 덮은 상에 던지는 "툭" 소리로(CC0 실제 녹음). 돌리는 소리는 패가 닿을 때 남
   - v1.9.0: 소리 다시. 실제 카드 녹음(CC0)으로 "챡" 때리는 소리, 제미나이 음성으로 신나는 외침 40가지, 컴퓨터가 잘하면 얄밉게("메롱~ 내 거지롱~") 내가 잘하면 실망하게 한마디. 기계 음성은 더 섞지 않음
   - v1.8.0: 소리 새로(snd.js + snd/ + voice/m). 화투 "짝!" 맺히는 소리 4가지, 뒤집기/쓸어 담기, 꽹과리/징/장구 가락, 사람 같은 외침 42가지("쓰리 고", "뻑", "싹쓸이" 등, Microsoft 음성 합성으로 미리 만든 파일). 네 놀이 모두 적용
@@ -468,7 +469,8 @@ function banner(text, opt) {
     const kf = opt.wobble ?
       [{ transform: 'translate(-50%,-50%) scale(.2) rotate(-20deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.25) rotate(8deg)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-6deg)', offset: .35 }, { transform: 'translate(-50%,-50%) scale(1.05) rotate(4deg)', offset: .5 }, { transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1, offset: .82 }, { transform: 'translate(-50%,-40%) scale(.9)', opacity: 0 }] :
       [{ transform: 'translate(-50%,-50%) scale(2.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.92)', opacity: 1, offset: .16 }, { transform: 'translate(-50%,-50%) scale(1.06)', offset: .26 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-62%) scale(1.04)', opacity: 0 }];
-    wrap.animate(kf, { duration: dur, easing: 'ease-out' }).onfinish = () => { wrap.remove(); res(); };
+    let k = 0; const fin = () => { if (k++) return; wrap.remove(); res(); };
+    wrap.animate(kf, { duration: dur, easing: 'ease-out' }).onfinish = fin; setTimeout(fin, dur + 500);
     if (!opt.wobble) setTimeout(() => shakeScreen(6), dur * 0.16);
     if (opt.confetti) setTimeout(() => confetti(opt.confetti), dur * 0.16);
   });
@@ -490,7 +492,7 @@ async function slam(e, x, y, w, strong) {
   await new Promise(r => setTimeout(r, dur * 0.9));
   sfx('slap', strong); puff(x, y + w * 0.7, strong ? 10 : 6); if (strong) { shakeScreen(5); ring(x, y, w); }
   e.classList.remove('lift');
-  await new Promise(r => a.onfinish = r);
+  await new Promise(r => { a.onfinish = r; setTimeout(r, dur * 0.2 + 400); }); // 애니메이션이 멈춰도 이어지게
 }
 function centerOfSlot(m) { const k = slotOf[m]; return k == null ? null : L.slots[k]; }
 // 이벤트 하나 연출

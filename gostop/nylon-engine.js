@@ -1,8 +1,8 @@
 // 나이롱뽕(2인) 규칙 엔진. 화면과 따로, node로 시험(test/nylon-test.js)
 // 기준: 흔한 동네 규칙(다음 카페 정리, BGA Nylon-ppong 안내)을 2인용으로 맞춤
-// - 48장(보너스패 없음), 각자 5장, 선은 6장으로 시작해 한 장 버리며 시작
+// - 48장(보너스패 없음), 모두 5장씩. 선부터 더미에서 한 장 받고 한 장 버림
 // - 차례: 더미에서 한 장 받고(6장) 한 장 버림. 6장일 때 "여섯 장 완성"이면 바로 끝낼 수 있음
-//   또이또이(세 쌍, 또는 세 장 둘) 0점, 포카+한 쌍 -50, 6달 연속 -(합), 합 10 이하 -100, 합 66 이상 -100
+//   또이또이(세 쌍, 또는 세 장 둘) 0점, 포카+한 쌍 -50, 6달 연속 -(합), 합 10 이하 -100, 합 66(고르면 60) 이상 -100
 // - 뽕: 상대가 버린 패와 같은 달 두 장이 있으면 순서 없이 뽕. 세 장을 내려놓고 한 장 더 버려 손에 두 장
 //   두 장이 같은 달일 때 상대가 그 달을 버리면 뽕으로 다 털고 끝(버린 사람 바가지 +30)
 // - 스톱: 뽕을 한 뒤 손 두 장 합이 10 이하면 내 차례 처음에 스톱. 상대 합이 같거나 작으면 스톱바가지 +30
@@ -13,11 +13,12 @@ function month(id) { return Math.floor(id / 4) + 1; }
 function sum(h) { return h.reduce(function (a, id) { return a + month(id); }, 0); }
 function counts(h) { var c = {}; h.forEach(function (id) { var m = month(id); c[m] = (c[m] || 0) + 1; }); return c; }
 // 여섯 장 완성: {name, val} 또는 null
-function combo(h) {
+function combo(h, big) {
+  big = big || 66;
   if (h.length !== 6) return null;
   var s = sum(h), c = counts(h), v = Object.keys(c).map(function (k) { return c[k]; }).sort();
   if (s <= 10) return { name: '열 부족', val: -100 };
-  if (s >= 66) return { name: '66 넘김', val: -100 };
+  if (s >= big) return { name: big + ' 넘김', val: -100 };
   if (v.join() === '2,4') return { name: '포카', val: -50 };
   var ms = Object.keys(c).map(Number).sort(function (a, b) { return a - b; });
   if (ms.length === 6 && ms[5] - ms[0] === 5) return { name: '여섯 연속', val: -s };
@@ -46,7 +47,6 @@ function deal(first, rnd, n) {
   for (var k = d.length - 1; k > 0; k--) { var j = Math.floor(rnd() * (k + 1)); var t = d[k]; d[k] = d[j]; d[j] = t; }
   var hands = []; for (var q = 0; q < n; q++) hands.push([]);
   for (var c = 0; c < 5; c++) for (q = 0; q < n; q++) hands[q].push(d.pop());
-  hands[first].push(d.pop());
   return { hands: hands, deck: d };
 }
 
@@ -62,7 +62,7 @@ function* round(st) {
     if (extra) extra(sc, why, cb);
     return { end: kind, score: sc, why: why, combo: cb };
   }
-  var needDraw = false; // 선은 6장으로 시작: 처음엔 받지 않고 버림
+  var needDraw = true; // 모두 5장: 선도 한 장 받고 시작
   while (true) {
     if (needDraw) {
       if (ppd[p] && H[p].length === 2 && sum(H[p]) <= 10) {
@@ -78,7 +78,7 @@ function* round(st) {
       if (!D.length) return fin('deck');
       var c = D.pop(); H[p].push(c);
       yield { ev: 'draw', p: p, id: c };
-      var cb = combo(H[p]);
+      var cb = combo(H[p], st.big);
       if (cb) {
         var ok = yield { ask: 'combo', p: p, combo: cb };
         if (ok) return fin('combo', function (sc, why, cbs) { sc[p] = cb.val; why[p] = cb.name; cbs[p] = cb; });

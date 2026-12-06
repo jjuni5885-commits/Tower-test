@@ -102,7 +102,8 @@ function banner(text, opt) {
     const kf = opt.wobble ?
       [{ transform: 'translate(-50%,-50%) scale(.2) rotate(-20deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.25) rotate(8deg)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-6deg)', offset: .35 }, { transform: 'translate(-50%,-50%) scale(1.05) rotate(4deg)', offset: .5 }, { transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1, offset: .82 }, { transform: 'translate(-50%,-40%) scale(.9)', opacity: 0 }] :
       [{ transform: 'translate(-50%,-50%) scale(2.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.92)', opacity: 1, offset: .16 }, { transform: 'translate(-50%,-50%) scale(1.06)', offset: .26 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-62%) scale(1.04)', opacity: 0 }];
-    wrap.animate(kf, { duration: dur, easing: 'ease-out' }).onfinish = () => { wrap.remove(); res(); };
+    let k = 0; const fin = () => { if (k++) return; wrap.remove(); res(); };
+    wrap.animate(kf, { duration: dur, easing: 'ease-out' }).onfinish = fin; setTimeout(fin, dur + 500);
     if (!opt.wobble) setTimeout(() => shakeScreen(6), dur * 0.16);
     if (opt.confetti) setTimeout(() => confetti(opt.confetti), dur * 0.16);
   });
