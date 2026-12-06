@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script>(function(){var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h);}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER|Line\/|DaumApps|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3a1d0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>나이롱뽕 - 한판 고스톱</title>
+<!--
+  나이롱뽕(컴퓨터와 1:1). 한판 고스톱 모음의 한 놀이. 규칙은 nylon-engine.js, 시험 test/nylon-test.js
+  돈은 고스톱과 함께 씀(gostop.v1). 시험용 손잡이 window.__ny
+-->
+<link rel="stylesheet" href="common.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;color:#fff;background:#2a140a;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0}
+.hide{display:none!important}
+#felt{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,220,160,.16),transparent 60%),radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.55)),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 6px),#6e2f17}
+#stage{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,62vh);overflow:hidden}
+.top{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:6px;padding:0 8px;white-space:nowrap}
+.top button{font-size:min(16px,4.2vw);font-weight:800;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:5px 10px}
+.top .ttl{font-size:min(22px,5.6vw);font-weight:900;color:#ffe08a}
+.top .money{margin-left:auto;font-weight:900;font-size:min(17px,4.4vw);background:rgba(0,0,0,.45);border-radius:12px;padding:4px 10px}
+.who{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:19px;text-shadow:0 2px 3px #000}
+.hand{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:14px}
+.cd{position:relative;perspective:800px}
+.cd .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.cd .f,.cd .b{position:absolute;inset:0;border-radius:7%/4.5%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:center/100% 100%;box-shadow:0 6px 12px rgba(0,0,0,.5)}
+.cd .b{transform:rotateY(180deg);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.16),transparent 45%),repeating-linear-gradient(45deg,rgba(0,0,0,.06) 0 2px,transparent 2px 5px),#a3161a;
+  box-shadow:0 6px 12px rgba(0,0,0,.5),inset 0 0 0 3px #7a0d10,inset 0 0 0 6px rgba(255,210,160,.25)}
+.cd.down .in{transform:rotateY(180deg)}
+.cd.empty{opacity:0}
+.jokbo{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:26px;color:#ffe08a;text-shadow:0 2px 0 #5a2a00,0 4px 10px rgba(0,0,0,.7)}
+.jokbo small{display:block;font-size:16px;color:#fff;font-weight:700;text-shadow:0 1px 3px #000}
+#stage .top .ttl{font-size:min(20px,5vw)}
+#say{position:absolute;left:8px;right:8px;text-align:center;font-weight:900;font-size:min(20px,5vw);background:rgba(0,0,0,.5);border-radius:14px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+#table{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:28px}
+#deck{position:relative}
+#deck .cd{position:absolute;left:0;top:0}
+#deckN{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);font-weight:900;font-size:17px;white-space:nowrap;text-shadow:0 2px 3px #000}
+#pile{position:relative;border:3px dashed rgba(255,255,255,.3);border-radius:10px}
+#pile .cd{position:absolute;inset:-3px}
+#pileL{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);font-weight:900;font-size:17px;white-space:nowrap;text-shadow:0 2px 3px #000;color:#ffe08a}
+.melds{position:absolute;left:8px;right:8px;display:flex;justify-content:center;gap:10px;min-height:10px}
+.meld{display:flex;background:rgba(0,0,0,.35);border-radius:8px;padding:3px;gap:2px;position:relative}
+.meld div{background:center/100% 100%;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.meld b{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:13px;background:#c62828;border-radius:8px;padding:0 6px;white-space:nowrap}
+#myHand .cd{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+#myHand .cd.sel{transform:translateY(-22%)}
+#myHand .cd.sel .f{box-shadow:0 0 0 4px #ffd23f,0 0 18px 6px rgba(255,210,63,.8),0 8px 14px rgba(0,0,0,.5)}
+#myHand .cd.pp .f{box-shadow:0 0 0 4px #ff5252,0 0 16px 5px rgba(255,82,82,.8)}
+.cd .num{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-weight:900;font-size:17px;color:#ffe08a;text-shadow:0 2px 3px #000;white-space:nowrap}
+#acts{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#acts.one{grid-template-columns:1fr}
+#acts .big{margin:0;font-size:min(24px,6vw);padding:12px 4px}
+#acts .big small{font-size:min(13px,3.4vw);white-space:nowrap}
+#acts .big[disabled]{filter:grayscale(1) brightness(.6);box-shadow:none}
+#stage .top .ttl{font-size:min(20px,5vw)}
+</style>
+</head>
+<body>
+<div id="felt"></div>
+<div id="stage">
+  <div class="top"><button id="bBack">← 처음</button><span class="ttl">나이롱뽕</span><button id="bSound">🔊</button><span class="money" id="money"></span></div>
+  <div class="who" id="oppWho">컴퓨터</div>
+  <div class="hand" id="oppHand"></div>
+  <div class="melds" id="oppMeld"></div>
+  <div id="table"><div id="deck"><div id="deckN"></div></div><div id="pile"><div id="pileL">버린 패</div></div></div>
+  <div id="say"></div>
+  <div class="melds" id="myMeld"></div>
+  <div class="jokbo" id="myJ"></div>
+  <div class="hand" id="myHand"></div>
+  <div id="acts"><button class="big b-gray" id="a2"></button><button class="big b-red" id="a1"></button></div>
+</div>
+<div id="fx"></div>
+<div id="ov" class="ov hide"><div class="panel" id="panel"></div></div>
+<div id="toast" class="hide"></div>
+<script src="common.js"></script>
+<script src="nylon-engine.js"></script>
+<script>
+const stage = $('stage');
+const PER = 300, ME = 0, AI = 1;
+let st = null, sel = null, G = {};
+function layout() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  G.ow = Math.min((W - 40) / 7, H * 0.056);
+  G.big = Math.min((W - 16 - 5 * 6) / 6, H * 0.12);
+  G.tw = Math.min(W * 0.2, H * 0.078); G.mw = Math.min(W * 0.07, H * 0.032);
+  const mh = G.mw * 1.631 + 6, th = G.tw * 1.631;
+  let y = 48; $('oppWho').style.top = y + 'px'; y += 26;
+  $('oppHand').style.top = y + 'px'; y += G.ow * 1.631 + 16;
+  $('oppMeld').style.top = y + 'px'; y += mh + 6;
+  const actsH = H < 700 ? 74 : 84;
+  const myTop = H - actsH - 32 - G.big * 1.631;
+  $('myHand').style.top = myTop + 'px';
+  const myJ = myTop - 58; $('myJ').style.top = myJ + 'px';
+  const myM = myJ - 10 - mh; $('myMeld').style.top = myM + 'px';
+  const gap = Math.max(4, (myM - 14 - y - th - 28 - 40) / 3);
+  const tTop = y + gap; $('table').style.top = tTop + 'px';
+  $('say').style.top = (tTop + th + 26 + Math.min(gap * .5, 16)) + 'px';
+  for (const e of [$('deck'), $('pile')]) size(e, G.tw);
+  document.querySelectorAll('#deck .cd,#pile .cd').forEach(e => size(e, G.tw));
+  document.querySelectorAll('#oppHand .cd').forEach(e => size(e, G.ow));
+  document.querySelectorAll('#myHand .cd').forEach(e => size(e, G.big));
+  document.querySelectorAll('.meld div').forEach(e => size(e, G.mw));
+}
+function size(e, w) { e.style.width = w + 'px'; e.style.height = (w * 1.631) + 'px'; }
+function cardEl(id, up) {
+  const e = document.createElement('div'); e.className = 'cd' + (up ? '' : ' down'); e.dataset.id = id;
+  e.innerHTML = `<div class="in"><div class="f" style="background-image:url('${IMG(id)}')"></div><div class="b"></div></div>`; return e;
+}
+function updMoney() { $('money').textContent = won(save.money) + '원'; }
+function say2(t) { $('say').textContent = t; $('say').style.opacity = t ? 1 : 0; }
+function puffAt(e) { const r = e.getBoundingClientRect(), s = stage.getBoundingClientRect(); puff(r.left - s.left + r.width / 2, r.top - s.top + r.height, 7); ring(r.left - s.left + r.width / 2, r.top - s.top + r.height / 2, r.width); }
+// 그리기
+function drawHands() {
+  const mh = $('myHand'); mh.innerHTML = '';
+  st.hands[ME].slice().sort((a, b) => a - b).forEach(id => {
+    const e = cardEl(id, true); size(e, G.big); e.innerHTML += `<span class="num">${NY.month(id)}월</span>`;
+    e.onclick = () => tapCard(id); if (id === sel) e.classList.add('sel'); mh.appendChild(e);
+  });
+  const oh = $('oppHand'); oh.innerHTML = ''; oh.style.gap = '5px'; mh.style.gap = '6px';
+  st.hands[AI].forEach(id => { const e = cardEl(id, false); size(e, G.ow); oh.appendChild(e); });
+  for (const [p, box] of [[ME, $('myMeld')], [AI, $('oppMeld')]]) {
+    box.innerHTML = '';
+    (st.melds ? st.melds[p] : []).forEach(m => { const d = document.createElement('div'); d.className = 'meld';
+      d.innerHTML = '<b>뽕</b>' + m.map(id => `<div style="background-image:url('${IMG(id)}')"></div>`).join(''); box.appendChild(d); });
+  }
+  const dk = $('deck'); [...dk.querySelectorAll('.cd')].forEach(e => e.remove());
+  for (let i = 0; i < Math.min(4, Math.ceil(st.deck.length / 8)); i++) { const e = cardEl(0, false); size(e, G.tw); e.style.transform = `translate(${-i * 2}px,${-i * 2}px)`; dk.insertBefore(e, $('deckN')); }
+  $('deckN').textContent = '더미 ' + st.deck.length + '장';
+  const pl = $('pile'); [...pl.querySelectorAll('.cd')].forEach(e => e.remove());
+  if (st.top != null) { const e = cardEl(st.top, true); size(e, G.tw); pl.insertBefore(e, $('pileL')); }
+  layout(); updSum();
+}
+function updSum() {
+  const h = st.hands[ME], s = NY.sum(h), cb = NY.combo(h);
+  $('myJ').innerHTML = `내 패 합 ${s}점<small>${cb ? '여섯 장 완성: ' + cb.name : st.ppd && st.ppd[ME] && h.length <= 3 ? (s <= 10 && h.length === 2 ? '합이 10 이하면 스톱 할 수 있어요' : '뽕 했어요! 작은 패만 남겨요') : '점수가 낮을수록 이겨요'}</small>`;
+}
+function tapCard(id) {
+  if (!G.wantDiscard) return;
+  if (sel === id) { G.wantDiscard(id); return; }
+  sel = id; sfx('tick'); drawHands(); setActs('discard');
+}
+function setActs(kind) {
+  const a1 = $('a1'), a2 = $('a2'); $('acts').style.visibility = kind ? 'visible' : 'hidden'; a1.disabled = false;
+  $('acts').classList.toggle('one', kind === 'discard');
+  if (kind === 'discard') { a2.style.display = 'none'; a1.innerHTML = `${sel != null ? NY.month(sel) + '월' : '패'} 버리기<small>다른 패를 눌러 바꿀 수 있어요</small>`; a1.disabled = sel == null; }
+  else a2.style.display = '';
+}
+// 사람에게 묻기
+function ask(q) {
+  return new Promise(res => {
+    if (q.ask === 'discard') {
+      sel = NY.aiDiscard(st.hands[ME]); drawHands();
+      say2('버릴 패를 골라요(추천 패를 올려 뒀어요)'); setActs('discard');
+      G.wantDiscard = id => { G.wantDiscard = null; setActs(null); res(id); };
+      $('a1').onclick = () => { if (sel != null && G.wantDiscard) G.wantDiscard(sel); };
+      return;
+    }
+    const txt = { stop: ['스톱!', '이대로 끝내기', '계속', '한 장 받기', `합 ${NY.sum(st.hands[ME])}점, 스톱 할까요?`],
+      combo: ['끝내기!', q.combo && q.combo.name + ' ' + q.combo.val + '점', '계속', '더 해 보기', `여섯 장 완성! ${q.combo && q.combo.name}`],
+      ppong: ['뽕!', '세 장 내려놓기', '안 해요', '그냥 두기', `${NY.month(q.id)}월 뽕 할 수 있어요!`] }[q.ask];
+    $('a1').innerHTML = txt[0] + '<small>' + txt[1] + '</small>'; $('a2').innerHTML = txt[2] + '<small>' + txt[3] + '</small>';
+    say2(txt[4]); setActs('yn'); if (q.ask === 'ppong') sfx('jjok');
+    if (q.ask === 'ppong') document.querySelectorAll('#myHand .cd').forEach(e => { if (NY.month(+e.dataset.id) === NY.month(q.id)) e.classList.add('pp'); });
+    $('a1').onclick = () => { setActs(null); res(true); }; $('a2').onclick = () => { setActs(null); res(false); };
+  });
+}
+// 날아가기 연출: from 요소 위치에서 to 요소 위치로 패 한 장
+async function fly(id, fromEl, toEl, up, w0, w1, ms) {
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  const e = cardEl(id, up); e.style.position = 'fixed'; e.style.zIndex = 8200; size(e, w1); e.style.left = (b.left + b.width / 2 - w1 / 2) + 'px'; e.style.top = (b.top + b.height / 2 - w1 * .815) + 'px';
+  document.body.appendChild(e);
+  const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2), s = w0 / w1;
+  await e.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s}) rotate(-12deg)` }, { transform: `translate(${dx * .4}px,${dy * .4 - 40}px) scale(${(s + 1.2) / 2}) rotate(6deg)`, offset: .55 }, { transform: 'translate(0,0) scale(1) rotate(0)' }], { duration: sp(ms || 360), easing: 'cubic-bezier(.3,.6,.4,1)' }).finished;
+  e.remove();
+}
+async function play() {
+  const first = save.nyFirst || 0;
+  const d = NY.deal(first); st = Object.assign(d, { first, top: null, melds: [[], []], ppd: [false, false] });
+  st.hands = [d.hands[0].slice(), d.hands[1].slice()]; const full = st.hands; st.hands = [[], []];
+  say2('패를 나눠요'); drawHands();
+  for (let i = 0; i < 6; i++) for (const p of [first, 1 - first]) { if (i < full[p].length) { st.hands[p].push(full[p][i]); sfx('deal'); drawHands(); await wait(90); } }
+  st.hands = full; drawHands();
+  const it = NY.round(st); let x = it.next();
+  while (!x.done) {
+    const q = x.value; let ans;
+    if (q.ev === 'draw') {
+      drawHands(); const host = q.p === ME ? $('myHand') : $('oppHand'); const last = [...host.children].find(e => +e.dataset.id === q.id) || host.lastChild;
+      if (q.p === ME) { last.style.visibility = 'hidden'; await fly(q.id, $('deck'), last, true, G.tw, G.big, 380); last.style.visibility = ''; sfx('flip'); }
+      else { last.style.visibility = 'hidden'; await fly(q.id, $('deck'), last, false, G.tw, G.ow, 320); last.style.visibility = ''; sfx('deal'); }
+    } else if (q.ev === 'discard') {
+      const from = q.p === ME ? $('myHand') : $('oppHand');
+      say2((q.p === ME ? '나' : '컴퓨터') + ': ' + NY.month(q.id) + '월 버림');
+      st.top = null; drawHands(); await fly(q.id, from, $('pile'), true, q.p === ME ? G.big : G.ow, G.tw, 380);
+      st.top = q.id; drawHands(); sfx('slap', true); puffAt($('pile')); shakeScreen(3); await wait(250);
+    } else if (q.ev === 'ppong') {
+      drawHands(); sfx('bomb'); say('뽕');
+      await banner('뽕!', { color: q.p === ME ? '' : 'red', cards: [q.pair[0], q.pair[1], q.id], wobble: true, dur: 1100, confetti: q.p === ME ? 30 : 0 });
+      say2(q.p === ME ? '뽕! 한 장 더 버려요' : '컴퓨터가 뽕 했어요');
+    } else if (q.ask) {
+      if (q.p === AI) { await wait(q.ask === 'discard' ? 650 : 400); ans = NY.aiAnswer(q, st);
+        if (q.ask === 'stop' && ans) { sfx('stop'); say('스톱'); await banner('스톱!', { color: 'blue', dur: 1000 }); }
+        if (q.ask === 'combo' && ans) { sfx('fanfare'); await banner(q.combo.name + '!', { color: 'red', dur: 1100 }); }
+      } else { ans = await ask(q);
+        if (q.ask === 'stop' && ans) { sfx('stop'); say('스톱'); await banner('스톱!', { color: 'blue', dur: 1000 }); }
+        if (q.ask === 'combo' && ans) { sfx('fanfare', 'big'); say(q.combo.name); await banner(q.combo.name + '!', { rays: true, confetti: 40, dur: 1300 }); }
+      }
+      sel = null;
+    }
+    x = it.next(ans);
+  }
+  return finish(x.value);
+}
+async function finish(r) {
+  setActs(null);
+  // 컴퓨터 패 공개
+  const oh = $('oppHand'); oh.querySelectorAll('.cd').forEach(e => e.classList.remove('down')); sfx('flip'); await wait(700);
+  const [a, b] = r.score; const diff = Math.abs(a - b);
+  let w = a < b ? ME : b < a ? AI : -1, gain = 0;
+  if (w === ME) { gain = Math.min(diff * PER, 300000); save.money += gain; save.nyWin = (save.nyWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); }
+  else if (w === AI) { gain = -Math.min(diff * PER, save.money); save.money += gain; save.nyLose = (save.nyLose || 0) + 1; sfx('lose'); }
+  save.nyFirst = w === -1 ? (save.nyFirst || 0) : w; persist(); updMoney();
+  const endTxt = { deck: '더미가 다 떨어졌어요', stop: '스톱으로 끝', combo: '여섯 장 완성으로 끝', out: '뽕으로 다 털었어요' }[r.end];
+  let html = `<h2>${w === ME ? '🎉 이겼어요!' : w === AI ? '아이고, 졌어요' : '비겼어요'}</h2><p style="font-size:17px">${endTxt}<br>점수가 낮은 쪽이 이겨요</p>
+    <div class="res-line"><span>내 점수</span><span>${a}점 ${r.why[ME] ? '(' + r.why[ME] + ')' : ''}</span></div>
+    <div class="res-line"><span>컴퓨터 점수</span><span>${b}점 ${r.why[AI] ? '(' + r.why[AI] + ')' : ''}</span></div>
+    <div class="res-total" style="color:${gain > 0 ? '#1b6e20' : gain < 0 ? '#b71c1c' : '#1251a8'}">${gain > 0 ? '+' : gain < 0 ? '-' : ''}${won(Math.abs(gain))}원</div><p>${diff}점 차이 × ${PER}원<br>내 돈 <b>${won(save.money)}원</b></p>`;
+  if (save.money < 1000000) html += '<button class="big b-gold" id="rf">💰 돈 채우기 <small>100만원 더 받기(공짜)</small></button>';
+  html += '<button class="big b-red" id="again">한 판 더!</button><div style="display:flex;gap:8px"><button class="big b-blue" id="rul" style="font-size:19px;padding:10px">규칙 보기</button><button class="big b-gray" id="home" style="font-size:19px;padding:10px">다른 놀이</button></div>';
+  await wait(500);
+  $('panel').innerHTML = html; $('ov').classList.remove('hide');
+  if ($('rf')) $('rf').onclick = () => { save.money += 1000000; persist(); updMoney(); sfx('coin'); confetti(40, ['#ffd23f', '#ffe08a']); toast('100만원 채웠어요!'); $('rf').remove(); };
+  $('again').onclick = () => { $('ov').classList.add('hide'); play(); };
+  $('home').onclick = () => { location.href = 'index.html'; };
+  $('rul').onclick = () => rules(true);
+}
+function rules(after) {
+  $('panel').innerHTML = `<h2>나이롱뽕</h2><p style="font-size:16px;text-align:left;line-height:1.5">
+    • 손에 남은 패의 <b>달 숫자 합</b>이 점수예요. <b>낮을수록 이겨요</b><br>
+    • 내 차례: 한 장 받고, 한 장 버려요(큰 숫자부터 버리면 좋아요)<br>
+    • <b>뽕</b>: 상대가 버린 패와 같은 달이 두 장 있으면 세 장을 내려놓고, 한 장 더 버려요<br>
+    • 뽕 뒤 남은 두 장 합이 10 이하면 <b>스톱</b>. 상대가 더 낮으면 30점 벌점<br>
+    • 남은 두 장이 짝일 때 상대가 그 달을 버리면 다 털고 승리(상대 30점 벌점)<br>
+    • 여섯 장 완성: 세 쌍 0점, 포카+한 쌍 -50, 여섯 달 연속 -합, 합 10 이하나 66 이상 -100<br>
+    • 1점에 ${PER}원</p><button class="big b-red" id="ok">${after ? '시작하기' : '알겠어요'}</button>`;
+  $('ov').classList.remove('hide');
+  $('ok').onclick = () => { $('ov').classList.add('hide'); if (after) { sfx('slap', true); play(); } };
+}
+$('bBack').onclick = () => { location.href = 'index.html'; };
+$('bSound').onclick = () => { save.sound = save.sound ? 0 : 1; persist(); $('bSound').textContent = save.sound ? '🔊' : '🔇'; };
+$('bSound').textContent = save.sound ? '🔊' : '🔇';
+addEventListener('resize', () => { layout(); });
+layout(); updMoney(); setActs(null);
+window.__ny = { get st() { return st; }, NY, save };
+rules(true);
+</script>
+</body>
+</html>

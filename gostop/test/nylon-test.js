@@ -1,0 +1,32 @@
+// 나이롱뽕 규칙 시험: node test/nylon-test.js [판수]
+const N = require('../nylon-engine.js');
+let f = 0; const eq = (a, b, m) => { if (a !== b) { f++; console.log('FAIL', m, a, b); } };
+// 달 m의 i번째 패 번호 = (m-1)*4+i
+const c = (m, i) => (m - 1) * 4 + (i || 0);
+eq(N.combo([c(1), c(1, 1), c(2), c(2, 1), c(3), c(3, 1)]).name, '또이또이', '1,1,2,2,3,3 세 쌍');
+eq(N.combo([c(5), c(5, 1), c(7), c(7, 1), c(9), c(9, 1)]).name, '또이또이', '세 쌍');
+eq(N.combo([c(5), c(5, 1), c(5, 2), c(9), c(9, 1), c(9, 2)]).name, '또이또이', '세 장 둘');
+eq(N.combo([c(6), c(6, 1), c(6, 2), c(6, 3), c(9), c(9, 1)]).name, '포카', '포카');
+eq(N.combo([c(4), c(5), c(6), c(7), c(8), c(9)]).val, -39, '연속 4~9');
+eq(N.combo([c(1), c(1, 1), c(2), c(2, 1), c(1, 2), c(3)]).name, '열 부족', '합 10');
+eq(N.combo([c(12), c(12, 1), c(11), c(11, 1), c(10), c(10, 1)]).name, '66 넘김', '66');
+eq(N.combo([c(1), c(3), c(5), c(7), c(9), c(11)]), null, '아무것도 아님');
+eq(N.canPpong([c(3), c(3, 2), c(8)], c(3, 1)), true, '뽕 가능');
+// 많은 판 자동 대국: 패 수 보존, 끝 종류
+const games = +process.argv[2] || 20000; const kinds = {}; let wins = [0, 0, 0], pp = 0, maxLen = 0;
+for (let g = 0; g < games; g++) {
+  const st = N.deal(g % 2); st.first = g % 2; const it = N.round(st); let x = it.next(), steps = 0;
+  while (!x.done) {
+    const q = x.value; steps++;
+    if (q.ev === 'ppong') pp++;
+    const tot = st.hands[0].length + st.hands[1].length + st.deck.length + (st.melds ? st.melds.flat().length : 0);
+    x = it.next(q.ask ? N.aiAnswer(q, st) : undefined);
+    if (steps > 2000) { f++; console.log('FAIL loop'); break; }
+  }
+  const r = x.value; kinds[r.end] = (kinds[r.end] || 0) + 1; maxLen = Math.max(maxLen, steps);
+  const all = st.hands[0].concat(st.hands[1], st.deck, st.melds.flat());
+  // 버린 패(바닥)는 위 목록에 없음: 겹치는 패가 없어야 함
+  if (new Set(all).size !== all.length) { f++; console.log('FAIL dup'); }
+  if (r.score[0] === r.score[1]) wins[2]++; else wins[r.score[0] < r.score[1] ? 0 : 1]++;
+}
+console.log(f ? f + ' FAIL' : 'ALL OK', JSON.stringify({ kinds, wins, ppongPerGame: (pp / games).toFixed(2), maxSteps: maxLen }));

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script>(function(){var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h);}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER|Line\/|DaumApps|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3a1d0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>도리짓고땡 - 한판 고스톱</title>
+<!--
+  도리짓고땡(컴퓨터 선과 1:1). 한판 고스톱 모음의 한 놀이. 규칙은 dori-engine.js, 시험 test/dori-test.js
+  돈 걸기 → 다섯 장 받기 → 세 장 골라 10이나 20 짓기 → 남은 두 장으로 승부. 땡 2배, 장땡 3배, 비기면 돌려받음
+  돈은 고스톱과 함께 씀(gostop.v1). 시험용 손잡이 window.__dr
+-->
+<link rel="stylesheet" href="common.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;color:#fff;background:#2a140a;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0}
+.hide{display:none!important}
+#felt{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,220,160,.16),transparent 60%),radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.55)),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 6px),#6e2f17}
+#stage{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,62vh);overflow:hidden}
+.top{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:6px;padding:0 8px;white-space:nowrap}
+.top button{font-size:min(16px,4.2vw);font-weight:800;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:5px 10px}
+.top .ttl{font-size:min(22px,5.6vw);font-weight:900;color:#ffe08a}
+.top .money{margin-left:auto;font-weight:900;font-size:min(17px,4.4vw);background:rgba(0,0,0,.45);border-radius:12px;padding:4px 10px}
+.who{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:19px;text-shadow:0 2px 3px #000}
+.hand{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:14px}
+.cd{position:relative;perspective:800px}
+.cd .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.cd .f,.cd .b{position:absolute;inset:0;border-radius:7%/4.5%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:center/100% 100%;box-shadow:0 6px 12px rgba(0,0,0,.5)}
+.cd .b{transform:rotateY(180deg);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.16),transparent 45%),repeating-linear-gradient(45deg,rgba(0,0,0,.06) 0 2px,transparent 2px 5px),#a3161a;
+  box-shadow:0 6px 12px rgba(0,0,0,.5),inset 0 0 0 3px #7a0d10,inset 0 0 0 6px rgba(255,210,160,.25)}
+.cd.down .in{transform:rotateY(180deg)}
+.cd.empty{opacity:0}
+.jokbo{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:26px;color:#ffe08a;text-shadow:0 2px 0 #5a2a00,0 4px 10px rgba(0,0,0,.7)}
+.jokbo small{display:block;font-size:16px;color:#fff;font-weight:700;text-shadow:0 1px 3px #000}
+#stage .top .ttl{font-size:min(20px,5vw)}
+#mid{position:absolute;left:8px;right:8px;text-align:center}
+#bet{display:inline-block;font-size:min(24px,6vw);font-weight:900;background:rgba(0,0,0,.5);border-radius:14px;padding:4px 14px;border:2px solid #ffe08a;white-space:nowrap}
+#say{margin-top:8px;font-weight:900;font-size:min(20px,5vw);background:rgba(0,0,0,.5);border-radius:14px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+#myHand .cd{transition:transform .2s cubic-bezier(.3,1.6,.5,1),margin .25s}
+#myHand .cd.sel{transform:translateY(-22%)}
+#myHand .cd.sel .f{box-shadow:0 0 0 4px #ffd23f,0 0 18px 6px rgba(255,210,63,.8),0 8px 14px rgba(0,0,0,.5)}
+.cd.three{opacity:.55;filter:saturate(.6)}
+.cd.two .f{box-shadow:0 0 0 4px #ffd23f,0 0 18px 6px rgba(255,210,63,.75),0 6px 12px rgba(0,0,0,.5)}
+.hand .gap{width:14px}
+.cd .num{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);font-weight:900;font-size:18px;color:#ffe08a;text-shadow:0 2px 3px #000;white-space:nowrap}
+#acts{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+#acts .big{margin:0;font-size:min(24px,6vw);padding:12px 4px}
+#acts .big small{font-size:min(13px,3.4vw);white-space:nowrap}
+#acts .big[disabled]{filter:grayscale(1) brightness(.6);box-shadow:none}
+.bets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bets .big{font-size:22px;padding:14px 2px}
+.bets .big[disabled]{filter:grayscale(1) brightness(.6)}
+</style>
+</head>
+<body>
+<div id="felt"></div>
+<div id="stage">
+  <div class="top"><button id="bBack">← 처음</button><span class="ttl">도리짓고땡</span><button id="bSound">🔊</button><span class="money" id="money"></span></div>
+  <div class="who" id="oppWho">컴퓨터(선)</div>
+  <div class="hand" id="oppHand"></div>
+  <div class="jokbo" id="oppJ"></div>
+  <div id="mid"><div id="bet">건 돈 0원</div><div id="say"></div></div>
+  <div class="jokbo" id="myJ"></div>
+  <div class="hand" id="myHand"></div>
+  <div id="acts">
+    <button class="big b-blue" id="aAuto">자동으로<small>가장 좋게 짓기</small></button>
+    <button class="big b-red" id="aGo">승부!<small>세 장을 골라요</small></button>
+  </div>
+</div>
+<div id="fx"></div>
+<div id="ov" class="ov hide"><div class="panel" id="panel"></div></div>
+<div id="toast" class="hide"></div>
+<script src="common.js"></script>
+<script src="dori-engine.js"></script>
+<script>
+const stage = $('stage');
+let S = null, busy = false;
+function layout() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const ow = Math.min((W - 40) / 5.5, H * 0.085);
+  const big = Math.min((W - 16 - 4 * 8) / 5, H * 0.13);
+  $('oppWho').style.top = '48px';
+  $('oppHand').style.top = '76px'; $('oppHand').dataset.w = ow; $('oppHand').style.gap = '6px';
+  const oppJ = 82 + ow * 1.631; $('oppJ').style.top = oppJ + 'px';
+  const actsH = H < 700 ? 74 : 84;
+  const myTop = H - actsH - 40 - big * 1.631;
+  $('myHand').style.top = myTop + 'px'; $('myHand').dataset.w = big; $('myHand').style.gap = '8px';
+  const myJ = myTop - 34 - 58; $('myJ').style.top = myJ + 'px';
+  const mT = oppJ + 40, avail = myJ - mT;
+  $('mid').style.top = (mT + Math.max(0, (avail - 90) / 2)) + 'px';
+  document.querySelectorAll('#oppHand .cd').forEach(e => size(e, ow));
+  document.querySelectorAll('#myHand .cd').forEach(e => size(e, big));
+}
+function size(e, w) { e.style.width = w + 'px'; e.style.height = (w * 1.631) + 'px'; }
+function cardEl(id, up) {
+  const e = document.createElement('div'); e.className = 'cd' + (up ? '' : ' down'); e.dataset.id = id;
+  e.innerHTML = `<div class="in"><div class="f" style="background-image:url('${IMG(id)}')"></div><div class="b"></div></div><span class="num"></span>`; return e;
+}
+function updMoney() { $('money').textContent = won(save.money) + '원'; }
+function say2(t) { $('say').textContent = t; $('say').style.opacity = t ? 1 : 0; }
+function puff2(e) { const r = e.getBoundingClientRect(), s = stage.getBoundingClientRect(); puff(r.left - s.left + r.width / 2, r.top - s.top + r.height, 6); }
+function showActs(on) { $('acts').style.visibility = on ? 'visible' : 'hidden'; }
+// ---------- 판 ----------
+function askBet() {
+  showActs(false); say2(''); $('bet').textContent = '돈을 걸어요';
+  const opts = [10000, 30000, 50000];
+  let html = `<h2>얼마 걸까요?</h2><p>내 돈 <b>${won(save.money)}원</b><br><span style="font-size:16px">땡으로 이기면 2배, 장땡은 3배</span></p><div class="bets">` +
+    opts.map(v => `<button class="big b-red" data-v="${v}" ${save.money < v ? 'disabled' : ''}>${v / 10000}만원</button>`).join('') + '</div>';
+  if (save.money < 1000000) html += '<button class="big b-gold" id="rf">💰 돈 채우기 <small>100만원 더 받기(공짜)</small></button>';
+  html += '<button class="big b-gray" id="rules" style="font-size:19px;padding:10px">규칙 보기</button>';
+  $('panel').innerHTML = html; $('ov').classList.remove('hide');
+  document.querySelectorAll('.bets .big').forEach(b => b.onclick = () => { if (b.disabled) return; $('ov').classList.add('hide'); sfx('coin'); newRound(+b.dataset.v); });
+  if ($('rf')) $('rf').onclick = () => { save.money += 1000000; persist(); updMoney(); sfx('coin'); confetti(40, ['#ffd23f', '#ffe08a']); toast('100만원 채웠어요!'); askBet(); };
+  $('rules').onclick = showRules;
+}
+function showRules() {
+  $('panel').innerHTML = `<h2>도리짓고땡 규칙</h2><p style="font-size:17px;text-align:left">① 다섯 장을 받아요<br>② 세 장을 골라 합이 <b>10이나 20</b>이 되게 해요(짓기)<br>③ 남은 <b>두 장</b>으로 컴퓨터와 겨뤄요<br>
+    • 같은 달 두 장이면 <b>땡</b>(10월 둘은 장땡이 최고)<br>• 아니면 두 장 합의 끝자리(9끗이 높고 0은 망통)<br>• 못 지으면 가장 낮아요<br>• 땡으로 이기면 2배, 장땡은 3배, 비기면 돌려받아요</p>
+    <p style="font-size:16px">잘 모르겠으면 <b>자동으로</b> 단추만 누르세요</p><button class="big b-red" id="ok">알겠어요</button>`;
+  $('ov').classList.remove('hide'); $('ok').onclick = askBet;
+}
+async function newRound(bet) {
+  save.money -= bet; persist(); updMoney();
+  const h = DR.deal();
+  S = { bet, hands: h, sel: [], done: false, auto: DR.best(h[0]) };
+  $('myHand').innerHTML = ''; $('oppHand').innerHTML = ''; $('myJ').innerHTML = ''; $('oppJ').innerHTML = '';
+  $('bet').textContent = '건 돈 ' + won(bet) + '원'; say2('패를 나눠요');
+  busy = true;
+  for (let i = 0; i < 5; i++) { await dealCard(0, i); await dealCard(1, i); }
+  for (const e of $('myHand').children) { e.classList.remove('down'); }
+  sfx('flip'); await wait(350);
+  busy = false; showActs(true); updSel();
+  if (!S.auto.ok) say2('지을 수 없는 패예요. 승부를 눌러요');
+  else say2('세 장을 골라 10이나 20을 만들어요');
+}
+async function dealCard(p, i) {
+  const id = S.hands[p][i], host = p === 0 ? $('myHand') : $('oppHand'), w = +host.dataset.w;
+  const e = cardEl(id, false); size(e, w); host.appendChild(e);
+  if (p === 0) e.onclick = () => tapCard(e);
+  const hr = e.getBoundingClientRect(), mr = $('bet').getBoundingClientRect();
+  e.animate([{ transform: `translate(${mr.left + mr.width / 2 - hr.left - w / 2}px,${mr.top - hr.top - w}px) rotate(-25deg) scale(.5)` }, { transform: 'translate(0,0) rotate(0) scale(1)' }], { duration: sp(260), easing: 'cubic-bezier(.2,.8,.3,1)' });
+  sfx('deal'); await wait(150);
+}
+function tapCard(e) {
+  if (busy || !S || S.done) return;
+  const id = +e.dataset.id, k = S.sel.indexOf(id);
+  if (k >= 0) S.sel.splice(k, 1);
+  else { if (S.sel.length >= 3) S.sel.shift(); S.sel.push(id); }
+  sfx('tick'); updSel();
+}
+function updSel() {
+  for (const e of $('myHand').children) { const on = S.sel.includes(+e.dataset.id); e.classList.toggle('sel', on); e.querySelector('.num').textContent = DR.month(+e.dataset.id) + '월'; }
+  const n = S.sel.length; const sum = S.sel.reduce((a, id) => a + DR.month(id), 0);
+  if (!S.auto.ok) { $('myJ').innerHTML = '못 지음<small>세 장 합이 10, 20이 되는 게 없어요</small>'; $('aGo').disabled = false; $('aGo').innerHTML = '승부!<small>이대로 겨루기</small>'; $('aAuto').disabled = true; return; }
+  $('aAuto').disabled = false;
+  if (n < 3) { $('myJ').innerHTML = (n ? `고른 합 ${sum}` : '세 장을 골라요') + `<small>${3 - n}장 더 고르세요</small>`; $('aGo').disabled = true; $('aGo').innerHTML = '승부!<small>세 장을 골라요</small>'; return; }
+  const j = DR.judge(S.hands[0], S.sel);
+  if (!j.ok) { $('myJ').innerHTML = `합 ${sum}, 안 돼요<small>합이 10이나 20이 되게 바꿔요</small>`; $('aGo').disabled = true; $('aGo').innerHTML = '승부!<small>세 장을 다시 골라요</small>'; return; }
+  const better = S.auto.rank > j.rank ? ' (더 좋은 짓기가 있어요)' : '';
+  $('myJ').innerHTML = `짓기 ${sum}! 남은 두 장: ${j.name}<small>${better || '좋아요, 승부를 눌러요'}</small>`;
+  $('aGo').disabled = false; $('aGo').innerHTML = '승부!<small>' + j.name + '로 겨루기</small>';
+}
+$('aAuto').onclick = () => { if (busy || !S || S.done || !S.auto.ok) return; S.sel = S.auto.three.slice(); sfx('swish'); updSel(); };
+$('aGo').onclick = () => { if (busy || !S || S.done || $('aGo').disabled) return; showdown(); };
+function arrange(host, res) {
+  // 세 장(짓기) 먼저, 틈, 두 장
+  const els = [...host.children].filter(e => e.classList.contains('cd'));
+  host.innerHTML = '';
+  const put = id => { const e = els.find(x => +x.dataset.id === id); e.classList.remove('sel'); return e; };
+  if (res.ok) {
+    res.three.forEach(id => { const e = put(id); e.classList.add('three'); host.appendChild(e); });
+    const g = document.createElement('div'); g.className = 'gap'; host.appendChild(g);
+    res.two.forEach(id => { const e = put(id); e.classList.add('two'); host.appendChild(e); });
+  } else els.forEach(e => { e.classList.remove('sel'); e.classList.add('three'); host.appendChild(e); });
+}
+async function showdown() {
+  S.done = true; busy = true; showActs(false);
+  const me = S.auto.ok ? DR.judge(S.hands[0], S.sel) : S.auto;
+  const ai = DR.best(S.hands[1]);
+  arrange($('myHand'), me); layout();
+  $('myJ').innerHTML = '내 패: ' + me.name;
+  say2('컴퓨터 패를 열어요!'); await wait(500);
+  for (const e of $('oppHand').children) { e.classList.remove('down'); sfx('slap'); puff2(e); await wait(200); }
+  await wait(300);
+  arrange($('oppHand'), ai); sfx('swish'); layout();
+  $('oppJ').innerHTML = ai.ok ? `짓기 ${ai.sum}, ${ai.name}` : '못 지음';
+  await wait(700);
+  const r = DR.versus(me, ai);
+  let gain = 0, title, color = '';
+  if (r.winner === -1) { gain = S.bet; title = '비겼어요'; color = 'blue'; sfx('shake'); }
+  else if (r.winner === 0) { gain = S.bet * (1 + r.mul); title = me.rank >= 101 ? me.name + '!' : '이겼다!'; sfx(me.rank >= 101 ? 'fanfare' : 'win', 'big'); }
+  else { title = ai.rank >= 101 ? ai.name + '!' : '졌어요'; color = 'red'; sfx('lose'); }
+  say(r.winner === 0 ? (me.rank >= 101 ? me.name + ', 이겼습니다' : '이겼습니다') : r.winner === 1 ? '졌습니다' : '비겼습니다');
+  await banner(title, { color, rays: r.winner === 0 && me.rank >= 101, confetti: r.winner === 0 ? 50 : 0, cards: r.winner === 1 ? ai.two : r.winner === 0 ? me.two : null, sub: r.winner === 0 && r.mul > 1 ? r.mul + '배로 받아요' : '', dur: 1400 });
+  save.money += gain; if (r.winner === 0) save.drWin = (save.drWin || 0) + 1; else if (r.winner === 1) save.drLose = (save.drLose || 0) + 1;
+  persist(); updMoney(); busy = false;
+  const net = gain - S.bet;
+  let html = `<h2>${r.winner === 0 ? '🎉 이겼어요!' : r.winner === 1 ? '아이고, 졌어요' : '비겼어요'}</h2>
+    <div class="res-line"><span>내 패</span><span>${me.name}</span></div><div class="res-line"><span>컴퓨터 패</span><span>${ai.name}</span></div>
+    <div class="res-total" style="color:${net > 0 ? '#1b6e20' : net < 0 ? '#b71c1c' : '#1251a8'}">${net > 0 ? '+' : net < 0 ? '-' : ''}${won(Math.abs(net))}원</div><p>내 돈 <b>${won(save.money)}원</b></p>`;
+  if (S.auto.ok && me.rank < S.auto.rank) html += `<p style="font-size:16px;color:#7a4a00">이렇게 지었으면 <b>${S.auto.name}</b>였어요</p>`;
+  html += '<button class="big b-red" id="again">한 판 더!</button><button class="big b-gray" id="home" style="font-size:19px;padding:10px">다른 놀이 고르기</button>';
+  $('panel').innerHTML = html; $('ov').classList.remove('hide');
+  $('again').onclick = () => { $('ov').classList.add('hide'); askBet(); };
+  $('home').onclick = () => { location.href = 'index.html'; };
+}
+$('bBack').onclick = () => { location.href = 'index.html'; };
+$('bSound').onclick = () => { save.sound = save.sound ? 0 : 1; persist(); $('bSound').textContent = save.sound ? '🔊' : '🔇'; };
+$('bSound').textContent = save.sound ? '🔊' : '🔇';
+addEventListener('resize', layout);
+layout(); updMoney(); showActs(false);
+window.__dr = { get S() { return S; }, DR, save };
+askBet();
+</script>
+</body>
+</html>
