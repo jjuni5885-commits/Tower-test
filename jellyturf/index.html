@@ -15,7 +15,7 @@
 <!--
   젤리 땅따먹기 (JELLY TURF)
   버전 v1.7.1 (2026-12-06)
-  - v1.7.1: 젤리 속도 1.5배(꺾는 빠르기도 1.5배라 도는 반경은 같음), 봇 판단 더 자주, 터치 조작 원(조그) 없앰
+  - v1.7.1: 젤리 속도 1.5배(꺾는 빠르기도 1.5배라 도는 반경은 같음), 봇 판단 더 자주, 터치 조작 원(조그) 없앰, 손가락 반응 빠르게(5px마다 방향, 내 젤리는 거의 바로 돎)
   - v1.7.0: 처음 하는 사람 지키기. 처음 2판은 30초, 그 뒤는 18초 동안 꼬리 보호막(흰 점선), 봇은 쫓을 때만 내 꼬리로 오고 짧은 꼬리(6칸 미만)는 안 노림, 노리는 정도는 30초에 걸쳐 서서히
   - v1.6.2: 포털판 빌드(portal/build.py), 낮은 창(폰 가로)에서 첫 화면이 다 들어오게 줄임, 안내 글을 아래로(젤리를 안 가림)
   - v1.6.1: 땅을 먹으면 젤리가 통통 튐, 적이 가까우면 땀방울 + 떨림
@@ -366,7 +366,7 @@ function drawTerrain(){
 }
 
 // ---------- 캐릭터 ----------
-const SPD=8.4,TURN_P=13.5,TURN_B=9.75; // v1.7.1 1.5배 빠르게(꺾는 반경은 그대로)
+const SPD=8.4,TURN_P=32,TURN_B=9.75; // v1.7.1 1.5배 빠르게(꺾는 반경은 그대로)
 let ents=[],byId=[],player=null;
 function makeEnt(id,color,name,bot,face,spr){
   return {id,color,deep:shade(color,-.48),dark:shade(color,-.3),rim:shade(color,.45),light:shade(color,.38),name,bot,face:face||0,spr:spr==null?-1:spr,
@@ -867,9 +867,9 @@ addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'){if(running)mouseSteer(e);return;}
   if(!touch.on||e.pointerId!==touch.id)return;
   touch.x=e.clientX;touch.y=e.clientY;
-  // 손가락이 움직인 쪽으로 바로(9px마다 방향 갱신). 화면에 조작 원은 그리지 않음
+  // 손가락이 움직인 쪽으로 바로(5px마다 방향 갱신). 화면에 조작 원은 그리지 않음
   const dx=touch.x-touch.ax,dy=touch.y-touch.ay,l=Math.hypot(dx,dy);
-  if(l>=9){inputAng=Math.atan2(dy,dx);touch.ax=touch.x;touch.ay=touch.y;}
+  if(l>=5){inputAng=Math.atan2(dy,dx);touch.ax=touch.x;touch.ay=touch.y;}
 });
 function endTouch(e){if(e.pointerId===touch.id)touch.on=false;}
 addEventListener('pointerup',endTouch);addEventListener('pointercancel',endTouch);
