@@ -26,6 +26,8 @@ eq(GS.score(tenPi.slice(0, 8).concat([P(11, 2)])).piCount, 10, '쌍피(오동)')
 eq(GS.score(tenPi.slice(0, 8).concat([Y(9)])).total, 1, '국진 쌍피로');
 eq(GS.score([Y(2), Y(4), Y(5), Y(6), Y(9)]).total, 1, '국진 열끗으로(열끗5)');
 eq(GS.score([Y(2), Y(4), Y(5), Y(6), Y(7), Y(10), Y(9)]).mung, true, '멍따 7장');
+eq(GS.score(tenPi.slice(0, 7).concat([48])).piCount, 9, '보너스 쌍피');
+eq(GS.score(tenPi.slice(0, 6).concat([48, 49])).total, 1, '보너스 쌍피 2장');
 eq(GS.withGo(7, 1), 8, '1고'); eq(GS.withGo(7, 2), 9, '2고'); eq(GS.withGo(7, 3), 20, '3고'); eq(GS.withGo(7, 4), 44, '4고');
 // 정산: 피박/광박/고박
 (function () {
@@ -57,14 +59,16 @@ for (let g = 0; g < N; g++) {
     evs.forEach(e => stat.ev[e.t] = (stat.ev[e.t] || 0) + 1);
     // 불변식: 카드 48장 보존, 중복 없음
     const all = [].concat(st.deck, st.floor, st.caps[0], st.caps[1], st.hands[0].filter(x => x !== 'X'), st.hands[1].filter(x => x !== 'X'));
-    if (all.length !== 48 || new Set(all).size !== 48) { fails++; console.log('FAIL 카드 수', all.length, new Set(all).size); break; }
-    if (st.hands[0].length + st.hands[1].length !== st.deck.length && !st.over) {
-      // 손패 합 = 남은 더미 수 (빈 패 포함)
+    if (all.length !== 50 || new Set(all).size !== 50) { fails++; console.log('FAIL 카드 수', all.length, new Set(all).size); break; }
+    const bIn = a => a.filter(x => x !== 'X' && C[x].bonus).length;
+    if (st.hands[0].length + st.hands[1].length + bIn(st.hands[0]) + bIn(st.hands[1]) + bIn(st.deck) !== st.deck.length && !st.over) {
+      // 남은 더미 = 손패 수(빈 패, 보너스 포함) + 더미 속 보너스 수
       fails++; console.log('FAIL 손/더미', st.hands[0].length, st.hands[1].length, st.deck.length); break;
     }
     // 바닥 같은 월 3장은 뻑 더미여야 하고 4장은 없어야
     const fm = GS.monthCount(st.floor);
     for (const m in fm) { if (fm[m] >= 4) { fails++; console.log('FAIL 바닥 4장'); } if (fm[m] === 3 && !(m in st.piles)) { fails++; console.log('FAIL 3장인데 뻑 아님', m); } }
+    if (res.again) { stat.bonusAgain = (stat.bonusAgain || 0) + 1; }
     if (res.needGo) { const go = GS.aiGo(st); if (go) stat.go++; GS.decideGo(st, go); }
   }
   if (st.result.nagari) stat.nagari++;

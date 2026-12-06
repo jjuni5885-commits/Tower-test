@@ -14,9 +14,10 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.0.0 (2026-12-06)
+  버전 v1.1.0 (2026-12-06)
+  - v1.1.0: 보너스패(조커) 쌍피 2장 추가
   - 규칙: engine.js(온라인 맞고 표준). 7점 나기, 고/스톱(3고부터 2배씩), 흔들기/폭탄 2배, 멍따, 피박(7장 이하), 광박, 고박, 나가리 다음 판 2배
-    뻑/자뻑/3뻑, 쪽, 따닥, 쓸, 총통. 보너스패 없음. 마지막 차례 쪽/따닥/쓸/뻑 먹기 피 없음
+    뻑/자뻑/3뻑, 쪽, 따닥, 쓸, 총통. 보너스패 2장(둘 다 쌍피: 내면 피 1장 뺏고 한 장 더). 마지막 차례 쪽/따닥/쓸/뻑 먹기 피 없음
   - 큰 패, 큰 글씨, 먹을 수 있는 패는 금테로 표시, 고르기/고스톱은 큰 단추
   - 가상 돈(점당 1,000원), 돈 채우기 단추. 결제, 광고, 로그인 없음. 저장 키 gostop.v1. 시험용 손잡이 window.__gs
   - 화투 그림: 위키미디어 공용 "SVG Hwatu" (Spenĉjo, CC BY-SA 4.0) → cards/
@@ -245,6 +246,7 @@ function capGroups(p) {
 }
 function groupOf(id, st, p) {
   const c = C[id];
+  if (c.bonus) return 3;
   if (c.k === 'g') return 0;
   if (c.k === 'y') { if (c.guk && st && GS.score(st.caps[p]).gukAsPi) return 3; return 1; }
   if (c.k === 't') return 2;
@@ -372,6 +374,7 @@ function markPlayable() {
   if (!st || st.over || st.turn !== ME || busy) return;
   GS.handInfo(st, ME).forEach((h, i) => {
     if (h.dummy) return;
+    if (h.bonus) { els[h.id].classList.add('can'); addTag(els[h.id], '먼저 내요'); return; }
     const e = els[h.id];
     if (h.match) e.classList.add('can');
     if (h.bomb) addTag(e, '폭탄!'); else if (h.shake) addTag(e, '흔들기');
@@ -465,6 +468,14 @@ async function play(ev) {
       break;
     }
     case 'dummy': sfx('swish'); render(sp(250)); await wait(200); break;
+    case 'bonus': case 'flipbonus': {
+      const e = els[ev.card]; faceUp(e, true); e.style.zIndex = ++zc + 2600;
+      await slam(e, SW / 2, L.floorTop + L.floorH * 0.5, L.fw * 1.6, true);
+      sfx('fanfare'); say('보너스');
+      await banner('보너스!', { cards: [ev.card], sub: ev.t === 'bonus' ? (ev.p === ME ? '피 1장 뺏고, 한 장 더 받아서 또 내요' : '상대가 보너스패를 냈어요') : '보너스패! 가져가고 한 장 더 뒤집어요', confetti: 30, dur: 1000 });
+      revealId = null; render(sp(450)); await wait(450);
+      break;
+    }
     case 'play': {
       const e = els[ev.card]; faceUp(e, true);
       floorSlots();
@@ -574,6 +585,7 @@ async function doTurn(cardId) {
   }
   busy = false;
   if (st.over) { await wait(400); return showResult(); }
+  if (res.again && p === ME) { render(0); msg('보너스! 한 장 더 내세요', true); markPlayable(); return; }
   nextTurn();
 }
 function nextTurn() {
@@ -672,6 +684,7 @@ async function startGame() {
   st.deck = savedDeck;
   render(sp(300)); await wait(350);
   busy = false;
+  if (st.dealBonus && st.dealBonus.length) toast('바닥에 보너스패! ' + (st.first === ME ? '내가' : '상대가') + ' 먼저라 가져가요', 2200);
   if (st.over) { // 총통
     sfx('fanfare', 'big'); say('총통'); await banner('총통!', { rays: true, confetti: 60, sub: (st.result.winner === ME ? '내가' : '상대가') + ' 같은 월 4장!', cards: GS.ofMonth(st.hands[st.result.winner], st.result.chongtong) });
     return showResult();
@@ -701,6 +714,7 @@ $('bRules').onclick = () => {
   <p><b>좋은 일</b><br>쪽: 낸 패를 뒤집은 패로 바로 먹음, 피 1장 받음<br>따닥: 4장 한꺼번에, 피 1장<br>싹쓸이: 바닥을 다 먹음, 피 1장<br>폭탄: 같은 달 3장을 한꺼번에, 피 1장, 2배<br>흔들기: 같은 달 3장을 보여주고 냄, 2배</p>
   <p><b>조심</b><br>뻑: 짝 맞춘 패와 같은 달이 또 나오면 3장이 바닥에 묶여요. 그걸 먹으면 피 1장(내가 싼 걸 먹으면 2장). 한 판에 뻑 3번이면 바로 승리.</p>
   <p><b>박</b>(2배): 피박(진 사람 피 7장 이하), 광박(광 0장), 고박(고 했다가 짐), 멍따(열끗 7장 이상)<br>3고부터는 고 할 때마다 2배씩. 아무도 못 나면 나가리, 다음 판 2배.</p>
+  <p>• <b>보너스패(조커) 2장</b>: 둘 다 쌍피(피 2장 값). 손에 있으면 먼저 내세요. 바로 먹고 상대 피 1장을 뺏고, 더미에서 한 장 받아 한 번 더 내요. 뒤집어서 나와도 가져가고 피 1장, 한 장 더 뒤집어요.</p>
   <p>• 9월 국화 열끗(국진)은 열끗이나 쌍피 중 유리한 쪽으로 자동으로 세어 드려요.</p>
   </div><button class="big b-red" id="ok">알겠어요</button>`);
   $('ok').onclick = closeOv;
