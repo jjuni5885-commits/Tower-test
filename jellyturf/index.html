@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.1.0 (2026-12-06)
+  버전 v1.2.0 (2026-12-06)
+  - v1.2.0: 내 꼬리를 밟으면 터지지 않고 꼬리 고리 안이 내 땅이 됨
   - v1.1.0: 땅 가장자리 매끈한 곡선(차이킨), 봇 더 조심하고 더 사냥, 젤리 크게, 안내문 위로
   - 땅따먹기 장르(선을 그어 둘러싸면 내 땅, 꼬리를 밟히면 탈락). 이름, 캐릭터, 그림은 독창.
   - 말랑 젤리 캐릭터(통통 튀는 걸음, 눈이 가는 쪽을 봄), 도톰한 젤리 판 땅(입체 옆면, 윗면 빛), 사탕 가루 바깥 배경
@@ -299,7 +300,7 @@ function enterCell(e,c){
   if(t&&t!==e.id){const v=byId[t];if(v&&v.alive)kill(v,e,'tail');}
   if(trail[c]===e.id){
     const n=e.trailCells.length;if(e.trailCells.lastIndexOf(c)>=n-3)return;
-    kill(e,null,'self');return;
+    capture(e);return; // 내 꼬리를 밟으면 그 고리 안이 내 땅(터지지 않음)
   }
   if(owner[c]===e.id){if(e.trailCells.length)capture(e);}
   else{
