@@ -112,6 +112,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (scene !== 'title' && p.x >= homeBtn.x && p.x <= homeBtn.x + homeBtn.w && p.y >= homeBtn.y && p.y <= homeBtn.y + homeBtn.h) { SFX.button(); goHome(); return; }
   if (scene === 'title') {
     for (const b of titleBtns) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { SFX.button(); if (b.id === 'chal') begin(false); else startPuzzle(nextPuzzle()); return; }
+    startPuzzle(nextPuzzle()); // 단추 밖 아무 곳이나 눌러도 퍼즐 시작
   } else if (scene === 'pclear') afterClear();
   else if (scene === 'battle' && battle) {
     if (e.button === 2) { battle.key('Escape'); return; }
