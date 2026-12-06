@@ -1,6 +1,8 @@
 // 녹음처럼 만든 소리 덮어쓰기(모든 화투 놀이 공용). 페이지의 sfx(), say()보다 뒤에 불러온다.
 // snd/: 화투 "짝!"(모포 위 패 + 채찍 맺힘), 뒤집기, 쓸어 담기, 꽹과리/징/장구 가락(gostop 밖 /tmp 합성 스크립트로 만듦)
-// voice/m: 우리말 외침(Microsoft 음성 합성으로 만든 파일). 파일이 없으면 원래 합성음, 기기 음성으로 돌아간다
+// voice/g: 우리말 외침(Google Gemini 음성 합성으로 만든 파일). voice/r: 컴퓨터 상대의 얄미운 말(t*), 실망한 말(s*)
+// snd/slap*, place*, flip*, deal: freesound.org CC0 실제 카드 녹음을 잘라 겹친 것(cards/README.md)
+// 파일이 없으면 원래 합성음, 기기 음성으로 돌아간다
 (function () {
   'use strict';
   const S = {}; // 이름 → AudioBuffer
@@ -8,14 +10,18 @@
   const FILES = ['slap0', 'slap1', 'slap2', 'slap3', 'place0', 'place1', 'place2', 'flip0', 'flip1', 'flip2', 'deal', 'take',
     'kk_short', 'kk_fanfare', 'kk_big', 'jing', 'go_drum', 'ppeok_drum', 'lose'].map(n => ['snd/' + n + '.mp3', n]);
   const VOICE = { '나가리': 'nagari', '따닥': 'ttadak', '보너스': 'bonus', '뻑 먹었다': 'eatppeok', '뻑': 'ppeok', '스톱': 'stop', '싹쓸이': 'sseul',
-    '이겼습니다': 'win', '자뻑': 'jappeok', '쪽': 'jjok', '총통': 'chong', '폭탄': 'bomb', '흔들었습니다': 'shake', '흔들기': 'shake',
+    '이겼습니다': 'win', '자뻑': 'jappeok', '쪽': 'jjok', '폭탄': 'bomb', '흔들었습니다': 'shake', '흔들기': 'shake',
     '1고': 'go1', '2고': 'go2', '3고': 'go3', '4고': 'go4', '5고': 'go5', '고도리': 'godori', '홍단': 'hong', '청단': 'cheong', '초단': 'cho',
     '삼광': 'gwang3', '사광': 'gwang4', '오광': 'gwang5', '비삼광': 'bigwang', '피박': 'pibak', '광박': 'gwangbak', '멍따': 'mungtta', '고박': 'gobak',
-    '졌습니다': 'lose', '다이': 'die', '콜': 'call', '하프': 'half', '체크': 'check', '삼팔광땡': 'gd38', '일팔광땡': 'gd', '일삼광땡': 'gd', '장땡': 'jang',
-    '뽕': 'ppong', '피 한 장': 'steal', '3뻑': 'ppeok3', '쓰리 뻑': 'ppeok3' };
+    '다이': 'die', '콜': 'call', '하프': 'half', '체크': 'check', '삼팔광땡': 'gd38', '일팔광땡': 'gd', '일삼광땡': 'gd', '장땡': 'jang',
+    '뽕': 'ppong', '피 한 장': 'steal', '3뻑': 'ppeok3', '쓰리 뻑': 'ppeok3', '광땡': 'gd' };
   const VKEYS = [...new Set(Object.values(VOICE).concat('ttaeng'))];
-  const vset = ['m'];
+  const vset = ['g'];
   vset.forEach(v => VKEYS.forEach(k => FILES.push(['voice/' + v + '/' + k + '.mp3', v + ':' + k])));
+  const TAUNT = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'], SAD = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
+  const RX = { taunt: TAUNT, sad: SAD, winT: ['tw'], loseS: ['sl'], myPpeok: ['tp'], aiPpeok: ['sp'] };
+  const HAVE = 't1 t2 t3 t4 t5 t6 t7'.split(' '); // voice/r 에 있는 파일
+  HAVE.forEach(k => FILES.push(['voice/r/' + k + '.mp3', 'r:' + k]));
   FILES.forEach(([u, n]) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; if (typeof AC !== 'undefined' && AC) dec(n); } }).catch(() => {}));
   function dec(n) { const b = RAW[n]; if (!b || S[n] || b._d) return; b._d = 1; AC.decodeAudioData(b.slice(0)).then(x => S[n] = x).catch(() => {}); }
   function decAll() { for (const n in RAW) dec(n); }
@@ -44,6 +50,16 @@
     bomb: () => play('slap0', 1.3, 0.8) && play('jing', 0.7, 1, 0.05),
     steal: () => play(pick(['place0', 'place1']), 0.7, 1.15),
   };
+  // 컴퓨터 상대의 한마디: 좋은 일을 컴퓨터가 하면 얄밉게, 내가 하면 실망하게. 너무 자주 하지 않게 간격을 둔다
+  let lastR = 0, lastK = '';
+  window.react = function (kind, delay) {
+    if (!save.sound) return;
+    const pool = RX[kind]; if (!pool) return;
+    const now = performance.now(), once = kind === 'winT' || kind === 'loseS';
+    if (!once && (now - lastR < 5000 || ((kind === 'taunt' || kind === 'sad') && Math.random() < 0.3))) return;
+    const c = pool.filter(k => k !== lastK && S['r:' + k]); if (!c.length) return;
+    const k = pick(c); if (play('r:' + k, 1.1, 1, delay == null ? 0.75 : delay)) { lastR = now; lastK = k; }
+  };
   const _sfx = window.sfx;
   window.sfx = function (name, a) {
     if (!save.sound) return;
@@ -57,6 +73,7 @@
     if (k && play(vset[0] + ':' + k, 1.15)) return;
     if (!k && /^\d+고$/.test(text) && play(vset[0] + ':go5', 1.15)) return;
     if (!k && /땡$/.test(text) && play(vset[0] + ':ttaeng', 1.15)) return;
+    if (S['g:go3']) return; // 녹음 목소리가 있으면 기계 음성은 섞지 않는다
     return _say(text);
   };
 })();

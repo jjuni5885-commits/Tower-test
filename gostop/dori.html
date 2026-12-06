@@ -221,6 +221,7 @@ async function showdown() {
   else if (r.winner === 0) { gain = S.bet * (1 + r.mul); title = me.rank >= 101 ? me.name + '!' : '이겼다!'; sfx(me.rank >= 101 ? 'fanfare' : 'win', 'big'); }
   else { title = ai.rank >= 101 ? ai.name + '!' : '졌어요'; color = 'red'; sfx('lose'); }
   say(r.winner === 0 ? (me.rank >= 101 ? me.name + ', 이겼습니다' : '이겼습니다') : r.winner === 1 ? '졌습니다' : '비겼습니다');
+  if (window.react && r.winner !== 2) react(r.winner === 0 ? 'loseS' : 'winT', r.winner === 0 ? 1.2 : 0.4);
   await banner(title, { color, rays: r.winner === 0 && me.rank >= 101, confetti: r.winner === 0 ? 50 : 0, cards: r.winner === 1 ? ai.two : r.winner === 0 ? me.two : null, sub: r.winner === 0 && r.mul > 1 ? r.mul + '배로 받아요' : '', dur: 1400 });
   save.money += gain; if (r.winner === 0) save.drWin = (save.drWin || 0) + 1; else if (r.winner === 1) save.drLose = (save.drLose || 0) + 1;
   persist(); updMoney(); busy = false;

@@ -290,8 +290,8 @@ async function showdown() {
 }
 async function finish(w, text, r) {
   const pot = S.pot;
-  if (w === ME) { save.money += pot; save.sdWin = (save.sdWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); }
-  else { save.sdLose = (save.sdLose || 0) + 1; sfx('lose'); }
+  if (w === ME) { save.money += pot; save.sdWin = (save.sdWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); window.react && react('loseS', 1.2); }
+  else { save.sdLose = (save.sdLose || 0) + 1; sfx('lose');  window.react && react('winT', 0.4); }
   save.sdFirst = w; persist(); updMoney();
   const target = handEl(w); const tr = target.getBoundingClientRect(), pr = $('coins').getBoundingClientRect();
   [...$('coins').children].forEach((c, i) => c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${tr.left + tr.width / 2 - pr.left - 75}px,${tr.top - pr.top}px)`, opacity: 0 }], { duration: sp(600), delay: i * 30, fill: 'forwards' }));

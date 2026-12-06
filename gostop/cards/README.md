@@ -7,5 +7,8 @@
 - 이 폴더의 그림도 같은 CC BY-SA 4.0으로 쓴다
 
 ## 소리 (snd/, voice/)
-- snd/*.mp3: 직접 합성한 효과음(화투 때리기, 뒤집기, 꽹과리, 징, 장구). 다른 게임의 소리 파일은 쓰지 않음
-- voice/m/*.mp3: Microsoft 신경망 음성 합성(ko-KR-InJoonNeural)으로 만든 짧은 외침
+- snd/slap*, place*, flip*, deal: freesound.org의 CC0(저작권 없음) 실제 카드 녹음을 잘라 겹침. 원본 번호 774754, 336353, 151177, 569068, 512412, 787405, 774754(Card Slap1) 등
+- snd/ 나머지(꽹과리, 징, 장구, 쓸어 담기): 직접 합성
+- voice/g/*.mp3: Google Gemini 음성 합성(AI Studio, 목소리 Mako)으로 만든 외침
+- voice/r/*.mp3: Google Gemini 음성 합성(목소리 Cleo)으로 만든 컴퓨터 상대의 얄미운 말, 실망한 말
+- 다른 게임(한게임, 세이 등)의 소리 파일은 쓰지 않음

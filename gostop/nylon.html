@@ -259,8 +259,8 @@ async function finish(r) {
   // 다른 사람마다 점수 차이 × 점당
   let gain = 0; for (let p = 1; p < N; p++) gain += (sc[p] - sc[ME]) * PER;
   gain = Math.max(-save.money, Math.min(gain, 500000)); save.money += gain;
-  if (w === ME) { save.nyWin = (save.nyWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); }
-  else if (gain < 0) { save.nyLose = (save.nyLose || 0) + 1; sfx('lose'); }
+  if (w === ME) { save.nyWin = (save.nyWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); window.react && react('loseS', 1.2); }
+  else if (gain < 0) { save.nyLose = (save.nyLose || 0) + 1; sfx('lose');  window.react && react('winT', 0.4); }
   if (!ON) save.nyFirst = w === -1 ? (save.nyFirst || 0) : w; persist(); updMoney();
   const endTxt = { deck: '더미가 다 떨어졌어요', stop: '스톱으로 끝', combo: '여섯 장 완성으로 끝', out: '뽕으로 다 털었어요' }[r.end];
   let lines = ''; for (let p = 0; p < N; p++) lines += `<div class="res-line"><span>${p === ME ? '내 점수' : NM(p)}${p === w ? ' 👑' : ''}</span><span>${sc[p]}점 ${r.why[p] ? '(' + r.why[p] + ')' : ''}</span></div>`;

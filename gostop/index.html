@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.8.0 (2026-12-06)
+  버전 v1.9.0 (2026-12-06)
+  - v1.9.0: 소리 다시. 실제 카드 녹음(CC0)으로 "챡" 때리는 소리, 제미나이 음성으로 신나는 외침 40가지, 컴퓨터가 잘하면 얄밉게("메롱~ 내 거지롱~") 내가 잘하면 실망하게 한마디. 기계 음성은 더 섞지 않음
   - v1.8.0: 소리 새로(snd.js + snd/ + voice/m). 화투 "짝!" 맺히는 소리 4가지, 뒤집기/쓸어 담기, 꽹과리/징/장구 가락, 사람 같은 외침 42가지("쓰리 고", "뻑", "싹쓸이" 등, Microsoft 음성 합성으로 미리 만든 파일). 네 놀이 모두 적용
   - v1.7.0: 같이 하기(방 번호 4자리, 무료 공개 중계 net.js + 방 화면 lobby.js). 고스톱 2~3명, 나이롱뽕 2~6명, 빈 자리는 컴퓨터(방장이 대신 둠). 모두 같은 씨앗으로 같은 판을 돌리고 행동만 주고받음
   - v1.6.0: 고스톱 3명(3점 나기, 진 사람마다 정산, 고박), 4명 광팔기(컴퓨터 한 명 쉼), 나이롱뽕 6명까지
@@ -492,6 +493,7 @@ async function slam(e, x, y, w, strong) {
 }
 function centerOfSlot(m) { const k = slotOf[m]; return k == null ? null : L.slots[k]; }
 // 이벤트 하나 연출
+const RE = (good, p) => window.react && react(good === (p === ME) ? 'sad' : 'taunt');
 async function play(ev) {
   const nm = GA(ev.p);
   switch (ev.t) {
@@ -504,7 +506,7 @@ async function play(ev) {
     case 'bomb': {
       const tgt = els[ev.target]; const tp = tgt._p;
       for (let i = 0; i < ev.cards.length; i++) { const e = els[ev.cards[i]]; faceUp(e, true); slam(e, tp.x + (i + 1) * L.fw * 0.16, tp.y + (i + 1) * L.fw * 0.08, L.fw, true); await wait(110); }
-      await wait(380); sfx('bomb'); shakeScreen(12); puff(tp.x, tp.y, 16, 'rgba(255,170,60,.9)'); say('폭탄');
+      await wait(380); sfx('bomb'); shakeScreen(12); puff(tp.x, tp.y, 16, 'rgba(255,170,60,.9)'); say('폭탄'); RE(true, ev.p);
       await banner('폭탄!', { color: 'red', sub: '피 1장 뺏고 2배', confetti: 30 });
       limbo = new Set(ev.cards.concat([ev.target]));
       break;
@@ -547,32 +549,32 @@ async function play(ev) {
     case 'jjok': {
       const e = els[ev.card], tp = els[ev.target]._p;
       await slam(e, tp.x + L.fw * 0.18, tp.y + L.fw * 0.1, L.fw, true);
-      sfx('jjok'); say('쪽'); await banner('쪽!', { color: 'red', sub: nm + ' 피 1장 받아요', wobble: true });
+      sfx('jjok'); say('쪽'); RE(true, ev.p); await banner('쪽!', { color: 'red', sub: nm + ' 피 1장 받아요', wobble: true });
       break;
     }
     case 'ttadak': {
       const e = els[ev.card], tp = els[ev.target]._p;
       await slam(e, tp.x + L.fw * 0.2, tp.y + L.fw * 0.12, L.fw, true);
       sfx('slap', true); await wait(90); sfx('slap', true);
-      say('따닥'); await banner('따닥!', { sub: '4장 모두! 피 1장 받아요', confetti: 24 });
+      say('따닥'); RE(true, ev.p); await banner('따닥!', { sub: '4장 모두! 피 1장 받아요', confetti: 24 });
       break;
     }
     case 'ppeok': {
       const e = els[ev.card], tp = els[ev.target]._p;
       await slam(e, tp.x + L.fw * 0.18, tp.y + L.fw * 0.1, L.fw, true);
-      render(sp(200)); sfx('ppeok'); say('뻑');
+      render(sp(200)); sfx('ppeok'); say('뻑'); window.react && react(ev.p === ME ? 'myPpeok' : 'aiPpeok');
       await banner('뻑!', { color: 'brown', sub: ev.count >= 2 ? nm + ' ' + ev.count + '번째 뻑' + (ev.count === 2 ? ' (3번이면 승리)' : '') : '3장이 바닥에 묶였어요', wobble: true });
       break;
     }
-    case 'eatppeok': sfx('fanfare'); say('뻑 먹었다'); await banner('뻑 먹기!', { sub: '피 1장 받아요', confetti: 20 }); break;
-    case 'jappeok': sfx('fanfare', 'big'); say('자뻑'); await banner('자뻑!', { sub: '내가 싼 걸 내가! 피 2장', confetti: 36, rays: true }); break;
+    case 'eatppeok': sfx('fanfare'); say('뻑 먹었다'); RE(true, ev.p); await banner('뻑 먹기!', { sub: '피 1장 받아요', confetti: 20 }); break;
+    case 'jappeok': sfx('fanfare', 'big'); say('자뻑'); RE(true, ev.p); await banner('자뻑!', { sub: '내가 싼 걸 내가! 피 2장', confetti: 36, rays: true }); break;
     case 'take': {
       sfx('take');
       limbo = new Set();
       render(sp(480)); await wait(500);
       break;
     }
-    case 'sseul': sfx('sweep'); say('싹쓸이'); await banner('싹쓸이!', { sub: '바닥을 다 쓸었어요! 피 1장', confetti: 40, rays: true }); break;
+    case 'sseul': sfx('sweep'); say('싹쓸이'); RE(true, ev.p); await banner('싹쓸이!', { sub: '바닥을 다 쓸었어요! 피 1장', confetti: 40, rays: true }); break;
     case 'steal': {
       sfx('steal'); const e = els[ev.card]; e.style.zIndex = ++zc + 2000; render(sp(520));
       if (ev.to === ME) toast(NM(ev.from) + ' 피 1장 가져왔어요'); else if (ev.from === ME) toast('내 피 1장 뺏겼어요');
@@ -581,7 +583,7 @@ async function play(ev) {
     case 'combo': {
       for (const n of ev.names) {
         const cards = comboCards(ev.p, n);
-        sfx('fanfare', 'big'); say(n);
+        sfx('fanfare', 'big'); say(n); RE(true, ev.p);
         await banner(n + '!', { cards, color: n === '홍단' ? 'red' : n === '청단' ? 'blue' : '', rays: true, confetti: 50, dur: 1500, sub: ev.p === ME ? comboSub(n) : GA(ev.p) + ' ' + n + '을 했어요' });
       }
       break;
@@ -621,7 +623,7 @@ async function doTurn(cardId) {
     let go;
     go = await getAct('go', p, askGo, async () => { await wait(500); return GS.aiGo(st); });
     GS.decideGo(st, go);
-    if (go) { sfx('go'); say((st.go[p]) + '고'); await banner(st.go[p] + '고!', { color: 'red', sub: p === ME ? '더 갑니다!' : GA(p) + ' 고! 했어요', confetti: 30 }); }
+    if (go) { sfx('go'); say((st.go[p]) + '고'); RE(true, p); await banner(st.go[p] + '고!', { color: 'red', sub: p === ME ? '더 갑니다!' : GA(p) + ' 고! 했어요', confetti: 30 }); }
     else { sfx('stop'); say('스톱'); await banner('스톱!', { color: 'blue', sub: p === ME ? '여기서 끝!' : GA(p) + ' 멈췄어요' }); }
     render(sp(200));
   }
@@ -685,7 +687,7 @@ function showResult() {
     if (GN === 3 && r.pay) who = `<p style="font-size:17px">${win ? '' : NM(r.winner) + ' 승! '}` + Object.keys(r.pay).map(l => `${NM(+l)} ${r.pay[l]}점`).join(', ') + ' 냄' + (r.goBak >= 0 ? `<br>${NM(r.goBak)} 고박(혼자 다 냄)` : '') + '</p>';
     html = `<h2>${win ? '🎉 이겼어요!' : '아이고, 졌어요'}</h2>${who}${r.chongtong ? '<p>총통(같은 월 4장)!</p>' : ''}${r.threePpeok ? '<p>3번 뻑!</p>' : ''}${lines}
       <div class="res-total" style="color:${win ? '#1b6e20' : delta ? '#b71c1c' : '#1251a8'}">${Math.abs(delta) / 1000}점 = ${win ? '+' : delta ? '-' : ''}${won(Math.abs(delta))}원</div>`;
-    if (win) { save.win++; sfx('win'); say('이겼습니다'); confetti(80); } else { save.lose++; sfx('lose'); }
+    if (win) { save.win++; sfx('win'); say('이겼습니다'); confetti(80); window.react && react('loseS', 1.3); } else { save.lose++; sfx('lose'); window.react && react('winT', 0.3); }
     if (!ON) save.first = r.winner; // 이긴 사람이 다음 판 선
   }
   save.money = Math.max(0, save.money + delta); persist();
