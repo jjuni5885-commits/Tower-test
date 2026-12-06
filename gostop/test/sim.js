@@ -43,27 +43,28 @@ eq(GS.withGo(7, 1), 8, '1고'); eq(GS.withGo(7, 2), 9, '2고'); eq(GS.withGo(7, 
 })();
 // ---- 자동 대국 ----
 const N = +process.argv[2] || 20000;
-const stat = { games: 0, nagari: 0, chong: 0, ppeok3: 0, ev: {}, go: 0, maxPts: 0, wins: [0, 0], choose: 0 };
+const stat = { games: 0, nagari: 0, chong: 0, ppeok3: 0, ev: {}, go: 0, maxPts: 0, wins: [0, 0, 0], choose: 0, n3: 0, pay3max: 0, goBak3: 0 };
 const rnd = GS.rng(12345);
 for (let g = 0; g < N; g++) {
-  const st = GS.newGame({ rnd, first: g % 2 });
+  const n = g % 2 ? 3 : 2; if (n === 3) stat.n3++;
+  const st = GS.newGame({ rnd, first: g % n, n });
   stat.games++;
   if (st.over) { stat.chong++; continue; }
   let guard = 0;
   while (!st.over) {
-    if (++guard > 60) { fails++; console.log('FAIL 무한'); break; }
+    if (++guard > 80) { fails++; console.log('FAIL 무한'); break; }
     const p = st.turn;
     const hand = st.hands[p];
     const pick = (g % 3 === 0) ? hand[Math.floor(rnd() * hand.length)] : GS.aiPick(st, 1);
     const { res, evs } = GS.runTurn(st, pick, o => { stat.choose++; return o.choose[Math.floor(rnd() * o.choose.length)]; });
     evs.forEach(e => stat.ev[e.t] = (stat.ev[e.t] || 0) + 1);
     // 불변식: 카드 48장 보존, 중복 없음
-    const all = [].concat(st.deck, st.floor, st.caps[0], st.caps[1], st.hands[0].filter(x => x !== 'X'), st.hands[1].filter(x => x !== 'X'));
+    const all = [].concat(st.deck, st.floor, ...st.caps, ...st.hands.map(h => h.filter(x => x !== 'X')));
     if (all.length !== 50 || new Set(all).size !== 50) { fails++; console.log('FAIL 카드 수', all.length, new Set(all).size); break; }
     const bIn = a => a.filter(x => x !== 'X' && C[x].bonus).length;
-    if (st.hands[0].length + st.hands[1].length + bIn(st.hands[0]) + bIn(st.hands[1]) + bIn(st.deck) !== st.deck.length && !st.over) {
+    if (st.hands.reduce((a, h) => a + h.length + bIn(h), 0) + bIn(st.deck) !== st.deck.length && !st.over) {
       // 남은 더미 = 손패 수(빈 패, 보너스 포함) + 더미 속 보너스 수
-      fails++; console.log('FAIL 손/더미', st.hands[0].length, st.hands[1].length, st.deck.length); break;
+      fails++; console.log('FAIL 손/더미', st.hands.map(h => h.length), st.deck.length); break;
     }
     // 바닥 같은 월 3장은 뻑 더미여야 하고 4장은 없어야
     const fm = GS.monthCount(st.floor);
@@ -74,7 +75,8 @@ for (let g = 0; g < N; g++) {
   if (st.result.nagari) stat.nagari++;
   else { stat.wins[st.result.winner]++; if (st.result.threePpeok) stat.ppeok3++; stat.maxPts = Math.max(stat.maxPts, st.result.points);
     // 이긴 사람 점수는 7 이상(총통/3뻑 제외)
-    if (!st.result.threePpeok && !st.result.chongtong && st.result.base < 7) { fails++; console.log('FAIL 7점 미만 승리', st.result.base); }
+    if (!st.result.threePpeok && !st.result.chongtong && st.result.base < GS.goal(st)) { fails++; console.log('FAIL 점수 미만 승리', st.result.base); }
+    if (n === 3) { if (Object.keys(st.result.pay || {}).length !== 2 && !st.result.threePpeok && !st.result.chongtong) { fails++; console.log('FAIL 3인 정산', st.result); } stat.pay3max = Math.max(stat.pay3max, st.result.points); if (st.result.goBak >= 0) stat.goBak3++; }
     if (st.deck.length === 0 && st.hands.some(h => h.length)) { fails++; console.log('FAIL 패 남음'); }
   }
 }

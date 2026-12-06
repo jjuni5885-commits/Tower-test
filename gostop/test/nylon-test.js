@@ -15,7 +15,7 @@ eq(N.canPpong([c(3), c(3, 2), c(8)], c(3, 1)), true, '뽕 가능');
 // 많은 판 자동 대국: 패 수 보존, 끝 종류
 const games = +process.argv[2] || 20000; const kinds = {}; let wins = [0, 0, 0], pp = 0, maxLen = 0;
 for (let g = 0; g < games; g++) {
-  const n = 2 + (g % 3), fst = g % n; const st = N.deal(fst, null, n); st.first = fst; const it = N.round(st); let x = it.next(), steps = 0;
+  const n = 2 + (g % 5), fst = g % n; const st = N.deal(fst, null, n); st.first = fst; const it = N.round(st); let x = it.next(), steps = 0;
   while (!x.done) {
     const q = x.value; steps++;
     if (q.ev === 'ppong') pp++;

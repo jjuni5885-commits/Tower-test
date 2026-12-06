@@ -73,8 +73,8 @@ function loserCounts(caps) {
 function withGo(base, go) { var t = base + go; if (go >= 3) t *= Math.pow(2, go - 2); return t; }
 
 // 최종 정산(이긴 사람 w)
-function settle(st, w) {
-  var l = 1 - w, s = score(st.caps[w]), lc = loserCounts(st.caps[l]);
+function settleOne(st, w, l) {
+  var s = score(st.caps[w]), lc = loserCounts(st.caps[l]);
   var go = st.go[w], mul = [], pts = withGo(s.total, go), m = 1;
   if (go >= 3) mul.push([go + '고', Math.pow(2, go - 2)]);
   if (st.shakes[w]) { m *= Math.pow(2, st.shakes[w]); mul.push(['흔들기/폭탄', Math.pow(2, st.shakes[w])]); }
@@ -85,16 +85,36 @@ function settle(st, w) {
   if (st.nagariMul > 1) { m *= st.nagariMul; mul.push(['나가리', st.nagariMul]); }
   return { winner: w, base: s.total, go: go, items: s.items, mul: mul, points: pts * m, score: s };
 }
+// 최종 정산(이긴 사람 w). 3인이면 진 사람마다 따로 셈(pay[진 사람] = 낼 점수). 고박은 고 한 사람이 다른 사람 몫까지
+function settle(st, w) {
+  var n = st.n || 2;
+  if (n === 2) { var r2 = settleOne(st, w, 1 - w); r2.pay = {}; r2.pay[1 - w] = r2.points; return r2; }
+  var res = null, pay = {}, per = {};
+  for (var l = 0; l < n; l++) if (l !== w) { per[l] = settleOne(st, w, l); if (!res || per[l].points > res.points) res = per[l]; }
+  var goer = -1; for (l = 0; l < n; l++) if (l !== w && st.go[l] > 0) goer = l;
+  for (l = 0; l < n; l++) if (l !== w) pay[l] = per[l].points;
+  if (goer >= 0) { for (l = 0; l < n; l++) if (l !== w && l !== goer) { pay[goer] += pay[l]; pay[l] = 0; } }
+  var out = { winner: w, base: res.base, go: res.go, items: res.items, mul: per[firstLoser(st, w)].mul, points: 0, score: res.score, pay: pay, per: per, goBak: goer };
+  for (l in pay) out.points += pay[l];
+  return out;
+}
+function firstLoser(st, w) { var n = st.n || 2; for (var k = 1; k < n; k++) { var l = (w + k) % n; return l; } }
+function others(st, p) { var n = st.n || 2, r = []; for (var k = 1; k < n; k++) r.push((p + k) % n); return r; }
+function goal(st) { return (st.n || 2) === 3 ? 3 : 7; }
 
 function newGame(opts) {
   opts = opts || {};
   var rnd = opts.rnd || Math.random;
   for (var tries = 0; tries < 100; tries++) {
     var deck = shuffle(CARDS.map(function (c) { return c.id; }), rnd);
-    var st = { hands: [[], []], floor: [], caps: [[], []], piles: {}, go: [0, 0], goScore: [0, 0], shakes: [0, 0], ppeok: [0, 0],
+    var n = opts.n || 2, z = function () { var a = []; for (var q = 0; q < n; q++) a.push(0); return a; }, e = function () { var a = []; for (var q = 0; q < n; q++) a.push([]); return a; };
+    var st = { n: n, hands: e(), floor: [], caps: e(), piles: {}, go: z(), goScore: z(), shakes: z(), ppeok: z(),
       first: opts.first || 0, turn: opts.first || 0, nagariMul: opts.nagariMul || 1, over: false, result: null, turns: 0, log: [] };
     // 맞고 패 돌리기: 손 10장씩, 바닥 8장, 더미 22장(보너스패 2장 포함)
-    st.hands[0] = deck.slice(0, 10); st.hands[1] = deck.slice(10, 20); st.floor = deck.slice(20, 28); st.deck = deck.slice(28);
+    // 3인: 손 7장씩, 바닥 6장, 더미 23장
+    var hn = n === 3 ? 7 : 10, fn = n === 3 ? 6 : 8;
+    for (var q = 0; q < n; q++) st.hands[q] = deck.slice(q * hn, q * hn + hn);
+    st.floor = deck.slice(n * hn, n * hn + fn); st.deck = deck.slice(n * hn + fn);
     // 바닥에 깔린 보너스패는 선이 가져가고 더미에서 한 장 채움
     st.dealBonus = [];
     for (var bi = 0; bi < st.floor.length; bi++) {
@@ -105,7 +125,7 @@ function newGame(opts) {
     if (bad) continue;
     for (m in fm) if (fm[m] === 3) st.piles[m] = -1; // 처음부터 3장 깔리면 남은 1장이 다 먹음
     // 총통(손에 같은 월 4장): 바로 승리 7점
-    for (var p = 0; p < 2; p++) {
+    for (var p = 0; p < n; p++) {
       var hm = monthCount(st.hands[p]);
       for (m in hm) if (hm[m] === 4) {
         st.over = true;
@@ -145,7 +165,7 @@ function stealPi(st, from, to) {
 // 끝나면 {needGo:true}를 돌려주면 고/스톱을 물어야 한다(decideGo로 답)
 function* turn(st, cardId, shakeOK) {
   if (st.over) throw new Error('game over');
-  var p = st.turn, o = 1 - p, hand = st.hands[p];
+  var p = st.turn, os = others(st, p), o = os[0], hand = st.hands[p];
   if (hand.indexOf(cardId) < 0) throw new Error('not in hand');
   var last = st.deck.length === 1; // 이 판 마지막 뒤집기(보너스패가 나오면 아래에서 다시 잼)
   var taken = [], steal = 0, playedMonth = 0, floorMatchesH = 0, Hpend = null, Hmatch = null;
@@ -156,8 +176,8 @@ function* turn(st, cardId, shakeOK) {
     var drawn = st.deck.length ? st.deck.shift() : null;
     if (drawn != null) hand.push(drawn);
     yield { ev: { t: 'bonus', p: p, card: cardId, drawn: drawn } };
-    var sb = stealPi(st, o, p);
-    if (sb != null) yield { ev: { t: 'steal', from: o, to: p, card: sb } };
+    for (var oi = 0; oi < os.length; oi++) { var sb = stealPi(st, os[oi], p);
+      if (sb != null) yield { ev: { t: 'steal', from: os[oi], to: p, card: sb } }; }
     if (hand.length === 0) { st.turn = o; return { next: true }; }
     return { again: true };
   }
@@ -193,7 +213,7 @@ function* turn(st, cardId, shakeOK) {
         fl.forEach(function (id) { remove(st.floor, id); }); taken.push(cardId); taken.push.apply(taken, fl);
         delete st.piles[m];
         if (owner === p) { if (!last) steal += 2; yield { ev: { t: 'jappeok', p: p } }; }
-        else if (owner === o) { if (!last) steal += 1; yield { ev: { t: 'eatppeok', p: p } }; }
+        else if (owner >= 0 && owner !== p) { if (!last) steal += 1; yield { ev: { t: 'eatppeok', p: p } }; }
         playedMonth = -1;
       } else {
         var tgt = fl[0];
@@ -253,7 +273,7 @@ function* turn(st, cardId, shakeOK) {
       delete st.piles[dm];
       yield { ev: { t: 'place', p: p, card: d, target: fd[0] } };
       if (ow === p) { if (!last) steal += 2; yield { ev: { t: 'jappeok', p: p } }; }
-      else if (ow === o) { if (!last) steal += 1; yield { ev: { t: 'eatppeok', p: p } }; }
+      else if (ow >= 0 && ow !== p) { if (!last) steal += 1; yield { ev: { t: 'eatppeok', p: p } }; }
     } else {
       var t2 = fd[0];
       if (fd.length === 2 && !sameKind(fd[0], fd[1])) { t2 = yield { choose: fd.slice(), why: 'flip', card: d }; if (fd.indexOf(t2) < 0) t2 = fd[0]; }
@@ -268,9 +288,9 @@ function* turn(st, cardId, shakeOK) {
   }
   // 쓸
   if (taken.length && st.floor.length === 0 && !last) { steal++; yield { ev: { t: 'sseul', p: p } }; }
-  for (var i = 0; i < steal; i++) {
-    var sid = stealPi(st, o, p);
-    if (sid != null) yield { ev: { t: 'steal', from: o, to: p, card: sid } };
+  for (var i = 0; i < steal; i++) for (var oj = 0; oj < os.length; oj++) {
+    var sid = stealPi(st, os[oj], p);
+    if (sid != null) yield { ev: { t: 'steal', from: os[oj], to: p, card: sid } };
   }
   // 새로 생긴 족보 알림
   var after = score(st.caps[p]);
@@ -288,9 +308,14 @@ function* turn(st, cardId, shakeOK) {
     st.result = { winner: p, threePpeok: true, base: 7, go: 0, items: [['3뻑', 7]], mul: st.nagariMul > 1 ? [['나가리', st.nagariMul]] : [], points: 7 * st.nagariMul };
     return { over: true };
   }
-  var noCards = st.deck.length === 0 && st.hands[0].length === 0 && st.hands[1].length === 0;
+  // 손패가 다 떨어졌는데 더미에 보너스패만 남으면 마지막 사람이 가져감
+  if (st.hands.every(function (h) { return h.length === 0; }) && st.deck.length && st.deck.every(isBonus)) {
+    while (st.deck.length) { var lb = st.deck.shift(); st.caps[p].push(lb); yield { ev: { t: 'flipbonus', p: p, card: lb } }; }
+    after = score(st.caps[p]);
+  }
+  var noCards = st.deck.length === 0 && st.hands.every(function (h) { return h.length === 0; });
   var s = after.total;
-  if (s >= 7 && (st.go[p] === 0 || s > st.goScore[p])) {
+  if (s >= goal(st) && (st.go[p] === 0 || s > st.goScore[p])) {
     if (st.deck.length === 0) { endGame(st, p); return { over: true }; } // 더 칠 패가 없으면 자동 스톱
     return { needGo: true };
   }
@@ -307,7 +332,7 @@ function decideGo(st, go) {
   if (!go) { endGame(st, p); return; }
   st.go[p]++; st.goScore[p] = score(st.caps[p]).total;
   if (st.deck.length === 0) { endGame(st, p); return; }
-  st.turn = 1 - p;
+  st.turn = (p + 1) % (st.n || 2);
 }
 
 // 끝까지 자동 진행(시험용, 컴퓨터용)
@@ -335,7 +360,7 @@ function aiPick(st, level) {
       else if (fl.length) v = VAL(h.id) + Math.max.apply(null, fl.map(VAL)) + 3;
       else {
         // 버리는 패: 값이 낮을수록, 상대가 쉽게 못 먹을수록 좋다
-        var seen = ofMonth(st.caps[0].concat(st.caps[1]), c.m).length + ofMonth(st.hands[p], c.m).length;
+        var seen = ofMonth([].concat.apply([], st.caps), c.m).length + ofMonth(st.hands[p], c.m).length;
         v = -VAL(h.id) + (seen >= 3 ? 2 : 0) - (h.shake ? 3 : 0);
       }
     }
@@ -346,14 +371,14 @@ function aiPick(st, level) {
 }
 function aiChoose(opts) { var b = opts[0]; opts.forEach(function (id) { if (VAL(id) > VAL(b)) b = id; }); return b; }
 function aiGo(st) {
-  var p = st.turn, o = 1 - p, os = score(st.caps[o]).total;
+  var p = st.turn, os = Math.max.apply(null, others(st, p).map(function (q) { return score(st.caps[q]).total; }));
   if (st.hands[p].length <= 2) return false;
-  if (os >= 4) return false;
+  if (os >= (st.n === 3 ? 2 : 4)) return false;
   if (st.go[p] >= 2) return st.deck.length >= 10 && os <= 1;
   return st.deck.length >= 6;
 }
 
-var api = { isBonus: isBonus, CARDS: CARDS, MK: MK, BOMB: BOMB, rng: rng, score: score, settle: settle, withGo: withGo, newGame: newGame, handInfo: handInfo,
+var api = { goal: goal, others: others, isBonus: isBonus, CARDS: CARDS, MK: MK, BOMB: BOMB, rng: rng, score: score, settle: settle, withGo: withGo, newGame: newGame, handInfo: handInfo,
   turn: turn, decideGo: decideGo, runTurn: runTurn, aiPick: aiPick, aiChoose: aiChoose, aiGo: aiGo, ofMonth: ofMonth, monthCount: monthCount, loserCounts: loserCounts };
 if (typeof module !== 'undefined') module.exports = api; else root.GS = api;
 })(this);

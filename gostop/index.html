@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.5.0 (2026-12-06)
+  버전 v1.6.0 (2026-12-06)
+  - v1.6.0: 고스톱 3명(3점 나기, 진 사람마다 정산, 고박), 4명 광팔기(컴퓨터 한 명 쉼), 나이롱뽕 6명까지
   - v1.5.0: 섯다, 도리짓고땡, 나이롱뽕 인원 고르기(2~4명, 컴퓨터 상대)
   - v1.4.0: 도리짓고땡(dori.html), 나이롱뽕(nylon.html) 추가
   - v1.3.0: 첫 화면에서 놀이 고르기(고스톱, 섯다). 섯다는 sutda.html, 공용 저장/소리/연출은 common.js, common.css
@@ -61,6 +62,9 @@ button{font-family:inherit;cursor:pointer;border:0}
 .score{margin-left:auto;font-weight:900;font-size:22px;background:rgba(0,0,0,.45);border-radius:14px;padding:2px 12px;border:2px solid rgba(255,224,138,.7)}
 .score b{color:#ffe08a;font-size:26px}
 .chip{font-size:13px;font-weight:800;background:rgba(0,0,0,.4);border-radius:10px;padding:2px 8px}
+.olab{position:absolute;left:8px;right:8px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:900;z-index:4600;pointer-events:none;white-space:nowrap;text-shadow:0 1px 3px #000}
+.olab .score{position:absolute;right:0;top:22px;font-size:16px}.olab .chip{font-size:12px}
+.ppl{display:flex;gap:8px;width:min(92vw,420px)}.ppl .big{flex:1;font-size:min(19px,4.6vw);padding:8px 2px;margin-top:0;white-space:nowrap}.ppl .big.on{outline:4px solid #ffd23f;outline-offset:2px}
 .chip.red{background:#b71c1c;max-width:52%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #msg{position:absolute;left:8px;right:8px;z-index:4700;text-align:center;font-weight:900;font-size:min(19px,4.7vw);white-space:nowrap;overflow:hidden;color:#fff;
   background:rgba(0,0,0,.5);border-radius:14px;padding:6px 10px;pointer-events:none;transition:opacity .3s}
@@ -129,6 +133,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 <div id="stage">
   <div id="topbar" class="bar"><span class="who">상대</span><span id="topbtns"><button id="bSound">소리 켬</button><button id="bMenu">처음</button></span><span class="chip" id="oppHand"></span><span class="chip red hide" id="oppTag"></span><span class="score" id="oppScore"><b>0</b>점</span></div>
   <div id="mybar" class="bar"><span class="who">나</span><span class="chip" id="myMoney"></span><span class="chip red hide" id="myTag"></span><span class="score" id="myScore"><b>0</b>점</span></div>
+  <div class="olab hide" id="olab1"><span class="nm"></span><span class="chip red hide"></span><span class="score"></span></div>
+  <div class="olab hide" id="olab2"><span class="nm"></span><span class="chip red hide"></span><span class="score"></span></div>
   <div id="msg"></div>
   <div id="deckCnt"></div>
 </div>
@@ -139,6 +145,7 @@ button{font-family:inherit;cursor:pointer;border:0}
   <div class="fan" id="fan"></div>
   <div class="money">내 돈 <b id="tMoney">0</b>원</div>
   <button class="big b-red" id="bStart" style="width:min(92vw,420px);font-size:30px;padding:16px">고스톱 시작<small>맞고, 컴퓨터와 둘이서</small></button>
+  <div class="ppl" id="ppl"></div>
   <div class="row games"><button class="big b-purple" id="gSutda">섯다<small>두 장 승부</small></button><button class="big b-teal" id="gDori">도리짓고땡<small>열 만들기</small></button><button class="big b-orange" id="gNylon">나이롱뽕<small>작게 남기기</small></button></div>
   <div class="row"><button class="big b-gold" id="bRefill">💰 돈 채우기</button><button class="big b-blue" id="bRules">규칙 보기</button><button class="big b-gray" id="bSpeed">속도: 보통</button></div>
   <div class="credit">화투 그림: Spenĉjo, Wikimedia Commons (CC BY-SA 4.0)<br>가상 돈만 씁니다(결제, 광고 없음)</div>
@@ -150,6 +157,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 <script>
 'use strict';
 const C = GS.CARDS, ME = 0, AI = 1;
+let NMS = ['나', '상대'], GN = 2; // 이번 판 자리 이름, 자리 수
+const NM = p => NMS[p];
+const GA = p => p === ME ? '내가' : GN === 2 ? '상대가' : NMS[p] + (/[13]$/.test(NMS[p]) ? '이' : '가');
+const OTH = () => { const r = []; for (let q = 1; q < GN; q++) r.push(q); return r; };
 const $ = id => document.getElementById(id);
 const stage = $('stage'), fx = $('fx');
 const won = n => Math.round(n).toLocaleString('ko-KR');
@@ -220,7 +231,7 @@ function layout() {
   stage.style.width = SW + 'px'; stage.style.height = SH + 'px';
   const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
   const pad = 6;
-  const oppH = Math.round(SH * 0.18), floorH = Math.round(SH * 0.37), myCapH = Math.round(SH * 0.16);
+  const oppH = Math.round(SH * (GN === 3 ? 0.235 : 0.18)), floorH = Math.round(SH * (GN === 3 ? 0.335 : 0.37)), myCapH = Math.round(SH * 0.16);
   const handH = SH - oppH - floorH - myCapH;
   L.oppTop = top; L.oppH = oppH; L.floorTop = oppH; L.floorH = floorH; L.capTop = oppH + floorH; L.capH = myCapH; L.handTop = oppH + floorH + myCapH; L.handH = handH;
   // 손패 카드(2줄 5장)
@@ -231,7 +242,9 @@ function layout() {
   L.fw = fw; L.fh = fw * 1.631;
   // 먹은 패
   L.cw = Math.min(SW / 10.5, (myCapH - 30) / 1.631); L.ch = L.cw * 1.631;
-  L.ow = Math.min(SW / 12, (oppH - 40) / 1.631); L.oh = L.ow * 1.631;
+  L.ow = GN === 3 ? Math.min(SW / 13, ((oppH - 40) / 2 - 20) / 1.631) : Math.min(SW / 12, (oppH - 40) / 1.631); L.oh = L.ow * 1.631;
+  L.orow = (oppH - 40) / 2;
+  for (let q = 1; q < 3; q++) { const e = $('olab' + q); if (e) { e.style.top = (38 + (q - 1) * L.orow) + 'px'; e.classList.toggle('hide', GN !== 3); } }
   // 바닥 12칸 + 가운데 더미
   const rows = [0.19, 0.5, 0.81].map(r => L.floorTop + floorH * r);
   const cols4 = [0.13, 0.375, 0.625, 0.87], colsMid = [0.11, 0.3, 0.7, 0.89];
@@ -250,8 +263,8 @@ function layout() {
 function capGroups(p) {
   const mine = p === ME;
   const cw = mine ? L.cw : L.ow, ch = mine ? L.ch : L.oh;
-  const y = mine ? L.capTop + 32 : 42;
-  const xs = [[0.01, 0.21], [0.22, 0.45], [0.46, 0.66], [0.67, 0.99]];
+  const y = mine ? L.capTop + 32 : GN === 3 ? 38 + (p - 1) * L.orow + 19 : 42;
+  const xs = !mine && GN === 3 ? [[0.01, 0.17], [0.18, 0.38], [0.39, 0.56], [0.57, 0.8]] : [[0.01, 0.21], [0.22, 0.45], [0.46, 0.66], [0.67, 0.99]];
   return xs.map(([a, b]) => ({ x0: SW * a, x1: SW * b, y, cw, ch }));
 }
 function groupOf(id, st, p) {
@@ -328,7 +341,7 @@ function render(ms) {
     d.textContent = st.piles[m] === -1 ? '3장' : '뻑'; d.style.left = (sx - 20) + 'px'; d.style.top = (sy - L.fh * 0.5 - 12) + 'px'; stage.appendChild(d);
   }
   // 먹은 패
-  for (const p of [ME, AI]) {
+  for (let p = 0; p < GN; p++) {
     const gs = capGroups(p), groups = [[], [], [], []];
     st.caps[p].forEach(id => groups[groupOf(id, st, p)].push(id));
     groups.forEach((g, gi) => {
@@ -355,13 +368,13 @@ function render(ms) {
     setPos(e, x, y, L.hw, 0, ms); e.style.zIndex = 600 + i; e._hand = id;
   });
   // 상대 손패(뒷면, 작게)
-  const oh = st.hands[AI];
-  oh.forEach((id, i) => {
-    const key = id === 'X' ? dummyKey(AI, i) : id; const e = els[key] || makeCard(key, id);
+  const oh = [];
+  for (let q = 1; q < GN; q++) st.hands[q].forEach((id, i) => {
+    const key = id === 'X' ? dummyKey(q, i) : id; const e = els[key] || makeCard(key, id); oh.push(id);
     seen.add(key); faceUp(e, false);
     setPos(e, SW * 0.5, -60, L.fw, 0, 0); e.style.zIndex = 50 + i; e.style.opacity = 0; e._ai = 1;
   });
-  $('oppHand').textContent = '손패 ' + oh.length;
+  $('oppHand').textContent = '손패 ' + st.hands[1].length;
   // 남은 요소(공중에 있는 패)는 그대로, 쓰지 않는 빈 패는 숨김
   for (const k in els) { if (!seen.has(isNaN(k) ? k : +k) && String(k).startsWith('X')) els[k].style.display = 'none'; else els[k].style.display = '';
     if (els[k]._ai && !(oh.includes(isNaN(k) ? 'X' : +k))) { els[k].style.opacity = ''; els[k]._ai = 0; } }
@@ -375,10 +388,12 @@ function cntEl(p, gi) { const k = p + '_' + gi; if (!cntEls[k]) { const e = docu
 function piLabel(p) { const s = GS.score(st.caps[p]); return s.piCount; }
 function updateScores() {
   if (!st) return;
-  for (const p of [ME, AI]) {
+  for (let p = 0; p < GN; p++) {
     const s = GS.score(st.caps[p]).total;
-    const el = $(p === ME ? 'myScore' : 'oppScore'); el.innerHTML = '<b>' + s + '</b>점';
-    const tag = $(p === ME ? 'myTag' : 'oppTag'); const bits = [];
+    const tri = GN === 3 && p > 0;
+    const el = tri ? $('olab' + p).querySelector('.score') : $(p === ME ? 'myScore' : 'oppScore'); el.innerHTML = '<b>' + s + '</b>점';
+    if (tri) $('olab' + p).querySelector('.nm').textContent = NM(p) + ' 손패 ' + st.hands[p].length;
+    const tag = tri ? $('olab' + p).querySelector('.chip') : $(p === ME ? 'myTag' : 'oppTag'); const bits = [];
     if (st.go[p]) bits.push(st.go[p] + '고'); if (st.shakes[p]) bits.push('흔들 ' + st.shakes[p]); if (st.ppeok[p]) bits.push('뻑 ' + st.ppeok[p]);
     // 족보까지 한 장 남은 것 알려주기
     const cs = st.caps[p];
@@ -473,12 +488,12 @@ async function slam(e, x, y, w, strong) {
 function centerOfSlot(m) { const k = slotOf[m]; return k == null ? null : L.slots[k]; }
 // 이벤트 하나 연출
 async function play(ev) {
-  const nm = ev.p === ME ? '내가' : '상대가';
+  const nm = GA(ev.p);
   switch (ev.t) {
     case 'shake': {
       sfx('shake'); say('흔들었습니다');
       ev.cards.forEach(id => { const e = els[id]; faceUp(e, true); e.animate([{ transform: e.style.transform }, { transform: e.style.transform + ' translateY(-30px) rotate(-8deg)' }, { transform: e.style.transform + ' translateY(-30px) rotate(8deg)' }, { transform: e.style.transform + ' translateY(-30px) rotate(-8deg)' }, { transform: e.style.transform }], { duration: sp(700) }); });
-      await banner('흔들기!', { sub: (ev.p === ME ? '이기면 2배' : '상대가 흔들었어요'), color: 'blue', cards: ev.cards });
+      await banner('흔들기!', { sub: (ev.p === ME ? '이기면 2배' : GA(ev.p) + ' 흔들었어요'), color: 'blue', cards: ev.cards });
       break;
     }
     case 'bomb': {
@@ -494,7 +509,7 @@ async function play(ev) {
       const e = els[ev.card]; faceUp(e, true); e.style.zIndex = ++zc + 2600;
       await slam(e, SW / 2, L.floorTop + L.floorH * 0.5, L.fw * 1.6, true);
       sfx('fanfare'); say('보너스');
-      await banner('보너스!', { cards: [ev.card], sub: ev.t === 'bonus' ? (ev.p === ME ? '피 1장 뺏고, 한 장 더 받아서 또 내요' : '상대가 보너스패를 냈어요') : '보너스패! 가져가고 한 장 더 뒤집어요', confetti: 30, dur: 1000 });
+      await banner('보너스!', { cards: [ev.card], sub: ev.t === 'bonus' ? (ev.p === ME ? '피 1장씩 뺏고, 한 장 더 받아서 또 내요' : GA(ev.p) + ' 보너스패를 냈어요') : '보너스패! 가져가고 한 장 더 뒤집어요', confetti: 30, dur: 1000 });
       revealId = null; render(sp(450)); await wait(450);
       break;
     }
@@ -555,14 +570,14 @@ async function play(ev) {
     case 'sseul': sfx('sweep'); say('싹쓸이'); await banner('싹쓸이!', { sub: '바닥을 다 쓸었어요! 피 1장', confetti: 40, rays: true }); break;
     case 'steal': {
       sfx('steal'); const e = els[ev.card]; e.style.zIndex = ++zc + 2000; render(sp(520));
-      if (ev.to === ME) toast('상대 피 1장 가져왔어요'); else toast('내 피 1장 뺏겼어요');
+      if (ev.to === ME) toast(NM(ev.from) + ' 피 1장 가져왔어요'); else if (ev.from === ME) toast('내 피 1장 뺏겼어요');
       await wait(560); break;
     }
     case 'combo': {
       for (const n of ev.names) {
         const cards = comboCards(ev.p, n);
         sfx('fanfare', 'big'); say(n);
-        await banner(n + '!', { cards, color: n === '홍단' ? 'red' : n === '청단' ? 'blue' : '', rays: true, confetti: 50, dur: 1500, sub: ev.p === ME ? comboSub(n) : '상대가 ' + n + '을 했어요' });
+        await banner(n + '!', { cards, color: n === '홍단' ? 'red' : n === '청단' ? 'blue' : '', rays: true, confetti: 50, dur: 1500, sub: ev.p === ME ? comboSub(n) : GA(ev.p) + ' ' + n + '을 했어요' });
       }
       break;
     }
@@ -601,8 +616,8 @@ async function doTurn(cardId) {
     if (p === ME) go = await askGo();
     else { await wait(500); go = GS.aiGo(st); }
     GS.decideGo(st, go);
-    if (go) { sfx('go'); say((st.go[p]) + '고'); await banner(st.go[p] + '고!', { color: 'red', sub: p === ME ? '더 갑니다!' : '상대가 고! 했어요', confetti: 30 }); }
-    else { sfx('stop'); say('스톱'); await banner('스톱!', { color: 'blue', sub: p === ME ? '여기서 끝!' : '상대가 멈췄어요' }); }
+    if (go) { sfx('go'); say((st.go[p]) + '고'); await banner(st.go[p] + '고!', { color: 'red', sub: p === ME ? '더 갑니다!' : GA(p) + ' 고! 했어요', confetti: 30 }); }
+    else { sfx('stop'); say('스톱'); await banner('스톱!', { color: 'blue', sub: p === ME ? '여기서 끝!' : GA(p) + ' 멈췄어요' }); }
     render(sp(200));
   }
   busy = false;
@@ -613,7 +628,7 @@ async function doTurn(cardId) {
 function nextTurn() {
   render(0);
   if (st.turn === ME) { msg('내 차례예요! 금테 패는 먹을 수 있어요', true); markPlayable(); }
-  else { msg('상대 차례...'); setTimeout(async () => { const id = GS.aiPick(st, 1); await doTurn(id); }, sp(650)); }
+  else { msg((GN === 2 ? '상대' : NM(st.turn)) + ' 차례...'); setTimeout(async () => { const id = GS.aiPick(st, 1); await doTurn(id); }, sp(650)); }
 }
 // ---------- 겹창 ----------
 function overlay(html) { $('panel').innerHTML = html; $('ov').classList.remove('hide'); }
@@ -642,7 +657,7 @@ function askGo() {
     overlay(`<h2>${s.total}점 났어요!</h2><p>${s.items.map(i => i[0] + ' ' + i[1] + '점').join(', ')}</p>
       <button class="big b-red" id="g">고! <small>계속해서 점수 더 키우기 (${go + 1}고: ${go + 1 >= 3 ? '+' + (go + 1) + '점에 ' + Math.pow(2, go - 1) + '배' : '+' + (go + 1) + '점'})</small></button>
       <button class="big b-blue" id="s">스톱 <small>여기서 끝내고 돈 받기</small></button>
-      <p style="font-size:15px;margin-top:12px">고 한 뒤 상대가 먼저 나면 2배로 물어요</p>`);
+      <p style="font-size:15px;margin-top:12px">고 한 뒤 남이 먼저 나면 2배로 물어요</p>`);
     $('g').onclick = () => { closeOv(); res(true); }; $('s').onclick = () => { closeOv(); res(false); };
   });
 }
@@ -654,14 +669,17 @@ function showResult() {
     html = `<h2>나가리</h2><p>아무도 못 났어요.<br>다음 판은 점수 <b>${save.nagariMul}배</b>!</p>`;
   } else {
     save.nagariMul = 1;
-    const win = r.winner === ME; delta = r.points * 1000 * (win ? 1 : -1);
+    const win = r.winner === ME;
+    if (GN === 3 && r.pay) delta = win ? r.points * 1000 : -(r.pay[ME] || 0) * 1000; else delta = r.points * 1000 * (win ? 1 : -1);
     const lines = r.items.map(i => `<div class="res-line"><span>${i[0]}</span><span>${i[1]}점</span></div>`).join('') +
       (r.go ? `<div class="res-line"><span>${r.go}고</span><span>+${r.go}점</span></div>` : '') +
       r.mul.map(m => `<div class="res-line" style="color:#b71c1c"><span>${m[0]}</span><span>×${m[1]}</span></div>`).join('');
-    html = `<h2>${win ? '🎉 이겼어요!' : '아이고, 졌어요'}</h2>${r.chongtong ? '<p>총통(같은 월 4장)!</p>' : ''}${r.threePpeok ? '<p>3번 뻑!</p>' : ''}${lines}
-      <div class="res-total" style="color:${win ? '#1b6e20' : '#b71c1c'}">${r.points}점 = ${win ? '+' : '-'}${won(Math.abs(delta))}원</div>`;
+    let who = '';
+    if (GN === 3 && r.pay) who = `<p style="font-size:17px">${win ? '' : NM(r.winner) + ' 승! '}` + Object.keys(r.pay).map(l => `${NM(+l)} ${r.pay[l]}점`).join(', ') + ' 냄' + (r.goBak >= 0 ? `<br>${NM(r.goBak)} 고박(혼자 다 냄)` : '') + '</p>';
+    html = `<h2>${win ? '🎉 이겼어요!' : '아이고, 졌어요'}</h2>${who}${r.chongtong ? '<p>총통(같은 월 4장)!</p>' : ''}${r.threePpeok ? '<p>3번 뻑!</p>' : ''}${lines}
+      <div class="res-total" style="color:${win ? '#1b6e20' : delta ? '#b71c1c' : '#1251a8'}">${Math.abs(delta) / 1000}점 = ${win ? '+' : delta ? '-' : ''}${won(Math.abs(delta))}원</div>`;
     if (win) { save.win++; sfx('win'); say('이겼습니다'); confetti(80); } else { save.lose++; sfx('lose'); }
-    save.first = r.winner; // 이긴 사람이 다음 판 선
+    save.first = r.winner; save.firstSeat = r.winner; // 이긴 사람이 다음 판 선
   }
   save.money = Math.max(0, save.money + delta); persist();
   html += `<p>내 돈 <b>${won(save.money)}원</b></p>`;
@@ -680,45 +698,69 @@ async function startGame() {
   $('title').classList.add('hide');
   clearCards();
   layout();
-  st = GS.newGame({ first: save.first || 0, nagariMul: save.nagariMul || 1 });
+  const want = save.gsN || 2; GN = want === 2 ? 2 : 3;
+  let sellMsg = '';
+  if (want === 2) NMS = ['나', '상대'];
+  else if (want === 3) NMS = ['나', '컴퓨터1', '컴퓨터2'];
+  else { save.gsRest = ((save.gsRest || 0) % 3) + 1; const act = [1, 2, 3].filter(x => x !== save.gsRest); NMS = ['나', '컴퓨터' + act[0], '컴퓨터' + act[1]]; }
+  $('topbar').querySelector('.who').textContent = GN === 2 ? '상대' : '';
+  ['oppHand', 'oppTag', 'oppScore'].forEach(k => $(k).style.visibility = GN === 2 ? '' : 'hidden');
+  layout();
+  st = GS.newGame({ first: (save.first || 0) % GN, nagariMul: save.nagariMul || 1, n: GN });
+  if (want === 4) {
+    // 광 팔기: 쉬는 사람이 받은 7장(더미에 섞여 들어간 셈) 중 광, 쌍피, 국진, 보너스패 한 장마다 1점씩 나도 냄
+    const sold = st.deck.slice().sort(() => Math.random() - .5).slice(0, 7);
+    const k = sold.filter(id => { const c = C[id]; return c.k === 'g' || c.pi === 2 || c.guk || c.bonus; }).length;
+    if (k) { save.money = Math.max(0, save.money - k * 1000); persist(); }
+    sellMsg = `컴퓨터${save.gsRest}이 광 팔고 쉬어요` + (k ? ` (${k}장, 나는 ${won(k * 1000)}원 냄)` : ' (팔 패 없음)');
+  }
   window.__gs.st = st;
   C.forEach(c => makeCard(c.id, c.id));
   // 처음엔 모두 더미에 쌓아두고 돌리기 연출
   const all = C.map(c => c.id);
   all.forEach((id, i) => { const e = els[id]; setPos(e, L.deck[0], L.deck[1], L.fw, 0); e.style.zIndex = 100 + i; });
-  msg(save.nagariMul > 1 ? '나가리 판! 이번 판 ' + save.nagariMul + '배' : (st.first === ME ? '내가 먼저 해요' : '상대가 먼저 해요'), true);
+  msg(save.nagariMul > 1 ? '나가리 판! 이번 판 ' + save.nagariMul + '배' : (GA(st.first) + ' 먼저 해요'), true);
   busy = true;
   await wait(250);
   // 돌리기: 손 → 바닥 → 손 차례로 날아감
   const order = [];
-  for (let i = 0; i < 10; i++) { order.push(st.hands[0][i], st.hands[1][i]); if (i < 8) order.push(st.floor[i]); }
+  const hn = st.hands[0].length, fn = st.floor.length;
+  for (let i = 0; i < hn; i++) { for (let q = 0; q < GN; q++) order.push(st.hands[q][i]); if (i < fn) order.push(st.floor[i]); }
   const savedDeck = st.deck; st.deck = [];
-  const hidden = { h0: st.hands[0], h1: st.hands[1], fl: st.floor };
-  st.hands = [[], []]; st.floor = [];
+  const hidden = { hs: st.hands, fl: st.floor };
+  st.hands = hidden.hs.map(() => []); st.floor = [];
   for (const id of order) {
-    if (hidden.h0.includes(id)) st.hands[0].push(id); else if (hidden.h1.includes(id)) st.hands[1].push(id); else st.floor.push(id);
+    const hq = hidden.hs.findIndex(h => h.includes(id)); if (hq >= 0) st.hands[hq].push(id); else st.floor.push(id);
     els[id].style.zIndex = ++zc + 1500;
-    st.deck = savedDeck.concat(all.filter(x => !order.includes(x) || (!st.hands[0].includes(x) && !st.hands[1].includes(x) && !st.floor.includes(x) && !savedDeck.includes(x))).filter(x => !savedDeck.includes(x)));
-    st.deck = savedDeck.concat(order.filter(x => !st.hands[0].includes(x) && !st.hands[1].includes(x) && !st.floor.includes(x)));
+    st.deck = savedDeck.concat(order.filter(x => !st.hands.some(h => h.includes(x)) && !st.floor.includes(x)));
     render(sp(260)); sfx('deal');
     await new Promise(r => setTimeout(r, sp(55)));
   }
   st.deck = savedDeck;
   render(sp(300)); await wait(350);
   busy = false;
-  if (st.dealBonus && st.dealBonus.length) toast('바닥에 보너스패! ' + (st.first === ME ? '내가' : '상대가') + ' 먼저라 가져가요', 2200);
+  if (sellMsg) { toast(sellMsg, 2600); await wait(900); }
+  if (st.dealBonus && st.dealBonus.length) toast('바닥에 보너스패! ' + GA(st.first) + ' 먼저라 가져가요', 2200);
   if (st.over) { // 총통
-    sfx('fanfare', 'big'); say('총통'); await banner('총통!', { rays: true, confetti: 60, sub: (st.result.winner === ME ? '내가' : '상대가') + ' 같은 월 4장!', cards: GS.ofMonth(st.hands[st.result.winner], st.result.chongtong) });
+    sfx('fanfare', 'big'); say('총통'); await banner('총통!', { rays: true, confetti: 60, sub: GA(st.result.winner) + ' 같은 월 4장!', cards: GS.ofMonth(st.hands[st.result.winner], st.result.chongtong) });
     return showResult();
   }
   nextTurn();
+}
+function pplBtns() {
+  const n = save.gsN || 2;
+  $('ppl').innerHTML = [[2, '2명 맞고'], [3, '3명'], [4, '4명 광팔기']].map(([k, t]) => `<button class="big ${k === n ? 'b-red on' : 'b-gray'}" data-n="${k}">${t}</button>`).join('');
+  $('ppl').querySelectorAll('button').forEach(b => b.onclick = () => { save.gsN = +b.dataset.n; save.first = 0; persist(); sfx('tick'); pplBtns(); updateTitle(); });
 }
 function showTitle() { $('title').classList.remove('hide'); updateTitle(); msg(''); }
 function updateTitle() {
   $('tMoney').textContent = won(save.money);
   $('bSpeed').textContent = '속도: ' + (save.slow ? '천천히' : '보통');
   $('bSound').textContent = save.sound ? '소리 켬' : '소리 끔';
+  const n = save.gsN || 2;
+  $('bStart').innerHTML = '고스톱 시작<small>' + (n === 2 ? '맞고, 컴퓨터와 둘이서 7점 나기' : n === 3 ? '컴퓨터 둘과 셋이서 3점 나기' : '넷 중 한 명은 광 팔고, 셋이서 3점 나기') + '</small>';
 }
+pplBtns();
 $('bStart').onclick = () => { sfx('slap', true); startGame(); };
 [['gSutda', 'sutda.html'], ['gDori', 'dori.html'], ['gNylon', 'nylon.html']].forEach(([b, u]) => $(b).onclick = () => { sfx('slap', true); setTimeout(() => location.href = u, 150); });
 $('bRefill').onclick = refill;

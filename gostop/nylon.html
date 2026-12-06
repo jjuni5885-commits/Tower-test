@@ -69,8 +69,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 .seat .hd .cd{position:relative}
 .seat .hd .cd+.cd{margin-left:var(--ov)}
 .seat .melds{position:static;display:flex;justify-content:center;gap:4px;margin-top:12px;flex-wrap:wrap}
-.nbtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px}
-.nbtn .big{font-size:20px;padding:10px 2px;margin-top:4px}
+.nbtn{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+#seats{flex-wrap:wrap}
+#seats.two .seat .melds{display:none}
+.nbtn .big{font-size:19px;padding:10px 0;margin-top:4px}
 .nbtn .big.on{outline:4px solid #ffd23f;outline-offset:2px}
 </style>
 </head>
@@ -100,14 +102,17 @@ const seatHd = p => $('seat' + p).querySelector('.hd');
 let st = null, sel = null, G = {};
 function layout() {
   const W = stage.clientWidth, H = stage.clientHeight;
-  const seatW = (W - 8) / Math.max(1, N - 1);
-  G.ow = N === 2 ? Math.min((W - 40) / 7, H * 0.056) : Math.min(seatW / 3.2, H * 0.056);
+  const two = N - 1 > 3, perRow = two ? Math.ceil((N - 1) / 2) : N - 1;
+  $('seats').classList.toggle('two', two);
+  document.querySelectorAll('.seat').forEach(e => e.style.flex = `0 0 ${100 / perRow}%`);
+  const seatW = (W - 8) / Math.max(1, perRow);
+  G.ow = N === 2 ? Math.min((W - 40) / 7, H * 0.056) : Math.min(seatW / 3.2, H * (two ? 0.046 : 0.056));
   G.ov = N === 2 ? 5 : -(G.ow * 6 - seatW + 10) / 5;
   G.big = Math.min((W - 16 - 5 * 6) / 6, H * 0.12);
   G.tw = Math.min(W * 0.2, H * 0.078); G.mw = Math.min(W * 0.07, H * 0.032);
   const mh = G.mw * 1.631 + 6, th = G.tw * 1.631;
   document.querySelectorAll('.seat').forEach(e => e.style.setProperty('--ov', Math.min(5, G.ov) + 'px'));
-  let y = 48 + 24 + G.ow * 1.631 + 16 + mh + 6;
+  let y = two ? 48 + 2 * (24 + G.ow * 1.631 + 8) + 4 : 48 + 24 + G.ow * 1.631 + 16 + mh + 6;
   const actsH = H < 700 ? 74 : 84;
   const myTop = H - actsH - 32 - G.big * 1.631;
   $('myHand').style.top = myTop + 'px';
@@ -139,6 +144,7 @@ function drawHands() {
   });
   mh.style.gap = '6px';
   for (let p = 1; p < N; p++) { const oh = seatHd(p); oh.innerHTML = ''; (st.hands[p] || []).forEach(id => { const e = cardEl(id, !!st.reveal); e.dataset.id = id; size(e, G.ow); oh.appendChild(e); }); }
+  for (let p = 1; p < N; p++) { const k = st.melds && st.melds[p] ? st.melds[p].length : 0; $('seat' + p).querySelector('.nm').textContent = NM(p) + (k && N > 4 ? ' 뽕' + k : ''); }
   for (let p = 0; p < N; p++) { const box = p === ME ? $('myMeld') : $('seat' + p).querySelector('.melds');
     box.innerHTML = '';
     (st.melds ? st.melds[p] : []).forEach(m => { const d = document.createElement('div'); d.className = 'meld';
@@ -271,7 +277,7 @@ function rules(after) {
     • 뽕 뒤 남은 두 장 합이 10 이하면 <b>스톱</b>. 나보다 낮은 사람이 있으면 30점 벌점<br>
     • 남은 두 장이 짝일 때 누가 그 달을 버리면 다 털고 승리(버린 사람 30점 벌점)<br>
     • 여섯 장 완성: 세 쌍 0점, 포카+한 쌍 -50, 여섯 달 연속 -합, 합 10 이하나 66 이상 -100<br>
-    • 1점에 ${PER}원</p><p style="margin:4px 0 2px">몇 명이서 할까요?</p><div class="nbtn">${[2, 3, 4].map(n => `<button class="big ${n === N ? 'b-red on' : 'b-gray'}" data-n="${n}">${n}명</button>`).join('')}</div><button class="big b-red" id="ok">${after ? '시작하기' : '알겠어요'}</button>`;
+    • 1점에 ${PER}원</p><p style="margin:4px 0 2px">몇 명이서 할까요?</p><div class="nbtn">${[2, 3, 4, 5, 6].map(n => `<button class="big ${n === N ? 'b-red on' : 'b-gray'}" data-n="${n}">${n}명</button>`).join('')}</div><button class="big b-red" id="ok">${after ? '시작하기' : '알겠어요'}</button>`;
   $('ov').classList.remove('hide');
   document.querySelectorAll('.nbtn .big').forEach(b => b.onclick = () => { N = +b.dataset.n; save.nyN = N; persist(); sfx('tick'); buildSeats(); rules(after); });
   $('ok').onclick = () => { $('ov').classList.add('hide'); if (after) { sfx('slap', true); play(); } };
