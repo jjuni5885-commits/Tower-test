@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.6.1 (2026-12-06)
+  버전 v1.6.2 (2026-12-06)
+  - v1.6.2: 포털판 빌드(portal/build.py), 낮은 창(폰 가로)에서 첫 화면이 다 들어오게 줄임, 안내 글을 아래로(젤리를 안 가림)
   - v1.6.1: 땅을 먹으면 젤리가 통통 튐, 적이 가까우면 땀방울 + 떨림
   - v1.6.0: 젤리 캐릭터를 제미나이 그림(art/jellies.webp, 9색 + 레몬)으로, 땅 색을 그림에 맞춤, 얼굴 고르기 없앰. 손가락 끈 쪽으로 바로 돎. 머리끼리 부딪히면 언제나 튕김(탈락은 꼬리 밟힘만)
   - v1.5.0: 배경음(직접 작곡한 34초 반복곡, 마림바/우쿨렐레/베이스/가벼운 북, snd/bgm.mp3), 효과음 8종 새로(파이썬 합성 mp3를 글자로 넣음), 음악/효과음 따로 켜고 끄기
@@ -53,10 +54,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 #pause{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;border-radius:14px;
   background:rgba(50,25,130,.38);color:#fff;font-size:18px;font-weight:900;pointer-events:auto}
 #kills{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 62px);font-size:14px;font-weight:800;text-shadow:0 2px 0 rgba(60,30,140,.5)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);font-weight:900;font-size:17px;
+#toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);font-weight:900;font-size:17px;
   background:rgba(255,255,255,.95);color:#5a2fd6;padding:7px 16px;border-radius:20px;box-shadow:0 4px 0 rgba(70,30,170,.3);
   opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
-#hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 236px);transform:translateX(-50%);text-align:center;
+#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14vh);transform:translateX(-50%);text-align:center;
   font-weight:800;font-size:15px;line-height:1.45;background:rgba(40,18,110,.55);padding:10px 18px;border-radius:18px;pointer-events:none;
   transition:opacity .6s;width:max-content;max-width:92vw}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -135,7 +136,7 @@ const KO=(navigator.language||'').toLowerCase().startsWith('ko');
 document.documentElement.lang=KO?'ko':'en';if(!KO)document.title='JELLY TURF';
 const T=KO?{
   title:'젤리 땅따먹기',sub:'JELLY TURF',play:'시작!',keys:'끌어서 방향 바꾸기 / PC: 방향키, WASD, 마우스',
-  hint1:'끌어서 방향을 바꿔요',hint2:'내 땅 밖으로 나가 크게 돌아 들어오면 내 땅!',hint3:'꼬리를 밟히면 탈락! 남의 꼬리를 밟으면 잡아요',
+  hint1:'끌어서 방향을 바꿔요',hint1k:'방향키, WASD, 마우스로 방향을 바꿔요',hint2:'내 땅 밖으로 나가 크게 돌아 들어오면 내 땅!',hint3:'꼬리를 밟히면 탈락! 남의 꼬리를 밟으면 잡아요',
   best:'최고',kills:'잡음',pause:'잠깐 멈춤',resume:'계속',home:'처음으로',snd1:'효과음 켜짐',snd0:'효과음 꺼짐',mus1:'음악 켜짐',mus0:'음악 꺼짐',
   over:'으앗, 터졌다!',win:'정복 성공!',again:'다시 하기',land:'최고 땅',rank:'순위',time:'버틴 시간',coins:'얻은 사탕',
   newBest:'새 최고 기록!',byWall:'',bySelf:'내 꼬리를 밟았어요',byOther:n=>n+'에게 꼬리를 밟혔어요',crash:n=>n+'와 부딪혔어요',lost:n=>n+'에게 땅을 다 뺏겼어요',
@@ -145,7 +146,7 @@ const T=KO?{
   bots:['모찌','푸딩','버블','구미','토피','스프링클','말랑이','마시멜로','젤리빈','피즈','누가','퐁퐁','태피','봉봉','컵케이크'],
 }:{
   title:'JELLY TURF',sub:'LAND GRAB',play:'PLAY!',keys:'Drag to steer / PC: Arrow keys, WASD or mouse',
-  hint1:'Drag to steer',hint2:'Leave your land, loop around and come back to claim it!',hint3:'If someone touches your tail you pop. Touch theirs to pop them!',
+  hint1:'Drag to steer',hint1k:'Steer with arrow keys, WASD or mouse',hint2:'Leave your land, loop around and come back to claim it!',hint3:'If someone touches your tail you pop. Touch theirs to pop them!',
   best:'Best',kills:'KOs',pause:'Paused',resume:'Resume',home:'Home',snd1:'Sound on',snd0:'Sound off',mus1:'Music on',mus0:'Music off',
   over:'Splat!',win:'Turf conquered!',again:'Play again',land:'Best land',rank:'Rank',time:'Time',coins:'Candy earned',
   newBest:'New best!',bySelf:'You touched your own tail',byOther:n=>n+' touched your tail',crash:n=>'You bumped into '+n,lost:n=>n+' took all your land',
@@ -581,7 +582,7 @@ function showHints(){
   hintTimers.forEach(clearTimeout);hintTimers=[];
   const h=ui.hint;h.classList.remove('hide');h.style.opacity=1;
   const first=save.plays<=3;
-  h.innerHTML=T.hint1+'<br>'+T.hint2;
+  h.innerHTML=(usedTouch?T.hint1:T.hint1k)+'<br>'+T.hint2;
   if(first){hintTimers.push(setTimeout(()=>{h.innerHTML=T.hint3+'<br>'+T.goal;},6500));hintTimers.push(setTimeout(()=>h.style.opacity=0,13000));}
   else hintTimers.push(setTimeout(()=>h.style.opacity=0,4500));
 }
@@ -667,8 +668,15 @@ function gameOver(){
 // ---------- 그리기 ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
+let usedTouch=false;addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')usedTouch=true;},true);
+// 창이 낮으면(폰 가로, 작은 PC 창) 화면 위 카드가 다 들어오게 줄임
+function fitOv(){for(const el of document.querySelectorAll('.ov')){if(el.classList.contains('hide')||el.offsetParent===null&&getComputedStyle(el).display==='none')continue;
+  el.style.zoom='';const z=parseFloat(getComputedStyle(el).zoom)||1;let t=1e9,b=-1e9;
+  for(const c of el.children){if(c.offsetParent===null)continue;const r=c.getBoundingClientRect();if(r.height<1)continue;t=Math.min(t,r.top);b=Math.max(b,r.bottom);}
+  const span=b-t,lim=innerHeight*.96;if(span>lim)el.style.zoom=(z*lim/span).toFixed(3);}}
+setInterval(fitOv,400);
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
-addEventListener('resize',resize);resize();
+addEventListener('resize',()=>{resize();fitOv();});resize();
 const cam={x:G/2,y:G/2,z:1};let vig=null;
 function cellPx(){const base=Math.sqrt(W*H/380);return Math.max(22,base)*cam.z;}
 function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t,spr,joy,fear){
@@ -1034,7 +1042,7 @@ function demoStep(dt){
   // 데모에서 땅을 너무 먹으면 초기화
   for(const e of ents)if(e.owned>TOTAL*.3){demo();break;}
 }
-viewMap=save.map;demo();refreshTitle();refreshMap();dailyGift();
+viewMap=save.map;demo();refreshTitle();refreshMap();dailyGift();fitOv();
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // 시험용 손잡이
