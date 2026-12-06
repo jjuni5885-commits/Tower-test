@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.9.0 (2026-12-06)
+  버전 v1.9.1 (2026-12-06)
+  - v1.9.1: 패 돌릴 때, 짝 없이 바닥에 놓을 때 소리를 모포 덮은 상에 던지는 "툭" 소리로(CC0 실제 녹음). 돌리는 소리는 패가 닿을 때 남
   - v1.9.0: 소리 다시. 실제 카드 녹음(CC0)으로 "챡" 때리는 소리, 제미나이 음성으로 신나는 외침 40가지, 컴퓨터가 잘하면 얄밉게("메롱~ 내 거지롱~") 내가 잘하면 실망하게 한마디. 기계 음성은 더 섞지 않음
   - v1.8.0: 소리 새로(snd.js + snd/ + voice/m). 화투 "짝!" 맺히는 소리 4가지, 뒤집기/쓸어 담기, 꽹과리/징/장구 가락, 사람 같은 외침 42가지("쓰리 고", "뻑", "싹쓸이" 등, Microsoft 음성 합성으로 미리 만든 파일). 네 놀이 모두 적용
   - v1.7.0: 같이 하기(방 번호 4자리, 무료 공개 중계 net.js + 방 화면 lobby.js). 고스톱 2~3명, 나이롱뽕 2~6명, 빈 자리는 컴퓨터(방장이 대신 둠). 모두 같은 씨앗으로 같은 판을 돌리고 행동만 주고받음
@@ -749,7 +750,7 @@ async function startGame() {
     const hq = hidden.hs.findIndex(h => h.includes(id)); if (hq >= 0) st.hands[hq].push(id); else st.floor.push(id);
     els[id].style.zIndex = ++zc + 1500;
     st.deck = savedDeck.concat(order.filter(x => !st.hands.some(h => h.includes(x)) && !st.floor.includes(x)));
-    render(sp(260)); sfx('deal');
+    render(sp(260)); sfx('deal', sp(230) / 1000);
     await new Promise(r => setTimeout(r, sp(55)));
   }
   st.deck = savedDeck;

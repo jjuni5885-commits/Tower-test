@@ -8,6 +8,7 @@
 
 ## 소리 (snd/, voice/)
 - snd/slap*, place*, flip*, deal: freesound.org의 CC0(저작권 없음) 실제 카드 녹음을 잘라 겹침. 원본 번호 774754, 336353, 151177, 569068, 512412, 787405, 774754(Card Slap1) 등
+- snd/place*, deal*: freesound CC0 870681(모포 덮은 상 두드림), 333516(천 위 손바닥), 539274, 747561(카드 돌리기)을 겹친 모포 위 "툭"
 - snd/ 나머지(꽹과리, 징, 장구, 쓸어 담기): 직접 합성
 - voice/g/*.mp3: Google Gemini 음성 합성(AI Studio, 목소리 Mako)으로 만든 외침
 - voice/r/*.mp3: Google Gemini 음성 합성(목소리 Cleo)으로 만든 컴퓨터 상대의 얄미운 말, 실망한 말

@@ -1,13 +1,14 @@
 // 녹음처럼 만든 소리 덮어쓰기(모든 화투 놀이 공용). 페이지의 sfx(), say()보다 뒤에 불러온다.
 // snd/: 화투 "짝!"(모포 위 패 + 채찍 맺힘), 뒤집기, 쓸어 담기, 꽹과리/징/장구 가락(gostop 밖 /tmp 합성 스크립트로 만듦)
 // voice/g: 우리말 외침(Google Gemini 음성 합성으로 만든 파일). voice/r: 컴퓨터 상대의 얄미운 말(t*), 실망한 말(s*)
-// snd/slap*, place*, flip*, deal: freesound.org CC0 실제 카드 녹음을 잘라 겹친 것(cards/README.md)
+// snd/place*, deal*: 모포 덮은 상 두드림(870681), 천 위 손바닥(333516), 카드 돌리기(539274, 747561) CC0 녹음을 겹친 '모포에 던지는' 소리
+// snd/slap*, flip*: freesound.org CC0 실제 카드 녹음을 잘라 겹친 것(cards/README.md)
 // 파일이 없으면 원래 합성음, 기기 음성으로 돌아간다
 (function () {
   'use strict';
   const S = {}; // 이름 → AudioBuffer
   const RAW = {}; // 이름 → ArrayBuffer(받는 중)
-  const FILES = ['slap0', 'slap1', 'slap2', 'slap3', 'place0', 'place1', 'place2', 'flip0', 'flip1', 'flip2', 'deal', 'take',
+  const FILES = ['slap0', 'slap1', 'slap2', 'slap3', 'place0', 'place1', 'place2', 'place3', 'flip0', 'flip1', 'flip2', 'deal0', 'deal1', 'deal2', 'deal3', 'take',
     'kk_short', 'kk_fanfare', 'kk_big', 'jing', 'go_drum', 'ppeok_drum', 'lose'].map(n => ['snd/' + n + '.mp3', n]);
   const VOICE = { '나가리': 'nagari', '따닥': 'ttadak', '보너스': 'bonus', '뻑 먹었다': 'eatppeok', '뻑': 'ppeok', '스톱': 'stop', '싹쓸이': 'sseul',
     '이겼습니다': 'win', '자뻑': 'jappeok', '쪽': 'jjok', '폭탄': 'bomb', '흔들었습니다': 'shake', '흔들기': 'shake',
@@ -34,9 +35,9 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const jit = () => 0.94 + Math.random() * 0.12;
   const MAP = {
-    slap: a => play(pick(a ? ['slap0', 'slap1', 'slap2', 'slap3'] : ['place0', 'place1', 'place2']), a ? 1.25 : 0.95, jit()),
+    slap: a => play(pick(a ? ['slap0', 'slap1', 'slap2', 'slap3'] : ['place0', 'place1', 'place2', 'place3']), a ? 1.25 : 1.1, jit()),
     flip: () => play(pick(['flip0', 'flip1', 'flip2']), 0.8, jit()),
-    deal: () => play('deal', 0.6, jit()),
+    deal: d => play(pick(['deal0', 'deal1', 'deal2', 'deal3']), 0.9, jit(), typeof d === 'number' ? d : 0),
     take: () => play('take', 0.85, jit()),
     swish: () => play('take', 0.6, 1.1),
     sweep: () => play('take', 0.9, 0.9) && play('kk_short', 0.7, 1, 0.15),
