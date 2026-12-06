@@ -57,6 +57,7 @@ export class Battle {
   puzzle: { par: number; limit: number; hint: Key | null } | null = null;
   start: State | null = null;
   failed = false;
+  coach: { ax: number; ay: number; ex: number; ey: number; side: number } | null = null; // 퍼즐 1~2판: 손가락으로 누를 곳
 
   constructor(S: State, tutorial: boolean, onTurnStart: () => void, onResult: (r: 1 | 2) => void, puzzle?: { par: number; limit: number; hint: Key | null }) {
     this.S = S; this.tutorial = tutorial; this.onTurnStart = onTurnStart; this.onResult = onResult;
@@ -238,7 +239,7 @@ export class Battle {
     if (t && t.side === 1) {
       const p = this.attackPlan(u, t, prefAtk);
       if (!p) return;
-      if (touchMode && !(this.pending && this.pending.eid === t.id && this.pending.atk === p.atk)) { this.pending = { eid: t.id, atk: p.atk }; return; }
+      if (touchMode && !this.puzzle && !(this.pending && this.pending.eid === t.id && this.pending.atk === p.atk)) { this.pending = { eid: t.id, atk: p.atk }; return; }
       this.pending = null;
       this.act({ k: 'act', id: u.id, to: p.to, atk: p.atk });
       return;
@@ -604,8 +605,20 @@ export class Battle {
   // 따라 하기: 누를 곳만 밝히고 손가락과 큰 안내 글
   private drawGuide(ctx: CanvasRenderingContext2D, L: Layout, time: number) {
     if (this.intro) { this.drawIntro(ctx, L, time); return; }
-    if (this.step < 0 || this.anim || this.S.result) return;
-    const st = STEPS[this.step];
+    let st: { text: Key; target: Target } | undefined;
+    let handAt: { x: number; y: number } | null = null;
+    if (this.coach) {
+      if (this.anim || this.S.result || this.failed || this.used > 0) return;
+      const k = this.coach, u = this.mySel();
+      if (!u) st = { text: 'pcSel', target: { kind: 'unit', x: k.ax, y: k.ay } };
+      else {
+        st = { text: 'pcHit', target: { kind: 'cell', x: k.ex, y: k.ey } };
+        handAt = { x: L.bx + (k.ex + 0.5 - DX[k.side] * 0.3) * L.cell, y: L.by + (k.ey + 0.5 - DY[k.side] * 0.3) * L.cell };
+      }
+    } else {
+      if (this.step < 0 || this.anim || this.S.result) return;
+      st = STEPS[this.step];
+    }
     if (!st) return;
     const S = this.S, c = L.cell, t = st.target;
     let hx = 0, hy = 0;
@@ -627,6 +640,7 @@ export class Battle {
       ctx.beginPath(); ctx.roundRect(rx - 6, ry - 6, rw + 12, rh + 12, 14); ctx.stroke();
       ctx.restore();
       hx = rx + rw / 2; hy = ry + rh / 2;
+      if (handAt) { hx = handAt.x; hy = handAt.y; }
       // 구덩이로 갈라 날리기 단계: 조각이 날아갈 길을 미리 그림
       if (this.step === 3) {
         const p = (x: number, y: number) => ({ x: L.bx + (x + 0.5) * c, y: L.by + (y + 0.5) * c });
@@ -664,7 +678,7 @@ export class Battle {
     const cx = L.LW / 2, cy = L.LH / 2, big = L.portrait ? 40 : 44, sm = L.portrait ? 26 : 24;
     const wrap = (t: string, f: number, maxW: number) => { ctx.font = `800 ${f}px system-ui, sans-serif`; const out: string[] = []; let ln = ''; for (const w of t.split(' ')) { const tt = ln ? ln + ' ' + w : w; if (ctx.measureText(tt).width > maxW && ln) { out.push(ln); ln = w; } else ln = tt; } if (ln) out.push(ln); return out; };
     const maxW = Math.min(L.LW - 60, 900);
-    const a = wrap(tr('goal'), big, maxW), b = wrap(tr('goal2'), sm, maxW);
+    const a = wrap(tr(this.puzzle ? 'pcIntro' : 'goal'), big, maxW), b = wrap(tr(this.puzzle ? 'pcIntro2' : 'goal2'), sm, maxW);
     let y = cy - (a.length * (big + 12) + b.length * (sm + 10) + 70) / 2 + big;
     ctx.textAlign = 'center';
     ctx.font = `900 ${big}px system-ui, sans-serif`; ctx.fillStyle = '#ffe14d'; ctx.shadowColor = '#ffb300'; ctx.shadowBlur = 20;

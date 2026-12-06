@@ -49,6 +49,10 @@ function startPuzzle(i: number) {
   pzIndex = i;
   const P = PUZZLES[i];
   battle = new Battle(fromRows(P.rows, 1), false, () => {}, onPuzzleResult, { par: P.par, limit: P.par + 1, hint: HINTS[i] ?? null });
+  // 1~2판: 손가락 안내(누를 슬라임 → 적의 때릴 쪽, 왼쪽에서)
+  if (i === 0) battle.coach = { ax: 2, ay: 2, ex: 4, ey: 2, side: 1 };
+  if (i === 1) battle.coach = { ax: 1, ay: 2, ex: 3, ey: 2, side: 1 };
+  if (i === 0) battle.intro = true;
   scene = 'battle';
 }
 function onPuzzleResult(r: 1 | 2) {
