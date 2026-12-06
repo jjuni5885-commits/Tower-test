@@ -7,6 +7,8 @@
 <title>Time Flex: Time War</title>
 <style>/*FONTS*/</style>
 <style>/*STYLE*/</style>
+<script>/* 처음 온 사람(저장 없음): 글을 읽는 동안 타이틀이 비치지 않게 가림. portal.js portalFirstRun이 1-1 전투를 연 뒤 푼다 */try{if(!localStorage.getItem('timeflex.v1')){document.documentElement.className+=' tfFirst';setTimeout(function(){document.documentElement.classList.remove('tfFirst');},15000);}}catch(e){}</script>
+<style>html.tfFirst #sTitle{visibility:hidden}html.tfFirst body{background:#0a0c24!important}html.tfFirst body::after{content:'';position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:5px solid rgba(255,255,255,.18);border-top-color:#ffc83d;border-radius:50%;animation:tfSpin .8s linear infinite;z-index:999;pointer-events:none}@keyframes tfSpin{to{transform:rotate(360deg)}}</style>
 </head>
 <body>
 <div id="app">

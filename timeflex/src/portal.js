@@ -31,6 +31,7 @@ function portalFirstRun() {
     startBattle(0, 'normal', false);
     return true;
   } catch (e) { try { console.error(e); } catch (x) { } return false; }
+  finally { document.documentElement.classList.remove('tfFirst'); }   // 포털 틀이 처음 온 사람에게 걸어 둔 타이틀 가림을 푼다
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(portalFirstRun, 0); });
 else setTimeout(portalFirstRun, 0);
