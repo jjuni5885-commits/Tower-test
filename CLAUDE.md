@@ -7,7 +7,7 @@
 - 고철 거인(JUNK COLOSSUS, 새 대작, 모바일 세로 액션 로그라이트): colossus/index.html(빌드 없음, 한 파일). 저장 키 colossus.v1. 시험용 손잡이 window.__jc. 기획안 https://claude.ai/artifact/6fGWJWvn7kXtfS28js7TUf
 - 네뷸라 브릭샷(세로 공 쏘기 벽돌깨기): brickshot/index.html(빌드 없음, 한 파일). 저장 키 brickshot.v1. 시험용 손잡이 window.__bs
 - 젤리 땅따먹기(JELLY TURF, 선 그어 둘러싸는 땅따먹기, 봇 상대, 모바일 세로): jellyturf/index.html(빌드 없음, 한 파일). 저장 키 jellyturf.v1. 시험용 손잡이 window.__jt
-- 한판 고스톱(어르신도 쉬운 맞고, 컴퓨터와 2인): gostop/index.html + gostop/engine.js(규칙, 빌드 없음). 첫 화면에서 놀이 고르기: 섯다 sutda.html, 도리짓고땡 dori.html, 나이롱뽕 nylon.html(각 *-engine.js, test/*-test.js), 공용 common.js/common.css, 돈은 gostop.v1 하나로 함께 씀. 별도 링크 https://jjuni5885-commits.github.io/Tower-test/gostop/ , 게임 모음 첫 화면에는 아직 넣지 않음. 저장 키 gostop.v1. 시험용 손잡이 window.__gs. 규칙 검증 `node gostop/test/sim.js`(자동 대국 2만 판). 화투 그림 gostop/cards(위키미디어 Spenĉjo, CC BY-SA 4.0, 출처 cards/README.md)
+- 한판 고스톱(어르신도 쉬운 맞고, 컴퓨터와 2인): gostop/index.html + gostop/engine.js(규칙, 빌드 없음). 첫 화면에서 놀이 고르기: 섯다 sutda.html, 도리짓고땡 dori.html, 나이롱뽕 nylon.html(각 *-engine.js, test/*-test.js), 공용 common.js/common.css, 돈은 gostop.v1 하나로 함께 씀. 같이 하기(온라인 방): net.js(공개 MQTT 중계, ?mq=ws://.. 로 시험 서버), lobby.js(방 화면, netAct), 고스톱과 나이롱뽕에 붙음. 별도 링크 https://jjuni5885-commits.github.io/Tower-test/gostop/ , 게임 모음 첫 화면에는 아직 넣지 않음. 저장 키 gostop.v1. 시험용 손잡이 window.__gs. 규칙 검증 `node gostop/test/sim.js`(자동 대국 2만 판). 화투 그림 gostop/cards(위키미디어 Spenĉjo, CC BY-SA 4.0, 출처 cards/README.md)
 - 코드 기타(게임 아님, 기타 반주 앱): chordguitar/index.html(빌드 없음). 링크는 따로 https://jjuni5885-commits.github.io/Tower-test/chordguitar/ , 게임 모음 첫 화면에 넣지 않는다(팀장 12/5). 저장 키 chordguitar.v1. 노래책은 가사 없이 코드만
 - 지인 판: `node tools/build.js` → out/index.html을 timeflex/index.html로 덮어써 올림
 - 포털판: `node tools/build.js portal` → out_portal/index.html(커밋하지 않음)

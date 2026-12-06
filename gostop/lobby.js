@@ -1,0 +1,86 @@
+// 같이 하기 방 화면(고스톱, 나이롱뽕 공용). 페이지가 LOBBY = { game, max, ns:[인원..], start(), title(), playing() } 를 정하고 부른다
+// 필요: common.js(save, persist, toast, sfx), net.js, 페이지의 #ov/#panel
+function overlay(html) { $('panel').innerHTML = html; $('ov').classList.remove('hide'); }
+function closeOv() { $('ov').classList.add('hide'); }
+let ON = null, MY = 0; var LOBBY = null;
+function netName() { if (!save.netName) { save.netName = '손님' + Math.floor(10 + Math.random() * 90); persist(); } return save.netName; }
+function netMenu() {
+  overlay(`<h2>👥 같이 하기</h2><p style="font-size:17px">같은 방 번호로 들어오면 함께 해요.<br>빈 자리는 컴퓨터가 채워요.</p>
+    <p style="margin:4px 0">내 이름 <input id="nmIn" maxlength="8" value="${netName()}" style="font-size:20px;width:9em;padding:6px 8px;border-radius:10px;border:2px solid #c9a45c;text-align:center"></p>
+    <button class="big b-red" id="mk">방 만들기<small>내가 방장, 번호를 알려 주세요</small></button>
+    <button class="big b-blue" id="jn">방 들어가기<small>받은 번호 4자리 누르기</small></button>
+    <button class="big b-gray" id="cx" style="font-size:19px;padding:10px">닫기</button>`);
+  const keep = () => { const v = $('nmIn').value.trim(); if (v) { save.netName = v.slice(0, 8); persist(); } };
+  $('mk').onclick = async () => { keep(); overlay('<h2>방 만드는 중...</h2><p>중계 서버에 붙고 있어요</p>');
+    try { await NET.make(LOBBY.game, LOBBY.max, save.netName); NET.room.n = LOBBY.ns[0]; NET.update({}); hostRoom(); } catch (e) { netFail(); } };
+  $('jn').onclick = () => { keep(); keypad(''); };
+  $('cx').onclick = closeOv;
+}
+function netFail() { overlay('<h2>연결이 안 돼요</h2><p>인터넷을 확인하고 다시 해 보세요.<br>(무료 공개 중계라 가끔 안 될 수 있어요)</p><button class="big b-gray" id="cx">닫기</button>'); $('cx').onclick = () => { NET.leave(); closeOv(); }; }
+function seatList(r) { return r.players.map((x, i) => `<div class="res-line"><span>${i === 0 ? '👑 ' : ''}${x.name}${x.id === NET.id ? ' (나)' : ''}</span><span>${i === 0 ? '방장' : '들어옴'}</span></div>`).join(''); }
+function hostRoom() {
+  const r = NET.room; const humans = r.players.length;
+  if (r.n < humans) r.n = humans;
+  overlay(`<h2>방 번호</h2><div style="font-size:64px;font-weight:900;letter-spacing:10px;color:#b71c1c">${NET.code}</div>
+    <p style="font-size:16px">이 번호를 함께 할 분께 알려 주세요</p>${seatList(r)}
+    <p style="margin:10px 0 4px">몇 명이서?</p><div class="ppl" style="width:100%;display:flex;gap:6px;flex-wrap:wrap">${LOBBY.ns.map(k => `<button class="big ${k === r.n ? 'b-red on' : 'b-gray'}" data-n="${k}" ${k < humans ? 'disabled' : ''} style="flex:1;min-width:0;margin-top:0;font-size:20px;padding:10px 0">${k}명</button>`).join('')}</div>
+    <p style="font-size:15px;margin:6px 0">${r.n - humans > 0 ? '빈 ' + (r.n - humans) + '자리는 컴퓨터가 해요' : '자리가 다 찼어요'}</p>
+    <button class="big b-red" id="go">시작하기</button><button class="big b-gray" id="out" style="font-size:19px;padding:10px">방 닫기</button>`);
+  $('panel').querySelectorAll('.ppl button').forEach(b => b.onclick = () => { NET.update({ n: +b.dataset.n }); hostRoom(); });
+  $('go').onclick = () => {
+    const seats = r.players.map(x => x.id); while (seats.length < r.n) seats.push('AI');
+    NET.update({ started: true, seats, seed: Math.floor(Math.random() * 1e9), first: 0, gameNo: 1 });
+  };
+  $('out').onclick = () => { NET.leave(); closeOv(); };
+}
+function keypad(v) {
+  overlay(`<h2>방 번호 4자리</h2><div style="font-size:56px;font-weight:900;letter-spacing:12px;min-height:70px;color:#1251a8">${v.padEnd(4, '_')}</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '지움', 0, '확인'].map(k => `<button class="big ${k === '확인' ? 'b-red' : 'b-gray'}" data-k="${k}" style="margin:0;font-size:28px;padding:12px 0">${k}</button>`).join('')}</div>
+    <button class="big b-gray" id="cx" style="font-size:19px;padding:10px">닫기</button>`);
+  $('panel').querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.k; sfx('tick');
+    if (k === '지움') return keypad(v.slice(0, -1));
+    if (k === '확인') { if (v.length !== 4) return toast('번호 4자리를 눌러 주세요'); overlay('<h2>들어가는 중...</h2>');
+      try { await NET.join(v, save.netName); guestWait(); setTimeout(() => { if (!NET.room && NET.code === v) overlay('<h2>방을 못 찾았어요</h2><p>번호를 다시 확인해 주세요</p><button class="big b-gray" id="cx">닫기</button>'), $('cx').onclick = () => { NET.leave(); closeOv(); }; }, 6000); }
+      catch (e) { netFail(); } return; }
+    if (v.length < 4) keypad(v + k);
+  });
+  $('cx').onclick = closeOv;
+}
+function guestWait() {
+  const r = NET.room;
+  overlay(`<h2>방 ${NET.code}</h2>${r ? seatList(r) : '<p>방 정보를 받는 중...</p>'}<p>방장이 시작하면 바로 시작해요</p><button class="big b-gray" id="out" style="font-size:19px;padding:10px">나가기</button>`);
+  $('out').onclick = () => { NET.leave(); closeOv(); };
+}
+NET.onRoom = r => {
+  if (!r || r.closed) { if (ON || NET.code) { ON = null; toast('방이 닫혔어요', 2500); NET.leave(); if (!LOBBY.playing()) closeOv(); else LOBBY.title(); } return; }
+  if (r.started && r.seats && r.seats.includes(NET.id)) {
+    if (!ON || ON.gameNo !== r.gameNo) { ON = JSON.parse(JSON.stringify(r)); closeOv(); LOBBY.start(); }
+    else { const gone = ON.seats.filter((x, i) => x !== r.seats[i]); ON.seats = r.seats.slice(); ON.players = r.players; if (gone.length) toast('한 분이 나가서 그 자리는 컴퓨터가 해요', 2500); }
+    return;
+  }
+  if (NET.host) hostRoom(); else guestWait();
+};
+NET.onAct = a => NET.push(a);
+addEventListener('pagehide', () => { if (NET.code) NET.leave(); });
+
+NET.onFull = () => { overlay('<h2>자리가 없어요</h2><p>이미 시작했거나 꽉 찬 방이에요</p><button class="big b-gray" id="cx">닫기</button>'); $('cx').onclick = () => { NET.leave(); closeOv(); }; };
+NET.onLost = () => { if (ON) { overlay('<h2>연결이 끊겼어요</h2><p>인터넷을 확인해 주세요. 이번 판은 여기까지예요.</p><button class="big b-gray" id="cx">처음 화면</button>'); $('cx').onclick = () => { closeOv(); netLeave(); }; } };
+function netLeave() { NET.leave(); ON = null; MY = 0; LOBBY.title(); }
+// 행동 받기: 내 차례면 내가 고르고 알림, 컴퓨터 자리는 방장이 대신, 남의 차례는 알림을 기다림. p는 내 화면 자리, N은 자리 수
+async function netAct(kind, p, N, localFn, aiFn, sendMine) {
+  if (!ON) return p === 0 ? localFn() : aiFn();
+  const g = (p + MY) % N;
+  if (p === 0) { const v = await localFn(); if (sendMine !== false) NET.act({ a: kind, s: g, v }); return v; }
+  while (true) {
+    if (ON.seats[g] === 'AI' && NET.host) { const v = await aiFn(); NET.act({ a: kind, s: g, v }); return v; }
+    const a = await NET.next();
+    if (a.a === '_re') continue;
+    if (a.a !== kind || a.s !== g) console.warn('순서 어긋남', a, kind, g);
+    return a.v;
+  }
+}
+NET.onGone = () => toast('한 분이 나가서 그 자리는 컴퓨터가 해요', 2500);
+// 자리 이름(내 화면 기준 0번이 나)
+function netNames(N, aiName) { let ai = 0; const r = []; MY = ON.seats.indexOf(NET.id);
+  for (let i = 0; i < N; i++) { const g = (i + MY) % N, id = ON.seats[g]; r.push(i === 0 ? '나' : id === 'AI' ? aiName(++ai) : ((ON.players.find(x => x.id === id) || {}).name || '손님')); } return r; }

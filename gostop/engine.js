@@ -378,7 +378,17 @@ function aiGo(st) {
   return st.deck.length >= 6;
 }
 
-var api = { goal: goal, others: others, isBonus: isBonus, CARDS: CARDS, MK: MK, BOMB: BOMB, rng: rng, score: score, settle: settle, withGo: withGo, newGame: newGame, handInfo: handInfo,
+// 같이 하기: 내 자리(k)가 0번이 되도록 판을 돌려 놓는다(처음 돌린 직후에만 부름)
+function rotate(st, k) {
+  var n = st.n || 2; if (!k) return st;
+  var R = function (a) { return a.slice(k).concat(a.slice(0, k)); }, L = function (g) { return (g - k + n) % n; };
+  ['hands', 'caps', 'go', 'goScore', 'shakes', 'ppeok'].forEach(function (f) { st[f] = R(st[f]); });
+  st.first = L(st.first); st.turn = L(st.turn);
+  for (var m in st.piles) if (st.piles[m] >= 0) st.piles[m] = L(st.piles[m]);
+  if (st.result && st.result.winner != null) st.result.winner = L(st.result.winner);
+  return st;
+}
+var api = { rotate: rotate, goal: goal, others: others, isBonus: isBonus, CARDS: CARDS, MK: MK, BOMB: BOMB, rng: rng, score: score, settle: settle, withGo: withGo, newGame: newGame, handInfo: handInfo,
   turn: turn, decideGo: decideGo, runTurn: runTurn, aiPick: aiPick, aiChoose: aiChoose, aiGo: aiGo, ofMonth: ofMonth, monthCount: monthCount, loserCounts: loserCounts };
 if (typeof module !== 'undefined') module.exports = api; else root.GS = api;
 })(this);

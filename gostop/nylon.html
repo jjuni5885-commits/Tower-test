@@ -93,11 +93,14 @@ button{font-family:inherit;cursor:pointer;border:0}
 <div id="toast" class="hide"></div>
 <script src="common.js"></script>
 <script src="nylon-engine.js"></script>
+<script src="net.js"></script>
+<script src="lobby.js"></script>
 <script>
 const stage = $('stage');
 const PER = 300, ME = 0;
 let N = save.nyN || 2;
-const NM = p => p === ME ? '나' : N === 2 ? '컴퓨터' : '컴퓨터' + p;
+let NMS = null;
+const NM = p => NMS ? NMS[p] : p === ME ? '나' : N === 2 ? '컴퓨터' : '컴퓨터' + p;
 const seatHd = p => $('seat' + p).querySelector('.hd');
 let st = null, sel = null, G = {};
 function layout() {
@@ -207,9 +210,11 @@ function buildSeats() {
   layout();
 }
 async function play() {
+  if (ON) { N = ON.n; NMS = netNames(N, k => '컴퓨터' + k); NET.reset(); } else NMS = null;
   buildSeats();
-  const first = (save.nyFirst || 0) % N;
-  const d = NY.deal(first, null, N); st = Object.assign(d, { first, top: null, melds: d.hands.map(() => []), ppd: d.hands.map(() => false) });
+  let first = ON ? ON.first : (save.nyFirst || 0) % N;
+  const d = NY.deal(first, ON ? NET.rng(ON.seed) : null, N);
+  if (ON && MY) { d.hands = d.hands.slice(MY).concat(d.hands.slice(0, MY)); first = (first - MY + N) % N; } st = Object.assign(d, { first, top: null, melds: d.hands.map(() => []), ppd: d.hands.map(() => false) });
   const full = d.hands.map(h => h.slice()); st.hands = d.hands.map(() => []);
   say2('패를 나눠요'); drawHands();
   for (let i = 0; i < 6; i++) for (let k = 0; k < N; k++) { const p = (first + k) % N; if (i < full[p].length) { st.hands[p].push(full[p][i]); sfx('deal'); drawHands(); await wait(90); } }
@@ -231,10 +236,11 @@ async function play() {
       await banner('뽕!', { color: q.p === ME ? '' : 'red', cards: [q.pair[0], q.pair[1], q.id], wobble: true, dur: 1100, confetti: q.p === ME ? 30 : 0 });
       say2(q.p === ME ? '뽕! 한 장 더 버려요' : NM(q.p) + '가 뽕 했어요');
     } else if (q.ask) {
-      if (q.p !== ME) { if (N > 2) $('seat' + q.p).classList.add('turn'); await wait(q.ask === 'discard' ? (N > 2 ? 500 : 650) : 400); ans = NY.aiAnswer(q, st); $('seat' + q.p).classList.remove('turn');
+      if (q.p !== ME) { if (N > 2) $('seat' + q.p).classList.add('turn'); if (ON) say2(NM(q.p) + ' 차례...');
+        ans = await netAct(q.ask, q.p, N, null, async () => { await wait(q.ask === 'discard' ? (N > 2 ? 500 : 650) : 400); return NY.aiAnswer(q, st); }); $('seat' + q.p).classList.remove('turn');
         if (q.ask === 'stop' && ans) { sfx('stop'); say('스톱'); await banner('스톱!', { color: 'blue', dur: 1000 }); }
         if (q.ask === 'combo' && ans) { sfx('fanfare'); await banner(q.combo.name + '!', { color: 'red', dur: 1100 }); }
-      } else { ans = await ask(q);
+      } else { ans = await netAct(q.ask, q.p, N, () => ask(q), null);
         if (q.ask === 'stop' && ans) { sfx('stop'); say('스톱'); await banner('스톱!', { color: 'blue', dur: 1000 }); }
         if (q.ask === 'combo' && ans) { sfx('fanfare', 'big'); say(q.combo.name); await banner(q.combo.name + '!', { rays: true, confetti: 40, dur: 1300 }); }
       }
@@ -255,7 +261,7 @@ async function finish(r) {
   gain = Math.max(-save.money, Math.min(gain, 500000)); save.money += gain;
   if (w === ME) { save.nyWin = (save.nyWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); }
   else if (gain < 0) { save.nyLose = (save.nyLose || 0) + 1; sfx('lose'); }
-  save.nyFirst = w === -1 ? (save.nyFirst || 0) : w; persist(); updMoney();
+  if (!ON) save.nyFirst = w === -1 ? (save.nyFirst || 0) : w; persist(); updMoney();
   const endTxt = { deck: '더미가 다 떨어졌어요', stop: '스톱으로 끝', combo: '여섯 장 완성으로 끝', out: '뽕으로 다 털었어요' }[r.end];
   let lines = ''; for (let p = 0; p < N; p++) lines += `<div class="res-line"><span>${p === ME ? '내 점수' : NM(p)}${p === w ? ' 👑' : ''}</span><span>${sc[p]}점 ${r.why[p] ? '(' + r.why[p] + ')' : ''}</span></div>`;
   let html = `<h2>${w === ME ? '🎉 이겼어요!' : gain < 0 ? '아이고, 졌어요' : gain > 0 ? '조금 땄어요' : '비겼어요'}</h2><p style="font-size:17px">${endTxt}<br>점수가 낮은 쪽이 이겨요</p>${lines}
@@ -267,7 +273,13 @@ async function finish(r) {
   if ($('rf')) $('rf').onclick = () => { save.money += 1000000; persist(); updMoney(); sfx('coin'); confetti(40, ['#ffd23f', '#ffe08a']); toast('100만원 채웠어요!'); $('rf').remove(); };
   $('again').onclick = () => { $('ov').classList.add('hide'); play(); };
   $('home').onclick = () => { location.href = 'index.html'; };
+  if (ON) {
+    $('home').textContent = '방에서 나가기'; $('home').onclick = () => { closeOv(); netLeave(); };
+    if (NET.host) $('again').onclick = () => { closeOv(); NET.update({ seed: Math.floor(Math.random() * 1e9), first: w >= 0 ? (w + MY) % N : ON.first, gameNo: ON.gameNo + 1 }); };
+    else { $('again').disabled = true; $('again').innerHTML = '방장이 다음 판을 열면 시작해요'; $('again').style.fontSize = '18px'; }
+  }
   $('rul').onclick = () => rules(true);
+  if (ON) $('rul').style.display = 'none';
 }
 function rules(after) {
   $('panel').innerHTML = `<h2>나이롱뽕</h2><p style="font-size:16px;text-align:left;line-height:1.5">
@@ -277,8 +289,10 @@ function rules(after) {
     • 뽕 뒤 남은 두 장 합이 10 이하면 <b>스톱</b>. 나보다 낮은 사람이 있으면 30점 벌점<br>
     • 남은 두 장이 짝일 때 누가 그 달을 버리면 다 털고 승리(버린 사람 30점 벌점)<br>
     • 여섯 장 완성: 세 쌍 0점, 포카+한 쌍 -50, 여섯 달 연속 -합, 합 10 이하나 66 이상 -100<br>
-    • 1점에 ${PER}원</p><p style="margin:4px 0 2px">몇 명이서 할까요?</p><div class="nbtn">${[2, 3, 4, 5, 6].map(n => `<button class="big ${n === N ? 'b-red on' : 'b-gray'}" data-n="${n}">${n}명</button>`).join('')}</div><button class="big b-red" id="ok">${after ? '시작하기' : '알겠어요'}</button>`;
+    • 1점에 ${PER}원</p><p style="margin:4px 0 2px">몇 명이서 할까요?</p><div class="nbtn" ${ON ? 'style="display:none"' : ''}>${[2, 3, 4, 5, 6].map(n => `<button class="big ${n === N ? 'b-red on' : 'b-gray'}" data-n="${n}">${n}명</button>`).join('')}</div><button class="big b-red" id="ok">${after ? '시작하기' : '알겠어요'}</button>`;
+  if (after) $('panel').insertAdjacentHTML('beforeend', '<button class="big b-blue" id="net" style="font-size:20px;padding:10px">👥 같이 하기<small>방 번호로 가족, 친구와 함께</small></button>');
   $('ov').classList.remove('hide');
+  if ($('net')) $('net').onclick = () => { sfx('tick'); netMenu(); };
   document.querySelectorAll('.nbtn .big').forEach(b => b.onclick = () => { N = +b.dataset.n; save.nyN = N; persist(); sfx('tick'); buildSeats(); rules(after); });
   $('ok').onclick = () => { $('ov').classList.add('hide'); if (after) { sfx('slap', true); play(); } };
 }
@@ -287,6 +301,7 @@ $('bSound').onclick = () => { save.sound = save.sound ? 0 : 1; persist(); $('bSo
 $('bSound').textContent = save.sound ? '🔊' : '🔇';
 addEventListener('resize', () => { layout(); });
 buildSeats(); updMoney(); setActs(null);
+LOBBY = { game: 'nylon', max: 6, ns: [2, 3, 4, 5, 6], start: () => play(), title: () => { st = null; rules(true); }, playing: () => !!st };
 window.__ny = { get st() { return st; }, NY, save };
 rules(true);
 </script>
