@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.0.0 (2026-12-06)
+  버전 v1.1.0 (2026-12-06)
+  - v1.1.0: 땅 가장자리 매끈한 곡선(차이킨), 봇 더 조심하고 더 사냥, 젤리 크게, 안내문 위로
   - 땅따먹기 장르(선을 그어 둘러싸면 내 땅, 꼬리를 밟히면 탈락). 이름, 캐릭터, 그림은 독창.
   - 말랑 젤리 캐릭터(통통 튀는 걸음, 눈이 가는 쪽을 봄), 도톰한 젤리 판 땅(입체 옆면, 윗면 빛), 사탕 가루 바깥 배경
   - 봇 9마리(성격: 겁쟁이~사냥꾼), 별사탕(3.5초 빨라짐), 1등 왕관(잡으면 코인 +), 50% 정복하면 승리
@@ -49,7 +50,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);font-weight:900;font-size:17px;
   background:rgba(255,255,255,.95);color:#5a2fd6;padding:7px 16px;border-radius:20px;box-shadow:0 4px 0 rgba(70,30,170,.3);
   opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
-#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);text-align:center;
+#hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 128px);transform:translateX(-50%);text-align:center;
   font-weight:800;font-size:15px;line-height:1.45;background:rgba(40,18,110,.55);padding:10px 18px;border-radius:18px;pointer-events:none;
   transition:opacity .6s;width:max-content;max-width:92vw}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -215,21 +216,42 @@ const terr=document.createElement('canvas');terr.width=terr.height=G*S;
 const tctx=terr.getContext('2d');
 let terrDirty=true;
 const DEP=7;
+// 땅 윤곽: 마칭 스퀘어 선분을 고리로 잇고 차이킨 다듬기 2번 → 매끈한 곡선
+const SEG=[[],[['L','T']],[['T','R']],[['L','R']],[['R','B']],[['T','R'],['B','L']],[['T','B']],[['L','B']],
+  [['B','L']],[['T','B']],[['L','T'],['R','B']],[['R','B']],[['L','R']],[['T','R']],[['L','T']],[]];
+function smoothPath(test){
+  const ends=new Map(),segs=[];
+  const pt=(e,i,j)=>e==='T'?[2*i+2,2*j+1]:e==='R'?[2*i+3,2*j+2]:e==='B'?[2*i+2,2*j+3]:[2*i+1,2*j+2];
+  for(let j=-1;j<G;j++)for(let i=-1;i<G;i++){
+    const k=(test(i,j)?1:0)|(test(i+1,j)?2:0)|(test(i+1,j+1)?4:0)|(test(i,j+1)?8:0);
+    for(const sg of SEG[k]){const a=pt(sg[0],i,j),b=pt(sg[1],i,j);const s={a,b,used:false};segs.push(s);
+      for(const q of [a,b]){const key=q[0]*4096+q[1];const l=ends.get(key);if(l)l.push(s);else ends.set(key,[s]);}}
+  }
+  const path=new Path2D();
+  for(const s0 of segs){if(s0.used)continue;
+    const loop=[s0.a];let cur=s0,at=s0.b;s0.used=true;
+    for(let g=0;g<100000;g++){loop.push(at);const l=ends.get(at[0]*4096+at[1]);let nx=null;
+      if(l)for(const s of l)if(!s.used){nx=s;break;}
+      if(!nx)break;nx.used=true;at=(nx.a[0]===at[0]&&nx.a[1]===at[1])?nx.b:nx.a;cur=nx;}
+    let P=loop.map(q=>[q[0]*S/2,q[1]*S/2]);
+    if(P.length>2&&P[0][0]===P[P.length-1][0]&&P[0][1]===P[P.length-1][1])P.pop();
+    for(let it=0;it<2;it++){const Q=[];for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length];
+      Q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}P=Q;}
+    path.moveTo(P[0][0],P[0][1]);for(let k=1;k<P.length;k++)path.lineTo(P[k][0],P[k][1]);path.closePath();
+  }
+  return path;
+}
 function drawTerrain(){
   terrDirty=false;
   tctx.clearRect(0,0,G*S,G*S);
   const list=ents.filter(e=>e.owned>0);
-  const paths=list.map(e=>{const id=e.id;return marchPath((i,j)=>i>=0&&j>=0&&i<G&&j<G&&owner[j*G+i]===id);});
-  tctx.lineJoin='round';tctx.lineCap='round';
-  // 옆면(입체)
-  list.forEach((e,k)=>{tctx.save();tctx.translate(0,DEP);tctx.fillStyle=e.dark;tctx.fill(paths[k]);tctx.lineWidth=S*.34;tctx.strokeStyle=e.dark;tctx.stroke(paths[k]);tctx.restore();});
-  // 윗면 테두리 빛
-  list.forEach((e,k)=>{tctx.save();tctx.translate(0,-2);tctx.fillStyle=e.rim;tctx.fill(paths[k]);tctx.lineWidth=S*.34;tctx.strokeStyle=e.rim;tctx.stroke(paths[k]);tctx.restore();});
-  // 윗면
-  list.forEach((e,k)=>{tctx.fillStyle=e.color;tctx.fill(paths[k]);tctx.lineWidth=S*.34;tctx.strokeStyle=e.color;tctx.stroke(paths[k]);});
-  // 젤리 결(은은한 체크 + 위쪽 광택)
-  tctx.save();tctx.globalCompositeOperation='source-atop';
-  tctx.fillStyle='rgba(255,255,255,.08)';
+  const paths=list.map(e=>{const id=e.id;return smoothPath((i,j)=>i>=0&&j>=0&&i<G&&j<G&&owner[j*G+i]===id);});
+  tctx.lineJoin='round';tctx.lineCap='round';tctx.lineWidth=2;
+  list.forEach((e,k)=>{tctx.save();tctx.translate(0,DEP);tctx.fillStyle=e.dark;tctx.fill(paths[k],'evenodd');tctx.restore();});
+  list.forEach((e,k)=>{tctx.save();tctx.translate(0,-2);tctx.fillStyle=e.rim;tctx.fill(paths[k],'evenodd');tctx.restore();});
+  list.forEach((e,k)=>{tctx.fillStyle=e.color;tctx.fill(paths[k],'evenodd');tctx.strokeStyle=e.color;tctx.stroke(paths[k]);});
+  // 윗면 은은한 체크(땅 안쪽만)
+  tctx.save();tctx.globalCompositeOperation='source-atop';tctx.fillStyle='rgba(255,255,255,.08)';
   for(let j=0;j<G;j++)for(let i=0;i<G;i++)if(owner[j*G+i]&&((i+j)&1))tctx.fillRect(i*S,j*S,S,S);
   tctx.restore();
 }
@@ -339,8 +361,9 @@ function headClash(){
       if(Math.abs(A.x-B.x)>0.9||Math.abs(A.y-B.y)>0.9)continue;
       if(Math.hypot(A.x-B.x,A.y-B.y)>0.85)continue;
       const ao=A.trailCells.length>0,bo=B.trailCells.length>0;
-      if(ao&&bo){ // 꼬리 긴 쪽이 터짐
-        if(A.trailCells.length>=B.trailCells.length)kill(A,B,'crash');else kill(B,A,'crash');
+      if(ao&&bo){ // 둘 다 밖이면 통 튕김(억울한 탈락 없음)
+        const dx=A.x-B.x,dy=A.y-B.y,l=Math.hypot(dx,dy)||1;A.ang=Math.atan2(dy,dx);B.ang=A.ang+Math.PI;
+        for(const [E,sg] of [[A,1],[B,-1]]){const nx=E.x+sg*dx/l*.2,ny=E.y+sg*dy/l*.2;if(!isWall(nx,ny)){E.x=nx;E.y=ny;}}
       }else if(ao)kill(A,B,'crash');else if(bo)kill(B,A,'crash');
     }}
 }
@@ -385,13 +408,13 @@ function planOut(e){
 function botThink(e){
   const b=e.b,out=e.trailCells.length>0;
   // 사냥: 가까운 남의 꼬리
-  if(b.agg>.35&&e.trailCells.length<b.maxT*.5){
-    let tgt=null,td=4+b.agg*5;
+  if(b.agg>.3&&e.trailCells.length<b.maxT*.5){
+    let tgt=null,td=5+b.agg*7;
     for(const o of ents){if(o===e||!o.alive||!o.trailPts.length)continue;
-      if(o===player&&gameT<12)continue; // 처음 12초는 봐줌
-      for(let k=0;k<o.trailPts.length;k+=2){const p=o.trailPts[k],d=Math.hypot(p[0]-e.x,p[1]-e.y);if(d<td){td=d;tgt=p;}}
+      if(o===player&&gameT<8)continue; // 처음 8초는 봐줌
+      for(let k=0;k<o.trailPts.length;k+=2){const p=o.trailPts[k];if(Math.hypot(p[0]-o.x,p[1]-o.y)<2.5)continue;const d=Math.hypot(p[0]-e.x,p[1]-e.y);if(d<td){td=d;tgt=p;}}
     }
-    if(tgt&&Math.random()<b.agg){b.mode='chase';b.chase=tgt;}
+    if(tgt&&Math.random()<Math.min(1,b.agg*1.3)){b.mode='chase';b.chase=tgt;}
     else if(b.mode==='chase')b.mode=out?'home':'plan';
   }else if(b.mode==='chase')b.mode=out?'home':'plan';
   if(out&&b.mode!=='chase'){
@@ -402,7 +425,7 @@ function botThink(e){
       const pts=e.trailPts;
       for(let k=0;k<pts.length;k+=3){const d=Math.hypot(o.x-pts[k][0],o.y-pts[k][1]);if(d<danger)danger=d;}
       const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<danger)danger=d;}
-    if(danger<hd+2+(1-b.agg)*3||e.trailCells.length>b.maxT)b.mode='home';
+    if(danger<hd+3+(1-b.agg)*4||e.trailCells.length>b.maxT)b.mode='home';
   }
   if(!out&&b.mode!=='chase'&&(b.mode!=='plan'||!b.wps.length))planOut(e);
   let tx,ty;
@@ -538,7 +561,7 @@ let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
 addEventListener('resize',resize);resize();
 const cam={x:G/2,y:G/2,z:1};
-function cellPx(){const base=Math.sqrt(W*H/430);return Math.max(20,base)*cam.z;}
+function cellPx(){const base=Math.sqrt(W*H/380);return Math.max(22,base)*cam.z;}
 function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t){
   const hop=Math.abs(Math.sin(ph)),land=1-hop;
   const sy=1-.13*land*land+.06*hop,sx=1+.12*land*land-.04*hop;
@@ -613,7 +636,7 @@ function render(now){
   // 캐릭터(아래쪽이 앞)
   const al=ents.filter(e=>e.alive).sort((a,b)=>a.y-b.y);
   for(const e of al){
-    const pop=Math.min(1,e.spawnT*4);const r=.72*(pop<1?(1-Math.pow(1-pop,3))*1.1:1);
+    const pop=Math.min(1,e.spawnT*4);const r=.82*(pop<1?(1-Math.pow(1-pop,3))*1.1:1);
     drawJelly(ctx,e.x,e.y,r,e.color,e.dark,e.light,e.ang,e.phase,e.face,e.crown,e.rush>0,now);
   }
   // 조각
