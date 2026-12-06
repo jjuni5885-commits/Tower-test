@@ -1,0 +1,35 @@
+/* 화투 놀이 공용 모양(겹창, 큰 단추, 연출) */
+.ov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+.panel{width:min(92vw,420px);background:linear-gradient(#fffaf0,#f3e6cc);color:#2a1a0a;border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6);border:3px solid #c9a45c}
+.panel h2{margin:0 0 8px;font-size:28px}
+.panel p{margin:6px 0 12px;font-size:19px;line-height:1.45;font-weight:700}
+.big{display:block;width:100%;font-size:26px;font-weight:900;padding:16px 10px;border-radius:16px;margin-top:12px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.big small{display:block;font-size:15px;font-weight:700;opacity:.9;margin-top:2px}
+.b-red{background:linear-gradient(#e53935,#b71c1c)}
+.b-blue{background:linear-gradient(#1e88e5,#1251a8)}
+.b-green{background:linear-gradient(#43a047,#1b6e20)}
+.b-gold{background:linear-gradient(#ffca28,#e09400);color:#3a2300}
+.b-gray{background:linear-gradient(#8d8d8d,#5d5d5d)}
+.pick{display:flex;gap:14px;justify-content:center;margin-top:8px}
+.pick button{background:none;padding:0;border-radius:10px;position:relative}
+.pick img,.pick .pc{width:min(34vw,140px);aspect-ratio:103/168;border-radius:9px;box-shadow:0 4px 12px rgba(0,0,0,.5);display:block}
+.pick span{display:block;font-size:20px;font-weight:900;margin-top:6px;color:#2a1a0a}
+.res-line{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:5px 4px;border-bottom:1px dashed #c9a45c}
+.res-total{font-size:30px;font-weight:900;margin:12px 0 2px}
+/* 연출 */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8500;overflow:hidden}
+.ban{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-weight:900;white-space:nowrap;text-align:center;line-height:1}
+.ban{padding:40px 60px;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+.ban .t{font-size:clamp(64px,22vw,120px);color:#ffd84a;-webkit-text-stroke:7px #5a2a00;paint-order:stroke fill;text-shadow:0 6px 0 #5a2a00,0 12px 22px rgba(0,0,0,.65);letter-spacing:2px}
+.ban.red .t{color:#ff5a4a;-webkit-text-stroke-color:#5a0800;text-shadow:0 6px 0 #5a0800,0 12px 22px rgba(0,0,0,.65)}
+.ban.blue .t{color:#5ab4ff;-webkit-text-stroke-color:#002060;text-shadow:0 6px 0 #002060,0 12px 22px rgba(0,0,0,.65)}
+.ban.brown .t{color:#c48a4c;-webkit-text-stroke-color:#2a1606;text-shadow:0 6px 0 #2a1606,0 12px 22px rgba(0,0,0,.65)}
+.ban .s{display:block;font-size:22px;color:#fff;text-shadow:0 2px 4px #000;margin-top:8px}
+.ban .cards{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
+.ban .cards div{width:62px;height:101px;border-radius:6px;background:#fff center/100% 100%;box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.ray{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,230,140,.35) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%)}
+.pt{position:absolute;width:10px;height:10px;border-radius:50%}
+.dust{position:absolute;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(2px)}
+#toast{position:fixed;left:50%;bottom:30%;transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;z-index:8600;background:rgba(0,0,0,.8);font-size:20px;font-weight:800;padding:10px 18px;border-radius:14px;pointer-events:none}

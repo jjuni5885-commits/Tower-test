@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.2.0 (2026-12-06)
+  버전 v1.3.0 (2026-12-06)
+  - v1.3.0: 첫 화면에서 놀이 고르기(고스톱, 섯다). 섯다는 sutda.html, 공용 저장/소리/연출은 common.js, common.css
   - v1.2.0: 뻑 더미에 "뻑" 표시, 족보 한 장 남음 알림(고도리 2/3 등), 고 단추 설명(2고 +2점, 3고 2배), 위 막대 정리(상대 손패 수), 알림 줄바꿈, 폭탄 뒤 "뒤집기" 패 크게
   - v1.1.0: 보너스패(조커) 쌍피 2장 추가
   - 규칙: engine.js(온라인 맞고 표준). 7점 나기, 고/스톱(3고부터 2배씩), 흔들기/폭탄 2배, 멍따, 피박(7장 이하), 광박, 고박, 나가리 다음 판 2배
@@ -91,7 +92,11 @@ button{font-family:inherit;cursor:pointer;border:0}
 #title .money{font-size:22px;font-weight:900;color:#fff}
 #title .money b{color:#ffe08a}
 #title .row{display:flex;gap:10px;width:min(92vw,420px)}
-#title .row .big{font-size:19px;padding:12px 6px}
+#title .row .big{font-size:min(19px,4.6vw);padding:12px 4px;white-space:nowrap}
+.b-purple{background:linear-gradient(#9c4dcc,#5e1f87)}
+#title .games .big{font-size:24px;padding:10px 6px;flex:1}
+#title .games .big small{font-size:14px}
+@media (max-height:700px){#title .fan{height:130px;transform:scale(.75);margin:-20px 0 -10px}#title h1{font-size:44px}#title{gap:7px}}
 #title .credit{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 6px);font-size:11px;opacity:.55;text-align:center;padding:0 10px}
 #rules{text-align:left;max-height:70vh;overflow:auto;font-size:17px;line-height:1.55;font-weight:600}
 #rules b{color:#8a1010}
@@ -126,10 +131,11 @@ button{font-family:inherit;cursor:pointer;border:0}
 <div id="fx"></div>
 <div id="title">
   <h1>한판 고스톱</h1>
-  <div class="sub">어르신도 쉬운 맞고, 컴퓨터와 둘이서</div>
+  <div class="sub">어르신도 쉬운 화투 놀이</div>
   <div class="fan" id="fan"></div>
   <div class="money">내 돈 <b id="tMoney">0</b>원</div>
-  <button class="big b-red" id="bStart" style="width:min(92vw,420px);font-size:32px;padding:20px">시작하기</button>
+  <button class="big b-red" id="bStart" style="width:min(92vw,420px);font-size:30px;padding:16px">고스톱 시작<small>맞고, 컴퓨터와 둘이서</small></button>
+  <div class="row games"><button class="big b-purple" id="gSutda">섯다<small>두 장 승부</small></button></div>
   <div class="row"><button class="big b-gold" id="bRefill">💰 돈 채우기</button><button class="big b-blue" id="bRules">규칙 보기</button><button class="big b-gray" id="bSpeed">속도: 보통</button></div>
   <div class="credit">화투 그림: Spenĉjo, Wikimedia Commons (CC BY-SA 4.0)<br>가상 돈만 씁니다(결제, 광고 없음)</div>
 </div>
@@ -710,6 +716,7 @@ function updateTitle() {
   $('bSound').textContent = save.sound ? '소리 켬' : '소리 끔';
 }
 $('bStart').onclick = () => { sfx('slap', true); startGame(); };
+$('gSutda').onclick = () => { sfx('slap', true); setTimeout(() => location.href = 'sutda.html', 150); };
 $('bRefill').onclick = refill;
 $('bSpeed').onclick = () => { save.slow = save.slow ? 0 : 1; persist(); updateTitle(); };
 $('bSound').onclick = () => { save.sound = save.sound ? 0 : 1; persist(); updateTitle(); if (save.sound) sfx('tick'); };
