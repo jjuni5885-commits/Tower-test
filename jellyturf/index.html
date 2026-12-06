@@ -15,8 +15,8 @@
 <!--
   젤리 땅따먹기 (JELLY TURF)
   버전 v1.7.2 (2026-12-06)
-  - v1.7.2: 작은 지도 새로: 크게(120px), 상대 젤리 색 점(흰 테두리)과 꼬리, 1등 왕관, 내 위치 고리와 방향, 지금 보는 범위 점선, 매 화면 갱신
-  - v1.7.1: 젤리 속도 1.5배(꺾는 빠르기도 1.5배라 도는 반경은 같음), 봇 판단 더 자주, 터치 조작 원(조그) 없앰, 손가락 반응 빠르게(5px마다 방향, 내 젤리는 거의 바로 돎)
+  - v1.7.2: 조작: 손가락 움직임을 짧게 모아 방향(떨림 없음, 꺾으면 바로), 젤리 들판 바닥에 사탕 무늬(막대사탕, 포장 사탕, 하트, 젤리빈), 다른 나라 무늬도 조금 더. 작은 지도 새로: 크게(120px), 상대 젤리 색 점(흰 테두리)과 꼬리, 1등 왕관, 내 위치 고리와 방향, 지금 보는 범위 점선, 매 화면 갱신
+  - v1.7.1: 젤리 속도 1.5배(꺾는 빠르기도 1.5배라 도는 반경은 같음), 봇 판단 더 자주, 터치 조작 원(조그) 없앰, 손가락 반응 빠르게(내 젤리는 거의 바로 돎)
   - v1.7.0: 처음 하는 사람 지키기. 처음 2판은 30초, 그 뒤는 18초 동안 꼬리 보호막(흰 점선), 봇은 쫓을 때만 내 꼬리로 오고 짧은 꼬리(6칸 미만)는 안 노림, 노리는 정도는 30초에 걸쳐 서서히
   - v1.6.2: 포털판 빌드(portal/build.py), 낮은 창(폰 가로)에서 첫 화면이 다 들어오게 줄임, 안내 글을 아래로(젤리를 안 가림)
   - v1.6.1: 땅을 먹으면 젤리가 통통 튐, 적이 가까우면 땀방울 + 떨림
@@ -244,7 +244,16 @@ function marchPath(test){
 // 바닥 무늬 그림(칸 가운데, 크기 r)
 function motif(b,k,x,y,r,rnd){
   b.save();b.translate(x,y);b.rotate(rnd()*6.28);
-  if(k==='hibiscus'){ // 무궁화
+  if(k==='sprinkle'){ // 젤리 들판: 사탕 가게 무늬(막대사탕, 포장 사탕, 하트, 젤리빈)
+    const v=(rnd()*4)|0,C=['#ff8fb8','#ffc94d','#7ee0c3','#8fb8ff','#c39bff','#ff9f7a'],c1=C[(rnd()*6)|0],c2=C[(rnd()*6)|0];
+    if(v===0){b.strokeStyle='#fff';b.lineWidth=r*.12;b.lineCap='round';b.beginPath();b.moveTo(0,r*.2);b.lineTo(0,r*.75);b.stroke();
+      b.fillStyle=c1;b.beginPath();b.arc(0,0,r*.36,0,7);b.fill();b.strokeStyle='rgba(255,255,255,.85)';b.lineWidth=r*.09;b.beginPath();
+      for(let a=0;a<12.5;a+=.3){const rr=r*.03*a;b.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}b.stroke();}
+    else if(v===1){b.fillStyle=c2;for(const sx of [-1,1]){b.beginPath();b.moveTo(sx*r*.28,0);b.lineTo(sx*r*.6,-r*.2);b.lineTo(sx*r*.6,r*.2);b.closePath();b.fill();}
+      b.fillStyle=c1;b.beginPath();b.ellipse(0,0,r*.32,r*.22,0,0,7);b.fill();b.fillStyle='rgba(255,255,255,.7)';b.beginPath();b.ellipse(-r*.1,-r*.07,r*.1,r*.05,0,0,7);b.fill();}
+    else if(v===2){b.fillStyle=c1;b.beginPath();b.moveTo(0,r*.35);b.bezierCurveTo(-r*.55,-r*.05,-r*.25,-r*.45,0,-r*.15);b.bezierCurveTo(r*.25,-r*.45,r*.55,-r*.05,0,r*.35);b.fill();}
+    else{b.fillStyle=c2;b.beginPath();b.ellipse(0,0,r*.34,r*.18,0,0,7);b.fill();b.fillStyle='rgba(255,255,255,.65)';b.beginPath();b.ellipse(-r*.08,-r*.06,r*.14,r*.05,0,0,7);b.fill();}
+  }else if(k==='hibiscus'){ // 무궁화
     for(let q=0;q<5;q++){b.rotate(1.2566);b.fillStyle='#f2a2c9';b.beginPath();b.ellipse(0,-r*.5,r*.36,r*.5,0,0,7);b.fill();}
     b.fillStyle='#c8326a';b.beginPath();b.arc(0,0,r*.22,0,7);b.fill();b.fillStyle='#ffe27a';b.beginPath();b.arc(0,0,r*.08,0,7);b.fill();
   }else if(k==='petal'){
@@ -306,8 +315,8 @@ function drawBoard(){
     b.fillStyle='rgba(255,255,255,.55)';b.fillRect(x+S*.2,y+S*.12,S*.6,Math.max(1.5,S*.08));
   }
   // 무늬(드문드문, 연하게)
-  if(th.mo!=='sprinkle'){b.globalAlpha=.6;
-    for(let j=0;j<G;j++)for(let i=0;i<G;i++){if(wall[j*G+i])continue;if(rnd()<.075)motif(b,th.mo,(i+.5)*S,(j+.5)*S,S*.8,rnd);}
+  {b.globalAlpha=th.mo==='sprinkle'?.85:.7;
+    for(let j=0;j<G;j++)for(let i=0;i<G;i++){if(wall[j*G+i])continue;if(rnd()<.09)motif(b,th.mo,(i+.5)*S,(j+.5)*S,S*(th.mo==='sprinkle'?1.15:.9),rnd);}
     b.globalAlpha=1;}
   const g=b.createRadialGradient(W2*.4,W2*.35,0,W2*.5,W2*.5,W2*.7);
   g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(120,100,200,.12)');b.fillStyle=g;b.fillRect(0,0,W2,W2);
@@ -881,18 +890,19 @@ function keyDir(){
   let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),y=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
   if(!x&&!y)return null;return Math.atan2(y,x);
 }
-const touch={on:false,id:-1,ax:0,ay:0,x:0,y:0};
+const touch={on:false,id:-1,ax:0,ay:0,x:0,y:0,vx:0,vy:0};
 addEventListener('pointerdown',()=>unlockAudio(),{capture:true});
 cv.addEventListener('pointerdown',e=>{unlockAudio();
   if(e.pointerType==='mouse'){mouseSteer(e);return;}
-  touch.on=true;touch.id=e.pointerId;touch.ax=touch.x=e.clientX;touch.ay=touch.y=e.clientY;});
+  touch.on=true;touch.id=e.pointerId;touch.ax=touch.x=e.clientX;touch.ay=touch.y=e.clientY;touch.vx=touch.vy=0;});
 addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'){if(running)mouseSteer(e);return;}
   if(!touch.on||e.pointerId!==touch.id)return;
-  touch.x=e.clientX;touch.y=e.clientY;
-  // 손가락이 움직인 쪽으로 바로(5px마다 방향 갱신). 화면에 조작 원은 그리지 않음
-  const dx=touch.x-touch.ax,dy=touch.y-touch.ay,l=Math.hypot(dx,dy);
-  if(l>=5){inputAng=Math.atan2(dy,dx);touch.ax=touch.x;touch.ay=touch.y;}
+  // 손가락이 움직인 방향을 그대로: 움직임을 짧게 모아(옛 움직임은 빨리 잊음) 떨림은 없애고 꺾음은 바로 따라감
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  for(const q of (evs.length?evs:[e])){const dx=q.clientX-touch.x,dy=q.clientY-touch.y;touch.x=q.clientX;touch.y=q.clientY;
+    touch.vx=touch.vx*.7+dx;touch.vy=touch.vy*.7+dy;
+    if(Math.hypot(touch.vx,touch.vy)>=3)inputAng=Math.atan2(touch.vy,touch.vx);}
 });
 function endTouch(e){if(e.pointerId===touch.id)touch.on=false;}
 addEventListener('pointerup',endTouch);addEventListener('pointercancel',endTouch);
