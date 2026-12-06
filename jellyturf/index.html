@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.7.1 (2026-12-06)
+  버전 v1.7.2 (2026-12-06)
+  - v1.7.2: 작은 지도 새로: 크게(120px), 상대 젤리 색 점(흰 테두리)과 꼬리, 1등 왕관, 내 위치 고리와 방향, 지금 보는 범위 점선, 매 화면 갱신
   - v1.7.1: 젤리 속도 1.5배(꺾는 빠르기도 1.5배라 도는 반경은 같음), 봇 판단 더 자주, 터치 조작 원(조그) 없앰, 손가락 반응 빠르게(5px마다 방향, 내 젤리는 거의 바로 돎)
   - v1.7.0: 처음 하는 사람 지키기. 처음 2판은 30초, 그 뒤는 18초 동안 꼬리 보호막(흰 점선), 봇은 쫓을 때만 내 꼬리로 오고 짧은 꼬리(6칸 미만)는 안 노림, 노리는 정도는 30초에 걸쳐 서서히
   - v1.6.2: 포털판 빌드(portal/build.py), 낮은 창(폰 가로)에서 첫 화면이 다 들어오게 줄임, 안내 글을 아래로(젤리를 안 가림)
@@ -85,7 +86,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #mapBox .arr{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.9);color:#6b3ff0;font-size:18px;font-weight:900;box-shadow:0 4px 0 #b7a5ff}
 #mapName{min-width:170px;text-align:center;font-weight:900;font-size:17px;background:#fff;color:#4a2ab8;border-radius:16px;padding:6px 12px;line-height:1.25;box-shadow:0 4px 0 #b7a5ff}
 #mapName small{display:block;font-size:12px;color:#ff7a00}
-#mini{position:absolute;left:auto;right:10px;top:calc(env(safe-area-inset-top) + 132px);width:92px;height:92px;border-radius:14px;background:rgba(50,25,130,.32)}
+#mini{position:absolute;left:auto;right:10px;top:calc(env(safe-area-inset-top) + 132px);width:120px;height:120px;border-radius:16px;background:rgba(40,18,110,.5);box-shadow:0 0 0 2px rgba(255,255,255,.55),0 4px 10px rgba(30,10,90,.3)}
 .row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
 .pill{background:rgba(50,25,130,.42);border-radius:16px;padding:7px 14px;font-weight:900;font-size:16px}
 .keys{font-size:14px;font-weight:800;background:rgba(50,25,130,.5);padding:6px 14px;border-radius:14px;text-align:center;line-height:1.5;opacity:.95}
@@ -106,7 +107,7 @@ button{font-family:inherit;cursor:pointer;border:0}
   <div id="kills"></div>
   <div id="pct"><div id="pctNum">0%</div><div id="bar"><div id="barFill"></div></div></div>
   <div id="lb"></div>
-  <canvas id="mini" width="184" height="184"></canvas>
+  <canvas id="mini" width="240" height="240"></canvas>
 </div>
 <div id="toast"></div>
 <div id="hint" class="hide"></div>
@@ -818,19 +819,41 @@ const ui={};
 ui.over=ui.overOv;
 [10,25,50].forEach(v=>{const s=document.createElement('div');s.className='star';s.style.left=(v/50*100)+'%';s.textContent='⭐';s.dataset.v=v;ui.bar.appendChild(s);});
 let hudT=0;const mmc=document.createElement('canvas');
+// 작은 전체 지도: 땅은 1/4초마다, 꼬리, 젤리 점, 보는 범위는 매 화면
 function drawMini(){
   if(mmc.width!==G){mmc.width=mmc.height=G;}
   const m=mmc.getContext('2d'),im=m.createImageData(G,G),d=im.data;
   const cols={};for(const e of ents)cols[e.id]=hex(e.color);
   for(let c=0;c<N2;c++){const o=owner[c],k=c*4;
     if(wall[c]){d[k+3]=0;continue;}
-    if(o&&cols[o]){d[k]=cols[o][0];d[k+1]=cols[o][1];d[k+2]=cols[o][2];d[k+3]=255;}
-    else{d[k]=250;d[k+1]=246;d[k+2]=255;d[k+3]=230;}
-    if(trail[c]&&cols[trail[c]]){const t=cols[trail[c]];d[k]=(t[0]+255)/2;d[k+1]=(t[1]+255)/2;d[k+2]=(t[2]+255)/2;}}
+    if(o&&cols[o]){const q=cols[o];d[k]=q[0]*.8+51;d[k+1]=q[1]*.8+51;d[k+2]=q[2]*.8+51;d[k+3]=255;}
+    else{d[k]=244;d[k+1]=238;d[k+2]=255;d[k+3]=235;}}
   m.putImageData(im,0,0);
-  const g=ui.mini.getContext('2d');g.clearRect(0,0,184,184);g.imageSmoothingEnabled=false;
-  const sc=176/G;g.drawImage(mmc,4,4,176,176);
-  if(player&&player.alive){g.fillStyle='#fff';g.strokeStyle='#3a1a8a';g.lineWidth=3;g.beginPath();g.arc(4+player.x*sc,4+player.y*sc,7,0,7);g.fill();g.stroke();}
+}
+function drawMiniLive(){
+  if(!running||!mmc.width)return;
+  const g=ui.mini.getContext('2d'),S=240,P=8,sc=(S-P*2)/G;
+  g.clearRect(0,0,S,S);g.imageSmoothingEnabled=false;g.drawImage(mmc,P,P,S-P*2,S-P*2);g.imageSmoothingEnabled=true;
+  const X=x=>P+x*sc,Y=y=>P+y*sc;
+  // 꼬리
+  g.lineCap='round';g.lineJoin='round';
+  for(const e of ents){if(!e.alive||!e.trailPts.length)continue;
+    g.beginPath();g.moveTo(X(e.trailPts[0][0]),Y(e.trailPts[0][1]));for(const p of e.trailPts)g.lineTo(X(p[0]),Y(p[1]));g.lineTo(X(e.x),Y(e.y));
+    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=6;g.stroke();g.strokeStyle=e.color;g.lineWidth=3.2;g.stroke();}
+  // 보는 범위
+  const cp=cellPx(),vw=W/cp,vh=H/cp;
+  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.setLineDash([6,4]);g.strokeRect(X(cam.x-vw/2),Y(cam.y-vh/2),vw*sc,vh*sc);g.setLineDash([]);
+  // 상대 젤리
+  const t=performance.now();
+  for(const e of ents){if(!e.alive||e===player)continue;const x=X(e.x),y=Y(e.y);
+    g.fillStyle='rgba(30,10,80,.35)';g.beginPath();g.arc(x,y+1.5,8,0,7);g.fill();
+    g.fillStyle=e.color;g.strokeStyle='#2b1a5a';g.lineWidth=2.5;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(x-2.2,y-2.2,2.2,0,7);g.fill();
+    if(e.crown){g.fillStyle='#ffd23c';g.strokeStyle='#a86a00';g.lineWidth=1.5;g.beginPath();g.moveTo(x-7,y-9);g.lineTo(x-8,y-17);g.lineTo(x-3.5,y-13);g.lineTo(x,y-19);g.lineTo(x+3.5,y-13);g.lineTo(x+8,y-17);g.lineTo(x+7,y-9);g.closePath();g.fill();g.stroke();}}
+  // 나(크게, 숨쉬는 고리)
+  if(player&&player.alive){const x=X(player.x),y=Y(player.y),pu=Math.sin(t/220)*.5+.5;
+    g.strokeStyle='rgba(255,255,255,'+(.35+pu*.4)+')';g.lineWidth=3;g.beginPath();g.arc(x,y,13+pu*4,0,7);g.stroke();
+    g.fillStyle=player.color;g.strokeStyle='#fff';g.lineWidth=3.5;g.beginPath();g.arc(x,y,9.5,0,7);g.fill();g.stroke();
+    g.fillStyle='#fff';g.beginPath();g.moveTo(x+Math.cos(player.ang)*16,y+Math.sin(player.ang)*16);g.arc(x,y,3,player.ang+1.6,player.ang-1.6);g.fill();}
 }
 function updHud(){
   const pc=player.owned/TOTAL*100;
@@ -1018,7 +1041,7 @@ function frame(now){
     acc+=dt;while(acc>=STEP){acc-=STEP;step(STEP);}
     const tz=1-Math.min(.28,player.owned/TOTAL*.6);cam.z+=(tz-cam.z)*Math.min(1,dt*1.5);
     if(player.alive){cam.x+=(player.x-cam.x)*Math.min(1,dt*7);cam.y+=(player.y-cam.y)*Math.min(1,dt*7);}
-    render(now);hudT-=dt;if(hudT<=0){hudT=.25;updHud();}
+    render(now);hudT-=dt;if(hudT<=0){hudT=.25;updHud();}drawMiniLive();
   }else{acc=0;render(now);}
   requestAnimationFrame(frame);
 }
