@@ -15,13 +15,13 @@
     '1고': 'go1', '2고': 'go2', '3고': 'go3', '4고': 'go4', '5고': 'go5', '고도리': 'godori', '홍단': 'hong', '청단': 'cheong', '초단': 'cho',
     '삼광': 'gwang3', '사광': 'gwang4', '오광': 'gwang5', '비삼광': 'bigwang', '피박': 'pibak', '광박': 'gwangbak', '멍따': 'mungtta', '고박': 'gobak',
     '다이': 'die', '콜': 'call', '하프': 'half', '체크': 'check', '삼팔광땡': 'gd38', '일팔광땡': 'gd', '일삼광땡': 'gd', '장땡': 'jang',
-    '뽕': 'ppong', '피 한 장': 'steal', '3뻑': 'ppeok3', '쓰리 뻑': 'ppeok3', '광땡': 'gd' };
+    '뽕': 'ppong', '피 한 장': 'steal', '3뻑': 'ppeok3', '쓰리 뻑': 'ppeok3', '광땡': 'gd', '총통': 'chong' };
   const VKEYS = [...new Set(Object.values(VOICE).concat('ttaeng'))];
   const vset = ['g'];
   vset.forEach(v => VKEYS.forEach(k => FILES.push(['voice/' + v + '/' + k + '.mp3', v + ':' + k])));
   const TAUNT = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'], SAD = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
   const RX = { taunt: TAUNT, sad: SAD, winT: ['tw'], loseS: ['sl'], myPpeok: ['tp'], aiPpeok: ['sp'] };
-  const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8 tw tp s1 s2'.split(' '); // voice/r 에 있는 파일
+  const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8 tw tp s1 s2 s3 s4 s5 s6 s7 sl sp'.split(' '); // voice/r 에 있는 파일
   HAVE.forEach(k => FILES.push(['voice/r/' + k + '.mp3', 'r:' + k]));
   FILES.forEach(([u, n]) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; if (typeof AC !== 'undefined' && AC) dec(n); } }).catch(() => {}));
   function dec(n) { const b = RAW[n]; if (!b || S[n] || b._d) return; b._d = 1; AC.decodeAudioData(b.slice(0)).then(x => S[n] = x).catch(() => {}); }
