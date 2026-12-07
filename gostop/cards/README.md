@@ -17,3 +17,7 @@
 
 ## art/ (고도리 새)
 oriole, swallow, goose0~2.webp는 위 화투 그림(2월, 4월, 8월 열끗)에서 새만 오려 낸 것. 원본과 같은 CC BY-SA 4.0(Spenĉjo, Wikimedia Commons).
+
+
+## fonts/ (글꼴)
+Pretendard(orioncactus, OFL 1.1), Black Han Sans(Zess Type, OFL 1.1). 게임에 쓰는 글자만 잘라 넣음(fonts/make.py). 허가서는 fonts/LICENSE-*.txt
