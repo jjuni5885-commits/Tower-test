@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.9.4 (2026-12-07)
+  버전 v2.0.0 (2026-12-07)
+  - v2.0.0: 고급 모양(옻칠 단추와 금테, 모포 결, 한지 창, 금빛 제목, 패 뒷면 금 무늬, lux.css), 고도리 때 화투 속 새 다섯 마리가 날아오름, 단은 띠 휘날림, 광은 금가루(lux.js, art/), 패 소리 다시(짝 + 손바닥 + 모포 퍽, 세게 칠 때 휙 바람 소리)
   - v1.9.4: 작은 아이폰에서 첫 화면 위 잘림, 아래 출처 글씨 겹침 고침(화면 높이에 맞춰 줄이고 넘치면 스크롤), 홈 화면 앱에서 상태 막대 아래로, 뒤로 가기로 돌아와도 돈이 옛 값으로 덮이지 않게
   - v1.9.3: 같이 하기 안정화(사라진 행동 다시 보내기, 끊기면 다시 연결, 옛 판이면 새로고침 안내), 나이롱뽕 더미 두 바퀴(다 쓰면 버린 패 섞어 한 바퀴 더), 방금 받은 패 표시, 작은 화면에서 규칙 창 스크롤
   - v1.9.2: 나이롱뽕 멈춤 고침(패 날아가는 연출이 멈춰도 게임은 이어지게, 고스톱 배너와 패 내리기도 같이), 모두 5장으로 시작(선도 한 장 받고 시작), 큰 합 규칙 66 또는 60 이상 고르기(같이 하기는 방장 설정)
@@ -140,6 +141,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #topbtns{display:flex;gap:5px}
 #topbtns button{pointer-events:auto;font-size:14px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:4px 9px}
 </style>
+<link rel="stylesheet" href="lux.css">
 </head>
 <body>
 <div id="felt"></div>
@@ -273,6 +275,8 @@ function layout() {
   cols4.forEach(c => L.slots.push([SW * c, rows[2]]));
   L.deck = [SW * 0.5, rows[1]];
   // 막대
+  let bt = $('bandT'); if (!bt) { bt = document.createElement('div'); bt.id = 'bandT'; bt.className = 'lband top'; stage.prepend(bt); const bb = document.createElement('div'); bb.id = 'bandB'; bb.className = 'lband bot'; stage.prepend(bb); }
+  bt.style.top = '0px'; bt.style.height = oppH + 'px'; const bb = $('bandB'); bb.style.top = (L.handTop - 4) + 'px'; bb.style.height = (SH - L.handTop + 4) + 'px';
   const tb = $('topbar'); tb.style.top = '4px'; tb.style.height = '34px';
   const mb = $('mybar'); mb.style.top = (L.capTop + 2) + 'px'; mb.style.height = '30px';
   const msg = $('msg'); msg.style.top = (L.capTop - 38) + 'px';
@@ -493,6 +497,7 @@ async function slam(e, x, y, w, strong) {
   const s0 = p.w / 100, s1 = w / 100;
   const tf = (X, Y, s, r) => `translate(${X - s * 50}px,${Y - s * 81.55}px) scale(${s}) rotate(${r}deg)`;
   const dur = sp(strong ? 430 : 380);
+  if (strong) sfx('swish', Math.max(0, dur * 0.93 / 1000 - 0.19));
   const a = e.animate([
     { transform: tf(p.x, p.y, s0, p.r || 0) },
     { transform: tf(midX, midY, s1 * 1.35, -8), offset: .55 },
@@ -598,6 +603,7 @@ async function play(ev) {
       for (const n of ev.names) {
         const cards = comboCards(ev.p, n);
         sfx('fanfare', 'big'); say(n); RE(true, ev.p);
+        if (window.LUX) { if (n === '고도리') LUX.birds({ x: SW / 2 + (innerWidth - SW) / 2, y: ev.p === ME ? L.capTop : L.oppH }); else if (/단$/.test(n)) LUX.ribbons(n === '홍단' ? 'red' : n === '청단' ? 'blue' : 'cho'); else if (/광/.test(n)) LUX.gold(34); }
         await banner(n + '!', { cards, color: n === '홍단' ? 'red' : n === '청단' ? 'blue' : '', rays: true, confetti: 50, dur: 1500, sub: ev.p === ME ? comboSub(n) : GA(ev.p) + ' ' + n + '을 했어요' });
       }
       break;
@@ -869,6 +875,7 @@ window.__gs = { GS, get st() { return st; }, set st(v) {}, render, startGame, sa
   pt(id) { const r = stage.getBoundingClientRect(); const e = id === 'X' ? Object.keys(els).filter(k => k.startsWith('X0_')).map(k => els[k]).find(e => e.style.display !== 'none') : els[id]; if (!e) return null; return [r.left + e._p.x, r.top + e._p.y]; } };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
+<script src="lux.js"></script>
 <script src="snd.js"></script>
 </body>
 </html>

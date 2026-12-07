@@ -13,3 +13,7 @@
 - voice/g/*.mp3: Google Gemini 음성 합성(AI Studio, 목소리 Mako)으로 만든 외침
 - voice/r/*.mp3: Google Gemini 음성 합성(목소리 Cleo)으로 만든 컴퓨터 상대의 얄미운 말, 실망한 말
 - 다른 게임(한게임, 세이 등)의 소리 파일은 쓰지 않음
+
+
+## art/ (고도리 새)
+oriole, swallow, goose0~2.webp는 위 화투 그림(2월, 4월, 8월 열끗)에서 새만 오려 낸 것. 원본과 같은 CC BY-SA 4.0(Spenĉjo, Wikimedia Commons).

@@ -9,7 +9,7 @@
   const S = {}; // 이름 → AudioBuffer
   const RAW = {}; // 이름 → ArrayBuffer(받는 중)
   const FILES = ['slap0', 'slap1', 'slap2', 'slap3', 'place0', 'place1', 'place2', 'place3', 'flip0', 'flip1', 'flip2', 'deal0', 'deal1', 'deal2', 'deal3', 'take',
-    'kk_short', 'kk_fanfare', 'kk_big', 'jing', 'go_drum', 'ppeok_drum', 'lose'].map(n => ['snd/' + n + '.mp3', n]);
+    'swish0', 'swish1', 'swish2', 'kk_short', 'kk_fanfare', 'kk_big', 'jing', 'go_drum', 'ppeok_drum', 'lose'].map(n => ['snd/' + n + '.mp3', n]);
   const VOICE = { '나가리': 'nagari', '따닥': 'ttadak', '보너스': 'bonus', '뻑 먹었다': 'eatppeok', '뻑': 'ppeok', '스톱': 'stop', '싹쓸이': 'sseul',
     '이겼습니다': 'win', '자뻑': 'jappeok', '쪽': 'jjok', '폭탄': 'bomb', '흔들었습니다': 'shake', '흔들기': 'shake',
     '1고': 'go1', '2고': 'go2', '3고': 'go3', '4고': 'go4', '5고': 'go5', '고도리': 'godori', '홍단': 'hong', '청단': 'cheong', '초단': 'cho',
@@ -36,6 +36,7 @@
   const jit = () => 0.94 + Math.random() * 0.12;
   const MAP = {
     slap: a => play(pick(a ? ['slap0', 'slap1', 'slap2', 'slap3'] : ['place0', 'place1', 'place2', 'place3']), a ? 1.25 : 1.1, jit()),
+    swish: d => play(pick(['swish0', 'swish1', 'swish2']), 0.75, jit(), typeof d === 'number' ? d : 0),
     flip: () => play(pick(['flip0', 'flip1', 'flip2']), 0.8, jit()),
     deal: d => play(pick(['deal0', 'deal1', 'deal2', 'deal3']), 0.9, jit(), typeof d === 'number' ? d : 0),
     take: () => play('take', 0.85, jit()),
