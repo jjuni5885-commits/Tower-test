@@ -21,7 +21,7 @@
   vset.forEach(v => VKEYS.forEach(k => FILES.push(['voice/' + v + '/' + k + '.mp3', v + ':' + k])));
   const TAUNT = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'], SAD = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
   const RX = { taunt: TAUNT, sad: SAD, winT: ['tw'], loseS: ['sl'], myPpeok: ['tp'], aiPpeok: ['sp'] };
-  const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8'.split(' '); // voice/r 에 있는 파일
+  const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8 tw tp'.split(' '); // voice/r 에 있는 파일
   HAVE.forEach(k => FILES.push(['voice/r/' + k + '.mp3', 'r:' + k]));
   FILES.forEach(([u, n]) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; if (typeof AC !== 'undefined' && AC) dec(n); } }).catch(() => {}));
   function dec(n) { const b = RAW[n]; if (!b || S[n] || b._d) return; b._d = 1; AC.decodeAudioData(b.slice(0)).then(x => S[n] = x).catch(() => {}); }
