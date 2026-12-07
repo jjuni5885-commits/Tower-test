@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#123d2a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="한판 고스톱">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v1.9.3 (2026-12-06)
+  버전 v1.9.4 (2026-12-07)
+  - v1.9.4: 작은 아이폰에서 첫 화면 위 잘림, 아래 출처 글씨 겹침 고침(화면 높이에 맞춰 줄이고 넘치면 스크롤), 홈 화면 앱에서 상태 막대 아래로, 뒤로 가기로 돌아와도 돈이 옛 값으로 덮이지 않게
   - v1.9.3: 같이 하기 안정화(사라진 행동 다시 보내기, 끊기면 다시 연결, 옛 판이면 새로고침 안내), 나이롱뽕 더미 두 바퀴(다 쓰면 버린 패 섞어 한 바퀴 더), 방금 받은 패 표시, 작은 화면에서 규칙 창 스크롤
   - v1.9.2: 나이롱뽕 멈춤 고침(패 날아가는 연출이 멈춰도 게임은 이어지게, 고스톱 배너와 패 내리기도 같이), 모두 5장으로 시작(선도 한 장 받고 시작), 큰 합 규칙 66 또는 60 이상 고르기(같이 하기는 방장 설정)
   - v1.9.1: 패 돌릴 때, 짝 없이 바닥에 놓을 때 소리를 모포 덮은 상에 던지는 "툭" 소리로(CC0 실제 녹음). 돌리는 소리는 패가 닿을 때 남
@@ -95,7 +96,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 .res-line{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:5px 4px;border-bottom:1px dashed #c9a45c}
 .res-total{font-size:30px;font-weight:900;margin:12px 0 2px}
 /* 시작 화면 */
-#title{position:fixed;inset:0;z-index:8000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;
+#title{position:fixed;inset:0;z-index:8000;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 8px);box-sizing:border-box;
   background:radial-gradient(ellipse at 50% 30%,#2b7a50,#0d3a25 70%)}
 #title h1{margin:0;font-size:clamp(46px,14vw,72px);letter-spacing:2px;color:#ffe08a;text-shadow:0 3px 0 #7a4a00,0 6px 18px rgba(0,0,0,.6);font-weight:900}
 #title .sub{font-size:20px;font-weight:800;color:#e9f5ec;margin-bottom:6px}
@@ -110,8 +112,13 @@ button{font-family:inherit;cursor:pointer;border:0}
 .b-orange{background:linear-gradient(#fb8c00,#c25e00)}
 #title .games .big{font-size:min(22px,5.2vw);padding:10px 2px;flex:1;white-space:nowrap;margin-top:0}
 #title .games .big small{font-size:min(14px,3.4vw)}
-@media (max-height:700px){#title .fan{height:130px;transform:scale(.75);margin:-20px 0 -10px}#title h1{font-size:44px}#title{gap:7px}}
-#title .credit{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 6px);font-size:11px;opacity:.55;text-align:center;padding:0 10px}
+#title>h1{margin-top:auto;flex:none}
+#title>*{flex:none}
+#title .credit{margin-top:auto;padding-top:6px;font-size:11px;opacity:.55;text-align:center}
+@media (max-height:860px){#title .fan{height:190px;transform:scale(.74);transform-origin:50% 100%;margin:-30px 0 0}#title h1{font-size:48px}#title{gap:8px}#title .sub{margin-bottom:0}}
+@media (max-height:680px){#title .fan{height:190px;transform:scale(.5);margin:-90px 0 0}#title h1{font-size:40px}#title{gap:6px}#title .sub{font-size:17px}#title .money{font-size:19px}
+  #bStart{font-size:25px!important;padding:10px!important}#bNet{padding:7px!important}#title .games .big{padding:7px 2px}#title .row .big{padding:9px 4px}}
+@media (max-height:580px){#title .fan{display:none}}
 #rules{text-align:left;max-height:70vh;overflow:auto;font-size:17px;line-height:1.55;font-weight:600}
 #rules b{color:#8a1010}
 /* 연출 */
@@ -178,6 +185,9 @@ const KEY = 'gostop.v1';
 let save = { money: 1000000, win: 0, lose: 0, nagariMul: 1, first: 0, slow: 0, sound: 1 };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+// 뒤로 가기로 돌아온 화면(옛 값을 들고 있음)이 다른 놀이에서 바뀐 돈을 덮어쓰지 않게 다시 읽음
+addEventListener('pageshow', e => { try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {} if (e.persisted && !$('title').classList.contains('hide')) updateTitle(); });
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 // ---------- 소리(합성) ----------
 let AC = null, master = null;
 function audio() {

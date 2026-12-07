@@ -8,6 +8,9 @@ const KEY = 'gostop.v1';
 let save = { money: 1000000, win: 0, lose: 0, nagariMul: 1, first: 0, slow: 0, sound: 1 };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+// 뒤로 가기로 돌아온 화면(옛 값을 들고 있음)이 다른 놀이에서 바뀐 돈을 덮어쓰지 않게 다시 읽음
+addEventListener('pageshow', e => { try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}  });
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 // ---------- 소리(합성) ----------
 let AC = null, master = null;
 function audio() {
