@@ -79,3 +79,13 @@ html,body{background:#071c13}
 .lfeather{position:absolute;width:9px;height:22px;border-radius:50% 50% 50% 50%/80% 80% 20% 20%;border:1.5px solid #1a0e06;z-index:2}
 .lribbon{position:absolute;top:0;width:22px;height:96px;border-radius:2px;box-shadow:0 0 0 1.5px #1a0e06,0 4px 8px rgba(0,0,0,.3);z-index:2}
 .lgold{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff7d6,#f0c75a 50%,transparent 70%);box-shadow:0 0 10px 3px rgba(243,212,126,.6);z-index:2}
+/* 위아래 막대가 넘치지 않게(안드로이드 큰 글씨에서도 한 줄) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.bar>*{flex-shrink:0;white-space:nowrap}
+.bar{gap:6px!important;padding:0 6px!important}
+.bar .chip.red{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bar .score{line-height:1.1;padding:1px 9px!important;font-size:17px!important}
+.bar .score b{font-size:21px!important}
+#topbtns{flex-shrink:0;gap:4px!important}
+#topbtns button{white-space:nowrap;padding:3px 8px!important;font-size:13px!important;border-width:1px!important}
+.who{font-size:16px!important;white-space:nowrap}
