@@ -1,91 +1,139 @@
-/* 고급 모양(v2.0): 옻칠 단추와 금테, 깊은 모포, 한지 창. 모든 화면에서 맨 마지막에 읽음 */
-:root{--gold:#e6c36a;--gold2:#b8892c;--ink:#1b120b;--lac:#2a1610;--felt:#0f4a31}
-html,body{background:#071c13}
-/* 모포: 짙은 초록 + 섬유 결(노이즈) + 가장자리 어둡게 */
+/* 한판 고스톱 모양 v3 (모든 화면에서 맨 마지막에 읽음)
+   글꼴: Pretendard(본문, OFL), Noto Serif KR Black(제목, OFL) — fonts/ 에 쓰는 글자만 잘라 넣음(make.py) */
+@font-face{font-family:'Pre';src:url(fonts/pretendard-700.woff2) format('woff2');font-weight:100 749;font-display:swap}
+@font-face{font-family:'Pre';src:url(fonts/pretendard-800.woff2) format('woff2');font-weight:750 849;font-display:swap}
+@font-face{font-family:'Pre';src:url(fonts/pretendard-900.woff2) format('woff2');font-weight:850 1000;font-display:swap}
+@font-face{font-family:'GSerif';src:url(fonts/notoserifkr-900.woff2) format('woff2');font-weight:100 1000;font-display:swap}
+:root{--gold:#e9c877;--gold-d:#a77d2a;--gold-l:#fff1c4;--ink:#160d07;--lac:#8c1a12;--glass:rgba(8,12,10,.74);--line:rgba(233,200,119,.55);
+  --sans:'Pre',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --serif:'GSerif',"Noto Serif KR","AppleMyungjo","Nanum Myeongjo",serif}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{background:#06150f!important;font-family:var(--sans)!important;letter-spacing:-.2px}
+button,input{font-family:var(--sans)!important}
+b,strong{font-weight:900}
+
+/* ───────── 판 ───────── */
 #felt{background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E"),
-  radial-gradient(ellipse 70% 55% at 50% 46%,rgba(120,220,160,.16),transparent 70%),
-  radial-gradient(ellipse 120% 90% at 50% 50%,transparent 50%,rgba(0,0,0,.62)),
-  linear-gradient(#0c3d28,#125a3b 45%,#0d4630)!important}
-/* 위아래 옻칠 띠(상대 자리, 내 손패 자리) */
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E"),
+  radial-gradient(ellipse 75% 50% at 50% 44%,rgba(140,230,175,.20),transparent 70%),
+  radial-gradient(ellipse 130% 95% at 50% 50%,transparent 48%,rgba(0,0,0,.7)),
+  linear-gradient(#0b3324,#145a3d 46%,#0c3a27)!important}
+.inlay{position:absolute;border-radius:40px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.07),rgba(0,0,0,.10) 75%);
+  box-shadow:inset 0 0 0 1px rgba(233,200,119,.22),inset 0 0 0 5px rgba(0,0,0,.10),inset 0 0 0 6px rgba(233,200,119,.10),inset 0 10px 30px rgba(0,0,0,.25)}
+.tray{position:absolute;border-radius:8px;pointer-events:none;z-index:0;background:rgba(0,0,0,.22);box-shadow:inset 0 1px 4px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.05)}
+.tray i{position:absolute;left:5px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:12px;color:rgba(233,200,119,.38);letter-spacing:1px}
+/* 위: 상대 자리(짙은 유리), 아래: 손패 받침(옻칠 나무) */
 .lband{position:absolute;left:0;right:0;pointer-events:none;z-index:0}
-.lband.top{background:linear-gradient(rgba(20,10,6,.72),rgba(28,14,8,.55));box-shadow:inset 0 -1px 0 rgba(230,195,106,.55),0 2px 10px rgba(0,0,0,.35)}
-.lband.bot{background:linear-gradient(rgba(28,14,8,.5),rgba(14,7,4,.82));box-shadow:inset 0 1px 0 rgba(230,195,106,.55),0 -2px 10px rgba(0,0,0,.35)}
-.lband.top::after,.lband.bot::before{content:'';position:absolute;left:12px;right:12px;height:1px;background:linear-gradient(90deg,transparent,rgba(230,195,106,.35),transparent)}
-.lband.top::after{bottom:4px}.lband.bot::before{top:4px}
-/* 화투 뒷면: 짙은 주홍 옻칠 + 금빛 마름모 + 가운데 원 */
+.lband.top{background:linear-gradient(rgba(6,10,8,.78),rgba(10,16,13,.55));box-shadow:inset 0 -1px 0 var(--line),0 3px 12px rgba(0,0,0,.35)}
+.lband.bot{background:
+  repeating-linear-gradient(178deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px),
+  linear-gradient(#3a1e10,#26130a 40%,#170b05);box-shadow:inset 0 1px 0 var(--line),inset 0 2px 0 rgba(0,0,0,.5),0 -4px 14px rgba(0,0,0,.4)}
+.lband.top::after,.lband.bot::before{content:'';position:absolute;left:16px;right:16px;height:1px;background:linear-gradient(90deg,transparent,rgba(233,200,119,.4),transparent)}
+.lband.top::after{bottom:4px}.lband.bot::before{top:5px}
+
+/* ───────── 화투 ───────── */
+.card .f{box-shadow:0 2px 2px rgba(0,0,0,.35),0 5px 9px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.28)!important}
 .card .b{background:
-  radial-gradient(circle at 50% 50%,rgba(230,195,106,.9) 0 9%,transparent 9.5% 13%,rgba(230,195,106,.55) 13.5% 14.5%,transparent 15%),
-  repeating-linear-gradient(45deg,rgba(230,195,106,.13) 0 1px,transparent 1px 9px),
-  repeating-linear-gradient(-45deg,rgba(230,195,106,.13) 0 1px,transparent 1px 9px),
-  radial-gradient(ellipse at 35% 25%,#c22a24,#8a1410 60%,#5e0b08)!important;
-  box-shadow:0 3px 5px rgba(0,0,0,.55),inset 0 0 0 2px #4a0806,inset 0 0 0 4px rgba(230,195,106,.6),inset 0 0 0 5px #4a0806!important}
-.card .f{box-shadow:0 3px 5px rgba(0,0,0,.5),0 1px 1px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.25)}
-.card.can .f{box-shadow:0 0 0 2.5px #f3d47e,0 0 14px 4px rgba(243,212,126,.75),0 3px 5px rgba(0,0,0,.5)!important}
-/* 단추: 옻칠 + 금테 */
-.big{border-radius:14px!important;letter-spacing:.5px;text-shadow:0 1px 0 rgba(0,0,0,.45);
-  box-shadow:inset 0 0 0 1.5px rgba(240,205,120,.75),inset 0 2px 0 rgba(255,255,255,.22),inset 0 -6px 12px rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.45),0 8px 18px rgba(0,0,0,.35)!important}
-.big:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px rgba(240,205,120,.75),inset 0 2px 0 rgba(255,255,255,.15),0 1px 0 rgba(0,0,0,.45)!important}
-.big small{opacity:.85;font-weight:600;letter-spacing:0}
-.b-red{background:linear-gradient(#c8372c,#94190f 55%,#6e0f08)!important}
-.b-blue{background:linear-gradient(#2c4f86,#1a3260 55%,#0f1f40)!important}
-.b-green{background:linear-gradient(#2f7a52,#1b5638 55%,#103a25)!important}
-.b-gold{background:linear-gradient(#f4dc93,#d9ae4c 50%,#a7781f)!important;color:#2a1704!important;text-shadow:0 1px 0 rgba(255,240,200,.6)!important}
-.b-gray{background:linear-gradient(#4a423c,#2e2824 55%,#1c1714)!important}
-.b-purple{background:linear-gradient(#6d3a78,#4a2154 55%,#2e1236)!important}
-.b-teal{background:linear-gradient(#2a7470,#18524f 55%,#0d3533)!important}
-.b-orange{background:linear-gradient(#b8682a,#8a4517 55%,#5e2c0c)!important}
-.ppl .big.on,.big.on{outline:none!important;box-shadow:inset 0 0 0 2.5px #f3d47e,0 0 0 2px rgba(243,212,126,.55),0 0 16px rgba(243,212,126,.55),0 4px 0 rgba(0,0,0,.45)!important}
-/* 한지 창 */
-.ov{background:rgba(5,12,8,.66)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.panel{background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-  linear-gradient(#fbf4e3,#f1e3c4)!important;
-  border:0!important;border-radius:18px!important;
-  box-shadow:0 0 0 2px #8a6420,0 0 0 5px #f1e3c4,0 0 0 6.5px #b8892c,0 18px 50px rgba(0,0,0,.7)!important}
-.panel h2{font-family:"AppleMyungjo","Nanum Myeongjo","NanumMyeongjo","Batang","Noto Serif KR",serif;font-weight:900;color:#5a1a0c;letter-spacing:1px}
-.res-line{border-bottom:1px solid rgba(138,100,32,.35)!important}
-/* 막대, 점수, 알림 */
-.score{background:linear-gradient(rgba(30,16,8,.82),rgba(12,6,3,.88))!important;border:1px solid rgba(230,195,106,.8)!important;box-shadow:inset 0 1px 0 rgba(255,230,160,.18),0 2px 6px rgba(0,0,0,.4)}
-.score b{color:#f3d47e!important;text-shadow:0 0 8px rgba(243,212,126,.35)}
-.chip{background:rgba(12,6,3,.62)!important;border:1px solid rgba(230,195,106,.35)}
-#topbtns button{background:rgba(12,6,3,.62)!important;border:1px solid rgba(230,195,106,.5)!important;color:#f6e7c1!important}
-#msg{background:linear-gradient(90deg,rgba(14,7,4,0),rgba(14,7,4,.82) 12%,rgba(14,7,4,.82) 88%,rgba(14,7,4,0))!important;border:0!important;box-shadow:none!important;
-  border-top:1px solid rgba(230,195,106,.55)!important;border-bottom:1px solid rgba(230,195,106,.55)!important;border-radius:0!important;color:#fbefd0!important}
-#deckCnt,.cnt{border-color:rgba(230,195,106,.8)!important}
-/* 큰 알림 글자: 금박 */
-.ban .t{font-family:"AppleMyungjo","Nanum Myeongjo","NanumMyeongjo","Batang","Noto Serif KR",serif}
-/* 첫 화면 */
+  radial-gradient(circle at 50% 50%,#f6dc8e 0 8%,#b8892c 8.5% 10%,transparent 10.5% 14%,rgba(233,200,119,.6) 14.5% 15.5%,transparent 16%),
+  repeating-linear-gradient(45deg,rgba(233,200,119,.12) 0 1px,transparent 1px 8px),
+  repeating-linear-gradient(-45deg,rgba(233,200,119,.12) 0 1px,transparent 1px 8px),
+  radial-gradient(ellipse at 35% 22%,#c3332a,#8a1710 58%,#540a06)!important;
+  box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 0 0 2px #3e0604,inset 0 0 0 4px rgba(233,200,119,.7),inset 0 0 0 5px #3e0604!important}
+.card.can .f{box-shadow:0 0 0 2.5px #f6dc8e,0 0 16px 5px rgba(246,220,142,.7),0 4px 8px rgba(0,0,0,.5)!important}
+.card.hint .f{box-shadow:0 0 0 3px #fff,0 0 18px 6px rgba(255,255,255,.85)!important}
+.card .tag{background:linear-gradient(#c8372c,#8c1a12)!important;border:1px solid var(--gold);font-weight:800!important}
+
+/* ───────── 위아래 정보 막대 ───────── */
+.bar{gap:6px!important;padding:0 6px!important}
+.bar>*{flex-shrink:0;white-space:nowrap}
+.av{width:34px;height:34px;border-radius:50%;flex:none;background:#fff 50% 18%/240% auto no-repeat;
+  box-shadow:0 0 0 2px var(--gold),0 0 0 3px #3a2408,0 3px 6px rgba(0,0,0,.5)}
+.av-opp{background-image:url(cards/44.webp);background-position:62% 30%}
+.av-me{background-image:url(cards/0.webp);background-position:28% 16%}
+.who{font-size:16px!important;font-weight:900!important;color:#fbefcf;text-shadow:0 1px 2px #000}
+.chip{font-size:13px!important;font-weight:800!important;color:#f4e6c2!important;background:var(--glass)!important;border:1px solid rgba(233,200,119,.32);border-radius:999px!important;padding:3px 9px!important}
+.chip.red{background:linear-gradient(#b52a20,#7a130c)!important;border-color:var(--gold);color:#fff!important}
+.bar .chip.red{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.score{font-family:var(--sans);line-height:1.05;padding:2px 11px 2px 12px!important;font-size:15px!important;font-weight:800!important;color:#f4e6c2;
+  background:linear-gradient(#1a120b,#0a0604)!important;border:1px solid var(--gold)!important;border-radius:12px!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.2),inset 0 0 0 3px rgba(0,0,0,.5),inset 0 0 0 4px rgba(233,200,119,.25),0 3px 8px rgba(0,0,0,.45)}
+.score b{font-family:var(--serif);font-size:23px!important;color:var(--gold)!important;margin-right:1px;text-shadow:0 0 10px rgba(233,200,119,.35)}
+#topbtns{gap:4px!important}
+#topbtns button{white-space:nowrap;font-size:13px!important;font-weight:800!important;color:#f4e6c2!important;padding:5px 9px!important;border-radius:999px!important;
+  background:var(--glass)!important;border:1px solid rgba(233,200,119,.45)!important}
+#msg{font-weight:800!important;letter-spacing:-.3px;color:#fff6dc!important;text-shadow:0 1px 2px #000;
+  background:linear-gradient(90deg,rgba(8,6,4,0),rgba(8,6,4,.85) 10%,rgba(8,6,4,.85) 90%,rgba(8,6,4,0))!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
+#deckCnt{background:var(--glass)!important;border:1px solid rgba(233,200,119,.45);font-weight:800!important;color:#f4e6c2}
+.cnt{background:linear-gradient(#1a120b,#0a0604)!important;border:1.5px solid var(--gold)!important;color:var(--gold)!important;font-weight:900!important}
+.olab .nm{color:#fbefcf}
+.ppk{background:linear-gradient(#5a3415,#2e1808)!important;border-color:var(--gold)!important}
+
+/* ───────── 단추 ───────── */
+.big{font-weight:800!important;border-radius:14px!important;letter-spacing:-.3px;text-shadow:0 1px 1px rgba(0,0,0,.45);color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,226,150,.65),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 14px rgba(0,0,0,.22),0 3px 0 rgba(0,0,0,.5),0 8px 18px rgba(0,0,0,.35)!important}
+.big:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px rgba(255,226,150,.65),0 1px 0 rgba(0,0,0,.5)!important}
+.big small{font-weight:600!important;opacity:.82;letter-spacing:-.2px}
+.b-red{background:linear-gradient(#d2443a,#a0231a 48%,#7a140d)!important}
+.b-blue{background:linear-gradient(#35598f,#203d6c 48%,#142a4d)!important}
+.b-green{background:linear-gradient(#2f8058,#1c5a3b 48%,#123d28)!important}
+.b-gold{background:linear-gradient(#f7e3a2,#dcb256 48%,#b0832a)!important;color:#2a1704!important;text-shadow:0 1px 0 rgba(255,244,210,.7)!important}
+.b-gray{background:linear-gradient(#3f3a35,#29241f 48%,#1a1612)!important}
+.b-purple{background:linear-gradient(#6a3a74,#482353 48%,#2f1437)!important}
+.b-teal{background:linear-gradient(#2a7672,#1a5350 48%,#0f3836)!important}
+.b-orange{background:linear-gradient(#b66a2c,#8a4618 48%,#5e2d0d)!important}
+.big.on{outline:none!important;box-shadow:inset 0 0 0 2px #f6dc8e,0 0 0 2px rgba(246,220,142,.5),0 0 18px rgba(246,220,142,.5),0 3px 0 rgba(0,0,0,.5)!important}
+
+/* ───────── 창(한지) ───────── */
+.ov{background:rgba(3,8,6,.7)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.panel{color:#2a1a0c!important;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(#fcf6e6,#f0e1c0)!important;border:0!important;border-radius:16px!important;
+  box-shadow:0 0 0 1.5px #7d5a1c,0 0 0 5px #f0e1c0,0 0 0 6px #b8892c,0 0 0 8px #3a2408,0 20px 60px rgba(0,0,0,.75)!important}
+.panel h2{font-family:var(--serif)!important;font-weight:900;color:#6b1a0e!important;letter-spacing:.5px}
+.panel p{font-weight:600!important}
+.res-line{font-weight:700!important;border-bottom:1px solid rgba(138,100,32,.3)!important}
+.res-total{font-family:var(--serif);font-weight:900!important}
+
+/* ───────── 큰 알림(금박) ───────── */
+.ban{background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)!important}
+.ban .t{font-family:var(--serif)!important;font-weight:900;letter-spacing:1px}
+.ban .s{font-weight:800}
+
+/* ───────── 첫 화면 ───────── */
 #title{background:
-  radial-gradient(circle at 50% 30%,rgba(243,212,126,.18),transparent 38%),
-  radial-gradient(ellipse 120% 80% at 50% 40%,transparent 45%,rgba(0,0,0,.6)),
-  linear-gradient(#0a2e1f,#0f4a31 50%,#082318)!important}
-#title h1{font-family:"AppleMyungjo","Nanum Myeongjo","NanumMyeongjo","Batang","Noto Serif KR",serif;letter-spacing:4px;
-  background:linear-gradient(#fff4cf 10%,#f0cf78 45%,#b8862a 70%,#f3d98f);-webkit-background-clip:text;background-clip:text;color:transparent!important;
-  text-shadow:none!important;filter:drop-shadow(0 2px 0 #4a2a06) drop-shadow(0 6px 14px rgba(0,0,0,.55))}
-#title .sub{color:#e9dcb4!important;font-weight:700!important;letter-spacing:2px;display:flex;align-items:center;gap:10px}
-#title .sub::before,#title .sub::after{content:'';width:28px;height:1px;background:linear-gradient(90deg,transparent,#e6c36a)}
+  radial-gradient(circle at 50% 27%,rgba(255,226,150,.22),transparent 32%),
+  radial-gradient(ellipse 120% 80% at 50% 40%,transparent 42%,rgba(0,0,0,.65)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),
+  linear-gradient(#082419,#0f4630 52%,#061a12)!important}
+#title h1{font-family:var(--serif)!important;font-weight:900!important;letter-spacing:6px;line-height:1.05;
+  background:linear-gradient(#fff6d6 8%,#f2d589 40%,#bf8f32 62%,#f5dc95 85%);-webkit-background-clip:text;background-clip:text;color:transparent!important;
+  text-shadow:none!important;filter:drop-shadow(0 2px 0 #3b2205) drop-shadow(0 8px 16px rgba(0,0,0,.6))}
+#title .sub{font-weight:700!important;color:#e8dab2!important;letter-spacing:3px;display:flex;align-items:center;gap:10px;font-size:16px!important}
+#title .sub::before,#title .sub::after{content:'';width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 #title .sub::after{transform:scaleX(-1)}
-#title .money{background:rgba(10,5,2,.55);border:1px solid rgba(230,195,106,.55);border-radius:999px;padding:4px 18px;font-size:20px}
-#title .money b{color:#f3d47e!important}
-#title .fan::before{content:'';position:absolute;left:50%;top:44%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,240,200,.55),rgba(243,212,126,.18) 55%,transparent 70%)}
-#title .credit{color:#cdbf98}
-/* 연출 조각 */
-.lbird{position:absolute;left:0;top:0;z-index:2;will-change:transform;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
-.lbird .w1,.lbird .w2{transform-box:fill-box;transform-origin:50% 100%;animation:lflap .16s ease-in-out infinite alternate}
-.lbird .w2{animation-delay:-.08s}
-@keyframes lflap{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
+#title .fan::before{content:'';position:absolute;left:50%;top:40%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,242,205,.6),rgba(233,200,119,.2) 52%,transparent 70%)}
+#title .money{font-weight:800!important;font-size:18px!important;color:#f4e6c2;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 18px}
+#title .money b{font-family:var(--serif);color:var(--gold)!important;font-size:21px}
+/* 인원 고르기: 한 줄 분절 단추 */
+#title .ppl{gap:0!important;padding:4px;border-radius:14px;background:rgba(0,0,0,.4);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 0 1px rgba(233,200,119,.25)}
+#title .ppl .big{box-shadow:none!important;background:transparent!important;color:#cfc3a3!important;border-radius:10px!important;text-shadow:none}
+#title .ppl .big.on{background:linear-gradient(#d2443a,#8c1a12)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,226,150,.7),0 2px 6px rgba(0,0,0,.5)!important}
+/* 다른 놀이: 패 그림이 들어간 타일 */
+#title .games .big{position:relative;padding-top:42px!important;overflow:hidden}
+#title .games .big::before{content:'';position:absolute;left:50%;top:6px;width:52px;height:34px;transform:translateX(-50%);
+  background-repeat:no-repeat;background-size:20px 33px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#gSutda::before{background-image:url(cards/8.webp),url(cards/28.webp);background-position:8px 0,24px 0}
+#gDori::before{background-image:url(cards/16.webp),url(cards/24.webp),url(cards/36.webp);background-position:0 0,16px 0,32px 0}
+#gNylon::before{background-image:url(cards/20.webp),url(cards/21.webp),url(cards/22.webp);background-position:0 0,16px 0,32px 0}
+@media (max-height:680px){#title .games .big{padding-top:8px!important}#title .games .big::before{display:none}}
+#title .credit{color:#b9ab86!important;opacity:.7!important}
+
+/* ───────── 연출 조각 ───────── */
+.lbird{position:absolute;left:0;top:0;z-index:2;will-change:transform;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.lbird img{display:block}
 .lfeather{position:absolute;width:9px;height:22px;border-radius:50% 50% 50% 50%/80% 80% 20% 20%;border:1.5px solid #1a0e06;z-index:2}
 .lribbon{position:absolute;top:0;width:22px;height:96px;border-radius:2px;box-shadow:0 0 0 1.5px #1a0e06,0 4px 8px rgba(0,0,0,.3);z-index:2}
 .lgold{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff7d6,#f0c75a 50%,transparent 70%);box-shadow:0 0 10px 3px rgba(243,212,126,.6);z-index:2}
-/* 위아래 막대가 넘치지 않게(안드로이드 큰 글씨에서도 한 줄) */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.bar>*{flex-shrink:0;white-space:nowrap}
-.bar{gap:6px!important;padding:0 6px!important}
-.bar .chip.red{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.bar .score{line-height:1.1;padding:1px 9px!important;font-size:17px!important}
-.bar .score b{font-size:21px!important}
-#topbtns{flex-shrink:0;gap:4px!important}
-#topbtns button{white-space:nowrap;padding:3px 8px!important;font-size:13px!important;border-width:1px!important}
-.who{font-size:16px!important;white-space:nowrap}

@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.0.2 (2026-12-07)
+  버전 v2.1.0 (2026-12-07)
+  - v2.1.0: 전체 모양 다시(글꼴 Pretendard + 노토 세리프 제목, fonts/ 에 쓰는 글자만, 바닥 둥근 판, 먹은 패 받침 광/열끗/띠/피, 손패 나무 받침, 얼굴 동그라미, 인원 고르기 한 줄, 다른 놀이 타일에 패 그림)
   - v2.0.2: 내 손패나 상대 손패가 다 떨어져 더 둘 차례가 없으면 고를 묻지 않고 바로 스톱
   - v2.0.1: 위 막대(상대 점수, 소리, 처음)가 안드로이드 큰 글씨에서 세로로 깨지고 잘리던 것 고침(한 줄 고정, 족보 알림은 말줄임), 먹은 패 장수 동그라미가 오른쪽 끝에서 잘리지 않게
   - v2.0.0: 고급 모양(옻칠 단추와 금테, 모포 결, 한지 창, 금빛 제목, 패 뒷면 금 무늬, lux.css), 고도리 때 화투 속 새 다섯 마리가 날아오름, 단은 띠 휘날림, 광은 금가루(lux.js, art/), 패 소리 다시(짝 + 손바닥 + 모포 퍽, 세게 칠 때 휙 바람 소리)
@@ -148,8 +149,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 <body>
 <div id="felt"></div>
 <div id="stage">
-  <div id="topbar" class="bar"><span class="who">상대</span><span id="topbtns"><button id="bSound">소리 켬</button><button id="bMenu">처음</button></span><span class="chip" id="oppHand"></span><span class="chip red hide" id="oppTag"></span><span class="score" id="oppScore"><b>0</b>점</span></div>
-  <div id="mybar" class="bar"><span class="who">나</span><span class="chip" id="myMoney"></span><span class="chip red hide" id="myTag"></span><span class="score" id="myScore"><b>0</b>점</span></div>
+  <div id="topbar" class="bar"><span class="av av-opp"></span><span class="who">상대</span><span id="topbtns"><button id="bSound">소리 켬</button><button id="bMenu">⌂ 처음</button></span><span class="chip" id="oppHand"></span><span class="chip red hide" id="oppTag"></span><span class="score" id="oppScore"><b>0</b>점</span></div>
+  <div id="mybar" class="bar"><span class="av av-me"></span><span class="who">나</span><span class="chip" id="myMoney"></span><span class="chip red hide" id="myTag"></span><span class="score" id="myScore"><b>0</b>점</span></div>
   <div class="olab hide" id="olab1"><span class="nm"></span><span class="chip red hide"></span><span class="score"></span></div>
   <div class="olab hide" id="olab2"><span class="nm"></span><span class="chip red hide"></span><span class="score"></span></div>
   <div id="msg"></div>
@@ -283,6 +284,24 @@ function layout() {
   const mb = $('mybar'); mb.style.top = (L.capTop + 2) + 'px'; mb.style.height = '30px';
   const msg = $('msg'); msg.style.top = (L.capTop - 38) + 'px';
   const dc = $('deckCnt'); dc.style.left = (L.deck[0] - 18) + 'px'; dc.style.top = (L.deck[1] + L.fh * 0.5 + 2) + 'px';
+  deco();
+}
+// 바닥 장식: 가운데 둥근 판, 먹은 패 받침(광/열끗/띠/피)
+function deco() {
+  document.querySelectorAll('.tray,.inlay').forEach(e => e.remove());
+  const inl = document.createElement('div'); inl.className = 'inlay';
+  const iw = SW * 0.96, ih = L.floorH * 0.98; inl.style.left = (SW - iw) / 2 + 'px'; inl.style.top = (L.floorTop + (L.floorH - ih) / 2) + 'px'; inl.style.width = iw + 'px'; inl.style.height = ih + 'px';
+  stage.prepend(inl);
+  const names = ['광', '열끗', '띠', '피'];
+  for (let p = 0; p < GN; p++) {
+    if (GN === 3 && p !== ME) continue;
+    capGroups(p).forEach((G, gi) => {
+      const t = document.createElement('div'); t.className = 'tray';
+      t.style.left = (G.x0 - 2) + 'px'; t.style.top = (G.y - 2) + 'px'; t.style.width = (G.x1 - G.x0 + 4) + 'px'; t.style.height = (G.ch + 4) + 'px';
+      t.innerHTML = '<i>' + names[gi] + '</i>'; stage.prepend(t);
+    });
+  }
+  const b1 = $('bandT'), b2 = $('bandB'); if (b1) stage.prepend(b1); if (b2) stage.prepend(b2);
 }
 // 먹은 패 묶음(광/열끗/띠/피) 자리
 function capGroups(p) {
@@ -795,7 +814,7 @@ function showTitle() { $('title').classList.remove('hide'); updateTitle(); msg('
 function updateTitle() {
   $('tMoney').textContent = won(save.money);
   $('bSpeed').textContent = '속도: ' + (save.slow ? '천천히' : '보통');
-  $('bSound').textContent = save.sound ? '소리 켬' : '소리 끔';
+  $('bSound').textContent = save.sound ? '🔊 소리' : '🔇 소리';
   const n = save.gsN || 2;
   $('bStart').innerHTML = '고스톱 시작<small>' + (n === 2 ? '맞고, 컴퓨터와 둘이서 7점 나기' : n === 3 ? '컴퓨터 둘과 셋이서 3점 나기' : '넷 중 한 명은 광 팔고, 셋이서 3점 나기') + '</small>';
 }
