@@ -119,7 +119,7 @@ function layout() {
   const mh = G.mw * 1.631 + 6, th = G.tw * 1.631;
   document.querySelectorAll('.seat').forEach(e => e.style.setProperty('--ov', Math.min(5, G.ov) + 'px'));
   let y = two ? 48 + 2 * (24 + G.ow * 1.631 + 8) + 4 : 48 + 24 + G.ow * 1.631 + 16 + mh + 6;
-  const actsH = H < 700 ? 74 : 84;
+  const actsH = Math.max(H < 700 ? 74 : 84, ($("acts") && $("acts").offsetHeight) || 0) + 6;
   const myTop = H - actsH - 32 - G.big * 1.631;
   $('myHand').style.top = myTop + 'px';
   const myJ = myTop - 58; $('myJ').style.top = myJ + 'px';

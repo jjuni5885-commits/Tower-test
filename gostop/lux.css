@@ -8,6 +8,12 @@
   --sans:'Pre',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
   --serif:'GSerif',"Noto Serif KR","AppleMyungjo","Nanum Myeongjo",serif}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 노치와 홈 막대 자리 비우기(홈 화면 앱, 메신저 안 화면에서 위가 잘리지 않게) */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+#stage{top:var(--sat)!important;bottom:var(--sab)!important}
+#acts{bottom:8px!important}
+#title{padding:calc(var(--sat) + 18px) 12px calc(var(--sab) + 10px)!important}
+.panel{max-height:calc(100dvh - var(--sat) - var(--sab) - 20px)!important}
 html,body{background:#06150f!important;font-family:var(--sans)!important;letter-spacing:-.2px}
 button,input{font-family:var(--sans)!important}
 b,strong{font-weight:900}
@@ -137,3 +143,5 @@ b,strong{font-weight:900}
 .lfeather{position:absolute;width:9px;height:22px;border-radius:50% 50% 50% 50%/80% 80% 20% 20%;border:1.5px solid #1a0e06;z-index:2}
 .lribbon{position:absolute;top:0;width:22px;height:96px;border-radius:2px;box-shadow:0 0 0 1.5px #1a0e06,0 4px 8px rgba(0,0,0,.3);z-index:2}
 .lgold{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff7d6,#f0c75a 50%,transparent 70%);box-shadow:0 0 10px 3px rgba(243,212,126,.6);z-index:2}
+/* 섯다, 도리짓고땡, 나이롱뽕 아래 단추 높이 고정(패와 겹치지 않게) */
+#acts .big{padding:10px 4px!important;min-height:74px}

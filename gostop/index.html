@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.1.0 (2026-12-07)
+  버전 v2.1.1 (2026-12-07)
+  - v2.1.1: 아이폰 노치와 홈 막대 자리 비움(홈 화면 앱에서 위 막대가 시계 밑에 깔려 "처음"이 안 눌리던 것, 네 놀이 모두), 아래 단추와 패 겹침 고침, 먹은 패 받침 글자 뺌
   - v2.1.0: 전체 모양 다시(글꼴 Pretendard + 노토 세리프 제목, fonts/ 에 쓰는 글자만, 바닥 둥근 판, 먹은 패 받침 광/열끗/띠/피, 손패 나무 받침, 얼굴 동그라미, 인원 고르기 한 줄, 다른 놀이 타일에 패 그림)
   - v2.0.2: 내 손패나 상대 손패가 다 떨어져 더 둘 차례가 없으면 고를 묻지 않고 바로 스톱
   - v2.0.1: 위 막대(상대 점수, 소리, 처음)가 안드로이드 큰 글씨에서 세로로 깨지고 잘리던 것 고침(한 줄 고정, 족보 알림은 말줄임), 먹은 패 장수 동그라미가 오른쪽 끝에서 잘리지 않게
@@ -250,10 +251,13 @@ const IMG = id => 'cards/' + id + '.webp';
 // ---------- 자리 계산 ----------
 let SW, SH, L = {};
 function layout() {
-  const W = innerWidth, H = innerHeight;
+  // 노치, 홈 막대 자리(안전 영역)는 비워 둠
+  let pr = $('saProbe'); if (!pr) { pr = document.createElement('div'); pr.id = 'saProbe'; pr.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:var(--sat,0px);padding-bottom:var(--sab,0px)'; document.body.appendChild(pr); }
+  const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0;
+  const W = innerWidth, H = innerHeight - sat - sab;
   SW = Math.min(W, Math.round(H * 0.6)); SH = H;
   stage.style.width = SW + 'px'; stage.style.height = SH + 'px';
-  const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
+  const top = 0;
   const pad = 6;
   const oppH = Math.round(SH * (GN === 3 ? 0.235 : 0.18)), floorH = Math.round(SH * (GN === 3 ? 0.335 : 0.37)), myCapH = Math.round(SH * 0.16);
   const handH = SH - oppH - floorH - myCapH;
@@ -298,7 +302,7 @@ function deco() {
     capGroups(p).forEach((G, gi) => {
       const t = document.createElement('div'); t.className = 'tray';
       t.style.left = (G.x0 - 2) + 'px'; t.style.top = (G.y - 2) + 'px'; t.style.width = (G.x1 - G.x0 + 4) + 'px'; t.style.height = (G.ch + 4) + 'px';
-      t.innerHTML = '<i>' + names[gi] + '</i>'; stage.prepend(t);
+      stage.prepend(t);
     });
   }
   const b1 = $('bandT'), b2 = $('bandB'); if (b1) stage.prepend(b1); if (b2) stage.prepend(b2);

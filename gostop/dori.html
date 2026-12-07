@@ -99,7 +99,7 @@ function layout() {
   const big = Math.min((W - 16 - 5 * 8 - 14) / 5, H * 0.13);
   document.querySelectorAll('.seat').forEach(e => { e.classList.toggle('ov3', N > 2); e.style.setProperty('--w', ow + 'px'); });
   const oppJ = 48 + 26 + ow * 1.631 + 4;
-  const actsH = H < 700 ? 74 : 84;
+  const actsH = Math.max(H < 700 ? 74 : 84, ($("acts") && $("acts").offsetHeight) || 0) + 6;
   const myTop = H - actsH - 40 - big * 1.631;
   $('myHand').style.top = myTop + 'px'; $('myHand').dataset.w = big; $('myHand').style.gap = '8px';
   const myJ = myTop - 34 - 58; $('myJ').style.top = myJ + 'px';

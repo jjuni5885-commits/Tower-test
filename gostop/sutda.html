@@ -97,7 +97,7 @@ function layout() {
   const ow = Math.min(seatW * 0.36, W * 0.24, H * 0.095);
   S && (S.ow = ow);
   const seatsH = 24 + ow * 1.631 + 36;
-  const actsH = H < 700 ? 74 : 84;
+  const actsH = Math.max(H < 700 ? 74 : 84, ($("acts") && $("acts").offsetHeight) || 0) + 6;
   const myTop = H - actsH - 16 - big * 1.631;
   $('myHand').style.top = myTop + 'px'; $('myHand').dataset.w = big;
   const myJ = myTop - 58; $('myJ').style.top = myJ + 'px';
