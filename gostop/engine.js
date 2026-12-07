@@ -316,7 +316,9 @@ function* turn(st, cardId, shakeOK) {
   var noCards = st.deck.length === 0 && st.hands.every(function (h) { return h.length === 0; });
   var s = after.total;
   if (s >= goal(st) && (st.go[p] === 0 || s > st.goScore[p])) {
-    if (st.deck.length === 0) { endGame(st, p); return { over: true }; } // 더 칠 패가 없으면 자동 스톱
+    // 더 칠 패가 없거나, 내 손패가 떨어졌거나, 다른 사람 손패가 모두 떨어졌으면 고를 묻지 않고 자동 스톱
+    var othersEmpty = st.hands.every(function (h, q) { return q === p || h.length === 0; });
+    if (st.deck.length === 0 || st.hands[p].length === 0 || othersEmpty) { endGame(st, p); return { over: true }; }
     return { needGo: true };
   }
   if (noCards) { nagari(st); return { over: true }; }
