@@ -21,3 +21,8 @@ oriole, swallow, goose0~2.webp는 위 화투 그림(2월, 4월, 8월 열끗)에�
 
 ## fonts/ (글꼴)
 Pretendard(orioncactus, OFL 1.1), Black Han Sans(Zess Type, OFL 1.1). 게임에 쓰는 글자만 잘라 넣음(fonts/make.py). 허가서는 fonts/LICENSE-*.txt
+
+
+## 41~43 (11월 오동 피 3장, 12/9 다시 그림)
+원본의 검은 잎 테두리가 울퉁불퉁해 같은 구성(검은 잎 무더기, 파란 꽃과 꽃망울, 43은 붉은 바닥의 쌍피)으로 새로 그림. 그리는 코드 cards/odong.js(node, playwright). 테두리 모양은 원본 그대로 씀. 같은 CC BY-SA 4.0.
+snd/boom.mp3(3고부터 내려칠 때 깔리는 낮은 쿵)는 직접 합성.

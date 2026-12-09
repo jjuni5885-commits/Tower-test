@@ -7,7 +7,7 @@
 var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 var q = /[?&]mq=([^&]+)/.exec(location.search); if (q) BROKERS = [decodeURIComponent(q[1])];
 var PREFIX = 'hanpan-hwatu/v1/';
-var VER = 3; // 같이 하기 약속 판. 바뀌면 옛 화면과 섞이지 않게 새로고침을 부탁한다
+var VER = 4; // 같이 하기 약속 판. 바뀌면 옛 화면과 섞이지 않게 새로고침을 부탁한다
 var enc = new TextEncoder(), dec = new TextDecoder();
 function str(s) { var b = enc.encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
 function pkt(type, body) { var len = body.length, l = []; do { var d = len % 128; len = Math.floor(len / 128); if (len) d |= 128; l.push(d); } while (len); return new Uint8Array([type].concat(l, body)); }

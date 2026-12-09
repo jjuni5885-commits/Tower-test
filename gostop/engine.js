@@ -64,6 +64,8 @@ function score(caps, gukAsPi) {
   r.total = gs + r.godori + r.yul + r.hong + r.cheong + r.cho + r.tti + r.pi;
   return r;
 }
+// 국진(9월 열끗): 처음엔 열끗 자리. 쌍피로 치는 쪽이 더 높아지면 turn()이 물어 보고 st.guk[p]를 바꾼다(st.guk가 없으면 늘 유리한 쪽)
+function sc(st, p) { return score(st.caps[p], st.guk ? st.guk[p] : null); }
 // 지는 쪽은 국진을 자기에게 유리하게(박을 피하게) 센다
 function loserCounts(caps) {
   var a = score(caps, false), b = score(caps, true);
@@ -74,7 +76,7 @@ function withGo(base, go) { var t = base + go; if (go >= 3) t *= Math.pow(2, go 
 
 // 최종 정산(이긴 사람 w)
 function settleOne(st, w, l) {
-  var s = score(st.caps[w]), lc = loserCounts(st.caps[l]);
+  var s = sc(st, w), lc = loserCounts(st.caps[l]);
   var go = st.go[w], mul = [], pts = withGo(s.total, go), m = 1;
   if (go >= 3) mul.push([go + '고', Math.pow(2, go - 2)]);
   if (st.shakes[w]) { m *= Math.pow(2, st.shakes[w]); mul.push(['흔들기/폭탄', Math.pow(2, st.shakes[w])]); }
@@ -108,7 +110,7 @@ function newGame(opts) {
   for (var tries = 0; tries < 100; tries++) {
     var deck = shuffle(CARDS.map(function (c) { return c.id; }), rnd);
     var n = opts.n || 2, z = function () { var a = []; for (var q = 0; q < n; q++) a.push(0); return a; }, e = function () { var a = []; for (var q = 0; q < n; q++) a.push([]); return a; };
-    var st = { n: n, hands: e(), floor: [], caps: e(), piles: {}, go: z(), goScore: z(), shakes: z(), ppeok: z(),
+    var st = { n: n, hands: e(), floor: [], caps: e(), piles: {}, go: z(), goScore: z(), shakes: z(), ppeok: z(), guk: z().map(function () { return false; }), gukNo: z(),
       first: opts.first || 0, turn: opts.first || 0, nagariMul: opts.nagariMul || 1, over: false, result: null, turns: 0, log: [] };
     // 맞고 패 돌리기: 손 10장씩, 바닥 8장, 더미 22장(보너스패 2장 포함)
     // 3인: 손 7장씩, 바닥 6장, 더미 23장
@@ -169,7 +171,7 @@ function* turn(st, cardId, shakeOK) {
   if (hand.indexOf(cardId) < 0) throw new Error('not in hand');
   var last = st.deck.length === 1; // 이 판 마지막 뒤집기(보너스패가 나오면 아래에서 다시 잼)
   var taken = [], steal = 0, playedMonth = 0, floorMatchesH = 0, Hpend = null, Hmatch = null;
-  var before = score(st.caps[p]);
+  var before = sc(st, p);
   if (CARDS[cardId] && CARDS[cardId].bonus) {
     // 손의 보너스패: 바로 먹고 상대 피 1장, 더미에서 한 장 손으로. 차례는 계속
     remove(hand, cardId); st.caps[p].push(cardId);
@@ -250,7 +252,7 @@ function* turn(st, cardId, shakeOK) {
         yield { ev: { t: 'place', p: p, card: d, target: null } };
       } else {
         st.floor.push(d); st.piles[dm] = p; st.ppeok[p]++;
-        yield { ev: { t: 'ppeok', p: p, card: d, target: Hpend, month: dm, count: st.ppeok[p] } };
+        yield { ev: { t: 'ppeok', p: p, card: d, target: Hpend, month: dm, count: st.ppeok[p], first: st.turns <= (st.n || 2) } };
       }
       Hpend = null;
     } else {
@@ -293,7 +295,16 @@ function* turn(st, cardId, shakeOK) {
     if (sid != null) yield { ev: { t: 'steal', from: os[oj], to: p, card: sid } };
   }
   // 새로 생긴 족보 알림
-  var after = score(st.caps[p]);
+  // 국진을 쌍피로 옮기면 점수가 더 높아질 때만 묻는다(싫다고 하면 차이가 더 벌어질 때 다시 물음)
+  if (st.guk && st.guk[p] === false && st.caps[p].some(function (id) { return CARDS[id].guk; })) {
+    var ga = score(st.caps[p], false), gb = score(st.caps[p], true);
+    var gd = gb.total * (gb.mung ? 2 : 1) - ga.total * (ga.mung ? 2 : 1);
+    if (gd > (st.gukNo[p] || 0)) {
+      var yes = yield { choose: [true, false], why: 'guk', p: p, from: ga.total, to: gb.total };
+      if (yes !== false) { st.guk[p] = true; yield { ev: { t: 'guk', p: p } }; } else st.gukNo[p] = gd;
+    }
+  }
+  var after = sc(st, p);
   var names = [];
   if (after.godori && !before.godori) names.push('고도리');
   if (after.hong && !before.hong) names.push('홍단');
@@ -311,7 +322,7 @@ function* turn(st, cardId, shakeOK) {
   // 손패가 다 떨어졌는데 더미에 보너스패만 남으면 마지막 사람이 가져감
   if (st.hands.every(function (h) { return h.length === 0; }) && st.deck.length && st.deck.every(isBonus)) {
     while (st.deck.length) { var lb = st.deck.shift(); st.caps[p].push(lb); yield { ev: { t: 'flipbonus', p: p, card: lb } }; }
-    after = score(st.caps[p]);
+    after = sc(st, p);
   }
   var noCards = st.deck.length === 0 && st.hands.every(function (h) { return h.length === 0; });
   var s = after.total;
@@ -332,7 +343,7 @@ function nagari(st) { st.over = true; st.result = { nagari: true, points: 0 }; }
 function decideGo(st, go) {
   var p = st.turn;
   if (!go) { endGame(st, p); return; }
-  st.go[p]++; st.goScore[p] = score(st.caps[p]).total;
+  st.go[p]++; st.goScore[p] = sc(st, p).total;
   if (st.deck.length === 0) { endGame(st, p); return; }
   st.turn = (p + 1) % (st.n || 2);
 }
@@ -341,7 +352,7 @@ function decideGo(st, go) {
 function runTurn(st, cardId, chooser) {
   var g = turn(st, cardId, true), r = g.next(), evs = [];
   while (!r.done) {
-    if (r.value.choose) r = g.next(chooser ? chooser(r.value) : r.value.choose[0]);
+    if (r.value.choose) r = g.next(r.value.why === 'guk' ? true : chooser ? chooser(r.value) : r.value.choose[0]);
     else { evs.push(r.value.ev); r = g.next(); }
   }
   return { res: r.value, evs: evs };
@@ -373,7 +384,7 @@ function aiPick(st, level) {
 }
 function aiChoose(opts) { var b = opts[0]; opts.forEach(function (id) { if (VAL(id) > VAL(b)) b = id; }); return b; }
 function aiGo(st) {
-  var p = st.turn, os = Math.max.apply(null, others(st, p).map(function (q) { return score(st.caps[q]).total; }));
+  var p = st.turn, os = Math.max.apply(null, others(st, p).map(function (q) { return sc(st, q).total; }));
   if (st.hands[p].length <= 2) return false;
   if (os >= (st.n === 3 ? 2 : 4)) return false;
   if (st.go[p] >= 2) return st.deck.length >= 10 && os <= 1;
@@ -384,13 +395,13 @@ function aiGo(st) {
 function rotate(st, k) {
   var n = st.n || 2; if (!k) return st;
   var R = function (a) { return a.slice(k).concat(a.slice(0, k)); }, L = function (g) { return (g - k + n) % n; };
-  ['hands', 'caps', 'go', 'goScore', 'shakes', 'ppeok'].forEach(function (f) { st[f] = R(st[f]); });
+  ['hands', 'caps', 'go', 'goScore', 'shakes', 'ppeok', 'guk', 'gukNo'].forEach(function (f) { st[f] = R(st[f]); });
   st.first = L(st.first); st.turn = L(st.turn);
   for (var m in st.piles) if (st.piles[m] >= 0) st.piles[m] = L(st.piles[m]);
   if (st.result && st.result.winner != null) st.result.winner = L(st.result.winner);
   return st;
 }
-var api = { rotate: rotate, goal: goal, others: others, isBonus: isBonus, CARDS: CARDS, MK: MK, BOMB: BOMB, rng: rng, score: score, settle: settle, withGo: withGo, newGame: newGame, handInfo: handInfo,
+var api = { sc: sc, rotate: rotate, goal: goal, others: others, isBonus: isBonus, CARDS: CARDS, MK: MK, BOMB: BOMB, rng: rng, score: score, settle: settle, withGo: withGo, newGame: newGame, handInfo: handInfo,
   turn: turn, decideGo: decideGo, runTurn: runTurn, aiPick: aiPick, aiChoose: aiChoose, aiGo: aiGo, ofMonth: ofMonth, monthCount: monthCount, loserCounts: loserCounts };
 if (typeof module !== 'undefined') module.exports = api; else root.GS = api;
 })(this);
