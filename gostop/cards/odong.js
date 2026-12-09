@@ -1,34 +1,32 @@
 // 11월 오동 피 3장(41, 42, 43) 그리기: node odong.js <출력 폴더>  (playwright 필요)
-// 실제 화투처럼 꽃, 망울, 잎 모두 검은색. 43은 붉은 바닥의 쌍피
+// 전통 화투 구성대로: 매끄러운 검은 잎, 통통한 검은 별꽃, 가는 줄기 끝의 둥근 망울. 43은 붉은 바닥의 쌍피
+// 좌표는 본 삼은 패의 안쪽 칸(가로 415, 세로 667) 기준이고 T()로 우리 패 안쪽 칸에 맞춘다
 const { chromium } = require('playwright');
-const K = '#0d0a0a', W = 'stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"';
-function star(x, y, r, rot) { let d = ''; for (let i = 0; i < 10; i++) { const a = (i * 36 - 90) * Math.PI / 180, q = i % 2 ? r * 0.46 : r; d += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ',' + (Math.sin(a) * q).toFixed(1); }
-  return `<path d="${d}Z" transform="translate(${x},${y}) rotate(${rot})" fill="${K}" ${W}/>`; }
-// 꽃대: 굽은 줄기 양쪽에 둥근 망울
-function sprig(x0, y0, x1, y1, bend, n) { const mx = (x0 + x1) / 2 + bend, my = (y0 + y1) / 2; let s = `<path d="M${x0},${y0} Q${mx},${my} ${x1},${y1}" stroke="${K}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
-  for (let i = 0; i < n; i++) { const t = 0.34 + 0.66 * i / (n - 1 || 1); const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * mx + t * t * x1, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * my + t * t * y1;
-    const lastB = i === n - 1, side = lastB ? 0 : (i % 2 ? 1 : -1), bx = x + side * 19, by = y - (lastB ? 12 : 9);
-    if (side) s += `<path d="M${x},${y + 4} Q${x + side * 8},${y + 2} ${bx},${by}" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    s += `<ellipse cx="${bx}" cy="${by}" rx="8.4" ry="12" transform="rotate(${side * 28} ${bx} ${by})" fill="${K}"/>`; }
-  return s; }
-const LEAF = [
-  'M24,262 C56,238 98,236 128,250 C150,222 196,214 234,236 C236,280 222,312 196,336 C180,350 168,362 160,380 C140,362 104,362 78,350 C46,334 26,300 24,262 Z',
-  'M28,256 C66,230 104,232 129,250 C154,232 192,230 230,256 C234,304 208,346 174,374 C160,360 146,360 131,378 C116,360 102,360 88,374 C54,346 24,304 28,256 Z',
-  'M234,262 C202,238 160,236 130,250 C108,222 62,214 24,236 C22,280 36,312 62,336 C78,350 90,362 98,380 C118,362 154,362 180,350 C212,334 232,300 234,262 Z'];
+const K = '#0d0a0a';
+const star = (x, y, r, rot) => { let d = ''; for (let i = 0; i < 10; i++) { const a = (i * 36 - 90) * Math.PI / 180, q = i % 2 ? r * 0.52 : r; d += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ',' + (Math.sin(a) * q).toFixed(1); }
+  return `<path d="${d}Z" transform="translate(${x},${y}) rotate(${rot})" fill="${K}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`; };
+const ln = (...p) => `<path d="M${p[0]},${p[1]} ${p.slice(2).map((v, i) => (i % 2 ? '' : 'L') + v + (i % 2 ? ' ' : ',')).join('')}" stroke="${K}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const bud = (x, y, rot) => `<ellipse cx="${x}" cy="${y}" rx="18" ry="25" transform="rotate(${rot || 0} ${x} ${y})" fill="${K}"/>`;
+const tulip = (x, y, rot) => `<path d="M0,26 C-24,22 -26,-4 -20,-30 L-8,-12 L0,-34 L8,-12 L20,-30 C26,-4 24,22 0,26Z" transform="translate(${x},${y}) rotate(${rot})" fill="${K}"/>`;
+// 가지: 줄기 [x0,y0,x1,y1] 위 t 지점에서 망울 [bx,by]로
+const sprig = (s, buds) => ln(...s) + buds.map(([t, bx, by]) => { const x = s[0] + (s[2] - s[0]) * t, y = s[1] + (s[3] - s[1]) * t; return (t < 1 ? ln(x, y, bx, by) : '') + bud(bx, by, Math.atan2(bx - x, y - by) * 90 / Math.PI * (t < 1 ? 1 : 0)); }).join('');
+const CARDS = [
+  { ox: 80, oy: 110, leaf: 'M60,492 C120,458 190,428 250,448 C292,440 312,388 380,382 C432,384 456,446 499,492 C462,492 438,508 436,540 C442,610 414,650 402,712 C384,680 330,676 288,664 C226,650 192,606 132,588 C108,582 88,586 60,596 Z',
+    art: () => sprig([292, 300, 238, 185], [[1, 192, 155], [0.75, 272, 163], [0.6, 196, 220], [0.4, 312, 208], [0.2, 222, 265], [0.05, 344, 250]]) + sprig([176, 360, 150, 318], [[1, 106, 300], [0.5, 182, 290], [0.1, 98, 362]]) +
+      ln(368, 372, 408, 318) + ln(378, 370, 436, 356) + tulip(416, 296, 28) + tulip(446, 350, 72) + star(190, 398, 62, -6) + star(290, 332, 68, 8) },
+  { ox: 690, oy: 105, leaf: 'M696,500 C704,455 790,442 850,458 C870,463 884,469 890,474 C920,454 990,450 1040,470 C1078,492 1082,540 1076,590 C1075,630 1084,658 1092,682 C1050,650 950,636 890,668 C850,640 790,662 748,708 C738,660 690,600 696,500 Z',
+    art: () => sprig([752, 322, 724, 256], [[1, 716, 226], [0.5, 786, 276], [0.15, 706, 300]]) + sprig([895, 405, 892, 215], [[1, 892, 182], [0.85, 940, 228], [0.68, 850, 262], [0.55, 952, 280], [0.35, 845, 320], [0.25, 945, 330]]) +
+      sprig([1005, 458, 1020, 360], [[1, 1021, 330], [0.75, 1062, 366], [0.5, 962, 388], [0.3, 1060, 420]]) + star(756, 378, 65, -4) + star(866, 412, 65, 6) },
+  { ox: 690, oy: 105, red: 'M680,540 C800,560 1000,560 1115,520 V800 H680Z',
+    leaf: 'M680,545 C700,500 730,452 790,442 C850,436 900,446 940,420 C950,380 990,355 1030,362 C1082,372 1096,430 1101,520 L1115,524 L1115,562 C1060,540 1010,570 962,590 C952,610 942,624 935,634 C915,602 860,600 820,580 C800,560 770,541 740,541 C720,546 700,552 680,558 Z',
+    art: () => sprig([772, 335, 786, 262], [[1, 786, 232], [0.6, 736, 282], [0.45, 822, 290], [0.1, 712, 322]]) + sprig([916, 285, 938, 172], [[1, 938, 142], [0.75, 878, 196], [0.7, 976, 198], [0.3, 868, 246], [0.25, 982, 248]]) +
+      sprig([900, 440, 890, 420], [[0, 842, 426], [1, 876, 398]]) + star(770, 382, 68, -6) + star(910, 328, 66, 10) }];
 function card(k) {
-  const up = k === 2 ? -26 : 0;
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="258" height="420" viewBox="0 0 258 420"><rect width="258" height="420" rx="16" fill="#ef1d1d"/>
- <clipPath id="c"><rect x="16.5" y="18.5" width="225" height="383" rx="13"/></clipPath><rect x="16.5" y="18.5" width="225" height="383" rx="13" fill="#fff"/><g clip-path="url(#c)">`;
-  if (k === 2) s += `<path d="M0,300 C50,318 90,322 129,312 C170,302 210,296 258,306 V430 H0Z" fill="#ef1d1d"/>`;
-  s += `<g transform="translate(0,${up})">`;
-  if (k === 0) s += sprig(96, 236, 78, 62, 26, 5) + sprig(176, 232, 204, 118, -14, 3) + sprig(52, 250, 40, 150, 10, 3);
-  if (k === 1) s += sprig(138, 240, 128, 52, -8, 6) + sprig(64, 246, 44, 112, 14, 4) + sprig(200, 246, 214, 128, -10, 4);
-  if (k === 2) s += sprig(160, 236, 178, 78, -24, 5) + sprig(82, 232, 54, 118, 14, 3) + sprig(206, 250, 218, 150, -10, 3);
-  s += `<path d="${LEAF[k]}" fill="${K}" ${W}/>`;
-  if (k === 0) s += star(74, 226, 34, -8) + star(140, 186, 38, 10);
-  if (k === 1) s += star(82, 214, 36, -10) + star(158, 224, 38, 8);
-  if (k === 2) s += star(184, 226, 34, 8) + star(118, 186, 38, -10);
-  return s + `</g></g><rect x="16.5" y="18.5" width="225" height="383" rx="13" fill="none" stroke="${K}" stroke-width="3"/></svg>`; }
+  const c = CARDS[k], sx = 225 / 415, sy = 383 / 667;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="258" height="420" viewBox="0 0 258 420"><rect width="258" height="420" rx="16" fill="#ef1d1d"/>
+ <clipPath id="c"><rect x="16.5" y="18.5" width="225" height="383" rx="13"/></clipPath><rect x="16.5" y="18.5" width="225" height="383" rx="13" fill="#fff"/><g clip-path="url(#c)">
+ <g transform="translate(${16.5 - c.ox * sx},${18.5 - c.oy * sy}) scale(${sx},${sy})">${c.red ? `<path d="${c.red}" fill="#ef1d1d"/>` : ''}${c.art()}<path d="${c.leaf}" fill="${K}"/></g>
+ </g><rect x="16.5" y="18.5" width="225" height="383" rx="13" fill="none" stroke="${K}" stroke-width="3"/></svg>`; }
 (async () => { const out = process.argv[2] || '.'; const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 258, height: 420 }, deviceScaleFactor: 2 });
   for (const [id, k] of [[41, 0], [42, 1], [43, 2]]) { await p.setContent(`<body style="margin:0;background:transparent">${card(k)}</body>`); await p.screenshot({ path: `${out}/n${id}.png`, omitBackground: true }); }
   await b.close(); })();
