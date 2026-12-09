@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.3.2 (2026-12-09)
+  버전 v2.3.3 (2026-12-09)
+  - v2.3.3: 큰 알림 글자(보너스! 등)와 설명이 좁은 화면에서 잘리던 것 고침
   - v2.3.2: 오동(똥) 피 3장을 전통 화투 구성(넓적한 잎, 통통한 별꽃, 가는 가지 끝 망울)에 맞춰 다시 그림
   - v2.3.1: 오동(똥) 피 3장을 실제 화투처럼 매끄러운 검은 잎과 검은 꽃으로 다시 그림
   - v2.3.0: 첫뻑 돈 바로 받기, 국진은 열끗에 두었다가 쌍피로 옮길지 물어 봄, 1점에 1천 원/2천 원 고르기, 뒤집은 패는 더미 위에서 보여 줌, 뻑/쓸/쪽/따닥/폭탄/고 진동, 3고부터 높이 들어 세게 내려침, 오동(똥) 패 새로 그림
@@ -138,7 +139,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .ban.red .t{color:#ff5a4a;-webkit-text-stroke-color:#5a0800;text-shadow:0 6px 0 #5a0800,0 12px 22px rgba(0,0,0,.65)}
 .ban.blue .t{color:#5ab4ff;-webkit-text-stroke-color:#002060;text-shadow:0 6px 0 #002060,0 12px 22px rgba(0,0,0,.65)}
 .ban.brown .t{color:#c48a4c;-webkit-text-stroke-color:#2a1606;text-shadow:0 6px 0 #2a1606,0 12px 22px rgba(0,0,0,.65)}
-.ban .s{display:block;font-size:22px;color:#fff;text-shadow:0 2px 4px #000;margin-top:8px}
+.ban .s{display:block;font-size:min(22px,5.2vw);white-space:normal;max-width:88vw;line-height:1.25;word-break:keep-all;color:#fff;text-shadow:0 2px 4px #000;margin-top:8px}
 .ban .cards{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
 .ban .cards div{width:62px;height:101px;border-radius:6px;background:#fff center/100% 100%;box-shadow:0 4px 10px rgba(0,0,0,.6)}
 .ray{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;
@@ -522,6 +523,9 @@ function banner(text, opt) {
     wrap.innerHTML = (opt.cards ? '<div class="cards">' + opt.cards.map(id => `<div style="background-image:url('${IMG(id)}')"></div>`).join('') + '</div>' : '') +
       '<span class="t">' + text + '</span>' + (opt.sub ? '<span class="s">' + opt.sub + '</span>' : '');
     fx.appendChild(wrap);
+    // 좁은 화면에서 글자가 화면 밖으로 잘리지 않게: 큰 글자는 줄이고 설명은 줄바꿈
+    const maxW = Math.min(innerWidth, stage.clientWidth || innerWidth) * 0.9, tEl = wrap.querySelector('.t'), tw = tEl.getBoundingClientRect().width;
+    if (tw > maxW) tEl.style.fontSize = Math.floor(parseFloat(getComputedStyle(tEl).fontSize) * maxW / tw) + 'px';
     const dur = sp(opt.dur || 1100);
     const kf = opt.wobble ?
       [{ transform: 'translate(-50%,-50%) scale(.2) rotate(-20deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.25) rotate(8deg)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-6deg)', offset: .35 }, { transform: 'translate(-50%,-50%) scale(1.05) rotate(4deg)', offset: .5 }, { transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1, offset: .82 }, { transform: 'translate(-50%,-40%) scale(.9)', opacity: 0 }] :
