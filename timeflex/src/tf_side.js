@@ -63,7 +63,9 @@ function tfsWeak(g, k) {
 }
 // v1.28 상성: 이 판에 나오는 적 가운데 이 탑이 약점인 적
 function tfsGoodVs(g, k) {
-  var list = (RD.warm || []).filter(function (q) { var E = ENEMIES[q]; return E && Array.isArray(E.weak) && E.weak.indexOf(k) >= 0; });
+  // v1.30: RD.warm은 그림을 미리 굽는 동안 한 프레임에 하나씩 비워져 판 시작 몇 초 뒤에는 늘 비었음 → 판의 적 목록을 따로 한 번 구해 둠
+  var all = g && (g._tfsAll || (g._tfsAll = typeof warmList === 'function' ? warmList(g) : (RD.warm || []).slice()));
+  var list = (all || []).filter(function (q) { var E = ENEMIES[q]; return E && Array.isArray(E.weak) && E.weak.indexOf(k) >= 0; });
   if (!list.length) return '';
   return '<div class="tfsGv"><small>잘 잡는 적</small>' + list.slice(0, 6).map(function (q) { return '<img src="' + enemyIcon(q, 48) + '" alt="" title="' + esc(ENEMIES[q].name) + '">'; }).join('') + '</div>';
 }

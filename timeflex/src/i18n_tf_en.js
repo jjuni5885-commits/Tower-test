@@ -479,7 +479,7 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["정령의 빛이 주변 적을 태우고 느리게 한다.", "Spirit light burns and slows nearby enemies."],
   ["조상신 토템", "Ancestor Totem"],
   ["조선", "Joseon"],
-  ["조선의 바다와 성", "Seas and Fortresses of Joseon"],
+  ["조선의 바다와 성", "Seas and Forts of Joseon"],
   ["주변 탑을 북돋우고, 몸을 숨긴 사냥꾼을 드러낸다.", "Boosts nearby towers and reveals hidden hunters."],
   ["중세", "Medieval"],
   ["참호의 시대", "Age of Trenches"],
@@ -928,7 +928,7 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["시간의 문이 무너졌다", "The Time Gate has fallen"],
   ["관문 판 공략 힌트", "Gate Stage Tips"],
   ["다른 시대 무기도 고를 수 있습니다. 탑 성능은 이 시대에 맞게 바뀝니다(앞선 시대 탑은 약해지고 지난 시대 탑은 강해짐). 별은 2개까지", "You can also pick weapons from other eras. Tower stats adjust to this era (towers from later eras get weaker, towers from earlier eras get stronger). Up to 2 stars."],
-  ["다른 시대 탑도, 성능은 시대에 맞춤, 별 2", "Other-era towers allowed, stats matched to the era, 2 stars"],
+  ["다른 시대 탑도, 성능은 시대에 맞춤, 별 2", "Any era's towers, stats adjusted, 2 stars"],
   ["물길 판 힌트", "Waterway Stage Tips"],
   ["물길과 땅길 사이 물가 칸에 탑을 세우면 배와 땅 적을 함께 막습니다.", "Towers on the shore tiles between the waterway and the road stop both ships and ground enemies."],
   ["배는 물길을 따라 시간의 문까지 내려옵니다. 땅길만 막으면 배가 그대로 들어옵니다.", "Ships sail along the waterway down to the Time Gate. If you only guard the road, the ships will get right in."],
@@ -1098,7 +1098,25 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["{s} 시대 탑만, 별 3", "{s}-era towers only, 3 stars"],
   ["{s} 시대에 맞는 무기, 별 3", "Weapons that fit the {s} era, 3 stars"],
   ["이 시대에 맞는 무기만 가지고 들어갑니다. 별 3개", "Only weapons that fit this era can enter. 3 stars"],
-  ["이 시대에 맞는 탑만 가지고 들어갑니다. 별 3개, 첫 승리 보석 +5", "Only towers that fit this era can enter. 3 stars, +5 gems on the first win."]
+  ["이 시대에 맞는 탑만 가지고 들어갑니다. 별 3개, 첫 승리 보석 +5", "Only towers that fit this era can enter. 3 stars, +5 gems on the first win."],
+  // v1.30 전체 점검: 빠진 번역, 편성 창 시대 표시, 상점(보석 얻는 곳)
+  ["첫 승리 보상: 보석 +{0}", "First-win reward: Gems +{0}"],
+  ["{s} 시대", "{s} era"],
+  ["보석 얻는 곳", "Ways to earn gems"],
+  ["임무 하나에 보석 +{0}", "Gems +{0} per mission"],
+  ["받을 보상이 있어요", "Reward ready!"],
+  ["내일 새 도전이 열려요", "A new challenge opens tomorrow"],
+  ["이기면 보석 +{0}", "Win for gems +{0}"],
+  ["오늘 완료", "Done today"],
+  ["새 적을 처음 물리치면 보석 +{0}", "Gems +{0} for each new enemy defeated"],
+  ["받을 보상 {0}개", "{0} rewards ready"],
+  ["판 첫 승리", "First stage wins"],
+  ["판을 처음 이기면 보석과 탑을 받습니다", "Win a stage for the first time to get gems and towers"],
+  ["보석으로 탑 소환", "Summon towers with gems"],
+  ["현금 결제는 없습니다. 보석은 게임 안에서만 모읍니다.", "There are no cash payments. Gems are earned only in the game."],
+  ["보기", "View"],
+  ["가기", "Go"],
+  ["기관포@편성", "Auto-cannon"]
 ]);
 // v1.28 이야기 다시 쓰기(tf_story.js): 새 대사 영어
 if (typeof TF_STORY_EN !== 'undefined') I18N_ROWS.push.apply(I18N_ROWS, TF_STORY_EN);

@@ -736,7 +736,7 @@ function ruNightCv(g) {
   var q = 4, c = RU.night || (RU.night = mkC(Math.ceil(v.W / q), Math.ceil(v.H / q))), x = cx2(c), hole = ruHoleSpr(), S = v.S / q, i;
   RU.nightKey = key;
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, c.width, c.height);
-  x.fillStyle = 'rgba(10,10,38,0.74)'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = 'rgba(10,10,38,0.66)';   // v1.30: 0.74 → 0.66 (불빛 밖 땅, 탑 자리가 조금 더 보이게. 적은 그대로 숨김) x.fillRect(0, 0, c.width, c.height);
   x.globalCompositeOperation = 'destination-out';
   function hole1(wx, wy, r, a) { var R = r * S * 1.18; x.globalAlpha = a; x.drawImage(hole, v.ox / q + wx * S - R, v.oy / q + wy * S - R, R * 2, R * 2); }
   var L = g.rule && g.rule.lit;

@@ -15,6 +15,8 @@ function tfLoFilter(own, mi) {
 function tfLoadout(mi) { return loGet(mi); }
 // 편성 창: 이 판에 시대가 맞는지(시대 고증 모드, 관리자는 늘 맞음)
 function tfEraBlock(k, mi) { if (SAVE && SAVE.admin) return 0; if (tfModeOf() === 'time' || mi == null || mi < 0) return 0; var T = TOWERS[k]; if (!T || T.admin || T.fusion) return 0; return (typeof tfEraOk === 'function' ? !tfEraOk(k, tfEraOfMap(mi)) : tfEraOf(k) > tfEraOfMap(mi)) ? 1 : 0; }
+// 편성 창 탑 설명 옆 시대 표시: '원시 시대', '1960년대'(년대는 시대를 붙이지 않음), 다른 시대 탑은 '타 시대'
+function tfEraLabel(k) { var e = tfEraOf(k), n = e >= 1 && e <= 15 ? (TF_ERA_NAME[e] || '') : ''; return !n ? '타 시대' : /년대$/.test(n) ? n : n + ' 시대'; }
 function tfEraTag(k, mi) { var e = tfEraOf(k); return e >= 1 && e <= 15 ? (TF_ERA_NAME[e] || '') : '타 시대'; }
 function tfEraPerf(k, mi) { if (tfModeOf() !== 'time' || mi == null || mi < 0) return ''; var q = tfEraMul(k, tfEraOfMap(mi)); if (Math.abs(q - 1) < 0.05) return ''; return '이 시대에서 공격력 ' + (q < 1 ? '-' : '+') + Math.round(Math.abs(q - 1) * 100) + '%'; }
 function tfModeHtml(mi) {

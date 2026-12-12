@@ -13,7 +13,7 @@ var I18N_MOUSE = (function () { try { return matchMedia('(hover: hover) and (poi
 var I18N_HAN =/[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]/;
 var I18N_NUM = '([+-]?\\d+(?:\\.\\d+)?만?|[\\u2160-\\u216B]+)';
 // 좁은 자리용 짧은 번역: 사전의 '원문@자리'를 이 선택자 안 글자에 먼저 씀
-var I18N_CTX = [['상단', '#mTitle'], ['기술', '.sk em'], ['도감칸', '.ci span'], ['타일', '.mbot .btn.tile span']];
+var I18N_CTX = [['상단', '#mTitle'], ['기술', '.sk em'], ['도감칸', '.ci span'], ['타일', '.mbot .btn.tile span'], ['편성', '.loT span']];
 // 시스템 글꼴로 그리는 언어: 귀염판 글꼴에 없는 글자를 이 글꼴들로(굵게)
 var I18N_SYS = {
   zh: "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC'",
@@ -39,13 +39,16 @@ var I18N_FIX_ALL =
   '.cgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.ci span{max-width:100%;text-align:center;font-size:11px;line-height:1.15;overflow-wrap:normal;word-break:keep-all}.tc .nm{max-width:100%;text-align:center;overflow-wrap:normal;word-break:keep-all}' + // 도감 칸, 탑 카드 이름: 낱말 중간에서 안 끊고 넘치면 i18nFit 이 줄임
   '.enl .en.new::after{font-size:9px;padding:0 3px}' + // '새' 딱지
   '.res.win .rt{font-size:44px}.mh>div{min-width:0;flex:1}' +
+  '.node .nn{width:max-content;max-width:132px;white-space:normal;line-height:12px;padding:2px 8px;text-align:center}.node .nn>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal;word-break:keep-all}' + // v1.30 지도 판 이름표: 말줄임 대신 두 줄
+  '.loT span{white-space:normal;font-size:10px;line-height:10px;text-align:center;overflow-wrap:normal;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.loT .loEra{font-size:8px;line-height:9px;padding:1px 3px;max-width:calc(100% - 4px);text-align:center;white-space:normal}' + // v1.30 편성 탑 이름 두 줄, 시대 딱지
+  '.stSk .skS em{display:none}' + // v1.30 판 창 특수 기술: 이름이 들어갈 자리가 없어 그림만(고르기 창에는 이름이 다 나옴)
   '.res .rt,.pt,.mt,#banner .b1,.ecard .enm{white-space:nowrap}\n'; // 큰 제목은 한 줄로, 넘치면 i18nFit 이 글자를 줄임
 var I18N_FIX = {
   en: '.logo .l2{display:none}\n', fr: '.logo .l2{display:none}.sk em,.ci span{font-size:10px}\n', pt: '.logo .l2{display:none}.sk em,.ci span{font-size:10px}\n', sw: '.logo .l2{display:none}.pkN{font-size:12px;overflow-wrap:anywhere;hyphens:auto}.pkD{font-size:11px}\n', // 제목이 Ironhold 라 아래 영문 줄과 같아서
   es: '.sk em,.ci span{font-size:10px}\n', vi: '.sk em,.ci span{font-size:10px}\n' // Pretendard 굵게는 Jua보다 넓음
 };
 // 칸보다 긴 글자: 글자 크기를 정수 px로 줄임(20px 넘으면 2px씩, 아니면 1px씩). 가장 작게 해도 넘치면 줄바꿈 허용. [선택자, 최소 크기]
-var I18N_FIT = [['.mtop .mtt', 13], ['.chCard .ccT b', 15], ['.logo .l1', 34], ['.th .tt b', 12], ['.trow .btn.sm', 11], ['.res .rt', 22], ['.pt', 16], ['.mt', 16], ['#banner .b1', 18], ['.ecard .enm', 16], ['.ci span', 9], ['.tc .nm', 10], ['.mbot .btn.tile span', 9]];
+var I18N_FIT = [['.chCard .ccT b', 15], ['.logo .l1', 34], ['.th .tt b', 12], ['.trow .btn.sm', 11], ['.res .rt', 22], ['.pt', 16], ['.mt', 16], ['#banner .b1', 18], ['.ecard .enm', 16], ['.ci span', 9], ['.tc .nm', 10], ['.mbot .btn.tile span', 9], ['.loT span', 8]];
 var I18N_FIT_SEL = I18N_FIT.map(function (f) { return f[0]; }).join(',');
 
 function i18nInfo(c) { for (var i = 0; i < I18N_LANGS.length; i++) if (I18N_LANGS[i][0] === c) return I18N_LANGS[i]; return null; }
@@ -188,14 +191,19 @@ function i18nOnMut(list) {
   }
   for (var k = 0; k < fit.length; k++) if (fit.indexOf(fit[k]) === k) i18nFitIn(fit[k]);
 }
+// v1.30: 글자가 칸보다 1px 안쪽으로만 넘쳐도(소수점 폭) 말줄임이 그려지는데 scrollWidth는 정수라 같게 나옴 → 글자 실제 폭을 Range로 잼
+function i18nOverX(el) {
+  var sw = el.scrollWidth, cw = el.clientWidth; if (sw > cw) return true; if (sw < cw) return false;
+  try { var rg = document.createRange(), cs = getComputedStyle(el); rg.selectNodeContents(el); return rg.getBoundingClientRect().width > el.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) + 0.25; } catch (e) { return false; }
+}
 function i18nFit(el) {
   var min = 14, i, fs;
   for (i = 0; i < I18N_FIT.length; i++) if (el.matches(I18N_FIT[i][0])) { min = I18N_FIT[i][1]; break; }
   el.style.fontSize = ''; el.style.whiteSpace = '';
-  if (!el.clientWidth || el.scrollWidth <= el.clientWidth) return;
+  if (!el.clientWidth || !i18nOverX(el)) return;
   fs = Math.round(parseFloat(getComputedStyle(el).fontSize));
-  while (fs > min && el.scrollWidth > el.clientWidth) { fs -= fs > 20 ? 2 : 1; el.style.fontSize = fs + 'px'; }
-  if (el.scrollWidth > el.clientWidth && !el.matches('.mtop .mtt, .chCard .ccT b')) el.style.whiteSpace = 'normal'; // 가장 작게 해도 넘치면 줄바꿈 허용(한 줄 제목은 말줄임)
+  while (fs > min && i18nOverX(el)) { fs -= fs > 20 ? 2 : 1; el.style.fontSize = fs + 'px'; }
+  if (i18nOverX(el) && !el.matches('.chCard .ccT b')) el.style.whiteSpace = 'normal'; // 가장 작게 해도 넘치면 줄바꿈 허용(한 줄 제목은 말줄임)
 }
 // 웨이브 단추: 글자가 두 줄이 되어 단추 높이를 넘으면 글자를 1px씩 줄임(11px까지)
 function i18nFitWave() {
