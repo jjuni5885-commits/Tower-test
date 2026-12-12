@@ -296,7 +296,7 @@ function killEnemy(g, e, src) {
   g.gold += gold; g.stats.goldEarned += gold; g.stats.kills++;
   if (src && src.tw) src.tw.kills++;
   meterAdd(g, src, 0, 1);
-  emit(g, 'kill', { x: e.x, y: e.y, k: e.k, gold: gold, face: e.face, fly: e.fly, dom: e.dom, size: e.size, boss: e.boss, anim: e.anim, dirx: e.dirx, diry: e.diry, form: e.form || null, die: (e.F || E).die || null, kx: src && src.tw ? src.tw.x : null, ky: src && src.tw ? src.tw.y : null });   // v1.9.6 kx, ky: 쓰러뜨린 탑 자리(날아가는 쪽)
+  emit(g, 'kill', { x: e.x, y: e.y, k: e.k, gold: gold, face: e._yf || e._wf || e.face, fly: e.fly, dom: e.dom, size: e.size, boss: e.boss, anim: e.anim, dirx: e.dirx, diry: e.diry, form: e.form || null, die: (e.F || E).die || null, kx: src && src.tw ? src.tw.x : null, ky: src && src.tw ? src.tw.y : null });   // v1.9.6 kx, ky: 쓰러뜨린 탑 자리(날아가는 쪽)
   if (E.split) {
     for (var i = 0; i < E.split[1]; i++) spawnEnemy(g, E.split[0], e.pi, Math.max(0, e.d - 0.15 - i * 0.28), { off: clamp(e.off + (i ? 0.12 : -0.12), -0.2, 0.2), slowF: e.slowF, slowT: e.slowT });
     emit(g, 'split', { x: e.x, y: e.y, k: e.k });

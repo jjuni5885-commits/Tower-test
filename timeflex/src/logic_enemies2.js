@@ -332,8 +332,10 @@ function en2Block(g, e, nd, dt) {
     if (dx * dx + dy * dy > rr * rr || dx * e.dirx + dy * e.diry < -0.12) continue;   // 앞쪽 가까이에 있는 유닛만
     if (leap) { if (!(e.hopT > 0)) emit(g, 'leap', { en: e, x: e.x, y: e.y, over: 'unit' }); e.hopT = 0.45; continue; }
     var cap = u.block === true ? 1 : +u.block || 1;
-    if ((u.bn || 0) >= cap) continue;
+    if ((u.bn || 0) >= cap || e.tw2Free) continue;
     u.bn = (u.bn || 0) + 1; e.blocked = u;
+    // v1.29 한 적은 모두 합쳐 TW2_HOLD_MAX초까지만 붙잡힌다(ENG0 병사와 같은 규칙). 스스로 회복하는 적을 병사가 끝없이 붙잡아 웨이브가 안 끝나던 것 막기
+    e.tw2Held = (e.tw2Held || 0) + dt; if (e.tw2Held > (typeof TW2_HOLD_MAX === 'number' ? TW2_HOLD_MAX : 10)) e.tw2Free = 1;
     if (typeof u.hp === 'number') u.hp -= (e.boss ? 260 : 6 + e.mhp * 0.025) * (e.E.smash || 1) * dt;
     return e.d;
   }

@@ -35,7 +35,7 @@ function loAuto(mi) {
 // 그 판의 편성(판마다 마지막 편성을 기억). 저장된 것이 없거나 비면 추천 편성
 function loGet(mi) {
   var M = MAPS[mi], own = loUsable(mi), L = M && SAVE.lo && Array.isArray(SAVE.lo[M.id]) ? SAVE.lo[M.id] : null;
-  if (L) { L = L.filter(function (k, i) { return own.indexOf(k) >= 0 && L.indexOf(k) === i; }).slice(0, LO_MAX); if (L.length) return L; }
+  if (L) { var n0 = L.length; L = L.filter(function (k, i) { return own.indexOf(k) >= 0 && L.indexOf(k) === i; }).slice(0, LO_MAX); if (L.length) { if (L.length < n0 && L.length < LO_MAX) loAuto(mi).forEach(function (k) { if (L.length < LO_MAX && L.indexOf(k) < 0) L.push(k); }); return L; } }   // v1.29: 시대 규칙으로 빠진 탑이 있으면 추천 편성으로 채움
   return loAuto(mi);
 }
 function loSet(mi, list) {
@@ -59,6 +59,7 @@ function loOpen(mi, back) {
   if (mi != null && mi !== LO.mi) { LO.mi = mi; LO.list = loGet(mi).slice(); LO.cur = null; }
   if (back !== undefined) LO.back = back || null;
   var all = loAll(true), need = gcNeed(LO.mi), cur = LO.cur && TOWERS[LO.cur] ? LO.cur : null, M = MAPS[LO.mi];
+  if (typeof tfEraBlock === 'function') all = all.map(function (k, i) { return [tfEraBlock(k, LO.mi), i, k]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (q) { return q[2]; });   // v1.29 이 시대에 맞는 탑을 앞에, 못 쓰는 탑은 뒤에
   var h = '<div class="pt">출전 편성</div><div class="loSub">' + (M ? esc(chStageNo(M) + ' ' + M.name) + ', ' : '') + '가진 탑 가운데 <b>' + LO_MAX + '종</b>까지 골라 나갑니다</div>' +
     '<div class="loRow big" id="loSlots">' + loSlotsHtml(LO.list) + '</div>' + (typeof tfLoModeHtml === 'function' ? tfLoModeHtml(LO.mi) : '') + '<div class="loGrid">';
   all.forEach(function (k) {

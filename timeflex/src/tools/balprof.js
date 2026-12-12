@@ -8,7 +8,7 @@ const [chArg = '1-15', dk = 'normal', who = 'base', ...extra] = process.argv.sli
 let chs = []; chArg.split(',').forEach(t => { const m = /^(\d+)-(\d+)$/.exec(t); if (m) for (let i = +m[1]; i <= +m[2]; i++) chs.push(i); else chs.push(+t); });
 const plan = JSON.parse(vm.runInContext(`(function(){ var out=[]; MAPS.forEach(function(M,mi){ if(!/^c\\d+s\\d+$/.test(M.id)) return;
   var C=null; CHAPTERS.forEach(function(c){ if(c.id===M.ch) C=c; }); var era=C&&C.era||M.ch;
-  var own=Object.keys(TOWERS).filter(function(k){ var T=TOWERS[k]; if(T.fusion||T.admin||T.hidden) return false; return tfEraOf(k)<=era; });
+  var own=Object.keys(TOWERS).filter(function(k){ var T=TOWERS[k]; if(T.fusion||T.admin||T.hidden) return false; return typeof tfEraOk==='function' ? tfEraOk(k,era) : tfEraOf(k)<=era; });
   out.push({mi:mi,id:M.id,ch:M.ch,load:botLoadout(mi,'${dk}',own,8)}); }); return JSON.stringify(out); })()`, ctx));
 const sel = plan.filter(p => chs.includes(p.ch));
 const N = Math.max(1, +(process.env.J || os.cpus().length));

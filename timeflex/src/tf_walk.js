@@ -132,7 +132,42 @@ function tfWalkMo(e, fr, time) {
     o.sy = 1 - hit * P[4] + up * P[4] * 0.45; o.sx = 1 + hit * P[4] * 0.75 - up * P[4] * 0.25;
   }
   if (tk > 0) { var q = Math.sin(tk * Math.PI); o.sy *= 1 - 0.14 * q; o.sx *= 1 - 0.22 * q; o.dy += 0.04 * q; }
+  // v1.29 옆모습 ↔ 정면 그림이 바뀔 때(tf_spr.js tfSprView): 0.16초 동안 가로로 접혔다 펴짐(그림은 가장 좁을 때 바뀜). 몸을 돌리는 것처럼
+  var vk = e._vsT != null ? (time - e._vsT) / 0.16 : 9;
+  if (vk >= 0 && vk < 1) { var q3 = Math.sin(vk * Math.PI); o.sx *= 1 - 0.3 * q3; o.sy *= 1 - 0.04 * q3; o.rot *= 1 - q3; }
   return o;
+}
+// ---------- v1.29 탈것, 배, 날짐승이 가는 쪽으로 몸을 틂 (팀장 12/12 "빌런들 움직임을 좀 더 자연스럽게 더 다듬어봐 디테일하게") ----------
+//   옆모습 한 장 그림(전차, 트럭, 배, 비행기, 새, 옆으로 긴 우두머리)은 세로 길을 내려올 때도 옆모습 그대로라 게처럼 옆으로 미끄러져 보였다.
+//   진행 방향을 부드럽게 따라가며(모퉁이에서 천천히 돎) 아래로 갈수록 그림을 가로로 조금 줄이고 앞쪽을 아래로 내려 화면 쪽으로 몸을 튼 것처럼 그림.
+//   좌우가 바뀔 때는 카드를 뒤집듯 가로로 접었다 펴며 돌아섬(가장 좁을 때 그림을 뒤집음). 판정 위치와 속도는 그대로(그림만)
+//   max: 세로로 갈 때 틀어 보이는 각(rad), k: 앞쪽이 내려가는 비율, tau: 방향 따라가는 늦음(초), flip: 돌아서는 시간(초), dip: 앞쪽이 내려가는 최대 길이(칸)
+var TF_YAW = { on: true, max: 0.6, k: 0.5, tau: 0.16, flip: 0.22, dip: 0.34 };
+function tfYawOk(k, e, rv, fr) {
+  if (!TF_YAW.on || rv.top || !fr.img) return false;
+  if (e.fly || rv.sea) return true;
+  var B = typeof TF_BOSS !== 'undefined' && TF_BOSS[k]; if (!B) return false;
+  if (B.mo === 'drive') return true;
+  var im = typeof tfBossImg === 'function' ? tfBossImg(k) : null;
+  return !!(im && im.width > im.height * 1.15);   // 옆으로 긴 네발 짐승, 거인 그림(매머드 왕 등). 사람 모양 우두머리는 그대로
+}
+function tfYawMo(e, time, len) {
+  var dt = e._yl != null ? time - e._yl : -1; e._yl = time;
+  var dx = e.dirx || 0, dy = e.diry || 0;
+  if (dt < 0 || dt > 0.3 || e._yx == null) { e._yx = dx; e._yy = dy; }
+  else if (dt > 0) { var q = 1 - Math.exp(-dt / TF_YAW.tau); e._yx += (dx - e._yx) * q; e._yy += (dy - e._yy) * q; }
+  var L = Math.hypot(e._yx, e._yy) || 1, hx = e._yx / L, hy = e._yy / L;
+  if (e._yf == null) e._yf = Math.abs(hx) > 0.12 ? (hx < 0 ? -1 : 1) : (e.face < 0 ? -1 : 1);
+  var want = Math.abs(hx) > 0.12 ? (hx < 0 ? -1 : 1) : e._yf, fl = 0;
+  if (want !== e._yf && e._yfT == null) { e._yfT = time; e._yfTo = want; }
+  if (e._yfT != null) {
+    var u = (time - e._yfT) / TF_YAW.flip;
+    if (u >= 0.5 && e._yf !== e._yfTo) e._yf = e._yfTo;
+    if (u >= 1) e._yfT = null; else fl = Math.sin(Math.max(0, u) * Math.PI);
+  }
+  var th = Math.atan2(hy, Math.abs(hx)) / (Math.PI / 2) * TF_YAW.max, b = Math.sin(th) * TF_YAW.k;
+  if (len > 0 && Math.abs(b) * len > TF_YAW.dip) b = (b < 0 ? -1 : 1) * TF_YAW.dip / len;   // 긴 우두머리 탈것은 덜 기울임
+  return { fc: e._yf, a: Math.cos(th) * (1 - 0.58 * fl), b: b * (1 - fl), fl: fl };
 }
 (function () {
   if (typeof TF_WALK === 'undefined' || typeof enemyFrames !== 'function') return;

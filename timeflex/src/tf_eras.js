@@ -262,22 +262,47 @@ tfE('jo_yong', 'yong', 8, { name: '먹구름 용', hp: 16000, desc: '먹구름�
 // ---------- v1.6 상성 안내: 2~15장 적에도 '약점 탑'을 (새 적 창, 판 창, 도감의 약점 아이콘). 그 장까지 쓸 수 있는 탑에서 고름 ----------
 // 역할별: basic 떼(범위 탑), fast 빠름(연사, 느리게), air 하늘(대공), armor 갑옷(관통, 마법), stealth 은신(탐지), healer 치유(멀리서 한 방), tank 큰 적, sea 바다(물 탑), boss 우두머리
 (function () {
-  var T = {
-    2: { basic: ['chariot', 'bonfire'], fast: ['spear', 'chariot'], air: ['chariot', 'sling'], armor: ['obelisk'], stealth: ['totem', 'chariot'], healer: ['chariot', 'spear'], tank: ['bonfire', 'obelisk'], sea: ['chariot', 'sling'], boss: ['obelisk', 'spear'], x1: ['bonfire'] },
-    3: { basic: ['onager', 'obelisk'], fast: ['barracks', 'scorpio'], air: ['chariot', 'scorpio'], armor: ['scorpio', 'obelisk'], stealth: ['totem'], healer: ['scorpio', 'chariot'], tank: ['scorpio', 'onager'], sea: ['chariot', 'scorpio'], boss: ['scorpio', 'obelisk'] },
-    4: { basic: ['repeater', 'onager'], fast: ['repeater', 'barracks'], air: ['repeater', 'chariot'], armor: ['obelisk', 'scorpio'], stealth: ['totem', 'repeater'], healer: ['repeater', 'scorpio'], tank: ['firecart', 'scorpio'], sea: ['firecart', 'chariot'], boss: ['scorpio', 'firecart'] },
-    5: { basic: ['runestone', 'onager'], fast: ['winterhorn', 'repeater'], air: ['repeater', 'runestone'], armor: ['obelisk', 'runestone'], stealth: ['totem'], healer: ['repeater', 'scorpio'], tank: ['firecart', 'scorpio'], sea: ['firecart', 'chariot'], boss: ['winterhorn', 'scorpio'] },
-    6: { basic: ['trebuchet', 'runestone'], fast: ['crossbow', 'winterhorn'], air: ['repeater', 'crossbow'], armor: ['crossbow', 'obelisk'], stealth: ['totem'], healer: ['crossbow'], tank: ['trebuchet', 'crossbow'], sea: ['firecart', 'chariot'], boss: ['crossbow', 'winterhorn'] },
-    7: { basic: ['fort', 'runestone'], fast: ['repeater', 'winterhorn'], air: ['repeater', 'runestone'], armor: ['crossbow', 'obelisk'], stealth: ['totem'], healer: ['crossbow'], tank: ['fort', 'trebuchet'], sea: ['galleon', 'fort'], boss: ['galleon', 'crossbow'] },
-    8: { basic: ['singijeon', 'fort'], fast: ['jangseung', 'winterhorn'], air: ['singijeon', 'shrine'], armor: ['shrine', 'obelisk'], stealth: ['jangseung', 'totem'], healer: ['singijeon'], tank: ['shrine', 'crossbow'], sea: ['turtle', 'galleon'], boss: ['turtle', 'shrine'] },
-    9: { basic: ['gatling', 'fort'], fast: ['gatling', 'winterhorn'], air: ['flak', 'gatling'], armor: ['crossbow', 'fort'], stealth: ['totem', 'jangseung'], healer: ['gatling'], tank: ['fort', 'trebuchet'], sea: ['galleon', 'turtle'], boss: ['fort', 'crossbow'] },
-    10: { basic: ['gatling', 'rocket'], fast: ['gatling', 'sniper'], air: ['flak', 'airbase'], armor: ['sniper', 'rocket'], stealth: ['sniper', 'totem'], healer: ['sniper'], tank: ['rocket', 'sniper'], sea: ['warship', 'galleon'], boss: ['rocket', 'sniper'] },
-    11: { basic: ['mortar', 'gatling'], fast: ['gatling', 'winterhorn'], air: ['flak', 'airbase'], armor: ['sniper', 'rocket'], stealth: ['sniper'], healer: ['sniper'], tank: ['rocket', 'mortar'], sea: ['warship'], boss: ['flak', 'airbase'] },
-    12: { basic: ['mortar', 'gatling'], fast: ['gatling'], air: ['sam', 'flak'], armor: ['sniper', 'rocket'], stealth: ['sniper', 'totem'], healer: ['sniper'], tank: ['rocket', 'mortar'], sea: ['warship'], boss: ['warship', 'sniper'] },
-    13: { basic: ['mlrs', 'gatling'], fast: ['gatling'], air: ['sam', 'flak'], armor: ['sniper', 'mlrs'], stealth: ['sniper'], healer: ['sniper'], tank: ['mlrs', 'rocket'], sea: ['warship'], boss: ['mlrs', 'sniper'] },
-    14: { basic: ['tesla', 'mlrs'], fast: ['laser', 'gatling'], air: ['tesla', 'sam'], armor: ['laser', 'sniper'], stealth: ['sniper'], healer: ['laser'], tank: ['laser', 'mlrs'], sea: ['warship'], boss: ['laser', 'sniper'] },
-    15: { basic: ['plasma', 'tesla'], fast: ['laser'], air: ['plasma', 'sam'], armor: ['plasma', 'tesla'], stealth: ['sniper'], healer: ['orbital'], tank: ['orbital', 'laser'], sea: ['warship'], boss: ['orbital', 'sam'] }
+  var T = {   // v1.29: 그 시대에 나오는 탑만(TF_ERA_SPAN). 예전 표는 지난 시대 탑(모닥불, 토템, 오벨리스크 등)을 계속 권했음
+    2: { basic: ['obelisk', 'chariot'], fast: ['spear', 'chariot'], air: ['chariot', 'sling'], armor: ['obelisk'], stealth: ['brazier', 'chariot'], healer: ['chariot', 'spear'], tank: ['obelisk', 'spear'], sea: ['chariot', 'sling'], boss: ['obelisk', 'spear'], x1: ['brazier'] },
+    3: { basic: ['onager', 'obelisk'], fast: ['barracks', 'scorpio'], air: ['chariot', 'scorpio'], armor: ['scorpio', 'obelisk'], stealth: ['brazier'], healer: ['scorpio', 'chariot'], tank: ['scorpio', 'onager'], sea: ['chariot', 'scorpio'], boss: ['scorpio', 'obelisk'] },
+    4: { basic: ['repeater', 'onager'], fast: ['repeater', 'barracks'], air: ['repeater', 'scorpio'], armor: ['scorpio', 'firecart'], stealth: ['brazier', 'repeater'], healer: ['repeater', 'scorpio'], tank: ['firecart', 'scorpio'], sea: ['firecart', 'onager'], boss: ['scorpio', 'firecart'] },
+    5: { basic: ['runestone', 'onager'], fast: ['winterhorn', 'scorpio'], air: ['runestone', 'scorpio'], armor: ['runestone', 'scorpio'], stealth: ['brazier'], healer: ['scorpio'], tank: ['onager', 'scorpio'], sea: ['runestone', 'onager'], boss: ['winterhorn', 'scorpio'] },
+    6: { basic: ['trebuchet', 'onager'], fast: ['crossbow', 'hourglass'], air: ['crossbow'], armor: ['crossbow', 'trebuchet'], stealth: ['brazier'], healer: ['crossbow'], tank: ['trebuchet', 'crossbow'], sea: ['trebuchet', 'onager'], boss: ['crossbow', 'trebuchet'] },
+    7: { basic: ['fort', 'galleon'], fast: ['crossbow', 'hourglass'], air: ['crossbow'], armor: ['crossbow', 'fort'], stealth: ['brazier'], healer: ['crossbow'], tank: ['fort', 'galleon'], sea: ['galleon', 'fort'], boss: ['galleon', 'crossbow'] },
+    8: { basic: ['singijeon', 'fort'], fast: ['jangseung', 'repeater'], air: ['singijeon', 'shrine'], armor: ['shrine', 'crossbow'], stealth: ['jangseung', 'brazier'], healer: ['singijeon'], tank: ['shrine', 'crossbow'], sea: ['turtle', 'fort'], boss: ['turtle', 'shrine'] },
+    9: { basic: ['gatling', 'fort'], fast: ['gatling', 'hourglass'], air: ['flak', 'gatling'], armor: ['fort', 'gatling'], stealth: ['brazier'], healer: ['gatling'], tank: ['fort'], sea: ['fort'], boss: ['fort', 'gatling'] },
+    10: { basic: ['gatling', 'rocket'], fast: ['gatling', 'sniper'], air: ['flak', 'airbase'], armor: ['sniper', 'rocket'], stealth: ['sniper'], healer: ['sniper'], tank: ['rocket', 'sniper'], sea: ['warship', 'rocket'], boss: ['rocket', 'sniper'] },
+    11: { basic: ['mortar', 'gatling'], fast: ['gatling', 'hourglass'], air: ['flak', 'airbase'], armor: ['sniper', 'rocket'], stealth: ['sniper'], healer: ['sniper'], tank: ['rocket', 'mortar'], sea: ['warship'], boss: ['flak', 'airbase'] },
+    12: { basic: ['mortar', 'gatling'], fast: ['gatling'], air: ['sam', 'flak'], armor: ['sniper', 'rocket'], stealth: ['sniper'], healer: ['sniper'], tank: ['rocket', 'mortar'], sea: ['warship'], boss: ['warship', 'sniper'] },
+    13: { basic: ['mlrs', 'gatling'], fast: ['gatling'], air: ['sam', 'flak'], armor: ['sniper', 'mlrs'], stealth: ['sniper'], healer: ['sniper'], tank: ['mlrs', 'mortar'], sea: ['warship'], boss: ['mlrs', 'sniper'] },
+    14: { basic: ['tesla', 'mlrs'], fast: ['laser', 'gatling'], air: ['tesla', 'sam'], armor: ['laser', 'sniper'], stealth: ['sniper'], healer: ['laser'], tank: ['laser', 'mlrs'], sea: ['tesla', 'mlrs'], boss: ['laser', 'sniper'] },
+    15: { basic: ['plasma', 'orbital'], fast: ['laser'], air: ['plasma', 'sam'], armor: ['plasma', 'railgun'], stealth: ['sniper'], healer: ['orbital'], tank: ['orbital', 'laser'], sea: ['orbital'], boss: ['orbital', 'sam'] }
   };
   for (var ch in TF_ROSTER) { var R = TF_ROSTER[ch], W = T[ch]; if (!W) continue;
     for (var role in R) R[role].forEach(function (k) { var E = ENEMIES[k]; if (!E || (E.weak && E.weak.length)) return; var w = W[role] || (E.fly ? W.air : E.dom === 's' ? W.sea : W.basic); if (w) E.weak = w.filter(function (q) { return TOWERS[q]; }); }); }
 })();
+
+// ---------- v1.29 시대에 맞는 탑만 (팀장 12/12 "무기가 시대가 안맞아. 로마시대에 모닥불이 안나오는게 좋지 않을까") ----------
+// 시대 고증(기본)은 예전에 그 장 시대 '까지'의 탑을 모두 썼음(로마 판에 원시 모닥불과 토템, 우주 판에 투창). 이제 탑마다 어울리는 시대에만 나옴
+// 값: '처음-끝' 또는 '시대,시대'. 표에 없는 탑은 예전처럼 제 시대부터. 시간 초월 모드는 그대로 모든 탑(성능은 시대에 맞춤)
+// 고른 기준: 그 시대 사람이 실제로 쓴 무기와 그림(원시인 그림은 원시, 이집트까지), 시대마다 5~11종, 그 장 적의 상성(하늘, 바다, 숨은 적)을 막을 탑이 남게
+//   화로는 고대~1910년대(참호 화로)까지 숨은 적을 비추는 몫, 수호 병영은 병사 그림이 시대마다 바뀜(tf_soldier.js), 모래시계는 시간지기의 장치라 6장부터 끝까지
+//   그림이 같은 탑은 시대가 겹치지 않게: 다연장 로켓 10~12장 → 다연장 로켓 포대 13~15장, 테슬라 코일 14장 → 플라스마 코일 15장
+var TF_ERA_SPAN = {
+  sling: '1-2', spear: '1-2', bonfire: '1', totem: '1',
+  chariot: '2-3', obelisk: '2-3', brazier: '2-9',
+  barracks: '3-15', scorpio: '3-5', onager: '3-6',
+  repeater: '4,8', firecart: '4',
+  runestone: '5', winterhorn: '5',
+  crossbow: '6-8', trebuchet: '6', hourglass: '6-15',
+  fort: '7-9', galleon: '7',
+  turtle: '8', singijeon: '8', jangseung: '8', shrine: '8',
+  flak: '9-13', gatling: '9-15',
+  sniper: '10-15', rocket: '10-12', airbase: '10-15', warship: '10-13',
+  mortar: '11-14', sam: '12-15', mlrs: '13-15',
+  laser: '14-15', tesla: '14', railgun: '14-15', plasma: '15', orbital: '15'
+};
+function tfEraOk(k, era) {
+  var s = TF_ERA_SPAN[k]; if (!s) return tfEraOf(k) <= era;
+  return String(s).split(',').some(function (p) { var m = p.split('-'), a = +m[0], b = m.length > 1 ? +m[1] : a; return era >= a && era <= b; });
+}

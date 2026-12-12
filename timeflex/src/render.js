@@ -803,6 +803,7 @@ function drawEnemy(x, g, e, S, time) {
   else idx = Math.floor((e.d / (0.42 + e.size * 0.55) + e.anim) * n) % n;
   if (e.stunT > 0 && !e.fly) idx = 0;
   var wm = fr.walk && !e.fly && !rv.sea && !rv.top && typeof tfWalkMo === 'function' ? tfWalkMo(e, fr, time) : null;   // v1.9.1 걸음 몸짓(tf_walk.js)
+  var ym = !wm && typeof tfYawOk === 'function' && tfYawOk(rv.k, e, rv, fr) ? tfYawMo(e, time, fr.fr[0] ? (fr.fr[0].c.width * 0.5) / S : 0) : null;   // v1.29 옆모습 탈것, 배, 날짐승이 가는 쪽으로 몸 틀기(tf_walk.js)
   if (wm) idx = wm.i;
   var X = WX(e.x + (wm ? wm.ox : 0)) + rv.dx, Y = WY(e.y + (wm ? wm.oy : 0)), alpha = rv.a, vs = EH(e) * rv.sc;
   if (e.fly) Y -= S * rv.z; else if (rv.sea) Y += rv.bob * S * 0.018; else if (rv.z > 0) Y -= S * rv.z;   // 뛰어넘는 중인 땅 적
@@ -831,7 +832,7 @@ function drawEnemy(x, g, e, S, time) {
   x.save(); x.globalAlpha = alpha; x.translate(X, Y);
   if (rv.mix > 0) x.globalAlpha = alpha * (1 - rv.mix);   // 잠수 중: 물 위 모습은 옅어지고 물속 모습이 진해짐
   if (top) { x.rotate(Math.atan2(e.diry, e.dirx) + rv.rot); x.scale(sqx, sqy); x.drawImage(s.c, -s.ax, -s.ay * 0.75); if (rv.k2) ruSubBody(x, rv, S, idx, alpha, 1); if (fa > 0) { x.globalAlpha = fa * alpha; x.drawImage(w.c, -w.ax, -w.ay * 0.75); } }
-  else { var fc = side ? (wm && wm.fc ? wm.fc : e.face < 0 ? -1 : 1) : 1; if (rv.rot) x.rotate(rv.rot); if (lean) x.rotate(lean * fc); if (wm) { x.translate(0, -wdy); x.rotate(wm.rot); sqx *= wm.sx; sqy *= wm.sy; } x.scale(fc * sqx, sqy); x.drawImage(s.c, -s.ax, -s.ay); if (rv.k2) ruSubBody(x, rv, S, idx, alpha, 0); if (fa > 0 && !e.kneel) { x.globalAlpha = fa * alpha; x.drawImage(w.c, -w.ax, -w.ay); } }
+  else { var fc = side ? (wm && wm.fc ? wm.fc : ym ? ym.fc : e.face < 0 ? -1 : 1) : 1; if (rv.rot) x.rotate(rv.rot); if (lean) x.rotate(lean * fc); if (wm) { x.translate(0, -wdy); x.rotate(wm.rot); sqx *= wm.sx; sqy *= wm.sy; } if (ym && side) x.transform(ym.a, ym.b * fc, 0, 1, 0, 0); x.scale(fc * sqx, sqy); x.drawImage(s.c, -s.ax, -s.ay); if (rv.k2) ruSubBody(x, rv, S, idx, alpha, 0); if (fa > 0 && !e.kneel) { x.globalAlpha = fa * alpha; x.drawImage(w.c, -w.ax, -w.ay); } }
   x.restore();
   // 상태 표시
   var hh = vs * S;

@@ -122,12 +122,20 @@ function tfSprFrames(k, S, E) {
   return { fr: V.s.fr, wh: V.s.wh, n: n, h: vis * S, views: V, img: 1, icon: V.f.fr[0] };
 }
 // 진행 방향으로 모습 고르기. 모퉁이에서 깜빡이지 않게 한쪽이 확실히 클 때만 바꿈
+var TF_VSW = 0.07;   // 돌아설 때 그림을 바꾸는 순간(초, 접기 시작부터)
 function tfSprView(e, fr) {
   if (!fr.views) return null;
   var dx = e._vdx != null ? e._vdx : e.dirx || 0, dy = e._vdy != null ? e._vdy : e.diry || 0, v = e._vw || 's';   // v1.9.2 걷는 적은 모퉁이를 도는 부드러운 방향(tf_walk.js)
   if (Math.abs(dy) > 0.72) v = dy > 0 ? 'f' : 'b'; else if (Math.abs(dx) > 0.72) v = 's';
   else if (v !== 's') v = dy >= 0 ? 'f' : 'b';
-  e._vw = v; return v === 'f' && fr.views.d ? fr.views.d : v === 'b' && fr.views.u ? fr.views.u : fr.views[v];   // v1.9.3 곧게 내려오면 정면, 올라가면 뒷모습
+  var R = function (q) { return q === 'f' && fr.views.d ? fr.views.d : q === 'b' && fr.views.u ? fr.views.u : fr.views[q]; };   // v1.9.3 곧게 내려오면 정면, 올라가면 뒷모습
+  // v1.29 모퉁이에서 옆모습 ↔ 정면이 한 프레임에 확 바뀌지 않게: 몸을 가로로 접으며 돌아서고(tf_walk.js tfWalkMo), 가장 좁을 때 그림을 바꿈
+  if (e._vw && v !== e._vw && !e.fly && fr.walk && R(v) !== R(e._vw)) {
+    var tq = RD.time;
+    if (e._vsTo !== v || e._vsT == null || tq - e._vsT > 0.4 || tq < e._vsT) { e._vsTo = v; e._vsT = tq; }
+    if (tq - e._vsT < TF_VSW) v = e._vw;
+  }
+  e._vw = v; return R(v);
 }
 // 걸음 먼지: 땅에서 걷는 적이 발을 디딜 때 (적이 많거나 효과를 줄였으면 생략)
 function tfStepDust(g, e, idx, n, S) {

@@ -6,7 +6,7 @@ const [chArg = '1-15', dk = 'normal', md = 'era', lim = '8'] = process.argv.slic
 let chs = []; chArg.split(',').forEach(t => { const m = /^(\d+)-(\d+)$/.exec(t); if (m) for (let i = +m[1]; i <= +m[2]; i++) chs.push(i); else chs.push(+t); });
 const plan = JSON.parse(vm.runInContext(`(function(){ var out=[]; MAPS.forEach(function(M,mi){ if(!/^c\\d+s\\d+$/.test(M.id)) return;
   var C=null; CHAPTERS.forEach(function(c){ if(c.id===M.ch) C=c; }); var era=C&&C.era||M.ch;
-  var own=Object.keys(TOWERS).filter(function(k){ var T=TOWERS[k]; if(T.fusion||T.admin||T.hidden) return false; return ${md === 'time' ? 'true' : 'tfEraOf(k)<=era'}; });
+  var own=Object.keys(TOWERS).filter(function(k){ var T=TOWERS[k]; if(T.fusion||T.admin||T.hidden) return false; return ${md === 'time' ? 'true' : "(typeof tfEraOk==='function' ? tfEraOk(k,era) : tfEraOf(k)<=era)"}; });   // v1.29 시대에 맞는 탑만(TF_ERA_SPAN)
   var load=${lim === 'all' ? 'own' : "botLoadout(mi,'" + dk + "',own,8)"}; out.push({mi:mi,id:M.id,ch:M.ch,load:load}); }); return JSON.stringify(out); })()`, ctx));
 const sel = plan.filter(p => chs.includes(p.ch) && (!process.env.SWEEP_ID || new RegExp(process.env.SWEEP_ID).test(p.id)));   // SWEEP_ID=s07$ 처럼 판 고르기
 let wins = 0, errs = 0, rows = [];

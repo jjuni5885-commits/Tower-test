@@ -104,6 +104,8 @@ def main():
         if a.hz:  # 시계 다음에 넣어야 덮어써지지 않는다
             pg.add_init_script(HZ_SHIM % a.hz)
         pg.goto(url, wait_until='load')
+        if fake:  # install만 하면 가짜 시계도 실제 시간대로 흘러 찍는 동안 게임이 더 간다. 멈춰 두고 run_for로만 넘긴다
+            pg.clock.pause_at(pg.evaluate('Date.now()') + 10)
         adv = (lambda ms: pg.clock.run_for(int(ms))) if fake else (lambda ms: pg.wait_for_timeout(int(ms)))
         adv(a.warmup)
         if a.ev:

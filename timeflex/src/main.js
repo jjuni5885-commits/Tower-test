@@ -106,6 +106,27 @@ function tapWorld(e) {
   if (inside && g.kind[r * g.cols + c] === 'p') toast('길 위에는 탑을 세울 수 없습니다', 1200);
   else if (inside && g.kind[r * g.cols + c] === 'water') toast('뱃길 위에는 탑을 세울 수 없습니다', 1200);
 }
+// v1.29 그리기 보간(팀장 12/12 "빌런들 움직임을 좀 더 자연스럽게"): 게임은 1/60초씩 움직이는데 화면은 그보다 잦거나(120, 144Hz) 들쭉날쭉한 간격으로 그려져
+// 적과 병사가 몇 프레임씩 멈췄다 한꺼번에 가는 떨림이 있었다. 마지막 한 걸음 앞, 뒤 자리 사이를 남은 시간 비율(LOOP.acc / DT)만큼 이어 그림
+// 그리는 동안만 x, y를 바꾸고 바로 되돌림(게임 판정은 그대로). 한 걸음에 0.5칸 넘게 옮긴 것(되감기, 밀어내기)은 이어 그리지 않음
+var LERP_L = [];
+LERP_L.n = 0;
+function lerpSnap(g) {
+  var i, o;
+  for (i = 0; i < g.enemies.length; i++) { o = g.enemies[i]; o._ox = o.x; o._oy = o.y; }
+  for (i = 0; i < g.units.length; i++) { o = g.units[i]; o._ox = o.x; o._oy = o.y; }
+}
+function lerpOne(o, a) {
+  if (o._ox == null || o.dead) return;
+  var dx = o.x - o._ox, dy = o.y - o._oy; if (dx * dx + dy * dy > 0.25 || (dx === 0 && dy === 0)) return;
+  LERP_L[LERP_L.n++] = o; o._rx = o.x; o._ry = o.y; o.x = o._ox + dx * a; o.y = o._oy + dy * a;
+}
+function lerpOn(g, a) {
+  LERP_L.n = 0; if (!(a < 1) || !g) return;
+  var i; for (i = 0; i < g.enemies.length; i++) lerpOne(g.enemies[i], a);
+  for (i = 0; i < g.units.length; i++) lerpOne(g.units[i], a);
+}
+function lerpOff() { for (var i = 0; i < LERP_L.n; i++) { var o = LERP_L[i]; o.x = o._rx; o.y = o._ry; } LERP_L.n = 0; }
 function loop(ts) {
   var dt = Math.min(0.05, (ts - (LOOP.last || ts)) / 1000); LOOP.last = ts;
   try {
@@ -116,13 +137,14 @@ function loop(ts) {
       var tsc = 1; if (RD.fxSlow > 0) { if (run && !stop) RD.fxSlow -= dt; var sq = clamp(1 - RD.fxSlow / (RD.fxSlowT || 1), 0, 1); tsc = 0.25 + 0.75 * sq * sq; }
       if (run && !stop) {
         LOOP.acc += dt * UI.speed * tsc; var n = 0;
-        while (LOOP.acc >= DT && n < 10) { if (BOT) botTick(BOT, DT); stepGame(G, DT); LOOP.acc -= DT; n++; }
+        while (LOOP.acc >= DT && n < 10) { if (BOT) botTick(BOT, DT); lerpSnap(G); stepGame(G, DT); LOOP.acc -= DT; n++; }
         if (n >= 10) LOOP.acc = 0;
         tutTick(G, dt);
         if (UI.endT > 0) { UI.endT -= dt; if (UI.endT <= 0) { UI.endT = 0; trayClose(); showResult(G); } }
       }
       rdEvents(G); RD.live = run;
-      rdFrame(G, run && !stop ? dt * tsc : 0, dt);
+      lerpOn(G, clamp(LOOP.acc / DT, 0, 1));
+      try { rdFrame(G, run && !stop ? dt * tsc : 0, dt); } finally { lerpOff(); }
       hudTick(G);
       if (UIS.gridHint > 0) UIS.gridHint -= dt;
     }

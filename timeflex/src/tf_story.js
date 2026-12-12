@@ -17,13 +17,13 @@ var TF_STORY = {
     ['ara', '전차 궁수대와 태양 오벨리스크를 받았어요! 전갈은 투창이나 불로 잡을게요.', 'We got Chariot Archers and the Sun Obelisk! I will take the scorpions with javelins or fire.']],
   c2s02: [
     ['ara', '붕대 감은 미라가 걸어와요! 그런데 배가 왜 불룩하죠?', 'Mummies in bandages are walking in! Why are their bellies bulging?'],
-    ['chrono', '쓰러지면 황금 풍뎅이 넷이 쏟아집니다. 마른 붕대는 잘 타요. 모닥불 터를 길목에 두세요.', 'When one falls, four golden scarabs pour out. Dry bandages burn well. Put a Bonfire Pit on the road.']],
+    ['chrono', '쓰러지면 황금 풍뎅이 넷이 쏟아집니다. 마른 붕대는 잘 타요. 불씨 화로를 길목에 두세요.', 'When one falls, four golden scarabs pour out. Dry bandages burn well. Put an Ember Brazier on the road.']],
   c2s03: [
     ['ara', '하늘이 까매졌어요. 독수리 떼예요!', 'The sky went dark. Vultures!'],
-    ['chrono', '떼로 내려옵니다. 전차 궁수대의 빠른 화살로 흩어 버리세요. 모닥불은 하늘에 닿지 않아요.', 'They dive in flocks. Scatter them with the Chariot Archers\' fast arrows. Bonfires cannot reach the sky.']],
+    ['chrono', '떼로 내려옵니다. 전차 궁수대의 빠른 화살과 돌팔매로 흩어 버리세요.', 'They dive in flocks. Scatter them with the Chariot Archers\' fast arrows and Sling Posts.']],
   c2s04: [
     ['ara', '사원이 깜깜해요. 방금 모래바람 속에 누가 있었어요.', 'The temple is pitch dark. Someone was just in that sandstorm.'],
-    ['chrono', '사막 망령은 토템 기둥 곁에서만 드러납니다. 저주 사제는 다친 적을 낫게 하니 먼저 잡으세요.', 'Desert wraiths only show themselves near a Totem Pole. Curse priests heal the wounded, so take them down first.']],
+    ['chrono', '사막 망령은 불씨 화로 곁에서만 드러납니다. 저주 사제는 다친 적을 낫게 하니 먼저 잡으세요.', 'Desert wraiths only show themselves near an Ember Brazier. Curse priests heal the wounded, so take them down first.']],
   c2s05: [
     ['ara', '돌 사자가 움직여요! 화살이 앞에서 다 튕겨 나가요!', 'The stone lion is moving! Arrows bounce off its front!'],
     ['chrono', '스핑크스 석상은 앞을 막습니다. 길이 꺾인 뒤쪽에서 치거나 태양 오벨리스크의 빛으로 녹이세요.', 'The sphinx blocks attacks from the front. Hit it from behind after a bend, or melt it with the Sun Obelisk\'s light.']],
@@ -47,7 +47,7 @@ var TF_STORY = {
     ['chrono', '맞아요. 하늘은 전차 궁수대와 노포 몫입니다. 날아오는 길 아래에 세우세요.', 'Right. The sky belongs to the Chariot Archers and the Scorpio Ballista. Build under their flight path.']],
   c3s04: [
     ['ara', '밤이에요. 망토 두른 그림자가 성벽을 넘어요.', 'It is night. Cloaked shadows are slipping over the walls.'],
-    ['chrono', '그림자 첩자는 토템 기둥 곁에서만 보입니다. 흰 옷의 군의관은 병사를 고치니 먼저 쓰러뜨리세요.', 'Shadow spies can only be seen near a Totem Pole. The medics in white heal soldiers, so drop them first.']],
+    ['chrono', '그림자 첩자는 불씨 화로 곁에서만 보입니다. 흰 옷의 군의관은 병사를 고치니 먼저 쓰러뜨리세요.', 'Shadow spies can only be seen near an Ember Brazier. The medics in white heal soldiers, so drop them first.']],
   c3s05: [
     ['ara', '검투사예요! 다칠수록 더 사나워져요!', 'Gladiators! They get fiercer the more they are hurt!'],
     ['chrono', '절반 아래로 떨어지면 미쳐 날뛰며 빨라집니다. 노포의 큰 한 방으로 단숨에 끝내세요.', 'Below half health they go berserk and speed up. Finish them in one go with the Scorpio Ballista\'s heavy shot.']],
@@ -69,16 +69,16 @@ var TF_STORY = {
     ['chrono', '나무 수레는 불에 약합니다. 화공 수레로 태우고, 뛰어내리는 창병은 연노로 쓸어 버리세요.', 'Wooden carts burn. Torch it with the Fire Attack Cart and sweep up the spearmen with the Repeater Nest.']],
   c4s03: [
     ['ara', '밤하늘에 불 붙은 연이 떼로 떠요!', 'Flaming kites are swarming the night sky!'],
-    ['chrono', '연은 하늘로 곧장 옵니다. 연노 진지와 전차 궁수대를 날아오는 쪽에 모으세요.', 'Kites fly straight in. Gather Repeater Nests and Chariot Archers on their approach.']],
+    ['chrono', '연은 하늘로 곧장 옵니다. 연노 진지와 노포를 날아오는 쪽에 모으세요.', 'Kites fly straight in. Gather Repeater Nests and Scorpio Ballistas on their approach.']],
   c4s04: [
     ['ara', '북소리가 들려요. 그런데 적은 안 보여요!', 'I hear drums, but I cannot see anyone!'],
-    ['chrono', '야습대는 토템 기둥 곁에서만 보입니다. 북 치는 고수가 적을 빠르게 하니 그놈부터 잡으세요.', 'Night raiders only show near a Totem Pole. The drummer speeds up the others, so get him first.']],
+    ['chrono', '야습대는 불씨 화로 곁에서만 보입니다. 북 치는 고수가 적을 빠르게 하니 그놈부터 잡으세요.', 'Night raiders only show near an Ember Brazier. The drummer speeds up the others, so get him first.']],
   c4s05: [
     ['ara', '등나무 방패를 든 병사들이에요. 화살이 앞에서 다 막혀요.', 'Soldiers with rattan shields. Arrows get blocked from the front.'],
-    ['chrono', '방패는 앞만 막습니다. 태양 오벨리스크의 빛이나 노포처럼 센 한 방으로 뚫으세요.', 'Shields only cover the front. Break through with the Sun Obelisk\'s light or a heavy hitter like the Scorpio Ballista.']],
+    ['chrono', '방패는 앞만 막습니다. 화공 수레의 불이나 노포처럼 센 한 방으로 뚫으세요.', 'Shields only cover the front. Break through with the Fire Attack Cart\'s flames or a heavy hitter like the Scorpio Ballista.']],
   c4s06: [
     ['ara', '진영이 불타요! 어둠 속에 뭔가 잔뜩 숨어 있어요.', 'The camp is burning! Something is hiding all over in the dark.'],
-    ['chrono', '밤이라 사거리가 줄고 숨은 적이 많습니다. 길목 가운데에 토템 기둥을 세워 어둠을 밝히세요.', 'At night range shrinks and hidden enemies swarm. Light the dark with a Totem Pole in the middle of the road.']],
+    ['chrono', '밤이라 사거리가 줄고 숨은 적이 많습니다. 길목 가운데에 불씨 화로를 세워 어둠을 밝히세요.', 'At night range shrinks and hidden enemies swarm. Light the dark with an Ember Brazier in the middle of the road.']],
   c4s07: [
     ['nemek', '백만 대군도 장수 하나에 무너진다. 그리고 내 장수는 지지 않는다.', 'A million soldiers can fall with one general. And mine does not lose.'],
     ['chrono', '붉은 강의 결전입니다. 침략자가 만든 천하무적 맹장이 나섭니다.', null],
@@ -90,16 +90,16 @@ var TF_STORY = {
     ['chrono', '서리 늑대가 먼저 옵니다. 울음으로 탑을 멈추니 겨울 뿔나팔로 맞서세요.', 'Frost wolves come first. Their howl stops towers, so answer with the Winter Horn.']],
   c5s02: [
     ['ara', '얼음 덩어리가 탑을 훌쩍 뛰어넘었어요!', 'A lump of ice just leapt right over a tower!'],
-    ['chrono', '서리 트롤입니다. 시간의 문 앞에도 탑을 두고, 화공 수레의 불로 얼음 몸을 녹이세요.', 'Frost trolls. Keep towers in front of the Time Gate too, and melt their icy bodies with the Fire Attack Cart.']],
+    ['chrono', '서리 트롤입니다. 시간의 문 앞에도 탑을 두고, 오나거의 무거운 돌로 얼음 몸을 깨뜨리세요.', 'Frost trolls. Keep towers in front of the Time Gate too, and shatter their icy bodies with the Onager\'s heavy stones.']],
   c5s03: [
     ['ara', '까마귀가 탑 위를 빙빙 돌아요. 쏘는 손이 느려졌어요!', 'Ravens are circling our towers. Our shots are slowing down!'],
-    ['chrono', '까마귀 떼는 하늘에서 탑을 괴롭힙니다. 연노 진지와 룬 비석의 번개로 한꺼번에 떨어뜨리세요.', 'Raven flocks harass towers from above. Bring them down together with Repeater Nests and Rune Stone lightning.']],
+    ['chrono', '까마귀 떼는 하늘에서 탑을 괴롭힙니다. 노포와 룬 비석의 번개로 한꺼번에 떨어뜨리세요.', 'Raven flocks harass towers from above. Bring them down together with Scorpio Ballistas and Rune Stone lightning.']],
   c5s04: [
     ['ara', '숲이 너무 어두워요. 눈 속에서 뭔가 움직여요.', 'The forest is so dark. Something is moving in the snow.'],
-    ['chrono', '늑대 가죽 전사는 탑 가까이에서만 보입니다. 토템 기둥을 길가에 두고, 뿔나팔 전사부터 잡으세요.', 'Wolf-pelt warriors only show up close to towers. Put a Totem Pole by the road and take the horn-blowers first.']],
+    ['chrono', '늑대 가죽 전사는 탑 가까이에서만 보입니다. 불씨 화로를 길가에 두고, 뿔나팔 전사부터 잡으세요.', 'Wolf-pelt warriors only show up close to towers. Put an Ember Brazier by the road and take the horn-blowers first.']],
   c5s05: [
     ['ara', '둥근 방패가 벽처럼 붙어서 와요!', 'Round shields locked together like a wall!'],
-    ['chrono', '방패벽은 앞을 막지만 범위 공격과 마법은 못 막습니다. 룬 비석과 태양 오벨리스크로 벽째 무너뜨리세요.', 'A shield wall blocks the front, but not area attacks or magic. Topple it with Rune Stones and the Sun Obelisk.']],
+    ['chrono', '방패벽은 앞을 막지만 범위 공격과 마법은 못 막습니다. 룬 비석과 오나거로 벽째 무너뜨리세요.', 'A shield wall blocks the front, but not area attacks or magic. Topple it with Rune Stones and Onagers.']],
   c5s06: [
     ['ara', '눈보라가 몰아쳐요. 탑들이 앞을 못 봐요!', 'A blizzard is howling. The towers cannot see ahead!'],
     ['chrono', '눈보라에 사거리가 줄어듭니다. 길이 겹치는 구석에 세우면 짧아진 사거리로도 두 길을 칩니다.', 'The blizzard cuts range. Build in corners where roads overlap so even shorter range covers two lanes.']],
@@ -117,10 +117,10 @@ var TF_STORY = {
     ['chrono', '파성추는 아주 단단합니다. 트레뷰셋의 큰 돌로 길 위에서 부숴 버리세요.', 'The battering ram is tough. Smash it on the road with the Trebuchet\'s boulders.']],
   c6s03: [
     ['ara', '탑 꼭대기 석상이 날개를 폈어요!', 'The statues on the towers just spread their wings!'],
-    ['chrono', '돌 가고일은 단단한 하늘 적입니다. 석궁 망루와 연노 진지로 하늘길을 막으세요.', 'Stone gargoyles are tough flyers. Block their sky route with Crossbow Turrets and Repeater Nests.']],
+    ['chrono', '돌 가고일은 단단한 하늘 적입니다. 석궁 망루를 하늘길 아래에 모으세요.', 'Stone gargoyles are tough flyers. Gather Crossbow Turrets under their sky route.']],
   c6s04: [
     ['ara', '성벽 그림자가 움직였어요. 수도사가 탑에 대고 뭘 중얼거려요!', 'The wall\'s shadow moved. A monk is muttering at our towers!'],
-    ['chrono', '침입자는 토템 기둥 곁에서만 보입니다. 수도사는 적을 고치고 탑에 저주를 거니 석궁으로 먼저 쏘세요.', 'Intruders only show near a Totem Pole. Monks heal enemies and curse towers, so shoot them first with crossbows.']],
+    ['chrono', '침입자는 불씨 화로 곁에서만 보입니다. 수도사는 적을 고치고 탑에 저주를 거니 석궁으로 먼저 쏘세요.', 'Intruders only show near an Ember Brazier. Monks heal enemies and curse towers, so shoot them first with crossbows.']],
   c6s05: [
     ['ara', '거울 같은 까만 갑옷이에요. 마법이 튕겨 나가요!', 'Mirror-black armor! Magic just bounces off!'],
     ['chrono', '흑기사에겐 물리 공격입니다. 석궁 망루와 트레뷰셋으로 갑옷째 두들기세요.', 'Use physical attacks on the Black Knight. Pound it, armor and all, with Crossbow Turrets and Trebuchets.']],
@@ -135,19 +135,19 @@ var TF_STORY = {
   c7s01: [
     ['chrono', '돛과 대포의 바다입니다. 바다로 오는 적이 많아요.', null],
     ['ara', '항구 포대와 갤리온! 갤리온은 물 위에만 세울 수 있어요.', null],
-    ['chrono', '밧줄 타고 뛰어드는 돌격대가 빠릅니다. 연노 진지로 갑판째 쓸어 버리세요.', 'Boarders swinging in on ropes are quick. Sweep the deck with Repeater Nests.']],
+    ['chrono', '밧줄 타고 뛰어드는 돌격대가 빠릅니다. 수호 병영 병사로 길을 막고 석궁 망루로 쏘세요.', 'Boarders swinging in on ropes are quick. Block them with Guard Barracks soldiers and shoot them with Crossbow Turrets.']],
   c7s02: [
     ['ara', '바퀴 달린 대포가 굴러와요!', 'A cannon on wheels is rolling in!'],
-    ['chrono', '부서지면 해적 셋이 뛰어내립니다. 항구 포대나 트레뷰셋으로 멀리서 부수고 해적은 연노로 정리하세요.', 'Three pirates jump out when it breaks. Wreck it from range with the Harbor Battery or Trebuchet, then mop up with Repeater Nests.']],
+    ['chrono', '부서지면 해적 셋이 뛰어내립니다. 항구 포대로 멀리서 부수고 해적은 석궁 망루로 정리하세요.', 'Three pirates jump out when it breaks. Wreck it from range with the Harbor Battery, then mop up with Crossbow Turrets.']],
   c7s03: [
     ['ara', '앵무새가 떼로 몰려와요. 시끄러워 죽겠어요!', 'A flock of parrots! They are so loud!'],
-    ['chrono', '작고 많은 하늘 적은 한꺼번에 칩니다. 연노 진지의 연사와 룬 비석 번개가 제격이에요.', 'Hit small, numerous flyers all at once. Repeater Nests and Rune Stone lightning are perfect.']],
+    ['chrono', '작고 많은 하늘 적입니다. 석궁 망루를 날아오는 쪽에 모으고, 모래시계로 떼를 늦추세요.', 'A swarm of small flyers. Gather Crossbow Turrets on their approach and slow the flock with the Hourglass.']],
   c7s04: [
     ['ara', '유령 배에서 선원이 사라졌다 나타나요!', 'Sailors from the ghost ship keep vanishing and reappearing!'],
-    ['chrono', '유령 선원은 토템 기둥 곁에서 정체가 드러납니다. 요리사는 해적을 먹여 회복시키니 석궁으로 먼저.', 'Ghost sailors are revealed near a Totem Pole. The cook feeds pirates back to health, so crossbow him first.']],
+    ['chrono', '유령 선원은 불씨 화로 곁에서 정체가 드러납니다. 요리사는 해적을 먹여 회복시키니 석궁으로 먼저.', 'Ghost sailors are revealed near an Ember Brazier. The cook feeds pirates back to health, so crossbow him first.']],
   c7s05: [
     ['ara', '가죽 갑옷을 두른 거한이에요. 화살이 안 박혀요.', 'A giant in thick leather armor. Arrows will not stick!'],
-    ['chrono', '갑판장은 단단합니다. 석궁 망루로 꿰뚫거나 태양 오벨리스크로 갑옷 너머를 태우세요.', 'The boatswain is tough. Pierce him with Crossbow Turrets or burn past the armor with the Sun Obelisk.']],
+    ['chrono', '갑판장은 단단합니다. 석궁 망루로 꿰뚫거나 항구 포대의 포탄으로 두들기세요.', 'The boatswain is tough. Pierce him with Crossbow Turrets or pound him with Harbor Battery shells.']],
   c7s06: [
     ['ara', '수평선이 돛으로 가득해요!', 'The horizon is full of sails!'],
     ['chrono', '배가 많이 옵니다. 물가에 항구 포대를 늘리고, 물 위에 갤리온을 띄우세요.', 'Many ships are coming. Add Harbor Batteries on the shore and float Galleons on the water.']],
@@ -171,7 +171,7 @@ var TF_STORY = {
     ['chrono', '달걀귀신은 탑 가까이에서만 보입니다. 장승으로 밝히고, 적을 부추기는 탈광대는 신기전으로 먼저.', 'Egg ghosts only appear close to towers. Light them up with a Jangseung, and hit the mask dancers who hype the others first with the Singijeon.']],
   c8s05: [
     ['ara', '쇠를 먹는 괴물이래요. 탑의 쇠붙이를 노려요!', 'It is a monster that eats iron. It is after our towers\' metal!'],
-    ['chrono', '불가사리는 불에 아주 약합니다. 불 속성 능력을 고르고 서낭당과 태양 오벨리스크로 막으세요.', 'The Bulgasari is very weak to fire. Pick fire abilities and hold it with the Seonang Shrine and the Sun Obelisk.']],
+    ['chrono', '불가사리는 불에 아주 약합니다. 불 속성 능력을 고르고 서낭당과 신기전 화차로 막으세요.', 'The Bulgasari is very weak to fire. Pick fire abilities and hold it with the Seonang Shrine and the Singijeon Hwacha.']],
   c8s06: [
     ['ara', '궁궐 앞바다에 안개가 자욱해요.', 'Thick fog has rolled over the sea by the palace.'],
     ['chrono', '안개 속에선 사거리가 15% 줄어듭니다. 탑을 길 가까이에 붙이세요.', 'In the fog, range drops by 15%. Keep your towers close to the road.']],
@@ -186,16 +186,16 @@ var TF_STORY = {
     ['chrono', '전령 기병이 참호 사이를 달립니다. 기관포탑으로 길목을 막으세요.', 'Courier cavalry race between the trenches. Lock down the road with Autocannon Towers.']],
   c9s02: [
     ['ara', '대포를 끄는 차가 기어 와요. 엄청 튼튼해 보여요.', 'A tractor hauling a cannon is crawling in. It looks really tough.'],
-    ['chrono', '체력이 아주 많습니다. 항구 포대나 트레뷰셋 같은 큰 한 방을 길을 따라 이어 세우세요.', 'It has huge health. Line the road with heavy hitters like the Harbor Battery and Trebuchet.']],
+    ['chrono', '체력이 아주 많습니다. 항구 포대 같은 큰 한 방을 길을 따라 이어 세우세요.', 'It has huge health. Line the road with heavy hitters like the Harbor Battery.']],
   c9s03: [
     ['ara', '하늘에 날개가 두 겹인 비행기가 떴어요!', 'Biplanes in the sky!'],
     ['chrono', '복엽기는 하늘 항로로 곧장 옵니다. 대공포를 항로 아래에 세우세요.', 'Biplanes fly straight down their air route. Put Flak Guns under the route.']],
   c9s04: [
     ['ara', '녹색 가스 구름이 깔려요. 그 속에서 병사가 사라져요!', 'Green gas is rolling in. Soldiers vanish inside it!'],
-    ['chrono', '독가스 부대는 토템이나 장승 곁에서 드러납니다. 구급차는 적을 고치니 기관포탑으로 먼저 잡으세요.', 'Gas troops are revealed near a Totem Pole or Jangseung. Ambulances heal enemies, so take them out first with Autocannon Towers.']],
+    ['chrono', '독가스 부대는 불씨 화로 곁에서 드러납니다. 구급차는 적을 고치니 기관포탑으로 먼저 잡으세요.', 'Gas troops are revealed near an Ember Brazier. Ambulances heal enemies, so take them out first with Autocannon Towers.']],
   c9s05: [
     ['ara', '마름모꼴 쇳덩이가 진흙을 헤치고 와요!', 'A diamond-shaped hunk of steel is plowing through the mud!'],
-    ['chrono', '초기 전차입니다. 쓰러지면 보병이 나와요. 석궁 망루와 항구 포대로 장갑을 뚫으세요.', 'An early tank. Infantry come out when it falls. Punch through the armor with Crossbow Turrets and the Harbor Battery.']],
+    ['chrono', '초기 전차입니다. 쓰러지면 보병이 나와요. 항구 포대의 포탄으로 장갑을 뚫으세요.', 'An early tank. Infantry come out when it falls. Punch through the armor with Harbor Battery shells.']],
   c9s06: [
     ['ara', '사이렌이에요! 하늘이 비행기로 덮였어요!', 'Sirens! The sky is full of planes!'],
     ['chrono', '공습입니다. 하늘의 적이 많이 와요. 대공포를 평소보다 두 배로 세우세요.', 'An air raid. Lots of flyers are coming. Build twice the usual number of Flak Guns.']],
@@ -216,7 +216,7 @@ var TF_STORY = {
     ['chrono', '빠르게 지나갑니다. 대공포를 항로를 따라 줄지어 세우고, 비행장의 전투기로 쫓으세요.', 'They pass quickly. Line Flak Guns along the air route and chase them with fighters from the Airfield.']],
   c10s04: [
     ['ara', '수풀에서 총구가 번쩍였어요. 그런데 아무도 안 보여요.', 'A muzzle flashed in the bushes, but nobody is there.'],
-    ['chrono', '위장 저격병은 토템 기둥 곁에서 드러납니다. 보급 트럭은 적을 고치니 먼저 터뜨리세요.', 'Camouflaged snipers are revealed near a Totem Pole. Supply trucks repair enemies, so blow them up first.']],
+    ['chrono', '위장 저격병은 저격탑이 찾아냅니다. 보급 트럭은 적을 고치니 먼저 터뜨리세요.', 'The Sniper Tower spots camouflaged snipers. Supply trucks repair enemies, so blow them up first.']],
   c10s05: [
     ['ara', '전차예요! 포탄을 맞은 탑이 멈췄어요!', 'Tanks! A tower got hit by a shell and stopped!'],
     ['chrono', '전차 포탄은 탑을 잠깐 멈춥니다. 탑을 흩어 세우고 다연장 로켓으로 두꺼운 장갑을 두들기세요.', 'Tank shells stun towers for a moment. Spread your towers out and hammer the thick armor with Rocket Launchers.']],
@@ -231,7 +231,7 @@ var TF_STORY = {
   c11s01: [
     ['chrono', '1950년대, 눈 덮인 산과 강입니다.', null],
     ['ara', '저격 탑을 받았어요. 멀리서 숨은 적도 봐요.', null],
-    ['chrono', '설상 정찰병은 빠르지만 얼음에 약합니다. 기관포탑과 겨울 뿔나팔로 묶으세요.', 'Snowmobile scouts are fast but weak to ice. Pin them with Autocannon Towers and the Winter Horn.']],
+    ['chrono', '설상 정찰병은 빠르지만 얼음에 약합니다. 기관포탑과 모래시계로 묶으세요.', 'Snowmobile scouts are fast but weak to ice. Pin them with Autocannon Towers and the Hourglass.']],
   c11s02: [
     ['ara', '흰 칠을 한 전차가 고개를 넘어와요.', 'A white-painted tank is coming over the pass.'],
     ['chrono', '포탄으로 탑을 멈춥니다. 박격포 진지로 멀리서 먼저 때리고 다연장 로켓으로 마무리하세요.', 'Its shells stun towers. Strike first from range with the Mortar Nest, then finish with Rocket Launchers.']],
@@ -264,13 +264,13 @@ var TF_STORY = {
     ['chrono', '헬기는 하늘로 옵니다. 대공포를 날아오는 쪽에 모으세요.', 'Helicopters come by air. Gather Flak Guns on their approach.']],
   c12s04: [
     ['ara', '땅이 들썩여요. 땅굴로 다니나 봐요!', 'The ground is heaving. They are moving through tunnels!'],
-    ['chrono', '땅굴병은 탑 가까이에서만 보입니다. 저격탑과 토템 기둥을 길가에 두고, 보급 트럭부터 끊으세요.', 'Tunnel troops only show up near towers. Put a Sniper Tower and a Totem Pole by the road, and cut off the supply trucks first.']],
+    ['chrono', '땅굴병은 탑 가까이에서만 보입니다. 저격탑을 길가에 두고, 보급 트럭부터 끊으세요.', 'Tunnel troops only show up near towers. Put a Sniper Tower by the road, and cut off the supply trucks first.']],
   c12s05: [
     ['ara', '늪에서 악어가 기어 나와요. 가죽이 엄청 두꺼워요!', 'Crocodiles are crawling out of the swamp. Their hide is so thick!'],
     ['chrono', '늪 악어는 불에 약합니다. 불 속성 능력을 얹고 다연장 로켓으로 태우세요.', 'Swamp crocodiles are weak to fire. Add fire abilities and burn them with Rocket Launchers.']],
   c12s06: [
     ['ara', '비가 쏟아지고 정글이 캄캄해요.', 'The rain is pouring and the jungle is pitch black.'],
-    ['chrono', '밤이라 사거리가 줄고 숨은 적이 많습니다. 저격탑과 토템 기둥으로 길목을 밝히세요.', 'At night range shrinks and hidden enemies swarm. Light up the road with Sniper Towers and Totem Poles.']],
+    ['chrono', '밤이라 사거리가 줄고 숨은 적이 많습니다. 길목마다 저격탑을 두어 숨은 적을 찾으세요.', 'At night range shrinks and hidden enemies swarm. Post Sniper Towers at each chokepoint to find them.']],
   c12s07: [
     ['nemek', '강을 거슬러 오르는 포함이다. 하늘, 물, 땅. 어디를 막을 테냐?', 'A gunboat sailing upriver. Sky, water, land. Which will you block?'],
     ['chrono', '강 하구에 거대한 포함이 나타났습니다.', null],
@@ -340,7 +340,7 @@ var TF_STORY = {
     ['chrono', '그림자 외계인은 저격탑이 찾아냅니다. 분열 점액은 궤도 포대처럼 넓게 치는 탑으로.', 'The Sniper Tower finds shadow aliens. Hit splitting slime with wide attacks like the Orbital Battery.']],
   c15s05: [
     ['ara', '방어막을 두른 외계 보행기예요.', 'An alien walker wrapped in a barrier.'],
-    ['chrono', '방어막은 전기에 약합니다. 플라스마 코일과 테슬라 코일을 길목에 모으세요.', 'Barriers are weak to electricity. Gather Plasma Coils and Tesla Coils at the chokepoint.']],
+    ['chrono', '방어막은 전기에 약합니다. 플라스마 코일을 길목에 모으세요.', 'Barriers are weak to electricity. Gather Plasma Coils at the chokepoint.']],
   c15s06: [
     ['ara', '적이 적게 오는데, 하나하나가 무서워요.', 'Fewer enemies, but every single one of them is scary.'],
     ['chrono', '정예 함대입니다. 상성이 맞는 탑을 끝까지 키워 한 놈씩 확실히 잡으세요.', 'An elite fleet. Fully upgrade the right counters and take them down one at a time.']],
