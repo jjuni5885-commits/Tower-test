@@ -651,7 +651,7 @@ function mqBackground(g, view) {
   if (!(tfTx && (T.gnd === 'flag' || T.gnd === 'pave' || T.gnd === 'dock'))) MQ_GND[T.gnd](E); mk('ground');
   // 바위 칸('#') 바닥: 살짝 어두운 판(건설 불가가 읽히게) + 빛나는 소품의 빛 자리
   for (var rr = 0; rr < ROWS; rr++) for (var cc = 0; cc < COLS; cc++) if (g.kind[rr * COLS + cc] === 'rock') {
-    var pd = shp().rrect(E.X(cc) + S * 0.06, E.Y(rr) + S * 0.06, S * 0.88, S * 0.88, S * 0.12); x.fillStyle = rgba(T.ch === 2 ? '#05040c' : '#101216', T.ch === 2 ? 0.3 : 0.2); x.fill(pd.p);
+    if (typeof TF_POL === 'undefined' || !TF_POL.on) { var pd = shp().rrect(E.X(cc) + S * 0.06, E.Y(rr) + S * 0.06, S * 0.88, S * 0.88, S * 0.12); x.fillStyle = rgba(T.ch === 2 ? '#05040c' : '#101216', T.ch === 2 ? 0.3 : 0.2); x.fill(pd.p); }   // v1.28: 칸 네모 대신 tf_polish.js가 무리 그늘을 깜
     var bk = T.blk[((cc * 3 + rr * 5) % 6) % T.blk.length], L = MQ_LIT[bk]; if (L) E.lights.push({ x: cc + 0.5 + L[3], y: rr + 0.7, c: L[0], r: L[1], a: L[2] });
   }
   // 3) 물, 용암 (art_map.js의 그리기를 그대로 씀. 물 모양은 MB 갈래 담당)

@@ -1091,5 +1091,9 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["꿰뚫는 탑과", "with a piercing tower"],
   ["빠른 연사 탑과", "with a rapid-fire tower"],
   ["지름길: 곧은 길로 온 적이 먼저 닿아요. 갈라지는 곳을 지키세요", "Shortcut: enemies on the straight road arrive first. Guard the fork!"],
-  ["갈림길: 적이 두 길로 나뉘어 와요. 가운데에서 두 길을 함께 지키세요", "Fork: enemies split into two roads. Build in the middle to cover both!"]
+  ["갈림길: 적이 두 길로 나뉘어 와요. 가운데에서 두 길을 함께 지키세요", "Fork: enemies split into two roads. Build in the middle to cover both!"],
+  // v1.28 상성 표시
+  ["잘 잡는 적", "Strong vs"]
 ]);
+// v1.28 이야기 다시 쓰기(tf_story.js): 새 대사 영어
+if (typeof TF_STORY_EN !== 'undefined') I18N_ROWS.push.apply(I18N_ROWS, TF_STORY_EN);

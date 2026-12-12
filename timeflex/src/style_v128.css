@@ -1,0 +1,28 @@
+/* ===== style_v128.css : v1.28 점검 손질 ===== */
+/* 웨이브 단추: 하늘, 바다 경고 표시가 커지며 '다음 웨이브' 글자를 덮던 것 */
+#bWave .wl .uDm.wn1 { margin-left: 4px; animation-name: uWarn128; }
+#bWave .wl .uDm.wn1 + .uDm.wn1 { margin-left: 6px; }
+@keyframes uWarn128 { 50% { transform: scale(1.12); box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(255, 120, 60, 0.75); } }
+
+/* 이야기 장면: 희뿌옇던 배경을 어둡고 영화처럼(가장자리 어둠, 위아래 검은 띠, 천천히 다가가는 배경), 화자마다 이름표 색, 악당 대사는 어두운 보라 상자 */
+#story { overflow: hidden; background: #0b0910; }
+#stBg { filter: blur(2px) saturate(1.12) brightness(0.7); transform-origin: 50% 45%; animation: stPan128 16s ease-in-out infinite alternate; }
+@keyframes stPan128 { from { transform: scale(1.04); } to { transform: scale(1.12) translate(-1.2%, -1%); } }
+#story .sbg { background: radial-gradient(130% 85% at 50% 42%, rgba(8, 6, 16, 0) 38%, rgba(8, 6, 16, 0.62) 100%), linear-gradient(180deg, rgba(8, 6, 16, 0.45), rgba(8, 6, 16, 0.08) 26%, rgba(8, 6, 16, 0.14) 58%, rgba(8, 6, 16, 0.82)); }
+#story::before, #story::after { content: ''; position: absolute; left: 0; right: 0; height: 6.5%; background: #050409; z-index: 1; pointer-events: none; animation: stBar128 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#story::before { top: 0; transform-origin: 50% 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+#story::after { bottom: 0; transform-origin: 50% 100%; box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.45); }
+@keyframes stBar128 { from { transform: scaleY(0); } }
+#story .sbox, #stSkip { z-index: 2; }
+#story .sbox { box-shadow: 0 5px 0 var(--csh), 0 18px 40px rgba(0, 0, 0, 0.55); }
+#story .txt .stGhost { visibility: hidden; }
+#story.typing .snext { opacity: 0; animation: none; }
+#story .who.sp_chrono { background: linear-gradient(180deg, #4fd6cf, #16808c); text-shadow: 0 2px 0 rgba(6, 70, 80, 0.55); }
+#story .who.sp_ara { background: linear-gradient(180deg, #ffa45c, #d4532b); text-shadow: 0 2px 0 rgba(120, 40, 10, 0.5); }
+#story .who.sp_nemek { background: linear-gradient(180deg, #b07aff, #4b1c8e); text-shadow: 0 2px 0 rgba(30, 0, 60, 0.6); box-shadow: 0 0 0 2px #2a1050, 0 3px 0 2px #12081f, 0 0 16px rgba(170, 110, 255, 0.6); }
+#story.vil .sbox { background: linear-gradient(180deg, #2b1d46, #160e27); border-color: #9a68ff; color: #f2eaff; box-shadow: 0 5px 0 #0b0614, 0 0 26px rgba(150, 95, 255, 0.45), 0 18px 40px rgba(0, 0, 0, 0.6); }
+#story.vil .snext { color: #cbb6ff; }
+#story.vil .sbg { background: radial-gradient(130% 85% at 50% 42%, rgba(40, 6, 30, 0) 30%, rgba(30, 4, 26, 0.7) 100%), linear-gradient(180deg, rgba(20, 4, 24, 0.55), rgba(60, 10, 40, 0.12) 30%, rgba(40, 6, 30, 0.2) 60%, rgba(12, 4, 18, 0.86)); transition: background 0.4s; }
+/* 이야기 중에는 알림 글이 이름표를 덮지 않게 위로 */
+body.tfStory #toast { bottom: auto; top: calc(60px + var(--sat)); }
+@media (prefers-reduced-motion: reduce) { #stBg { animation: none; } }

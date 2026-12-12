@@ -63,6 +63,10 @@ function tfClone(o) { return JSON.parse(JSON.stringify(o)); }
   TOWERS.totem = totem;
 })();
 var TF_CH_HP = { 10: 0.86 };   // v1.6 장별 적 체력 보정: 10장(1940년대)이 앞뒤 장보다 눈에 띄게 어려웠음(봇 4/7 승)
+// v1.28 판별 체력 보정: 장 마지막 관문(우두머리) 판이 그 장 중간 판보다 쉬웠음(봇이 목숨을 거의 안 잃고 이김). 마지막 판이 절정이 되게
+var TF_ST_HP = { c3s07: 1.8, c4s07: 2.0, c12s07: 2.2, c14s07: 2.4, c15s07: 2.8 };   // 봇 시험(v1.28): 앞쪽을 1.5배로 올리면 15-7이 9웨이브에 무너지고, 끝쪽은 3배여도 거의 안 샘 → 끝으로 갈수록만 올림
+// 배수는 웨이브를 따라 오름(제곱 곡선): 첫 웨이브 1배, 절반쯤 1/4만큼, 마지막 웨이브에 위 배수. 초반 돈 흐름은 그대로 두고 끝을 절정으로(한꺼번에 올리면 봇이 9웨이브에 무너지는 절벽이 생김)
+function tfStHp(g) { var m = g.M && TF_ST_HP[g.M.id]; if (!m) return 1; var f = g.N > 1 ? Math.min(1, Math.max(0, (g.wave - 1) / (g.N - 1))) : 1; return 1 + (m - 1) * f * f; }
 var TF_WEAK_MUL = 1.2;   // v1.6 약점 탑 피해 배율(logic.js hurt)
 var TF_ERA_TOWERS = { 1: ['sling', 'spear', 'bonfire', 'totem'] };
 var TF_START = ['sling', 'spear'];

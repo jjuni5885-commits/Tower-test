@@ -9,7 +9,8 @@ from fontTools.merge import Merger
 src, nm, out = sys.argv[1], sys.argv[2], sys.argv[3]
 text = ''
 for f in glob.glob(os.path.join(src, '*.js')) + glob.glob(os.path.join(src, '*.html')) + glob.glob(os.path.join(src, '*.css')):
-    text += open(f, encoding='utf-8').read()
+    try: text += open(f, encoding='utf-8').read()
+    except UnicodeDecodeError: print('skip (not utf-8 data):', os.path.basename(f))   # tf_walk_data.js 같은 그림 자료
 # 다국어(i18n): 한자, 가나, 태국, 데바나가리, 아랍 글자는 기기 글꼴로 그림 → 자르지 않음(일본어 가나만 Pretendard로 섞여 보이는 것도 막음)
 def sysfont(ch):
     o = ord(ch)

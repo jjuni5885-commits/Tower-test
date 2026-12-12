@@ -13,6 +13,7 @@ module.exports = function (root, upto) {
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });
     if (upto && f === upto) break;
   }
+  if (process.env.FD_EVAL) vm.runInContext(process.env.FD_EVAL, ctx);   // 시험용 값 바꾸기: FD_EVAL='TF_ST_HP.c15s07=1.5'
   ctx.run = function (code) { return vm.runInContext(code, ctx); };
   return ctx;
 };

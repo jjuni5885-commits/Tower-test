@@ -54,18 +54,33 @@ function tfsGhost() {
   im.style.width = im.style.height = sz + 'px';
   var rr = gh.querySelector('.tfsRng'), d = rng >= 20 ? 0 : rng * 2 * V.css; rr.style.width = rr.style.height = d + 'px'; rr.style.display = ok && d ? '' : 'none';
 }
+// v1.28 상성: 다음 웨이브 적마다 약점 탑(이번 편성에 있는 탑은 밝게, 없는 탑은 흐리게)
+function tfsWeak(g, k) {
+  var E = ENEMIES[k] || {}, w = Array.isArray(E.weak) ? E.weak.filter(function (q) { return TOWERS[q]; }) : [], ok = g.towersOk || [];
+  if (!w.length) return '';
+  w.sort(function (a, b) { return (ok.indexOf(b) >= 0) - (ok.indexOf(a) >= 0); });
+  return '<i class="tfsWk"><small>약점</small>' + w.slice(0, 3).map(function (q) { return '<img class="' + (ok.indexOf(q) >= 0 ? 'on' : 'off') + '" src="' + uibTwIcon(q, 1, 0, 48) + '" alt="" title="' + esc(TOWERS[q].short || TOWERS[q].name) + '">'; }).join('') + '</i>';
+}
+// v1.28 상성: 이 판에 나오는 적 가운데 이 탑이 약점인 적
+function tfsGoodVs(g, k) {
+  var list = (RD.warm || []).filter(function (q) { var E = ENEMIES[q]; return E && Array.isArray(E.weak) && E.weak.indexOf(k) >= 0; });
+  if (!list.length) return '';
+  return '<div class="tfsGv"><small>잘 잡는 적</small>' + list.slice(0, 6).map(function (q) { return '<img src="' + enemyIcon(q, 48) + '" alt="" title="' + esc(ENEMIES[q].name) + '">'; }).join('') + '</div>';
+}
 // 상점 칸 위에 손을 올리면 설명과 능력치
 function tfsInfo() {
   var el = $('tfsInfo'); if (!el) return;
   var k = TFS.hov || TFS.pick, L = 1, B = 0, st = UI.tray && UI.tray.kind === 'tower' && UI.tray.t;
   if (!k && st) { k = st.k; L = st.lvl; B = st.br; }   // v1.23 맵에서 고른 탑은 그 단계 모습으로
   var sig = k ? k + L + ':' + B : '';
+  document.body.classList.toggle('tfsInfoOn', !!(k && TOWERS[k] && G));
   if (!k || !TOWERS[k] || !G) { TFS.isig = ''; el.innerHTML = ''; el.className = 'tfsInfo'; return; }
   if (TFS.isig === sig) return; TFS.isig = sig;
   var T = TOWERS[k], nm = typeof towerTitle === 'function' && L > 1 ? towerTitle(k, L, B) : T.name, pr = '';
   try { pr = '<img class="tfsPor" alt="" src="' + uibTwIcon(k, L, B, Math.round(150 * Math.min(2, window.devicePixelRatio || 1))) + '">'; } catch (e) { }   // v1.23 큰 탑 초상
   var h = pr + '<b>' + esc(nm) + '</b><p>' + esc(T.desc || '') + '</p>';
   try { h += '<span>' + esc(statLine(towerStats(k, L, B), k)) + '</span>'; } catch (e) { }
+  try { h += tfsGoodVs(G, k); } catch (e) { }
   el.innerHTML = h; el.className = 'tfsInfo on';
 }
 // 캔버스 클릭: 상점에서 탑을 골랐으면 그 칸에 바로 건설
@@ -112,7 +127,7 @@ function tfsTick(force) {
       ks.sort(function (a, b) { return (ENEMIES[b].boss ? 1e9 : 0) + threatOf(b) * info.types[b] - (ENEMIES[a].boss ? 1e9 : 0) - threatOf(a) * info.types[a]; });
       ks.slice(0, 6).forEach(function (k) {
         var E = ENEMIES[k], d = fdDom(E);
-        h2 += '<div class="tfsE' + (E.boss ? ' boss' : '') + '"><img src="' + enemyIcon(k, 64) + '" alt=""><span>' + esc(E.name) + (typeof tfTraitHtml === 'function' ? tfTraitHtml(k) : '') + (E.boss ? '<em>우두머리</em>' : d === 'a' ? '<em class="a">하늘</em>' : d === 's' ? '<em class="s">바다</em>' : '') + '</span><b>×' + info.types[k] + '</b></div>';
+        h2 += '<div class="tfsE' + (E.boss ? ' boss' : '') + '"><img src="' + enemyIcon(k, 64) + '" alt=""><span>' + esc(E.name) + (typeof tfTraitHtml === 'function' ? tfTraitHtml(k) : '') + (E.boss ? '<em>우두머리</em>' : d === 'a' ? '<em class="a">하늘</em>' : d === 's' ? '<em class="s">바다</em>' : '') + tfsWeak(g, k) + '</span><b>×' + info.types[k] + '</b></div>';
       });
       if (ks.length > 6) h2 += '<div class="tfsMore">+' + (ks.length - 6) + '</div>';
     } else h2 = '<div class="tfsDone">마지막 웨이브</div>';

@@ -70,3 +70,13 @@ body.pcol.tfsOn.tfsPicking #tfsGhost.ok, body.pcol.tfsOn.tfsPicking #tfsGhost.no
 .tfsDim .tfsSide { opacity: 0.45; pointer-events: none; filter: saturate(0.6); transition: opacity 0.2s; }
 .tfsCard h4, .tfsStage b, .tfsSt b, .tfsGo b { font-family: 'CUTE', 'PRT', sans-serif; font-weight: 400; }
 @media (max-height: 780px) { .tfsPor { width: 110px; height: 110px; } }
+
+/* v1.28 상성: 다음 웨이브 약점 탑, 탑 설명의 잘 잡는 적 */
+.tfsWk { display: flex; align-items: center; gap: 3px; margin-top: 2px; font-style: normal; }
+.tfsWk small, .tfsGv small { font-size: 11px; opacity: 0.6; margin-right: 2px; }
+.tfsE .tfsWk img { width: 22px; height: 22px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1.5px rgba(74, 42, 90, 0.25); }
+.tfsE .tfsWk img.off { opacity: 0.38; filter: grayscale(1); }
+.tfsGv { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 5px; }
+.tfsGv img { width: 26px; height: 26px; border-radius: 7px; background: rgba(255, 255, 255, 0.8); box-shadow: 0 0 0 1.5px rgba(74, 42, 90, 0.2); }
+/* 낮은 PC 화면: 탑 설명이 열리면 키보드 안내를 접어 아래로 넘치지 않게 */
+@media (max-height: 860px) { body.tfsInfoOn .tfsKeys { display: none; } }
