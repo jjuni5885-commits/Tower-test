@@ -738,7 +738,10 @@ cv.addEventListener('pointermove',e=>{if(G&&G.aiming)aimAt(e)});
 cv.addEventListener('pointerup',e=>{if(G&&G.aiming){G.aiming=false;if(G.aimOK)fire()}});
 cv.addEventListener('pointercancel',()=>{if(G){G.aiming=false;G.aimOK=false}});
 const keys={};
-addEventListener('keydown',e=>{audio();keys[e.key]=1;if(!G||G.demo)return;
+addEventListener('keydown',e=>{audio();keys[e.key]=1;
+  /* PC: 첫 화면, 결과 창에서도 Enter/Space로 큰 단추 */
+  if((e.key==='Enter'||e.key===' ')&&!e.repeat){const box=ovOpen()?ov:(title.style.display!=='none'?title:null);if(box){const b=box.querySelector('.btn.g')||box.querySelector('.play')||box.querySelector('button.btn');if(b){b.click();e.preventDefault();return}}}
+  if(!G||G.demo)return;
   if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(G.paused)resume();else if(!ovOpen())pause();return}
   if(G.paused||ovOpen())return;
   if((e.key===' '||e.key==='Enter'||e.key==='ArrowUp')&&G.st==='aim'){G.aimOK=true;fire();e.preventDefault()}
