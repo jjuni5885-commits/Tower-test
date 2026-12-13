@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.8.2 (2026-12-06)
+  버전 v1.8.3 (2026-12-13)
+  - v1.8.3: 세부 점검. 나라 전장(일본, 이탈리아, 영국 등)에서 봇이 바다 너머 목표를 노리다 벽에 붙어 맴돌던 것(땅으로 이어진 길 찾기, 물 위 목표 버림), 보호막 동안 봇이 지나가면 내 꼬리 표시가 덮여 끊기던 것, 이긴 뒤 결과 화면 전에 터지면 패배로 바뀌던 것, 별사탕이 멈춤/다음 판에도 시계로 생겨 늘어나던 것, 창을 벗어나면 키가 눌린 채 남던 것, 스페이스가 눌러 둔 단추를 또 누르던 것. 첫 화면 좌우 키로 전장 고르기, 멈춤에서 스페이스로 계속
   - v1.8.2: 젤리 표정(제미나이 그림): 적이 가까우면 놀란 얼굴, 땅을 먹으면 웃는 얼굴(art/jellies_shock.webp, jellies_happy.webp)
   - v1.8.1: 난이도 올림: 3판 뒤부터 보호막 8초, 봇이 내 꼬리를 피하지 않고 짧은 꼬리도 노림, 봇 공격성 .3~1/쫓는 범위 넓힘/도는 빠르기 14, 쫓다가도 꼬리가 위험하면 집으로, 1등이면 더 노림. 승리는 끝까지 살아남기 또는 75%(전 50%)
   - v1.8.0: 규칙: 탈락한 상대는 다시 나오지 않음(마지막까지 남으면 승리, 50% 정복도 승리), 꼬리를 밟아 잡으면 그 땅을 통째로 가져감, 남은 젤리 수 표시
@@ -418,7 +419,7 @@ function spawn(e){
 }
 
 // ---------- 규칙 ----------
-let particles=[],floats=[],flashes=[],pickups=[];
+let particles=[],floats=[],flashes=[],pickups=[],pickQ=[];
 let shake=0,gameT=0,running=false,paused=false,overT=-1,overInfo=null,won=false;
 function enterCell(e,c){
   if(c<0||wall[c])return;
@@ -431,11 +432,12 @@ function enterCell(e,c){
   if(owner[c]===e.id){if(e.trailCells.length)capture(e);}
   else{
     if(!e.trailCells.length&&e===player)sfx('out');
-    trail[c]=e.id;e.trailCells.push(c);e.trailPts.push([e.x,e.y]);
+    if(!trail[c])trail[c]=e.id; // 보호막 꼬리 위는 표시를 덮지 않음(내 꼬리가 끊기던 것)
+    e.trailCells.push(c);e.trailPts.push([e.x,e.y]);
   }
 }
 function capture(e){
-  for(const c of e.trailCells){trail[c]=0;if(owner[c]!==e.id){if(owner[c])byId[owner[c]].owned--;owner[c]=e.id;e.owned++;}}
+  for(const c of e.trailCells){if(trail[c]===e.id)trail[c]=0;if(owner[c]!==e.id){if(owner[c])byId[owner[c]].owned--;owner[c]=e.id;e.owned++;}}
   // 바깥에서 물 채우기: 닿지 않은 곳이 둘러싼 땅
   vis.fill(0);const st=[0];vis[0]=1;
   while(st.length){const c=st.pop();const i=c%G,j=(c-i)/G;
@@ -462,6 +464,7 @@ function capture(e){
 }
 function kill(v,by,why){
   if(!v.alive)return;
+  if(v===player&&won)return; // 이긴 뒤에는 터지지 않음
   v.alive=false;
   for(const c of v.trailCells)if(trail[c]===v.id)trail[c]=0;
   // 꼬리를 밟아 잡으면 그 땅을 통째로 가져감. 그 밖에는 땅이 사라짐
@@ -536,9 +539,31 @@ function planOut(e){
     const d=2+Math.random()*(2+b.agg*5),L=3+Math.random()*(3+b.agg*7),sd=Math.random()<.5?1:-1;
     let w1=[x+ca*d,y+sa*d],w2=[w1[0]-sa*sd*L,w1[1]+ca*sd*L],w3=[x-sa*sd*L,y+ca*sd*L];
     const fix=p=>{let q=p;for(let s=0;s<8&&isWall(q[0],q[1]);s++)q=[q[0]+(MCX-q[0])*.15,q[1]+(MCY-q[1])*.15];return q;};
-    b.wps=[[x,y],fix(w1),fix(w2),fix(w3)];b.mode='plan';return;
+    const W=[[x,y],fix(w1),fix(w2),fix(w3)];
+    const bad=W.some(q=>isWall(q[0],q[1])); // 물 위 목표는 못 씀(봇이 닿지 못해 맴돌던 것)
+    if(bad||(t<7&&!(losClear(x,y,W[1][0],W[1][1])&&losClear(W[1][0],W[1][1],W[2][0],W[2][1])&&losClear(W[2][0],W[2][1],W[3][0],W[3][1]))))continue; // 바다를 건너는 계획은 버림
+    b.wps=W;b.mode='plan';return;
   }
   b.wps=[[MCX,MCY]];b.mode='plan';
+}
+// 길 찾기: 목표가 바다나 벽 너머면(나라 전장의 만, 반도) 땅으로 이어진 길을 따라감(봇이 벽에 붙어 맴돌던 것)
+function losClear(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/.35);for(let k=1;k<=n;k++){const t=k/n;if(isWall(x0+(x1-x0)*t,y0+(y1-y0)*t))return false;}return true;}
+let navPrev=null,navQ=null;
+function navAim(e,tx,ty){
+  if(losClear(e.x,e.y,tx,ty))return [tx,ty];
+  const s0=cellAt(e.x,e.y);let g=cellAt(tx,ty);if(s0<0||wall[s0])return [tx,ty];
+  if(g<0||wall[g]){ // 목표가 물 위면 가장 가까운 땅 칸으로
+    let bd=1e9,bc=-1;const ci=Math.floor(tx),cj=Math.floor(ty);
+    for(let r=1;r<12&&bc<0;r++)for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){if(i<0||j<0||i>=G||j>=G||wall[j*G+i])continue;const d=(i+.5-tx)**2+(j+.5-ty)**2;if(d<bd){bd=d;bc=j*G+i;}}
+    if(bc<0)return [tx,ty];g=bc;tx=g%G+.5;ty=(g-g%G)/G+.5;if(losClear(e.x,e.y,tx,ty))return [tx,ty];}
+  if(!navPrev||navPrev.length!==N2){navPrev=new Int32Array(N2);navQ=new Int32Array(N2);}
+  navPrev.fill(-1);navPrev[s0]=s0;let h=0,t=0;navQ[t++]=s0;
+  while(h<t){const c=navQ[h++];if(c===g)break;const i=c%G;
+    for(const n of [i>0?c-1:-1,i<G-1?c+1:-1,c-G,c+G])if(n>=0&&n<N2&&navPrev[n]<0&&!wall[n]){navPrev[n]=c;navQ[t++]=n;}}
+  if(navPrev[g]<0)return [tx,ty];
+  const path=[];for(let c=g;c!==s0;c=navPrev[c])path.push(c);path.reverse();
+  for(let k=Math.min(path.length-1,16);k>=0;k--){const c=path[k],x=c%G+.5,y=(c-c%G)/G+.5;if(k===0||losClear(e.x,e.y,x,y))return [x,y];}
+  return [tx,ty];
 }
 let aliveN=10;
 function botThink(e){
@@ -571,11 +596,14 @@ function botThink(e){
   if(b.mode==='chase'){[tx,ty]=b.chase;}
   else if(b.mode==='home'){const h=b.home||nearestOwn(e);if(h){[tx,ty]=h;}else{tx=MCX;ty=MCY;}}
   else{
+    if(b.wps.length&&b.wps[0]!==b.wp0){b.wp0=b.wps[0];b.wpT=gameT;}
+    if(b.wps.length&&gameT-b.wpT>6){b.wps.shift();b.wp0=null;} // 6초 넘게 못 닿는 목표는 버림(맴돌기 방지)
     while(b.wps.length&&Math.hypot(b.wps[0][0]-e.x,b.wps[0][1]-e.y)<1)b.wps.shift();
     if(!b.wps.length){b.mode=out?'home':'plan';if(!out)planOut(e);}
     const w=b.wps[0]||[MCX,MCY];tx=w[0];ty=w[1];
     if(out&&!b.wps.length){const h=nearestOwn(e);if(h){tx=h[0];ty=h[1];}}
   }
+  [tx,ty]=navAim(e,tx,ty);
   const want=Math.atan2(ty-e.y,tx-e.x);
   const offs=[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,3.14];
   e.tang=want;
@@ -583,6 +611,7 @@ function botThink(e){
 }
 
 // ---------- 별사탕 ----------
+function tickPick(dt){for(const p of pickups)p.t+=dt;for(let k=pickQ.length-1;k>=0;k--){pickQ[k]-=dt;if(pickQ[k]<=0){pickQ.splice(k,1);spawnPickup();}}}
 function spawnPickup(){
   const c0=pickCells[(Math.random()*pickCells.length)|0];if(c0!==undefined)pickups.push({x:c0%G+.5,y:Math.floor(c0/G)+.5,t:Math.random()*6});
 }
@@ -590,7 +619,7 @@ function spawnPickup(){
 // ---------- 진행 ----------
 let coinsRun=0,inputAng=null;
 function newGame(){
-  loadMap(save.map);ents=[];byId=[];particles=[];floats=[];flashes=[];pickups=[];
+  loadMap(save.map);ents=[];byId=[];particles=[];floats=[];flashes=[];pickups=[];pickQ=[];
   const used=new Set([save.skin]);
   player=makeEnt(1,SKINS[save.skin].c,T.you,false,save.face,save.skin);ents.push(player);
   const names=T.bots.slice().sort(()=>Math.random()-.5);
@@ -653,7 +682,7 @@ function step(dt){
       if(e.alive&&Math.hypot(p.x-e.x,p.y-e.y)<1){pickups.splice(k,1);e.rush=3.5;
         if(e===player){sfx('star');toast(T.rush);}
         for(let q=0;q<12;q++){const a=q/12*Math.PI*2;particles.push({x:p.x,y:p.y,vx:Math.cos(a)*4,vy:Math.sin(a)*4,life:.5,t:0,col:'#ffe14d',r:.15,star:1});}
-        setTimeout(spawnPickup,4000);}
+        pickQ.push(4);}
     }
   }
   headClash();
@@ -672,7 +701,7 @@ function step(dt){
   particles=particles.filter(p=>p.t<p.life);
   for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
   for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);
-  for(const p of pickups)p.t+=dt;
+  tickPick(dt);
   shake*=Math.pow(.02,dt);
 }
 function gameOver(){
@@ -901,9 +930,11 @@ function toast(s){ui.toast.style.top=running?'':'calc(env(safe-area-inset-top) +
 // ---------- 입력 ----------
 const keys={};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Escape'||e.code==='KeyP'){if(running)setPause(!paused);}
-  if((e.code==='Space'||e.code==='Enter')){if(!ui.title.classList.contains('hide'))startGame();else if(!ui.over.classList.contains('hide'))startGame();}
+  if((e.code==='Space'||e.code==='Enter')){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(!ui.title.classList.contains('hide'))startGame();else if(!ui.over.classList.contains('hide'))startGame();else if(running&&paused)setPause(false);}
+  if(!e.repeat&&!ui.title.classList.contains('hide')&&(e.code==='ArrowLeft'||e.code==='ArrowRight'))pickMap(e.code==='ArrowLeft'?-1:1); // 첫 화면: 좌우 키로 전장 고르기
   if(e.code.startsWith('Arrow'))e.preventDefault();unlockAudio();});
 addEventListener('keyup',e=>{keys[e.code]=0;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;}); // 창을 벗어나면 눌린 키가 남지 않게
 function keyDir(){
   let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),y=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
   if(!x&&!y)return null;return Math.atan2(y,x);
@@ -1050,7 +1081,7 @@ function dailyGift(){
 }
 // 제목 뒤 배경: 봇끼리 노는 판
 function demo(){
-  loadMap(typeof viewMap==='number'?viewMap:save.map);ents=[];byId=[];particles=[];floats=[];flashes=[];pickups=[];
+  loadMap(typeof viewMap==='number'?viewMap:save.map);ents=[];byId=[];particles=[];floats=[];flashes=[];pickups=[];pickQ=[];
   for(let k=0;k<10;k++){const e=makeEnt(k+1,(SKINS[k]||{c:LEMON}).c,T.bots[k],true,k%4,k<9?k:9);ents.push(e);byId[e.id]=e;}
   player=null;for(const e of ents)spawn(e);
   for(let k=0;k<3;k++)spawnPickup();
@@ -1093,7 +1124,7 @@ function demoStep(dt){
   }
   headClash();
   for(const p of particles){p.t+=dt;if(!p.ring){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.05,dt);p.vy*=Math.pow(.05,dt);}}
-  particles=particles.filter(p=>p.t<p.life);for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);for(const p of pickups)p.t+=dt;
+  particles=particles.filter(p=>p.t<p.life);for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);tickPick(dt);
   // 데모에서 땅을 너무 먹으면 초기화
   for(const e of ents)if(e.owned>TOTAL*.3){demo();break;}
 }
@@ -1101,7 +1132,7 @@ viewMap=save.map;demo();refreshTitle();refreshMap();dailyGift();fitOv();
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // 시험용 손잡이
-window.__jt={get ents(){return ents;},get player(){return player;},get TOTAL(){return TOTAL;},get owner(){return owner;},get trail(){return trail;},loadMap,get MAP(){return MAP;},step,newGame,startGame,capture,kill,
+window.__jt={get ents(){return ents;},navAim,get player(){return player;},get TOTAL(){return TOTAL;},get owner(){return owner;},get trail(){return trail;},loadMap,get MAP(){return MAP;},step,newGame,startGame,capture,kill,
   setDir:a=>{inputAng=a;},get state(){return {running,paused,gameT,pct:player&&player.owned/TOTAL*100,alive:player&&player.alive};}};
 </script>
 </body>
