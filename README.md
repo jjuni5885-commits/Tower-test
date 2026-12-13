@@ -6,10 +6,13 @@
 - 어디서 무엇을 고치는지: 게임 운영 지도 https://claude.ai/artifact/NmaBEALPoR8VcQ5hTCxPkZ
 - 몽글 목장 대탈출: https://jjuni5885-commits.github.io/mongle-farm/ (원본은 저장소 mongle-farm)
 - 타임플렉스: https://jjuni5885-commits.github.io/Tower-test/timeflex/
-- 타워플렉스: https://jjuni5885-commits.github.io/Tower-test/towerflex/
 - KNOCK ALLEY(벨트스크롤 격투): https://jjuni5885-commits.github.io/Tower-test/knockalley/
 - BOOMARC(턴제 포격 대전): https://jjuni5885-commits.github.io/Tower-test/boomarc/
+- 슬라임 분열 전쟁(슬라임 퍼즐): https://jjuni5885-commits.github.io/Tower-test/slimesplit/
+- 고철 거인(세로 액션 로그라이트): https://jjuni5885-commits.github.io/Tower-test/colossus/
+- 젤리 땅따먹기(선 그어 땅따먹기): https://jjuni5885-commits.github.io/Tower-test/jellyturf/
 - 네뷸라 브릭샷(세로 공 쏘기 벽돌깨기): https://jjuni5885-commits.github.io/Tower-test/brickshot/
+- 타워플렉스는 첫 화면 목록에서 뺐다(팀장 12/13). 파일은 그대로 두고 손대지 않는다
 
 ## 폴더
 
@@ -19,7 +22,7 @@
 | `timeflex/index.html` | 타임플렉스: 시간 전쟁 빌드본(한 파일). Pages가 이 파일을 보여 줌 |
 | `timeflex/src/` | 타임플렉스 원본 소스(지인 판, 포털판 공통). 개발 메모는 `src/docs/TIMEFLEX.md`, 엔진은 `src/docs/ENGINE.md` |
 | `timeflex/portal/` | 포털(CrazyGames) 제출용: 빌드 방법, 요건 점검, 표지, 번역 도구. `portal/README.md` |
-| `towerflex/index.html` | 타워플렉스: 차원전쟁 빌드본(한 파일) |
+| `towerflex/index.html` | 타워플렉스: 차원전쟁 빌드본(한 파일). 첫 화면 목록에서 뺌(12/13), 팀장이 말할 때까지 손대지 않음 |
 | `towerflex/src/` | 타워플렉스 원본 소스. 난이도 기록은 `src/docs/BALANCE.md` |
 | `knockalley/index.html` | KNOCK ALLEY 원본(빌드 없음, 소리는 코드). 그림은 `knockalley/art/`(제미나이 원화를 잘라 만든 스프라이트, 칸 142x105). 저장 키 `knockalley.v1` |
 | `boomarc/index.html`, `boomarc/art/` | BOOMARC 빌드본(한 파일)과 그림. 저장 키 `boomarc.v1` |
