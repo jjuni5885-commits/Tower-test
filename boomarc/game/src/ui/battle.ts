@@ -395,7 +395,12 @@ export class BattleScene implements Scene {
         } else outlineText(ctx, tr('발사 단추를 꾹 누르고 있다가 원하는 힘에서 떼세요', 'Hold FIRE to charge, release at the power you want'), W / 2 - 60, gy + 4, 19, '#ffe9a8', { lw: 4, maxW: gw });
       }
     }
-    outlineText(ctx, this.app.ui.touchUI ? tr('발사 꾹: 힘 모으기, 떼면 발사 · 화면 위아래 끌기: 각도', 'Hold FIRE to charge, release to shoot · drag up/down: angle') : tr('끌기/↑↓ 각도, Q/E 힘, ←→ 이동, Space 꾹 눌러 발사', 'Drag or ↑↓ angle, Q/E power, ←→ move, hold Space to fire'), px, hy + 86, 12, '#cfc4e6', { align: 'left', lw: 3, maxW: pw });
+    // 조작 안내: 힘 막대 밑 좁은 칸(글자가 6px로 찌그러졌음) 대신 패널 위 가운데에 읽히는 크기로
+    if (human && !this.charging && !(this.tapHintT > 0)) {
+      const hw = Math.min(780, W - 360);
+      ctx.fillStyle = 'rgba(26,20,35,0.55)'; rr(ctx, W / 2 - hw / 2, hy - 32, hw, 30, 15); ctx.fill();
+      outlineText(ctx, this.app.ui.touchUI ? tr('발사 꾹: 힘 모으기, 떼면 발사 · 화면 위아래 끌기: 각도', 'Hold FIRE to charge, release to shoot · drag up/down: angle') : tr('끌기/↑↓ 각도, Q/E 힘, ←→ 이동, Space 꾹 눌러 발사', 'Drag or ↑↓ angle, Q/E power, ←→ move, hold Space to fire'), W / 2, hy - 16, 15, '#f1eaff', { lw: 4, maxW: Math.min(760, W - 380) });
+    }
     // 남은 시간
     if (human && !this.cfg.tutorial) {
       const tt = Math.max(0, Math.ceil(m.turnTimer));
