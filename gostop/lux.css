@@ -214,3 +214,20 @@ b,strong{font-weight:900}
 .seg button{font-weight:800;font-size:14px;color:#56627a;background:transparent;border-radius:8px;padding:7px 9px;white-space:nowrap}
 .seg button.on{background:#fff;color:#e02424;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .seg button.std:not(.on)::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#9aa6b8;margin-left:3px;vertical-align:middle}
+/* v2.10 다듬기: 같은 유리 면, 같은 둥글기, 숫자는 굵은 숫자 글꼴 */
+:root{--g2:linear-gradient(rgba(12,32,48,.66),rgba(12,32,48,.54));--edge2:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.ptile.roomy{grid-template-areas:"av nm" "av hc" "av sc" "tg tg"!important;grid-template-columns:44px minmax(0,1fr)!important;row-gap:4px!important}
+.ptile.roomy .score{justify-self:start}
+#mybar{left:6px!important;right:6px!important;border-radius:999px;background:var(--g2);box-shadow:var(--edge2),0 4px 10px rgba(0,30,20,.25);padding:0 4px 0 2px!important;transition:box-shadow .25s}
+#mybar.turn{background:linear-gradient(rgba(70,52,0,.72),rgba(40,30,0,.62));animation:tpulse 1.1s ease-in-out infinite}
+#mybar .av{width:30px;height:30px}
+#mybar .score{padding:1px 10px!important}#mybar .score b{font-size:20px!important}
+#myMoney{font-weight:900!important;font-size:14px!important;color:var(--sun)!important;background:rgba(0,0,0,.28)!important}
+#msg{background:var(--g2)!important;box-shadow:var(--edge2),0 4px 12px rgba(0,30,20,.3)!important;font-size:min(17px,4.4vw)!important;padding:7px 12px!important}
+#msg.me{background:linear-gradient(#ffe066,#ffd43b)!important;color:#14213d!important;box-shadow:0 3px 0 #b97700,0 6px 14px rgba(0,30,20,.3)!important}
+#topbtns button,#rateChip{background:var(--g2)!important;box-shadow:var(--edge2)!important;border:0!important}
+.lband.bot{background:linear-gradient(#0b6342,#074a31)!important}
+.tray{background:rgba(0,40,25,.22)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 2px 4px rgba(0,25,15,.35)!important;border-radius:10px!important}
+.inlay{background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.10),rgba(255,255,255,.03) 70%)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),inset 0 10px 30px rgba(0,50,30,.22)!important}
+#deckCnt{font-family:var(--disp)!important;font-weight:400!important;font-size:14px!important;padding:2px 9px!important}
+.cnt{font-family:var(--disp)!important;font-weight:400!important}
