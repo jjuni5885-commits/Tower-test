@@ -1,6 +1,6 @@
 // 같이 하기 방 화면(고스톱, 나이롱뽕 공용). 페이지가 LOBBY = { game, max, ns:[인원..], start(), title(), playing() } 를 정하고 부른다
 // 필요: common.js(save, persist, toast, sfx), net.js, 페이지의 #ov/#panel
-function overlay(html) { $('panel').innerHTML = html; $('ov').classList.remove('hide'); }
+function overlay(html, low) { $('panel').innerHTML = html; $('ov').classList.toggle('low', !!low); $('ov').classList.remove('hide'); }
 function closeOv() { $('ov').classList.add('hide'); }
 let ON = null, MY = 0; var LOBBY = null;
 function netName() { if (!save.netName) { save.netName = '손님' + Math.floor(10 + Math.random() * 90); persist(); } return save.netName; }

@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.6.0 (2026-12-14)
+  버전 v2.7.0 (2026-12-14)
+  - v2.7.0: 상대 이름표(얼굴, 손패 장수, 점수) 새로, 지금 차례 금테와 "차례"/"다음" 표시, 내 차례면 손패 받침이 금빛으로, 뒤집은 패(뒷장)는 더미 옆 빈자리에서(낸 패와 안 겹치게), 고/스톱 창은 아래쪽에 띄우고 판을 흐리게 하지 않으며 상대 점수와 손패를 함께 보여 줌, 위쪽 막대 정리(점당 표시)
   - v2.6.0: 4명 광팔기: 선부터 차례로 칠지 광 팔지 고르기(나도 팔 수 있음, 팔면 광값 받고 다음 판), 광값은 선을 뺀 치는 사람이 냄(내가 선이면 안 냄)
   - v2.5.0: 실제 화투와 48장 대조: 동물 노랑, 5월 창포 보라, 2월 피 가는 가지, 4월 띠/피와 6월 열끗 좌우 방향, 11월 광 꽃 검정
   - v2.4.0: 실제 화투와 대조해 4월 흑싸리 잎은 둥글게, 7월 홍싸리 잎은 길고 뾰족하게, 8월 공산은 검은 산을 더 크게(기러기는 위로)
@@ -82,8 +83,6 @@ button{font-family:inherit;cursor:pointer;border:0}
 .score{margin-left:auto;font-weight:900;font-size:22px;background:rgba(0,0,0,.45);border-radius:14px;padding:2px 12px;border:2px solid rgba(255,224,138,.7)}
 .score b{color:#ffe08a;font-size:26px}
 .chip{font-size:13px;font-weight:800;background:rgba(0,0,0,.4);border-radius:10px;padding:2px 8px}
-.olab{position:absolute;left:8px;right:8px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:900;z-index:4600;pointer-events:none;white-space:nowrap;text-shadow:0 1px 3px #000}
-.olab .score{position:absolute;right:0;top:22px;font-size:16px}.olab .chip{font-size:12px}
 .ppl{display:flex;gap:8px;width:min(92vw,420px)}.ppl .big{flex:1;font-size:min(19px,4.6vw);padding:8px 2px;margin-top:0;white-space:nowrap}.ppl .big.on{outline:4px solid #ffd23f;outline-offset:2px}.ppl.rate .big{font-size:min(17px,4.2vw);padding:6px 2px}
 .chip.red{background:#b71c1c;max-width:52%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #msg{position:absolute;left:8px;right:8px;z-index:4700;text-align:center;font-weight:900;font-size:min(19px,4.7vw);white-space:nowrap;overflow:hidden;color:#fff;
@@ -159,10 +158,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 <body>
 <div id="felt"></div>
 <div id="stage">
-  <div id="topbar" class="bar"><span class="av av-opp"></span><span class="who">상대</span><span id="topbtns"><button id="bSound">소리 켬</button><button id="bMenu">⌂ 처음</button></span><span class="chip" id="oppHand"></span><span class="chip red hide" id="oppTag"></span><span class="score" id="oppScore"><b>0</b>점</span></div>
-  <div id="mybar" class="bar"><span class="av av-me"></span><span class="who">나</span><span class="chip" id="myMoney"></span><span class="chip red hide" id="myTag"></span><span class="score" id="myScore"><b>0</b>점</span></div>
-  <div class="olab hide" id="olab1"><span class="nm"></span><span class="chip red hide"></span><span class="score"></span></div>
-  <div class="olab hide" id="olab2"><span class="nm"></span><span class="chip red hide"></span><span class="score"></span></div>
+  <div id="topbar" class="bar"><span id="topbtns"><button id="bMenu">⌂ 처음</button><button id="bSound">소리 켬</button></span><span class="chip" id="rateChip"></span></div>
+  <div id="mybar" class="bar"><span class="av av-me"></span><span class="who">나</span><span class="chip" id="myMoney"></span><span class="chip red hide" id="myTag"></span><span class="turnB">내 차례</span><span class="score" id="myScore"><b>0</b>점</span></div>
+  <div class="ptile hide" id="olab1"><span class="av av-o1"></span><span class="nm"></span><span class="hc"><i></i><em></em></span><span class="score"></span><span class="chip red hide"></span><span class="turnB">차례</span><span class="nextB">다음</span></div>
+  <div class="ptile hide" id="olab2"><span class="av av-o2"></span><span class="nm"></span><span class="hc"><i></i><em></em></span><span class="score"></span><span class="chip red hide"></span><span class="turnB">차례</span><span class="nextB">다음</span></div>
   <div id="msg"></div>
   <div id="deckCnt"></div>
 </div>
@@ -267,9 +266,9 @@ function layout() {
   const W = innerWidth, H = innerHeight - sat - sab;
   SW = Math.min(W, Math.round(H * 0.6)); SH = H;
   stage.style.width = SW + 'px'; stage.style.height = SH + 'px';
-  const top = 0;
+  const top = 0, TOPH = 40;
   const pad = 6;
-  const oppH = Math.round(SH * (GN === 3 ? 0.235 : 0.18)), floorH = Math.round(SH * (GN === 3 ? 0.335 : 0.37)), myCapH = Math.round(SH * 0.16);
+  const oppH = Math.round(SH * (GN === 3 ? 0.25 : 0.19)), floorH = Math.round(SH * (GN === 3 ? 0.325 : 0.36)), myCapH = Math.round(SH * 0.16);
   const handH = SH - oppH - floorH - myCapH;
   L.oppTop = top; L.oppH = oppH; L.floorTop = oppH; L.floorH = floorH; L.capTop = oppH + floorH; L.capH = myCapH; L.handTop = oppH + floorH + myCapH; L.handH = handH;
   // 손패 카드(2줄 5장)
@@ -280,21 +279,24 @@ function layout() {
   L.fw = fw; L.fh = fw * 1.631;
   // 먹은 패
   L.cw = Math.min(SW / 10.5, (myCapH - 30) / 1.631); L.ch = L.cw * 1.631;
-  L.ow = GN === 3 ? Math.min(SW / 13, ((oppH - 40) / 2 - 20) / 1.631) : Math.min(SW / 12, (oppH - 40) / 1.631); L.oh = L.ow * 1.631;
-  L.orow = (oppH - 40) / 2;
-  for (let q = 1; q < 3; q++) { const e = $('olab' + q); if (e) { e.style.top = (38 + (q - 1) * L.orow) + 'px'; e.classList.toggle('hide', GN !== 3); } }
+  // 상대 줄: 왼쪽 이름표(얼굴, 손패, 점수, 차례), 오른쪽 먹은 패
+  L.TOPH = TOPH; L.orow = (oppH - TOPH) / (GN - 1);
+  L.ow = Math.min(SW / (GN === 3 ? 14 : 12.5), (L.orow - 18) / 1.631); L.oh = L.ow * 1.631;
+  L.tileW = Math.round(Math.min(SW * 0.335, 160));
+  for (let q = 1; q < 3; q++) { const e = $('olab' + q); if (!e) continue; e.classList.toggle('hide', q >= GN);
+    e.style.top = (TOPH + (q - 1) * L.orow + 3) + 'px'; e.style.height = (L.orow - 6) + 'px'; e.style.width = L.tileW + 'px'; e.classList.toggle('tight', L.orow < 80); e.classList.toggle('roomy', L.orow > 104); }
   // 바닥 12칸 + 가운데 더미
-  const rows = [0.19, 0.5, 0.81].map(r => L.floorTop + floorH * r);
-  const cols4 = [0.13, 0.375, 0.625, 0.87], colsMid = [0.11, 0.3, 0.7, 0.89];
+  const rows = [0.17, 0.5, 0.83].map(r => L.floorTop + floorH * r);
+  const cols4 = [0.13, 0.375, 0.625, 0.87], colsMid = [0.085, 0.24, 0.76, 0.915];
   L.slots = [];
   cols4.forEach(c => L.slots.push([SW * c, rows[0]]));
   colsMid.forEach(c => L.slots.push([SW * c, rows[1]]));
   cols4.forEach(c => L.slots.push([SW * c, rows[2]]));
-  L.deck = [SW * 0.5, rows[1]];
+  L.deck = [SW * 0.405, rows[1]]; L.reveal = [SW * 0.595, rows[1]]; // 뒤집은 패(뒷장)는 더미 옆 빈자리에서 보여 줌(바닥 패와 안 겹치게)
   // 막대
   let bt = $('bandT'); if (!bt) { bt = document.createElement('div'); bt.id = 'bandT'; bt.className = 'lband top'; stage.prepend(bt); const bb = document.createElement('div'); bb.id = 'bandB'; bb.className = 'lband bot'; stage.prepend(bb); }
   bt.style.top = '0px'; bt.style.height = oppH + 'px'; const bb = $('bandB'); bb.style.top = (L.handTop - 4) + 'px'; bb.style.height = (SH - L.handTop + 4) + 'px';
-  const tb = $('topbar'); tb.style.top = '4px'; tb.style.height = '34px';
+  const tb = $('topbar'); tb.style.top = '3px'; tb.style.height = (TOPH - 6) + 'px';
   const mb = $('mybar'); mb.style.top = (L.capTop + 2) + 'px'; mb.style.height = '30px';
   const msg = $('msg'); msg.style.top = (L.capTop - 38) + 'px';
   const dc = $('deckCnt'); dc.style.left = (L.deck[0] - 18) + 'px'; dc.style.top = (L.deck[1] + L.fh * 0.5 + 2) + 'px';
@@ -308,7 +310,6 @@ function deco() {
   stage.prepend(inl);
   const names = ['광', '열끗', '띠', '피'];
   for (let p = 0; p < GN; p++) {
-    if (GN === 3 && p !== ME) continue;
     capGroups(p).forEach((G, gi) => {
       const t = document.createElement('div'); t.className = 'tray';
       t.style.left = (G.x0 - 2) + 'px'; t.style.top = (G.y - 2) + 'px'; t.style.width = (G.x1 - G.x0 + 4) + 'px'; t.style.height = (G.ch + 4) + 'px';
@@ -321,8 +322,10 @@ function deco() {
 function capGroups(p) {
   const mine = p === ME;
   const cw = mine ? L.cw : L.ow, ch = mine ? L.ch : L.oh;
-  const y = mine ? L.capTop + 32 : GN === 3 ? 38 + (p - 1) * L.orow + 19 : 42;
-  const xs = !mine && GN === 3 ? [[0.01, 0.17], [0.18, 0.38], [0.39, 0.56], [0.57, 0.8]] : [[0.01, 0.21], [0.22, 0.45], [0.46, 0.66], [0.67, 0.97]];
+  if (!mine) { const y = L.TOPH + (p - 1) * L.orow + (L.orow - ch - 10) / 2, x0 = L.tileW + 12, w = SW - x0 - 6;
+    return [[0, 0.19], [0.205, 0.43], [0.445, 0.63], [0.645, 1]].map(([a, b]) => ({ x0: x0 + w * a, x1: x0 + w * b, y, cw, ch })); }
+  const y = L.capTop + 32;
+  const xs = [[0.01, 0.21], [0.22, 0.45], [0.46, 0.66], [0.67, 0.97]];
   return xs.map(([a, b]) => ({ x0: SW * a, x1: SW * b, y, cw, ch }));
 }
 function groupOf(id, st, p) {
@@ -432,7 +435,6 @@ function render(ms) {
     seen.add(key); faceUp(e, false);
     setPos(e, SW * 0.5, -60, L.fw, 0, 0); e.style.zIndex = 50 + i; e.style.opacity = 0; e._ai = 1;
   });
-  $('oppHand').textContent = '손패 ' + st.hands[1].length;
   // 남은 요소(공중에 있는 패)는 그대로, 쓰지 않는 빈 패는 숨김
   for (const k in els) { if (!seen.has(isNaN(k) ? k : +k) && String(k).startsWith('X')) els[k].style.display = 'none'; else els[k].style.display = '';
     if (els[k]._ai && !(oh.includes(isNaN(k) ? 'X' : +k))) { els[k].style.opacity = ''; els[k]._ai = 0; } }
@@ -448,10 +450,10 @@ function updateScores() {
   if (!st) return;
   for (let p = 0; p < GN; p++) {
     const s = GS.sc(st, p).total;
-    const tri = GN === 3 && p > 0;
-    const el = tri ? $('olab' + p).querySelector('.score') : $(p === ME ? 'myScore' : 'oppScore'); el.innerHTML = '<b>' + s + '</b>점';
-    if (tri) $('olab' + p).querySelector('.nm').textContent = NM(p) + ' 손패 ' + st.hands[p].length;
-    const tag = tri ? $('olab' + p).querySelector('.chip') : $(p === ME ? 'myTag' : 'oppTag'); const bits = [];
+    const tri = p !== ME, T = tri && $('olab' + p);
+    const el = tri ? T.querySelector('.score') : $('myScore'); el.innerHTML = '<b>' + s + '</b>점';
+    if (tri) { T.querySelector('.nm').textContent = NM(p); T.querySelector('.hc em').textContent = st.hands[p].length; }
+    const tag = tri ? T.querySelector('.chip') : $('myTag'); const bits = [];
     if (st.go[p]) bits.push(st.go[p] + '고'); if (st.shakes[p]) bits.push('흔들 ' + st.shakes[p]); if (st.ppeok[p]) bits.push('뻑 ' + st.ppeok[p]);
     // 족보까지 한 장 남은 것 알려주기
     const cs = st.caps[p];
@@ -461,6 +463,14 @@ function updateScores() {
     tag.textContent = bits.join(', '); tag.classList.toggle('hide', !bits.length);
   }
   $('myMoney').textContent = won(save.money) + '원';
+  turnMark();
+}
+// 지금 차례(금테, 깜빡임)와 다음 차례 표시
+function turnMark() {
+  const on = st && !st.over, t = on ? st.turn : -1, nx = on ? (t + 1) % GN : -1;
+  for (let q = 1; q < 3; q++) { const e = $('olab' + q); if (e) { e.classList.toggle('turn', t === q); e.classList.toggle('next', nx === q && t !== ME); } }
+  $('mybar').classList.toggle('turn', t === ME); $('mybar').classList.toggle('next', nx === ME);
+  const bb = $('bandB'); if (bb) bb.classList.toggle('turn', t === ME);
 }
 // 낼 수 있는 패 표시
 function markPlayable() {
@@ -606,8 +616,8 @@ async function play(ev) {
     case 'flip': {
       const e = els[ev.card]; revealId = ev.card; e.style.zIndex = ++zc + 2500;
       sfx('flip');
-      setPos(e, L.deck[0], L.deck[1] - L.fw * 0.1, L.fw * 1.22, 0, sp(200)); // 더미 바로 위에서 뒤집어 보여 줌(바닥 패에 겹치지 않게)
-      await wait(120); faceUp(e, true); await wait(420);
+      setPos(e, L.reveal[0], L.reveal[1], L.fw * 1.06, 0, sp(220)); // 더미 옆 빈자리에서 뒤집어 보여 줌(바닥 패, 낸 패와 겹치지 않게)
+      e.classList.add('rev'); await wait(130); faceUp(e, true); await wait(560); e.classList.remove('rev');
       break;
     }
     case 'place': {
@@ -718,7 +728,7 @@ async function doTurn(cardId) {
 function nextTurn() {
   render(0);
   if (st.turn === ME) { msg('내 차례예요! 금테 패는 먹을 수 있어요', true); markPlayable(); }
-  else { msg((GN === 2 ? '상대' : NM(st.turn)) + ' 차례...'); const gm = st;
+  else { const nx = (st.turn + 1) % GN; msg(NM(st.turn) + ' 차례예요' + (GN === 3 ? ', 다음은 ' + (nx === ME ? '나' : NM(nx)) : '')); const gm = st;
     setTimeout(async () => { const id = await getAct('play', st.turn, null, async () => GS.aiPick(st, 1)); if (st === gm && !st.over) await doTurn(id); }, sp(650)); }
 }
 // 같이 하기: 내 차례면 내가 고르고 알림, 컴퓨터 자리는 방장이 대신, 남의 차례는 알림을 기다림
@@ -755,10 +765,13 @@ function askGo() {
   return new Promise(res => {
     const s = GS.sc(st, ME); const go = st.go[ME];
     sfx('fanfare');
-    overlay(`<h2>${s.total}점 났어요!</h2><p>${s.items.map(i => i[0] + ' ' + i[1] + '점').join(', ')}</p>
+    const goal = GS.goal(st), ops = [];
+    for (let q = 1; q < GN; q++) { const o = GS.sc(st, q), hot = o.total >= goal - 2;
+      ops.push(`<div class="${hot ? 'hot' : ''}"><span class="av av-o${q}"></span>${NM(q)}${st.go[q] ? ' (' + st.go[q] + '고)' : ''}, 손패 ${st.hands[q].length}장${hot ? ', 곧 나요' : ''}<b>${o.total}점</b></div>`); }
+    overlay(`<h2>${s.total}점 났어요!</h2><p>${s.items.map(i => i[0] + ' ' + i[1] + '점').join(', ')}</p><div class="opsum">${ops.join('')}</div>
       <button class="big b-red" id="g">고! <small>계속해서 점수 더 키우기 (${go + 1}고: ${go + 1 >= 3 ? '+' + (go + 1) + '점에 ' + Math.pow(2, go - 1) + '배' : '+' + (go + 1) + '점'})</small></button>
       <button class="big b-blue" id="s">스톱 <small>여기서 끝내고 돈 받기</small></button>
-      <p style="font-size:15px;margin-top:12px">고 한 뒤 남이 먼저 나면 2배로 물어요</p>`);
+      <p style="font-size:15px;margin-top:12px">고 한 뒤 남이 먼저 나면 2배로 물어요</p>`, true);
     $('g').onclick = () => { closeOv(); res(true); }; $('s').onclick = () => { closeOv(); res(false); };
   });
 }
@@ -817,13 +830,12 @@ async function startGame() {
     const g = await gwangSell(); if (!g) return;
     seed4 = g.seed; first4 = g.first; sellMsg = g.msg; NMS = g.map.map(k => k ? '컴퓨터' + k : '나'); G4MAP = g.map;
   }
-  $('topbar').querySelector('.who').textContent = GN === 2 ? '상대' : '';
-  ['oppHand', 'oppTag', 'oppScore'].forEach(k => $(k).style.visibility = GN === 2 ? '' : 'hidden');
   layout();
   st = ON ? GS.rotate(GS.newGame({ rnd: GS.rng(ON.seed), first: ON.first, n: GN }), MY)
     : want === 4 ? GS.newGame({ rnd: GS.rng(seed4), first: first4, nagariMul: save.nagariMul || 1, n: 3 })
     : GS.newGame({ first: (save.first || 0) % GN, nagariMul: save.nagariMul || 1, n: GN });
   if (ON) NET.reset(ON.gameNo);
+  $('rateChip').textContent = (ON && NET.code ? '방 ' + NET.code + ', ' : '') + '점당 ' + won(RATE()) + '원' + (st.nagariMul > 1 ? ', 이번 판 ' + st.nagariMul + '배' : '');
   window.__gs.st = st;
   C.forEach(c => makeCard(c.id, c.id));
   // 처음엔 모두 더미에 쌓아두고 돌리기 연출
