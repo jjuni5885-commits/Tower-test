@@ -231,3 +231,13 @@ b,strong{font-weight:900}
 .inlay{background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.10),rgba(255,255,255,.03) 70%)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),inset 0 10px 30px rgba(0,50,30,.22)!important}
 #deckCnt{font-family:var(--disp)!important;font-weight:400!important;font-size:14px!important;padding:2px 9px!important}
 .cnt{font-family:var(--disp)!important;font-weight:400!important}
+/* v2.10.1 첫 화면은 한 화면에(설명 글 빼고, 높이가 모자라면 fitTitle()이 단계별로 줄임) */
+#title .big small{display:none!important}
+#title .games .big{padding-top:40px!important;padding-bottom:10px!important}
+#title.fit1 .sub{display:none}
+#title.fit1 .fan{transform:scale(.5)!important;margin:-92px 0 -4px!important}
+#title.fit2 .fan{display:none}
+#title.fit2 #bStart{padding:12px!important}
+#title.fit3 .games .big{padding-top:10px!important}#title.fit3 .games .big::before{display:none}
+#title.fit3 .big{padding-top:9px!important;padding-bottom:9px!important}#title.fit3{gap:6px!important}
+#title.fit3 h1{font-size:38px!important}

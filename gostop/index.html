@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.10.0 (2026-12-14)
+  버전 v2.10.1 (2026-12-14)
+  - v2.10.1: 첫 화면 한 화면에 맞춤(단추 속 설명 글 빼고, 높이가 모자라면 부제, 부채꼴 순으로 줄임)
   - v2.10.0: 화면 다듬기: 같은 유리 면과 둥글기로 통일(위 단추, 상대 이름표, 내 이름 줄, 알림 줄), 내 차례 알림은 노란 띠, 내 이름 줄도 차례면 금테, 숫자 글꼴, 바닥 판과 먹은 패 받침 부드럽게, 2명일 때 상대 이름표 줄바꿈
   - v2.9.0: 규칙 설정(동네마다 다른 규칙): 날 점수(맞고 5/7, 셋이서 3/5), 보너스패 넣기/빼기, 피박 7장/5장/없음, 광박, 멍따, 고박, 흔들기와 폭탄 2배, 쪽/따닥/쓸 피 뺏기, 첫뻑, 3뻑 승리, 총통, 국진 쌍피, 나가리 2배. 같이 하기는 방장 규칙
   - v2.8.0: 점당을 -, + 단추와 ←→ 키, 숫자 직접 쓰기로(100원~10만원), 남의 차례에 오른쪽 아래 재촉하기 단추(재치 있는 한마디 12가지, 같이 하기면 모두에게 보이고 받는 사람은 진동), 가족방 번호는 늘 8145(인원만 고름, 들어가기는 바로), 방 누계(이름별로 번 돈, 잃은 돈, 이긴 판), 3명 총통이면 두 사람 모두에게 받음
@@ -997,6 +998,13 @@ function rateBtns() {
 }
 LOBBY = { game: 'gostop', max: 3, ns: [2, 3], start: () => startGame(), title: () => showTitle(), playing: () => $('title').classList.contains('hide') };
 function showTitle() { $('title').classList.remove('hide'); updateTitle(); msg(''); }
+// 첫 화면이 스크롤 없이 한 화면에 들어오게 단계별로 줄임
+function fitTitle() {
+  const t = $('title'); if (t.classList.contains('hide')) return;
+  t.classList.remove('fit1', 'fit2', 'fit3');
+  for (const c of ['fit1', 'fit2', 'fit3']) { if (t.scrollHeight <= t.clientHeight + 1) break; t.classList.add(c); }
+}
+addEventListener('resize', () => fitTitle()); if (document.fonts) document.fonts.ready.then(() => fitTitle());
 function updateTitle() {
   $('tMoney').textContent = won(save.money);
   $('bSpeed').textContent = '속도: ' + (save.slow ? '천천히' : '보통');
@@ -1004,7 +1012,8 @@ function updateTitle() {
   const n = save.gsN || 2;
   const ru = GS.rule({ rule: save.rule });
   $('bStart').innerHTML = '고스톱 시작<small>' + (n === 2 ? '맞고, 컴퓨터와 둘이서 ' + ru.goal2 + '점 나기' : n === 3 ? '컴퓨터 둘과 셋이서 ' + ru.goal3 + '점 나기' : '넷 중 한 명은 광 팔고 쉬기, 나도 팔 수 있어요') + '</small>';
-  $('bRules').innerHTML = ruleChanged() ? '규칙 설정<small>우리 집 규칙</small>' : '규칙 설정';
+  $('bRules').innerHTML = ruleChanged() ? '우리 집 규칙' : '규칙 설정';
+  fitTitle();
 }
 pplBtns(); rateBtns();
 addEventListener('keydown', e => { if ($('title').classList.contains('hide') || !$('ov').classList.contains('hide') || /INPUT/.test(e.target.tagName)) return;
