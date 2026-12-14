@@ -206,3 +206,11 @@ b,strong{font-weight:900}
 .tally .tr small{color:#6b788e;font-size:13px}
 .tally .tr b{margin-left:auto;font-family:var(--disp);font-weight:400;font-size:19px;color:#56627a!important}
 .tally .tr b.up{color:#1b8a4a!important}.tally .tr b.dn{color:#e02424!important}
+/* v2.9 규칙 설정 */
+.rset{display:flex;flex-direction:column;gap:6px;text-align:left}
+.rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#f1f4f9}
+.rrow>span{flex:1;min-width:0;font-weight:800;font-size:15px;color:#1d2433;word-break:keep-all;line-height:1.2}
+.seg{display:flex;flex:none;background:#dfe5ee;border-radius:10px;padding:2px;gap:2px}
+.seg button{font-weight:800;font-size:14px;color:#56627a;background:transparent;border-radius:8px;padding:7px 9px;white-space:nowrap}
+.seg button.on{background:#fff;color:#e02424;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.seg button.std:not(.on)::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#9aa6b8;margin-left:3px;vertical-align:middle}

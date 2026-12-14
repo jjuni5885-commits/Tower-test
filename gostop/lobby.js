@@ -41,7 +41,7 @@ function hostRoom() {
   $('panel').querySelectorAll('.ppl button').forEach(b => b.onclick = () => { NET.update({ n: +b.dataset.n }); hostRoom(); });
   $('go').onclick = () => {
     const seats = r.players.map(x => x.id); while (seats.length < r.n) seats.push('AI');
-    NET.update({ started: true, seats, seed: Math.floor(Math.random() * 1e9), first: 0, gameNo: 1, big: save.nyBig || 66, rate: save.rate || 1000 });
+    NET.update({ started: true, seats, seed: Math.floor(Math.random() * 1e9), first: 0, gameNo: 1, big: save.nyBig || 66, rate: save.rate || 1000, rule: save.rule || null });
   };
   $('out').onclick = () => { NET.leave(); closeOv(); };
 }

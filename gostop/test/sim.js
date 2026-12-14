@@ -47,7 +47,9 @@ const stat = { games: 0, nagari: 0, chong: 0, ppeok3: 0, ev: {}, go: 0, maxPts: 
 const rnd = GS.rng(12345);
 for (let g = 0; g < N; g++) {
   const n = g % 2 ? 3 : 2; if (n === 3) stat.n3++;
-  const st = GS.newGame({ rnd, first: g % n, n });
+  // 규칙 설정을 판마다 섞어서도 돌림(RULES=1)
+  const rule = process.env.RULES ? { goal2: [5, 7][g % 2], goal3: [3, 5][g % 2], bonus: g % 3 ? 1 : 0, pibak: [0, 5, 7][g % 3], gwangbak: g % 2, mung: (g >> 1) % 2, gobak: (g >> 2) % 2, shake: (g >> 1) % 2, steal: g % 4 ? 1 : 0, ppeok3: g % 5 ? 1 : 0, chong: g % 6 ? 1 : 0, guk: g % 7 ? 1 : 0 } : null;
+  const st = GS.newGame({ rnd, first: g % n, n, rule });
   stat.games++;
   if (st.over) { stat.chong++; continue; }
   let guard = 0;
@@ -60,7 +62,8 @@ for (let g = 0; g < N; g++) {
     evs.forEach(e => stat.ev[e.t] = (stat.ev[e.t] || 0) + 1);
     // 불변식: 카드 48장 보존, 중복 없음
     const all = [].concat(st.deck, st.floor, ...st.caps, ...st.hands.map(h => h.filter(x => x !== 'X')));
-    if (all.length !== 50 || new Set(all).size !== 50) { fails++; console.log('FAIL 카드 수', all.length, new Set(all).size); break; }
+    const NC = st.deck.concat([]).length >= 0 && GS.rule(st).bonus ? 50 : 48;
+    if (all.length !== NC || new Set(all).size !== NC) { fails++; console.log('FAIL 카드 수', all.length, new Set(all).size); break; }
     const bIn = a => a.filter(x => x !== 'X' && C[x].bonus).length;
     if (st.hands.reduce((a, h) => a + h.length + bIn(h), 0) + bIn(st.deck) !== st.deck.length && !st.over) {
       // 남은 더미 = 손패 수(빈 패, 보너스 포함) + 더미 속 보너스 수
