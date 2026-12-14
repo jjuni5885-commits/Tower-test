@@ -300,7 +300,7 @@ function rules(after) {
     • 모두 5장씩. 선부터 한 장 받고 한 장 버려요<br>
     • 여섯 장 완성: 세 쌍 0점, 포카+한 쌍 -50, 여섯 달 연속 -합, 합 10 이하나 ${BIG()} 이상 -100<br>
     • 1점에 ${PER}원</p><p style="margin:4px 0 2px">큰 합 규칙</p><div class="nbig" style="display:flex;gap:8px">${[66, 60].map(v => `<button class="big ${v === BIG() ? 'b-red on' : 'b-gray'}" data-b="${v}" style="font-size:19px;padding:8px">${v}점 이상 -100</button>`).join('')}</div><p style="margin:4px 0 2px">몇 명이서 할까요?</p><div class="nbtn" ${ON ? 'style="display:none"' : ''}>${[2, 3, 4, 5, 6].map(n => `<button class="big ${n === N ? 'b-red on' : 'b-gray'}" data-n="${n}">${n}명</button>`).join('')}</div><button class="big b-red" id="ok">${after ? '시작하기' : '알겠어요'}</button>`;
-  if (after) $('panel').insertAdjacentHTML('beforeend', '<button class="big b-blue" id="net" style="font-size:20px;padding:10px">👥 같이 하기<small>방 번호로 가족, 친구와 함께</small></button>');
+  if (after) $('panel').insertAdjacentHTML('beforeend', '<button class="big b-blue" id="net" style="font-size:20px;padding:10px">👥 가족방 8145<small>가족, 친구와 같이 하기</small></button>');
   $('ov').classList.remove('hide');
   if ($('net')) $('net').onclick = () => { sfx('tick'); netMenu(); };
   document.querySelectorAll('.nbig .big').forEach(b => b.onclick = () => { save.nyBig = +b.dataset.b; persist(); sfx('tick'); rules(after); });

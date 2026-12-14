@@ -4,16 +4,28 @@ function overlay(html, low) { $('panel').innerHTML = html; $('ov').classList.tog
 function closeOv() { $('ov').classList.add('hide'); }
 let ON = null, MY = 0; var LOBBY = null;
 function netName() { if (!save.netName) { save.netName = '손님' + Math.floor(10 + Math.random() * 90); persist(); } return save.netName; }
+// 가족방: 번호는 늘 8145(놀이마다 따로), 방장은 인원만 고르고 나머지는 바로 들어감
+const FAM = '8145';
+function famCode() { return FAM + (LOBBY.game === 'gostop' ? '' : '-' + LOBBY.game); }
 function netMenu() {
-  overlay(`<h2>👥 같이 하기</h2><p style="font-size:17px">같은 방 번호로 들어오면 함께 해요.<br>빈 자리는 컴퓨터가 채워요.</p>
-    <p style="margin:4px 0">내 이름 <input id="nmIn" maxlength="8" value="${netName()}" style="font-size:20px;width:9em;padding:6px 8px;border-radius:10px;border:2px solid #c9a45c;text-align:center"></p>
-    <button class="big b-red" id="mk">방 만들기<small>내가 방장, 번호를 알려 주세요</small></button>
-    <button class="big b-blue" id="jn">방 들어가기<small>받은 번호 4자리 누르기</small></button>
+  overlay(`<h2>👥 가족방 ${FAM}</h2><p style="font-size:17px">방 번호는 늘 <b>${FAM}</b>이에요.<br>빈 자리는 컴퓨터가 채워요.</p>
+    <p style="margin:4px 0">내 이름 <input id="nmIn" maxlength="8" value="${netName()}" style="font-size:20px;width:9em;padding:6px 8px;border-radius:10px;border:2px solid #c9a45c;text-align:center;-webkit-user-select:text;user-select:text"></p>
+    <button class="big b-red" id="mk">방 만들기<small>내가 방장, 인원만 고르면 돼요</small></button>
+    <button class="big b-blue" id="jn">방 들어가기<small>가족방 ${FAM}에 바로 들어가요</small></button>
     <button class="big b-gray" id="cx" style="font-size:19px;padding:10px">닫기</button>`);
   const keep = () => { const v = $('nmIn').value.trim(); if (v) { save.netName = v.slice(0, 8); persist(); } };
-  $('mk').onclick = async () => { keep(); overlay('<h2>방 만드는 중...</h2><p>중계 서버에 붙고 있어요</p>');
-    try { await NET.make(LOBBY.game, LOBBY.max, save.netName); NET.room.n = LOBBY.ns[0]; NET.update({}); hostRoom(); } catch (e) { netFail(); } };
-  $('jn').onclick = () => { keep(); keypad(''); };
+  const make = async () => { overlay('<h2>방 만드는 중...</h2><p>중계 서버에 붙고 있어요</p>');
+    try { await NET.make(LOBBY.game, LOBBY.max, save.netName, famCode()); NET.room.n = LOBBY.ns[0]; NET.update({}); hostRoom(); } catch (e) { netFail(); } };
+  const join = async () => { overlay('<h2>들어가는 중...</h2>'); const v = famCode();
+    try { await NET.join(v, save.netName); guestWait(); setTimeout(() => { if (!NET.room && NET.code === v) { overlay(`<h2>열린 방이 없어요</h2><p>방장이 먼저 <b>방 만들기</b>를 눌러야 해요</p><button class="big b-red" id="mk2">내가 방 만들기</button><button class="big b-gray" id="cx">닫기</button>`); $('mk2').onclick = () => { NET.leave(); make(); }; $('cx').onclick = () => { NET.leave(); closeOv(); }; } }, 6000); }
+    catch (e) { netFail(); } };
+  $('mk').onclick = async () => { keep(); overlay('<h2>확인하는 중...</h2><p>가족방이 이미 열려 있는지 봐요</p>');
+    let r = null; try { r = await NET.peek(famCode()); } catch (e) { return netFail(); }
+    if (r && !r.closed && r.v === NET.V) { // 누가 이미 열어 둠: 들어갈지, 새로 열지
+      overlay(`<h2>방이 열려 있어요</h2><p>${(r.players && r.players[0] && r.players[0].name) || '누군가'}님 방이 있어요${r.started ? ' (게임 중)' : ''}</p><button class="big b-blue" id="j2">그 방에 들어가기</button><button class="big b-red" id="m2">새로 열기<small>열려 있던 방은 닫혀요</small></button><button class="big b-gray" id="cx">닫기</button>`);
+      $('j2').onclick = () => { NET.leave(); join(); }; $('m2').onclick = () => { NET.leave(); make(); }; $('cx').onclick = () => { NET.leave(); closeOv(); }; return; }
+    NET.leave(); make(); };
+  $('jn').onclick = () => { keep(); join(); };
   $('cx').onclick = closeOv;
 }
 function netFail() { overlay('<h2>연결이 안 돼요</h2><p>인터넷을 확인하고 다시 해 보세요.<br>(무료 공개 중계라 가끔 안 될 수 있어요)</p><button class="big b-gray" id="cx">닫기</button>'); $('cx').onclick = () => { NET.leave(); closeOv(); }; }
@@ -21,8 +33,8 @@ function seatList(r) { return r.players.map((x, i) => `<div class="res-line"><sp
 function hostRoom() {
   const r = NET.room; const humans = r.players.length;
   if (r.n < humans) r.n = humans;
-  overlay(`<h2>방 번호</h2><div style="font-size:64px;font-weight:900;letter-spacing:10px;color:#b71c1c">${NET.code}</div>
-    <p style="font-size:16px">이 번호를 함께 할 분께 알려 주세요</p>${seatList(r)}
+  overlay(`<h2>가족방 ${NET.code.slice(0, 4)}</h2>
+    <p style="font-size:16px">가족은 <b>방 들어가기</b>만 누르면 돼요</p>${seatList(r)}
     <p style="margin:10px 0 4px">몇 명이서?</p><div class="ppl" style="width:100%;display:flex;gap:6px;flex-wrap:wrap">${LOBBY.ns.map(k => `<button class="big ${k === r.n ? 'b-red on' : 'b-gray'}" data-n="${k}" ${k < humans ? 'disabled' : ''} style="flex:1;min-width:0;margin-top:0;font-size:20px;padding:10px 0">${k}명</button>`).join('')}</div>
     <p style="font-size:15px;margin:6px 0">${r.n - humans > 0 ? '빈 ' + (r.n - humans) + '자리는 컴퓨터가 해요' : '자리가 다 찼어요'}</p>
     <button class="big b-red" id="go">시작하기</button><button class="big b-gray" id="out" style="font-size:19px;padding:10px">방 닫기</button>`);
@@ -49,7 +61,7 @@ function keypad(v) {
 }
 function guestWait() {
   const r = NET.room;
-  overlay(`<h2>방 ${NET.code}</h2>${r ? seatList(r) : '<p>방 정보를 받는 중...</p>'}<p>방장이 시작하면 바로 시작해요</p><button class="big b-gray" id="out" style="font-size:19px;padding:10px">나가기</button>`);
+  overlay(`<h2>가족방 ${NET.code.slice(0, 4)}</h2>${r ? seatList(r) : '<p>방 정보를 받는 중...</p>'}<p>방장이 시작하면 바로 시작해요</p><button class="big b-gray" id="out" style="font-size:19px;padding:10px">나가기</button>`);
   $('out').onclick = () => { NET.leave(); closeOv(); };
 }
 NET.onRoom = r => {

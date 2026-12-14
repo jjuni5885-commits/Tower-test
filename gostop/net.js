@@ -68,6 +68,7 @@ function send(s, o, retain) { o.from = NET.id; NET.mq.pub(T(s), JSON.stringify(o
 function onMsg(topic, msg) {
   var o; try { o = JSON.parse(msg); } catch (e) { return; }
   var k = topic.slice(topic.lastIndexOf('/') + 1);
+  if (k === 'room' && NET.peeking) { NET.peeked = o && o.game ? o : null; return; }
   if (k === 'room') { if (!o || !o.game) return; if (NET.host && o.from === NET.id) return; NET.room = o; if (NET.onRoom) NET.onRoom(o); return; }
   if (o.from === NET.id) return;
   if (k === 'hello' && NET.host && NET.room) {
@@ -92,9 +93,14 @@ function onMsg(topic, msg) {
 }
 function pubRoom() { send('room', NET.room, true); if (NET.onRoom) NET.onRoom(NET.room); }
 function subs() { (NET.host ? ['hello', 'bye', 'act', 'chat'] : ['room', 'act', 'log', 'full', 'chat']).forEach(function (s) { NET.mq.sub(T(s)); }); }
-NET.make = async function (game, max, name) {
+// 가족방처럼 정해진 번호의 방이 이미 열려 있는지 잠깐 엿보기(남아 있는 방 알림)
+NET.peek = async function (code) {
+  await NET.connect(); NET.peeking = true; NET.peeked = null; NET.code = code; NET.mq.sub(T('room'));
+  await new Promise(function (r) { setTimeout(r, 1500); }); NET.peeking = false; return NET.peeked;
+};
+NET.make = async function (game, max, name, code) {
   await NET.connect();
-  NET.host = true; NET.code = String(1000 + Math.floor(Math.random() * 9000));
+  NET.host = true; NET.code = code || String(1000 + Math.floor(Math.random() * 9000));
   NET.room = { game: game, max: max, v: VER, players: [{ id: NET.id, name: name || '방장' }], started: false, t: Date.now() };
   subs();
   pubRoom();

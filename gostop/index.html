@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.7.0 (2026-12-14)
+  버전 v2.8.0 (2026-12-14)
+  - v2.8.0: 점당을 -, + 단추와 ←→ 키, 숫자 직접 쓰기로(100원~10만원), 남의 차례에 오른쪽 아래 재촉하기 단추(재치 있는 한마디 12가지, 같이 하기면 모두에게 보이고 받는 사람은 진동), 가족방 번호는 늘 8145(인원만 고름, 들어가기는 바로), 방 누계(이름별로 번 돈, 잃은 돈, 이긴 판), 3명 총통이면 두 사람 모두에게 받음
   - v2.7.0: 상대 이름표(얼굴, 손패 장수, 점수) 새로, 지금 차례 금테와 "차례"/"다음" 표시, 내 차례면 손패 받침이 금빛으로, 뒤집은 패(뒷장)는 더미 옆 빈자리에서(낸 패와 안 겹치게), 고/스톱 창은 아래쪽에 띄우고 판을 흐리게 하지 않으며 상대 점수와 손패를 함께 보여 줌, 위쪽 막대 정리(점당 표시)
   - v2.6.0: 4명 광팔기: 선부터 차례로 칠지 광 팔지 고르기(나도 팔 수 있음, 팔면 광값 받고 다음 판), 광값은 선을 뺀 치는 사람이 냄(내가 선이면 안 냄)
   - v2.5.0: 실제 화투와 48장 대조: 동물 노랑, 5월 창포 보라, 2월 피 가는 가지, 4월 띠/피와 6월 열끗 좌우 방향, 11월 광 꽃 검정
@@ -163,6 +164,7 @@ button{font-family:inherit;cursor:pointer;border:0}
   <div class="ptile hide" id="olab1"><span class="av av-o1"></span><span class="nm"></span><span class="hc"><i></i><em></em></span><span class="score"></span><span class="chip red hide"></span><span class="turnB">차례</span><span class="nextB">다음</span></div>
   <div class="ptile hide" id="olab2"><span class="av av-o2"></span><span class="nm"></span><span class="hc"><i></i><em></em></span><span class="score"></span><span class="chip red hide"></span><span class="turnB">차례</span><span class="nextB">다음</span></div>
   <div id="msg"></div>
+  <button id="bHurry" class="hide">📣 재촉하기</button>
   <div id="deckCnt"></div>
 </div>
 <div id="fx"></div>
@@ -174,7 +176,7 @@ button{font-family:inherit;cursor:pointer;border:0}
   <button class="big b-red" id="bStart" style="width:min(92vw,420px);font-size:30px;padding:16px">고스톱 시작<small>맞고, 컴퓨터와 둘이서</small></button>
   <div class="ppl" id="ppl"></div>
   <div class="ppl rate" id="rate"></div>
-  <button class="big b-blue" id="bNet" style="width:min(92vw,420px);font-size:22px;padding:10px;margin-top:0">👥 같이 하기<small>방 번호로 가족, 친구와 함께</small></button>
+  <button class="big b-blue" id="bNet" style="width:min(92vw,420px);font-size:22px;padding:10px;margin-top:0">👥 가족방 8145<small>가족, 친구와 같이 하기</small></button>
   <div class="row games"><button class="big b-purple" id="gSutda">섯다<small>두 장 승부</small></button><button class="big b-teal" id="gDori">도리짓고땡<small>열 만들기</small></button><button class="big b-orange" id="gNylon">나이롱뽕<small>작게 남기기</small></button></div>
   <div class="row"><button class="big b-gold" id="bRefill">💰 돈 채우기</button><button class="big b-blue" id="bRules">규칙 보기</button><button class="big b-gray" id="bSpeed">속도: 보통</button></div>
   <div class="credit">화투 그림: Spenĉjo, Wikimedia Commons (CC BY-SA 4.0)<br>가상 돈만 씁니다(결제, 광고 없음)</div>
@@ -471,7 +473,36 @@ function turnMark() {
   for (let q = 1; q < 3; q++) { const e = $('olab' + q); if (e) { e.classList.toggle('turn', t === q); e.classList.toggle('next', nx === q && t !== ME); } }
   $('mybar').classList.toggle('turn', t === ME); $('mybar').classList.toggle('next', nx === ME);
   const bb = $('bandB'); if (bb) bb.classList.toggle('turn', t === ME);
+  $('bHurry').classList.toggle('hide', !on || t === ME);
 }
+// ---------- 재촉하기: 남의 차례에 누르면 재치 있는 한마디(같이 하기면 모두에게 보임) ----------
+const HURRY = ['어디 똥싸러 간겨?', '해 떨어지겠슈~', '고민한다고 광이 나와요?', '자는 거 아니지? 일어나요~', '밥 다 식겠다, 얼른 내!',
+  '그 패가 그 패여, 빨리빨리!', '장고 끝에 악수 둔다~', '기다리다 목 빠지겠네', '손이 얼었나? 호호 불어 줄까?', '오늘 안에 내실 거죠?',
+  '커피 한 잔 타 오셔도 되겠어요', '패에 꿀 발라 놨어요?'];
+const HURRY_AI = ['알았어, 알았어!', '재촉하면 실수한다니까~', '생각 좀 하자고요', '지금 내요, 지금!', '보채기는~'];
+let hurryT = 0, hurryLast = -1;
+function bubble(p, text) {
+  const b = document.createElement('div'); b.className = 'hbub' + (p === ME ? ' me' : '');
+  b.textContent = (p === ME ? '' : NM(p) + ': ') + text;
+  if (p === ME) { b.style.right = '10px'; b.style.top = (L.capTop - 58) + 'px'; }
+  else { b.style.left = (L.tileW + 10) + 'px'; b.style.top = (L.TOPH + (p - 1) * L.orow + 6) + 'px'; }
+  stage.appendChild(b); setTimeout(() => b.classList.add('out'), 2600); setTimeout(() => b.remove(), 3000);
+}
+$('bHurry').onclick = () => {
+  if (!st || st.over || st.turn === ME || Date.now() - hurryT < 3000) return;
+  hurryT = Date.now(); let k; do k = Math.floor(Math.random() * HURRY.length); while (k === hurryLast); hurryLast = k;
+  sfx('tick'); bubble(ME, HURRY[k]);
+  const t = st.turn;
+  if (ON) NET.chat({ h: k, to: (t + MY) % GN });
+  else setTimeout(() => { if (st && !st.over) bubble(t, HURRY_AI[Math.floor(Math.random() * HURRY_AI.length)]); }, 900);
+};
+NET.onChat = o => {
+  if (!ON || !st || o.from === NET.id || !o.t || o.t.h == null || !HURRY[o.t.h]) return;
+  const g = ON.seats.indexOf(o.from); if (g < 0) return;
+  const p = (g - MY + GN) % GN; if (p === ME) return;
+  sfx('tick'); bubble(p, HURRY[o.t.h]);
+  if ((o.t.to - MY + GN) % GN === ME) buzz([60, 40, 60]);
+};
 // 낼 수 있는 패 표시
 function markPlayable() {
   for (const k in els) els[k].classList.remove('can', 'hint');
@@ -650,6 +681,7 @@ async function play(ev) {
       if (ev.first) { // 첫뻑: 첫 차례에 싸면 기본 점수만큼 바로 받는다
         const amt = GS.goal(st) * RATE(), d = ev.p === ME ? amt * (GN - 1) : -amt;
         save.money = Math.max(0, save.money + d); persist(); updateScores();
+        if (ON) { const dd = {}; for (let l = 0; l < GN; l++) dd[l] = l === ev.p ? amt * (GN - 1) : -amt; tallyAdd(dd); }
         await banner('첫뻑!', { color: 'brown', sub: ev.p === ME ? GS.goal(st) + '점 값 ' + won(Math.abs(d)) + '원 바로 받아요' : nm + ' 첫뻑! ' + won(amt) + '원 냈어요', wobble: true, confetti: ev.p === ME ? 30 : 0 });
         sfx('coin'); setTimeout(() => sfx('coin'), 150);
         break;
@@ -785,20 +817,23 @@ function showResult() {
   } else {
     if (!ON) save.nagariMul = 1;
     const win = r.winner === ME;
-    if (GN === 3 && r.pay) delta = win ? r.points * RATE() : -(r.pay[ME] || 0) * RATE(); else delta = r.points * RATE() * (win ? 1 : -1);
+    const pay = {}; for (let l = 0; l < GN; l++) if (l !== r.winner) pay[l] = r.pay ? (r.pay[l] || 0) : r.points; // 총통처럼 pay가 없으면 진 사람마다 같은 점수
+    const got = Object.values(pay).reduce((a, b) => a + b, 0);
+    delta = (win ? got : -pay[ME]) * RATE();
+    if (ON) { const d = {}; for (let l = 0; l < GN; l++) d[l] = (l === r.winner ? got : -pay[l]) * RATE(); tallyAdd(d, true); }
     const lines = r.items.map(i => `<div class="res-line"><span>${i[0]}</span><span>${i[1]}점</span></div>`).join('') +
       (r.go ? `<div class="res-line"><span>${r.go}고</span><span>+${r.go}점</span></div>` : '') +
       r.mul.map(m => `<div class="res-line" style="color:#b71c1c"><span>${m[0]}</span><span>×${m[1]}</span></div>`).join('');
     let who = '';
     if (GN === 3 && r.pay) who = `<p style="font-size:17px">${win ? '' : NM(r.winner) + ' 승! '}` + Object.keys(r.pay).map(l => `${NM(+l)} ${r.pay[l]}점`).join(', ') + ' 냄' + (r.goBak >= 0 ? `<br>${NM(r.goBak)} 고박(혼자 다 냄)` : '') + '</p>';
     html = `<h2>${win ? '🎉 이겼어요!' : '아이고, 졌어요'}</h2>${who}${r.chongtong ? '<p>총통(같은 월 4장)!</p>' : ''}${r.threePpeok ? '<p>3번 뻑!</p>' : ''}${lines}
-      <div class="res-total" style="color:${win ? '#1b6e20' : delta ? '#b71c1c' : '#1251a8'}">${Math.abs(delta) / RATE()}점 × ${won(RATE())}원 = ${win ? '+' : delta ? '-' : ''}${won(Math.abs(delta))}원</div>`;
+      <div class="res-total" style="color:${win ? '#1b6e20' : delta ? '#b71c1c' : '#1251a8'}">${Math.round(Math.abs(delta) / RATE())}점 × ${won(RATE())}원 = ${win ? '+' : delta ? '-' : ''}${won(Math.abs(delta))}원</div>`;
     if (win) { save.win++; sfx('win'); say('이겼습니다'); confetti(80); window.react && react('loseS', 1.3); } else { save.lose++; sfx('lose'); window.react && react('winT', 0.3); }
     if (!ON) save.first = r.winner; // 이긴 사람이 다음 판 선
     if (!ON && (save.gsN || 2) === 4 && G4MAP) save.g4First = G4MAP[r.winner];
   }
   save.money = Math.max(0, save.money + delta); persist();
-  html += `<p>내 돈 <b>${won(save.money)}원</b></p>`;
+  html += `<p>내 돈 <b>${won(save.money)}원</b></p>` + (ON ? tallyHtml() : '');
   if (save.money < 1000000) html += '<button class="big b-gold" id="rf">💰 돈 채우기 <small>100만원 더 받기(공짜)</small></button>';
   html += '<button class="big b-red" id="again">한 판 더!</button><button class="big b-gray" id="home" style="font-size:19px;padding:10px">처음 화면</button>';
   overlay(html);
@@ -812,6 +847,27 @@ function showResult() {
   }
   updateScores();
 }
+// ---------- 같이 하기 방 누계: 이 방에서 판마다 누가 얼마 벌고 잃었는지 ----------
+function tallyRoom() { if (!ON || !NET.code) return null; let T = save.tally; if (!T || T.code !== NET.code) T = save.tally = { code: NET.code, games: 0, rows: {} }; return T; }
+function tallyAdd(d, game) {
+  const T = tallyRoom(); if (!T) return;
+  for (let p = 0; p < GN; p++) { const g = (p + MY) % GN, id = ON.seats[g], key = id === 'AI' ? 'AI' + g : 'N:' + (p === ME ? save.netName : NM(p)); // 이름으로 묶음(다음 날 다시 들어와도 이어짐)
+    const row = T.rows[key] || (T.rows[key] = { sum: 0, win: 0 }); row.name = NM(p); row.me = p === ME; row.sum += d[p] || 0;
+    if (game && d[p] > 0) row.win++; }
+  if (game) T.games++; persist();
+}
+function tallyHtml() {
+  const T = tallyRoom(); if (!T || !T.games) return '';
+  const rows = Object.values(T.rows).sort((a, b) => b.sum - a.sum);
+  return `<div class="tally"><div class="th">이 방 누계 <span>${T.games}판</span></div>` + rows.map(r =>
+    `<div class="tr${r.me ? ' me' : ''}"><span>${r.name}</span><small>${r.win}승</small><b class="${r.sum > 0 ? 'up' : r.sum < 0 ? 'dn' : ''}">${r.sum > 0 ? '+' : r.sum < 0 ? '-' : ''}${won(Math.abs(r.sum))}원</b></div>`).join('') + '</div>';
+}
+function showTally() {
+  if (!ON) return; sfx('tick');
+  overlay('<h2>이 방 누계</h2>' + (tallyHtml() || '<p>아직 끝난 판이 없어요</p>') + '<button class="big b-gray" id="tx">닫기</button><button class="big b-gray" id="t0" style="font-size:16px;padding:8px">누계 0으로 지우기<small>내 화면의 기록만 지워요</small></button>');
+  $('tx').onclick = closeOv; $('t0').onclick = () => { save.tally = null; persist(); sfx('tick'); showTally(); };
+}
+$('rateChip').onclick = showTally;
 const RATE = () => ON ? (ON.rate || 1000) : (save.rate || 1000);
 function refill() { save.money += 1000000; persist(); sfx('coin'); setTimeout(() => sfx('coin'), 150); setTimeout(() => sfx('coin'), 300); confetti(50, ['#ffd23f', '#ffe08a', '#e09400']); toast('100만원 채웠어요! 지금 ' + won(save.money) + '원'); updateTitle(); if (st) updateScores(); }
 // ---------- 시작 ----------
@@ -835,7 +891,8 @@ async function startGame() {
     : want === 4 ? GS.newGame({ rnd: GS.rng(seed4), first: first4, nagariMul: save.nagariMul || 1, n: 3 })
     : GS.newGame({ first: (save.first || 0) % GN, nagariMul: save.nagariMul || 1, n: GN });
   if (ON) NET.reset(ON.gameNo);
-  $('rateChip').textContent = (ON && NET.code ? '방 ' + NET.code + ', ' : '') + '점당 ' + won(RATE()) + '원' + (st.nagariMul > 1 ? ', 이번 판 ' + st.nagariMul + '배' : '');
+  $('rateChip').textContent = (ON && NET.code ? '📒 방 ' + NET.code.slice(0, 4) + ' 누계, ' : '') + '점당 ' + won(RATE()) + '원' + (st.nagariMul > 1 ? ', 이번 판 ' + st.nagariMul + '배' : '');
+  $('rateChip').classList.toggle('tap', !!ON);
   window.__gs.st = st;
   C.forEach(c => makeCard(c.id, c.id));
   // 처음엔 모두 더미에 쌓아두고 돌리기 연출
@@ -923,10 +980,18 @@ function pplBtns() {
   $('ppl').innerHTML = [[2, '2명 맞고'], [3, '3명'], [4, '4명 광팔기']].map(([k, t]) => `<button class="big ${k === n ? 'b-red on' : 'b-gray'}" data-n="${k}">${t}</button>`).join('');
   $('ppl').querySelectorAll('button').forEach(b => b.onclick = () => { save.gsN = +b.dataset.n; save.first = 0; save.g4First = 0; persist(); sfx('tick'); pplBtns(); updateTitle(); });
 }
+// 점당: -, + 단추(키보드 ←→)로 단계 바꾸기, 숫자를 눌러 직접 쓰기(100원 단위, 100원~10만원)
+const RATES = [100, 200, 300, 500, 1000, 1500, 2000, 3000, 5000, 10000, 20000, 30000, 50000, 100000];
+function setRate(n) { n = Math.round(Math.max(100, Math.min(100000, n || 0)) / 100) * 100; save.rate = n; persist(); rateBtns(); }
+function stepRate(d) { const v = save.rate || 1000; sfx('tick'); setRate(d > 0 ? (RATES.find(k => k > v) || 100000) : (RATES.slice().reverse().find(k => k < v) || 100)); }
 function rateBtns() {
   const v = save.rate || 1000;
-  $('rate').innerHTML = [1000, 2000].map(k => `<button class="big ${k === v ? 'b-red on' : 'b-gray'}" data-r="${k}">1점에 ${won(k)}원</button>`).join('');
-  $('rate').querySelectorAll('button').forEach(b => b.onclick = () => { save.rate = +b.dataset.r; persist(); sfx('tick'); rateBtns(); });
+  $('rate').innerHTML = `<button class="big b-gray rstep" id="rDn" aria-label="점당 내리기">−</button><label class="rv">1점에<input id="rIn" inputmode="numeric" enterkeyhint="done" value="${won(v)}">원</label><button class="big b-gray rstep" id="rUp" aria-label="점당 올리기">+</button>`;
+  $('rDn').onclick = () => stepRate(-1); $('rUp').onclick = () => stepRate(1);
+  const inp = $('rIn');
+  inp.onfocus = () => { inp.value = v; setTimeout(() => inp.select(), 0); };
+  inp.onchange = () => { sfx('tick'); setRate(+inp.value.replace(/[^0-9]/g, '')); };
+  inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); };
 }
 LOBBY = { game: 'gostop', max: 3, ns: [2, 3], start: () => startGame(), title: () => showTitle(), playing: () => $('title').classList.contains('hide') };
 function showTitle() { $('title').classList.remove('hide'); updateTitle(); msg(''); }
@@ -938,6 +1003,8 @@ function updateTitle() {
   $('bStart').innerHTML = '고스톱 시작<small>' + (n === 2 ? '맞고, 컴퓨터와 둘이서 7점 나기' : n === 3 ? '컴퓨터 둘과 셋이서 3점 나기' : '넷 중 한 명은 광 팔고 쉬기, 나도 팔 수 있어요') + '</small>';
 }
 pplBtns(); rateBtns();
+addEventListener('keydown', e => { if ($('title').classList.contains('hide') || !$('ov').classList.contains('hide') || /INPUT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); stepRate(1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); stepRate(-1); } });
 $('bStart').onclick = () => { sfx('slap', true); ON = null; startGame(); };
 $('bNet').onclick = () => { sfx('tick'); netMenu(); };
 [['gSutda', 'sutda.html'], ['gDori', 'dori.html'], ['gNylon', 'nylon.html']].forEach(([b, u]) => $(b).onclick = () => { sfx('slap', true); setTimeout(() => location.href = u, 150); });
