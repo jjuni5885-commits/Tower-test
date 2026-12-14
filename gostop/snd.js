@@ -23,6 +23,9 @@
   const RX = { taunt: TAUNT, sad: SAD, winT: ['tw'], loseS: ['sl'], myPpeok: ['tp'], aiPpeok: ['sp'] };
   const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8 tw tp s1 s2 s3 s4 s5 s6 s7 sl sp'.split(' '); // voice/r 에 있는 파일
   HAVE.forEach(k => FILES.push(['voice/r/' + k + '.mp3', 'r:' + k]));
+  // 재촉하기 목소리(구수하고 얄밉게, 아저씨 아줌마): voice/h/h0~h11 = 화면 HURRY 순서, a0~a4 = 컴퓨터 대꾸
+  const HV = [...Array(12).keys()].map(i => 'h' + i).concat([0, 1, 2, 3, 4].map(i => 'a' + i));
+  HV.forEach(k => FILES.push(['voice/h/' + k + '.mp3', 'h:' + k]));
   FILES.forEach(([u, n]) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; if (typeof AC !== 'undefined' && AC) dec(n); } }).catch(() => {}));
   function dec(n) { const b = RAW[n]; if (!b || S[n] || b._d) return; b._d = 1; AC.decodeAudioData(b.slice(0)).then(x => S[n] = x).catch(() => {}); }
   function decAll() { for (const n in RAW) dec(n); }
@@ -63,6 +66,7 @@
     const c = pool.filter(k => k !== lastK && S['r:' + k]); if (!c.length) return;
     const k = pick(c); if (play('r:' + k, 1.1, 1, delay == null ? 0.75 : delay)) { lastR = now; lastK = k; }
   };
+  window.hurryVoice = function (k, delay) { if (!save.sound) return false; return play('h:' + k, 1.2, 1, delay || 0); };
   const _sfx = window.sfx;
   window.sfx = function (name, a) {
     if (!save.sound) return;
