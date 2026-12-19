@@ -49,7 +49,7 @@ for (let g = 0; g < N; g++) {
   const n = g % 2 ? 3 : 2; if (n === 3) stat.n3++;
   // 규칙 설정을 판마다 섞어서도 돌림(RULES=1)
   const rule = process.env.RULES ? { goal2: [5, 7][g % 2], goal3: [3, 5][g % 2], bonus: g % 3 ? 1 : 0, pibak: [0, 5, 7][g % 3], gwangbak: g % 2, mung: (g >> 1) % 2, gobak: (g >> 2) % 2, shake: (g >> 1) % 2, steal: g % 4 ? 1 : 0, ppeok3: g % 5 ? 1 : 0, chong: g % 6 ? 1 : 0, guk: g % 7 ? 1 : 0 } : null;
-  const st = GS.newGame({ rnd, first: g % n, n, rule });
+  const st = GS.newGame({ rnd, first: g % n, n, rule, month: g % 13 });
   stat.games++;
   if (st.over) { stat.chong++; continue; }
   let guard = 0;

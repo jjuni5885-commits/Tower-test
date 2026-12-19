@@ -242,3 +242,11 @@ b,strong{font-weight:900}
 #title.fit3 .big{padding-top:9px!important;padding-bottom:9px!important}#title.fit3{gap:6px!important}
 #title.fit3 h1{font-size:38px!important}
 .hbub.v{font-size:22px;padding:6px 12px}
+/* v2.12 열두 달 고스톱: 그 판의 달 패 금테와 달 표시, 결과 창 줄 */
+.card.mon .f{box-shadow:inset 0 0 0 5px #ffc61a}
+.card .f .mtag{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);background:#ffd23f;color:#7a1d00;font:900 21px/1.25 'Pretendard',sans-serif;font-style:normal;padding:1px 9px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap}
+.m12l{margin:8px 0 2px;padding:8px 12px;border-radius:14px;background:#fff4cf;display:flex;flex-direction:column;gap:2px;font-size:17px;font-weight:800;color:#3d2a00}
+.m12l .x2{color:#d32f2f;font-size:20px}.m12l .up,.m12t .up{color:#1b6e20}.m12l .dn,.m12t .dn{color:#b71c1c}
+.m12t{max-height:46vh;overflow:auto}.m12t .th span{font-size:18px!important}
+.m12t .th span.up{color:#1b8a4a!important}.m12t .th span.dn{color:#e02424!important}
+.m12t .tr b,.m12t .th span{font-family:'Pretendard',sans-serif!important;font-weight:900!important}

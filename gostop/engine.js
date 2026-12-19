@@ -89,6 +89,7 @@ function settleOne(st, w, l) {
   if (ru.gwangbak && s.gwang > 0 && lc.gCount === 0) { m *= 2; mul.push(['광박', 2]); }
   if (ru.gobak && st.go[l] > 0) { m *= 2; mul.push(['고박', 2]); }
   if (st.nagariMul > 1) { m *= st.nagariMul; mul.push(['나가리', st.nagariMul]); }
+  if (st.month && monthHave(st.caps[w], st.month) === 4) { m *= 2; mul.push([st.month + '월 4장', 2]); } // 열두 달 판: 그 판의 달 4장을 다 먹으면 2배
   return { winner: w, base: s.total, go: go, items: s.items, mul: mul, points: pts * m, score: s };
 }
 // 최종 정산(이긴 사람 w). 3인이면 진 사람마다 따로 셈(pay[진 사람] = 낼 점수). 고박은 고 한 사람이 다른 사람 몫까지
@@ -115,7 +116,7 @@ function newGame(opts) {
     var deck = shuffle(CARDS.filter(function (c) { return !c.bonus || R(opts).bonus; }).map(function (c) { return c.id; }), rnd);
     var n = opts.n || 2, z = function () { var a = []; for (var q = 0; q < n; q++) a.push(0); return a; }, e = function () { var a = []; for (var q = 0; q < n; q++) a.push([]); return a; };
     var st = { n: n, hands: e(), floor: [], caps: e(), piles: {}, go: z(), goScore: z(), shakes: z(), ppeok: z(), guk: z().map(function () { return false; }), gukNo: z(),
-      first: opts.first || 0, turn: opts.first || 0, nagariMul: opts.nagariMul || 1, over: false, result: null, turns: 0, log: [], rule: opts.rule || null };
+      first: opts.first || 0, turn: opts.first || 0, nagariMul: opts.nagariMul || 1, over: false, result: null, turns: 0, log: [], rule: opts.rule || null, month: opts.month || 0 };
     if (!R(st).guk) st.guk = null, st.gukFix = true; // 국진은 늘 열끗
     // 맞고 패 돌리기: 손 10장씩, 바닥 8장, 더미 22장(보너스패 2장 포함)
     // 3인: 손 7장씩, 바닥 6장, 더미 23장
@@ -144,6 +145,7 @@ function newGame(opts) {
   }
   throw new Error('deal failed');
 }
+function monthHave(ids, m) { return ids.filter(function (id) { return id !== BOMB && CARDS[id] && !CARDS[id].bonus && CARDS[id].m === m; }).length; }
 function monthCount(ids) { var r = {}; ids.forEach(function (id) { if (id !== BOMB && !CARDS[id].bonus) { var m = CARDS[id].m; r[m] = (r[m] || 0) + 1; } }); return r; }
 function ofMonth(ids, m) { return ids.filter(function (id) { return id !== BOMB && !CARDS[id].bonus && CARDS[id].m === m; }); }
 function remove(arr, id) { var i = arr.indexOf(id); if (i < 0) throw new Error('remove missing ' + id); arr.splice(i, 1); }
@@ -408,6 +410,6 @@ function rotate(st, k) {
   return st;
 }
 var api = { RULE: RULE, rule: R, sc: sc, rotate: rotate, goal: goal, others: others, isBonus: isBonus, CARDS: CARDS, MK: MK, BOMB: BOMB, rng: rng, score: score, settle: settle, withGo: withGo, newGame: newGame, handInfo: handInfo,
-  turn: turn, decideGo: decideGo, runTurn: runTurn, aiPick: aiPick, aiChoose: aiChoose, aiGo: aiGo, ofMonth: ofMonth, monthCount: monthCount, loserCounts: loserCounts };
+  turn: turn, decideGo: decideGo, runTurn: runTurn, aiPick: aiPick, aiChoose: aiChoose, aiGo: aiGo, ofMonth: ofMonth, monthCount: monthCount, monthHave: monthHave, loserCounts: loserCounts };
 if (typeof module !== 'undefined') module.exports = api; else root.GS = api;
 })(this);
