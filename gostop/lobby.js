@@ -36,12 +36,13 @@ function hostRoom() {
   overlay(`<h2>가족방 ${NET.code.slice(0, 4)}</h2>
     <p style="font-size:16px">가족은 <b>방 들어가기</b>만 누르면 돼요</p>${seatList(r)}
     <p style="margin:10px 0 4px">몇 명이서?</p><div class="ppl" style="width:100%;display:flex;gap:6px;flex-wrap:wrap">${LOBBY.ns.map(k => `<button class="big ${k === r.n ? 'b-red on' : 'b-gray'}" data-n="${k}" ${k < humans ? 'disabled' : ''} style="flex:1;min-width:0;margin-top:0;font-size:20px;padding:10px 0">${k}명</button>`).join('')}</div>
-    <p style="font-size:15px;margin:6px 0">${r.n - humans > 0 ? '빈 ' + (r.n - humans) + '자리는 컴퓨터가 해요' : '자리가 다 찼어요'}</p>
+    <p style="font-size:15px;margin:6px 0">${r.n - humans > 0 ? '빈 ' + (r.n - humans) + '자리는 컴퓨터가 해요' : '자리가 다 찼어요'}</p>${LOBBY.modes ? `<div class="ppl mrow" style="width:100%;display:flex;gap:6px">${[['one', '한 판씩'], ['m12', '📅 열두 달 12판']].map(([k, t]) => `<button class="big ${k === (r.mode || 'one') ? 'b-red on' : 'b-gray'}" data-m="${k}" style="flex:1;min-width:0;margin-top:0;font-size:18px;padding:9px 0">${t}</button>`).join('')}</div>${r.mode === 'm12' ? '<p style="font-size:15px;margin:6px 0">1월부터 12월까지 12판, 그 판의 달 4장 먹으면 2배</p>' : ''}` : ''}
     <button class="big b-red" id="go">시작하기</button><button class="big b-gray" id="out" style="font-size:19px;padding:10px">방 닫기</button>`);
-  $('panel').querySelectorAll('.ppl button').forEach(b => b.onclick = () => { NET.update({ n: +b.dataset.n }); hostRoom(); });
-  $('go').onclick = () => {
+  $('panel').querySelectorAll('.ppl button[data-n]').forEach(b => b.onclick = () => { NET.update({ n: +b.dataset.n }); hostRoom(); });
+  $('panel').querySelectorAll('.ppl button[data-m]').forEach(b => b.onclick = () => { sfx('tick'); NET.update({ mode: b.dataset.m }); hostRoom(); });
+  $('go').onclick = () => { // 판 번호는 아무 수에서 시작: 방 번호가 늘 8145라 지난번 방의 남은 장부(같은 판 번호)가 섞이지 않게
     const seats = r.players.map(x => x.id); while (seats.length < r.n) seats.push('AI');
-    NET.update({ started: true, seats, seed: Math.floor(Math.random() * 1e9), first: 0, gameNo: 1, big: save.nyBig || 66, rate: save.rate || 1000, rule: save.rule || null });
+    NET.update({ started: true, seats, seed: Math.floor(Math.random() * 1e9), first: 0, gameNo: 1 + Math.floor(Math.random() * 9e6) * 10, big: save.nyBig || 66, rate: save.rate || 1000, rule: save.rule || null, month: LOBBY.modes && r.mode === 'm12' ? 1 : 0, mid: Math.floor(Math.random() * 1e9) });
   };
   $('out').onclick = () => { NET.leave(); closeOv(); };
 }
@@ -61,7 +62,7 @@ function keypad(v) {
 }
 function guestWait() {
   const r = NET.room;
-  overlay(`<h2>가족방 ${NET.code.slice(0, 4)}</h2>${r ? seatList(r) : '<p>방 정보를 받는 중...</p>'}<p>방장이 시작하면 바로 시작해요</p><button class="big b-gray" id="out" style="font-size:19px;padding:10px">나가기</button>`);
+  overlay(`<h2>가족방 ${NET.code.slice(0, 4)}</h2>${r ? seatList(r) : '<p>방 정보를 받는 중...</p>'}${r && r.mode === 'm12' ? '<p><b>📅 열두 달 12판</b><br><span style="font-size:15px">1월부터 12월까지, 그 판의 달 4장 먹으면 2배</span></p>' : ''}<p>방장이 시작하면 바로 시작해요</p><button class="big b-gray" id="out" style="font-size:19px;padding:10px">나가기</button>`);
   $('out').onclick = () => { NET.leave(); closeOv(); };
 }
 NET.onRoom = r => {

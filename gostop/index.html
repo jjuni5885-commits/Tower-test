@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.12.0 (2026-12-20)
+  버전 v2.12.1 (2026-12-20)
+  - v2.12.1: 가족방에서도 열두 달 고스톱(방장이 고름), 방 번호가 늘 8145라 지난 방 기록이 섞여 두 번째 판에 멈추던 것 고침
   - v2.12.0: 열두 달 고스톱(1월 판부터 12월 판까지 12판, 그 판의 달 패 4장을 다 먹고 나면 2배, 끝나면 달마다 결과와 합계)
   - v2.11.0: 재촉하기 목소리 17개(구수한 아저씨, 수다쟁이 아줌마, 컴퓨터도 말로 대꾸), 글자는 소리 끌 때만
   - v2.10.2: 재촉하기 목소리 자리(voice/h, 파일이 있으면 말로 하고 말풍선은 📣만)
@@ -819,7 +820,7 @@ function askGo() {
   });
 }
 function showResult() {
-  const r = st.result; let html, delta = 0;
+  const r = st.result; let html, delta = 0, onD = null;
   if (r.nagari && ON) { html = '<h2>나가리</h2><p>아무도 못 났어요.</p>'; }
   else if (r.nagari) {
     save.nagariMul = GS.rule(st).nagari ? Math.min(16, (save.nagariMul || 1) * 2) : 1;
@@ -831,7 +832,7 @@ function showResult() {
     const pay = {}; for (let l = 0; l < GN; l++) if (l !== r.winner) pay[l] = r.pay ? (r.pay[l] || 0) : r.points; // 총통처럼 pay가 없으면 진 사람마다 같은 점수
     const got = Object.values(pay).reduce((a, b) => a + b, 0);
     delta = (win ? got : -pay[ME]) * RATE();
-    if (ON) { const d = {}; for (let l = 0; l < GN; l++) d[l] = (l === r.winner ? got : -pay[l]) * RATE(); tallyAdd(d, true); }
+    if (ON) { const d = {}; for (let l = 0; l < GN; l++) d[l] = (l === r.winner ? got : -pay[l]) * RATE(); tallyAdd(d, true); onD = d; }
     const lines = r.items.map(i => `<div class="res-line"><span>${i[0]}</span><span>${i[1]}점</span></div>`).join('') +
       (r.go ? `<div class="res-line"><span>${r.go}고</span><span>+${r.go}점</span></div>` : '') +
       r.mul.map(m => `<div class="res-line" style="color:#b71c1c"><span>${m[0]}</span><span>×${m[1]}</span></div>`).join('');
@@ -844,6 +845,8 @@ function showResult() {
     if (!ON && (save.gsN || 2) === 4 && G4MAP) save.g4First = G4MAP[r.winner];
   }
   save.money = Math.max(0, save.money + delta); persist();
+  const OM = ON && st.month ? onM12Done(st.month, r, onD) : null;
+  if (OM) html += onM12Line(OM);
   const M12 = !ON && st.month ? m12Done({ m: st.month, r: r.nagari ? 'n' : r.winner === ME ? 'w' : 'l', d: delta, x2: !r.nagari && r.mul.some(m => /월 4장/.test(m[0])) ? r.winner : -1 }) : null;
   if (M12) html += m12Line(M12);
   html += `<p>내 돈 <b>${won(save.money)}원</b></p>` + (ON ? tallyHtml() : '');
@@ -856,8 +859,11 @@ function showResult() {
   if (M12) m12Next(M12);
   if (ON) {
     $('home').textContent = '방에서 나가기'; $('home').onclick = () => { closeOv(); netLeave(); };
-    if (NET.host) $('again').onclick = () => { closeOv(); NET.update({ seed: Math.floor(Math.random() * 1e9), first: r.nagari ? ON.first : (r.winner + MY) % GN, gameNo: ON.gameNo + 1 }); };
+    const nextFirst = r.nagari ? ON.first : (r.winner + MY) % GN;
+    if (NET.host) $('again').onclick = () => { closeOv(); NET.update({ seed: Math.floor(Math.random() * 1e9), first: nextFirst, gameNo: ON.gameNo + 1, month: ON.month ? ON.month + 1 : 0 }); };
     else { $('again').disabled = true; $('again').innerHTML = '방장이 다음 판을 열면 시작해요'; $('again').style.fontSize = '18px'; }
+    if (OM && ON.month < 12 && NET.host) $('again').innerHTML = `다음 판 <small>${ON.month + 1}월 ${GS.MK[ON.month]} 판</small>`;
+    if (OM && ON.month >= 12) { $('again').disabled = false; $('again').style.fontSize = ''; $('again').innerHTML = '열두 달 결과 보기 🏆'; $('again').onclick = () => { closeOv(); onM12Final(nextFirst); }; }
   }
   updateScores();
 }
@@ -892,7 +898,7 @@ async function startGame() {
   clearCards();
   layout();
   const want = ON ? ON.n : save.gsN || 2; GN = want === 2 ? 2 : 3;
-  const MON = !ON && save.mode === 'm12' ? m12().k : 0; // 열두 달 판: 이번 판의 달
+  const MON = ON ? ON.month || 0 : save.mode === 'm12' ? m12().k : 0; // 열두 달 판: 이번 판의 달(가족방은 방장이 정함)
   let sellMsg = '';
   if (ON) NMS = netNames(GN, k => '컴퓨터' + k);
   else if (want === 2) NMS = ['나', '상대'];
@@ -903,7 +909,7 @@ async function startGame() {
     seed4 = g.seed; first4 = g.first; sellMsg = g.msg; NMS = g.map.map(k => k ? '컴퓨터' + k : '나'); G4MAP = g.map;
   }
   layout();
-  st = ON ? GS.rotate(GS.newGame({ rnd: GS.rng(ON.seed), first: ON.first, n: GN, rule: ON.rule || null }), MY)
+  st = ON ? GS.rotate(GS.newGame({ rnd: GS.rng(ON.seed), first: ON.first, n: GN, rule: ON.rule || null, month: MON }), MY)
     : want === 4 ? GS.newGame({ rnd: GS.rng(seed4), first: first4, nagariMul: save.nagariMul || 1, n: 3, rule: save.rule || null, month: MON })
     : GS.newGame({ first: (save.first || 0) % GN, nagariMul: save.nagariMul || 1, n: GN, rule: save.rule || null, month: MON });
   if (ON) NET.reset(ON.gameNo);
@@ -1020,6 +1026,36 @@ function m12Final() {
   save.m12 = null; save.nagariMul = 1; persist();
   $('mA').onclick = () => { closeOv(); startGame(); }; $('mH').onclick = () => { closeOv(); showTitle(); };
 }
+// 가족방 열두 달: 방장이 고르면 모두 같은 달로 침. 판 결과는 각자 화면에서 같은 계산이라 각자 모음(ON.mid = 이번 열두 달 묶음 번호)
+let ONM = null;
+function onM12() { if (!ONM || ONM.id !== ON.mid) ONM = { id: ON.mid, rec: [] }; return ONM; }
+function onM12Done(m, r, d) { // 자리(방 기준 번호 g)마다 이번 달 돈
+  const M = onM12(), e = { m, win: r.nagari ? null : NM(r.winner), me: !r.nagari && r.winner === ME, x2: !r.nagari && r.mul.some(x => /월 4장/.test(x[0])), d: {} };
+  for (let p = 0; p < GN; p++) e.d[(p + MY) % GN] = { v: d ? d[p] || 0 : 0, me: p === ME, n: p === ME ? '나' : NM(p) };
+  M.rec = M.rec.filter(x => x.m !== m).concat([e]); return M;
+}
+const onSum = (M, g) => M.rec.reduce((a, x) => a + (x.d[g] ? x.d[g].v : 0), 0);
+const sgn = v => (v > 0 ? '+' : v < 0 ? '-' : '') + won(Math.abs(v)) + '원';
+function onM12Line(M) {
+  const last = M.rec[M.rec.length - 1], sum = onSum(M, MY);
+  return `<div class="m12l">${last.x2 ? `<b class="x2">${last.me ? '내가' : last.win + ','} ${last.m}월 4장 다 모아 2배!</b>` : ''}<span>📅 ${last.m}월 판 끝 (${last.m}/12)</span><span>열두 달 내 합계 <b class="${sum > 0 ? 'up' : sum < 0 ? 'dn' : ''}">${sgn(sum)}</b></span></div>`;
+}
+function onM12Final(nextFirst) {
+  const M = onM12(), gs = {}; M.rec.forEach(x => Object.keys(x.d).forEach(g => gs[g] = x.d[g]));
+  const rank = Object.keys(gs).map(g => ({ n: gs[g].n, me: gs[g].me, s: onSum(M, g), w: M.rec.filter(x => x.win && x.d[g] && x.d[g].v > 0).length })).sort((a, b) => b.s - a.s);
+  const my = rank.find(x => x.me) || { s: 0 };
+  const top = rank.map((x, i) => `<div class="tr${x.me ? ' me' : ''}"><span>${i === 0 ? '👑 ' : ''}${x.n}</span><small>${x.w}승</small><b class="${x.s > 0 ? 'up' : x.s < 0 ? 'dn' : ''}">${sgn(x.s)}</b></div>`).join('');
+  const rows = M.rec.slice().sort((a, b) => a.m - b.m).map(x => { const mv = x.d[MY] ? x.d[MY].v : 0;
+    return `<div class="tr${x.me ? ' me' : ''}"><span>${x.m}월 ${GS.MK[x.m - 1]}</span><small>${x.win ? (x.me ? '내가' : x.win) + ' 이김' : '나가리'}${x.x2 ? ' ★2배' : ''}</small><b class="${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${sgn(mv)}</b></div>`; }).join('');
+  sfx(my.s >= 0 ? 'fanfare' : 'lose'); if (rank[0] && rank[0].me) confetti(120);
+  overlay(`<h2>🏆 열두 달 끝! ${rank[0] ? (rank[0].me ? '내가' : rank[0].n) + ' 1등' : ''}</h2>
+    <div class="tally m12t"><div class="th">열두 달 합계</div>${top}</div>
+    <div class="tally m12t"><div class="th">달마다 (내 돈)</div>${rows}</div>
+    <p>내 돈 <b>${won(save.money)}원</b></p>` + (NET.host ? '<button class="big b-red" id="mA">다시 1월부터</button>' : '<p style="font-size:17px">방장이 다시 시작하면 1월 판부터 시작해요</p>') +
+    '<button class="big b-gray" id="mH" style="font-size:19px;padding:10px">방에서 나가기</button>');
+  if ($('mA')) $('mA').onclick = () => { closeOv(); NET.update({ seed: Math.floor(Math.random() * 1e9), first: nextFirst, gameNo: ON.gameNo + 1, month: 1, mid: Math.floor(Math.random() * 1e9) }); };
+  $('mH').onclick = () => { closeOv(); netLeave(); };
+}
 function modeBtns() {
   const m = save.mode === 'm12' ? 'm12' : 'one';
   $('mode').innerHTML = [['one', '한 판씩'], ['m12', '📅 열두 달 12판']].map(([k, t]) => `<button class="big ${k === m ? 'b-red on' : 'b-gray'}" data-m="${k}">${t}</button>`).join('');
@@ -1050,7 +1086,7 @@ function rateBtns() {
   inp.onchange = () => { sfx('tick'); setRate(+inp.value.replace(/[^0-9]/g, '')); };
   inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); };
 }
-LOBBY = { game: 'gostop', max: 3, ns: [2, 3], start: () => startGame(), title: () => showTitle(), playing: () => $('title').classList.contains('hide') };
+LOBBY = { game: 'gostop', max: 3, ns: [2, 3], modes: true, start: () => startGame(), title: () => showTitle(), playing: () => $('title').classList.contains('hide') };
 function showTitle() { $('title').classList.remove('hide'); updateTitle(); msg(''); }
 // 첫 화면이 스크롤 없이 한 화면에 들어오게 단계별로 줄임
 function fitTitle() {
