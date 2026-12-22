@@ -41,7 +41,7 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; margin: 0; }
-body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--font-ui); -webkit-text-size-adjust: 100%; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--font-ui); -webkit-text-size-adjust: 100%; word-break: keep-all; overflow-wrap: break-word; }   /* 한글은 낱말 가운데서 줄을 바꾸지 않는다 */
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
@@ -150,6 +150,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 384px minma
 .msgs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .msgs li { display: flex; gap: 8px; padding: 8px 10px; border-left: 4px solid var(--warn); border-radius: 4px 9px 9px 4px; background: color-mix(in srgb, var(--warn) 9%, var(--card)); font-size: 13px; line-height: 1.45; cursor: pointer; }
 .msgs li.err { border-left-color: var(--err); background: color-mix(in srgb, var(--err) 9%, var(--card)); }
+.msgs li.info { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }   /* 알림: 고칠 것은 아니고 알아 둘 것 */
 .msgs li b { flex: none; font-weight: 700; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field.inline { flex-direction: row; align-items: center; justify-content: space-between; }

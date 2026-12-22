@@ -255,7 +255,7 @@
     var shown = 0;
     if (m.notice) {
       var nl = document.createElement('li'), ns = document.createElement('span');
-      ns.textContent = m.notice; nl.appendChild(ns); nl.style.cursor = 'default';
+      ns.textContent = m.notice; nl.appendChild(ns); nl.style.cursor = 'default'; nl.className = 'info';
       ul.appendChild(nl);
     }
     m.info.forEach(function (x, i) {
@@ -274,6 +274,7 @@
     m.info.forEach(function (x, i) {
       if (!x || !x.hint || (cur.focused && i === cur.line) || ++shown > 4) return;
       var li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
+      li.className = 'info';
       b.textContent = x.label + '단';
       s.textContent = x.hint;
       li.appendChild(b); li.appendChild(s);

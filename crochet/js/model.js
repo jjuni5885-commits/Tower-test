@@ -263,7 +263,9 @@
       }
 
       // 도중에 매직링이나 1단이 다시 나오면 다른 부분(귀, 몸통)을 이어 적은 것이다
-      if (model.rounds.length && !model.restart && (L.meta.ring || (L.range && !L.copies && L.range[0] === 1))) model.restart = L.ln;
+      var restartHere = model.rounds.length > 0 && (L.meta.ring || (L.range && !L.copies && L.range[0] === 1));
+      if (restartHere && model.restart == null) model.restart = L.ln;
+      if (restartHere && type === 'round') prevN = Infinity;      // 새 부분의 첫 단: 앞 부분의 코수와 견주지 않는다
       // "증감 없이"만 적은 줄: 앞 단과 같은 뜨기로 끝까지 뜬다
       if (L.meta.even && model.rounds.length) {
         var pb = null;
