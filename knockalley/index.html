@@ -18,7 +18,7 @@ canvas{display:block;position:fixed;left:0;top:0}
 /* KNOCK ALLEY: 벨트스크롤 격투. 그림은 단순하게, 손맛(히트스톱, 흔들림, 날려 보내기, 벽 튕김)에 집중 */
 (function(){
 'use strict';
-var VERSION='v2.9';
+var VERSION='v2.9.1';
 var cv=document.getElementById('c'),cx=cv.getContext('2d');
 var W=640,H=360,FL=226,DP=124;
 var KO=/^ko/i.test(navigator.language||'ko');
@@ -1439,8 +1439,10 @@ function drawTitle(){
     if(nx)itx(L('다음 해금: ','NEXT: ')+L(nx.ko_,nx.en),lx+4,H-8,8,'#e8dcf0','left',2);}
   if(!ART.ok)txt(L('그림 불러오는 중...','Loading...'),W/2,FL-20,12,'#fff');
   if(!touchUI&&!PHUD){ctrlStrip();txt(VERSION,W-8,44,8,'rgba(255,255,255,.45)','right',0);}else txt(VERSION,W-8,H-10,10,'rgba(255,255,255,.5)','right',0);
-  var mr=muteRect(),bk=mr.w/28;cx.fillStyle='rgba(0,0,0,.35)';rr(mr.x,mr.y,mr.w,mr.h,6*bk);cx.fill();cx.save();cx.translate(mr.x+14*bk,mr.y+13*bk);cx.scale(bk,bk);drawSpk(0,0);cx.restore();
+  if(!PHUD)muteBtn();
 }
+/* 첫 화면 소리 단추. 세로 폰은 첫 화면을 당겨 그리므로 당기기 밖(render)에서 따로 그린다 */
+function muteBtn(){var mr=muteRect(),bk=mr.w/28;cx.fillStyle='rgba(0,0,0,.35)';rr(mr.x,mr.y,mr.w,mr.h,6*bk);cx.fill();cx.save();cx.translate(mr.x+14*bk,mr.y+13*bk);cx.scale(bk,bk);drawSpk(0,0);cx.restore();}
 /* ---------- v2.8 화면 꾸밈: 강화 고르기, 이어하기, 결과, 멈춤을 HUD와 같은 말투로(기울어진 판, 네온 줄, 기울인 글씨) ---------- */
 function ovW(){return PHUD?320:W;}
 function ovPt(x,y,l){return PHUD?{x:(x-OX0)/HO,y:(y-vy0)/HO}:l;}
@@ -1624,7 +1626,7 @@ function render(){
   var pzT=(PHUD&&(state==='play'||state==='title'))?PZ:1;pzC+=(pzT-pzC)*0.12;if(Math.abs(pzT-pzC)<0.002)pzC=pzT;
   HB=H*(1+(PH-1)*(pzC-1)/(PZ-1));
   cx.save();cx.beginPath();cx.rect(0,0,W,HB);cx.clip();
-  if(state==='title'){if(pzC>1.001){cx.save();cx.scale(pzC,pzC);cx.translate(-(W-W/pzC)/2,-(H-HB/pzC));drawTitle();cx.restore();}else drawTitle();drawAmb();bloom(0.45);grade();}
+  if(state==='title'){if(pzC>1.001){cx.save();cx.scale(pzC,pzC);cx.translate(-(W-W/pzC)/2,-(H-HB/pzC));drawTitle();cx.restore();}else drawTitle();drawAmb();bloom(0.45);grade();if(PHUD)muteBtn();}
   else{
     cx.save();
     /* 세로 화면: 싸움판만 크게 당겨 보여 줌(HUD는 그대로) */
