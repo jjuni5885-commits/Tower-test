@@ -7,7 +7,8 @@
 <title>고철 거인 JUNK COLOSSUS</title>
 <!--
   고철 거인 (JUNK COLOSSUS), 가제
-  버전 v0.9.1 (2026-12-06) 적이 불덩이와 충격파로 터지며 고철 부품이 사방으로 날아가고, 날아간 부품을 주워 먹음(세모 조각 없앰)
+  버전 v0.10.0 (2026-12-22) 출시 점검: 일시정지(오른쪽 위 단추, Esc/P, 화면을 가리거나 다른 창으로 가면 자동, 음악도 멈춤), 일시정지에서 소리 끄기와 그만두기, 결과 화면에서 첫 화면으로(Esc), 다 자란 뒤에도 45초마다 강화 카드(전에는 3분 넘게 안 나옴, 고를 것이 없으면 긴급 수리), 창을 벗어나면 키 눌림 풀기, 노치 안전 영역, 포털판 빌드 portal/build.py
+  v0.9.1 (2026-12-06) 적이 불덩이와 충격파로 터지며 고철 부품이 사방으로 날아가고, 날아간 부품을 주워 먹음(세모 조각 없앰)
   v0.9.0 (2026-12-06) 시원한 조작(커져도 화면 속도 유지, 가속/회전 빠르게, 짧게 끌어도 최고 속도, 멈칫 줄임, 큰 물건도 밟아 부숨), 부수는 맛(맞으면 하얗게 번쩍+크게 밀림+틱 소리, 죽으면 적 조각 파편+깨지는 소리, 연속 처치, 총구 불꽃 크게)
   v0.8.0 (2026-12-06) 고철 구분(퍼지는 빛 고리, 별빛, 폭발 파편은 어둡게), 먹는 임팩트(몸 테두리 섬광, 철컥 소리, 크게 출렁, 10개마다 큰 연출), 맞는 느낌(멈칫, 큰 흔들림, 붉은 몸, 빨간 피해 숫자, 공격 방향 화살, 체력 깎이는 흰 자국, 진동)
   v0.7.0 (2026-12-06) 고철 줍는 맛: 고철을 톱니바퀴/너트/볼트/파이프/스프링/H빔 모양으로, 먹은 조각이 몸에 붙어 쌓임, 자석 범위 4.2R→2.5R(직접 주우러 감), 고철이 튀어 올라 통통 떨어짐, 조각 크게, 연속 먹기 음계 상승+'+N' 묶음 숫자, 몸에 붙는 불꽃, 진동, 진공 자석(화면 고철 한꺼번에), 첫 카드는 8초 뒤
@@ -32,6 +33,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#14181f;color:#fff;
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+html{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 canvas{position:fixed;left:0;top:0;display:block;touch-action:none}
 </style>
 </head>
@@ -49,17 +51,17 @@ const MUS={a:'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjE
 const KO=/^ko/i.test(navigator.language||'');
 const T=KO?{
   title:'고철 거인',sub:'JUNK COLOSSUS',tap:'눌러서 시작',click:'클릭하거나 Enter',drag:'끌어서 움직이기',keys:'PC: WASD / 방향키',
-  t2:'중형 진화!',t3:'거인 진화!',over:'고철로 돌아갔다',height:'키',time:'시간',kills:'부순 수',best:'최고',again:'다시 하기',vac:'진공 자석!',scrapN:'고철',pick:'강화 하나 고르기',newW:'새 무기 장착',mkW:'더 세고 빠르게',pk_mag:'자석 코일',pkd_mag:'고철 끌어오는 범위 +35%',pk_quake:'충격 다리',pkd_quake:'디딜 때마다 주변에 충격파',pk_regen:'자가 수리',pkd_regen:'초당 체력 회복 +1.5',pk_speed:'다리 강화',pkd_speed:'이동 속도 +12%',pk_armor:'두꺼운 장갑',pkd_armor:'최대 체력 +25%, 모두 회복',lv:'단계',roller:'자폭 굴렁쇠',tut1:'무기가 가까운 적을 알아서 쏩니다',tut2:'빛나는 고철을 주우세요',tut3:'고철을 먹으면 커집니다!',tut4:'작은 적은 밟으면 부서져요!',grow:'커졌다!',toM:'중형까지',toC:'거인까지',heat:'위험도',heatnew:'위험도 {n} 열림!',daily:'오늘의 도전',dailyrw:'볼트 2배',dailydone:'오늘 완료',streak:'연속 {n}일',dm_saw:'톱날 군단',dm_glass:'유리 대포',dm_swarm:'벌레 폭풍',dm_brute:'전차 행렬',dm_rush:'요새 급습',dmd_saw:'톱날 2개로 시작',dmd_glass:'장갑 절반, 무기 2배',dmd_swarm:'잔챙이 2배, 고철 1.3배',dmd_brute:'전차만 몰려옴',dmd_rush:'보스가 4:30에',garage:'정비고',back:'돌아가기',canup:'강화 가능',start:'출격',
+  t2:'중형 진화!',t3:'거인 진화!',over:'고철로 돌아갔다',height:'키',time:'시간',kills:'부순 수',best:'최고',again:'다시 하기',vac:'진공 자석!',scrapN:'고철',pick:'강화 하나 고르기',newW:'새 무기 장착',mkW:'더 세고 빠르게',pk_mag:'자석 코일',pkd_mag:'고철 끌어오는 범위 +35%',pk_quake:'충격 다리',pkd_quake:'디딜 때마다 주변에 충격파',pk_regen:'자가 수리',pkd_regen:'초당 체력 회복 +1.5',pk_speed:'다리 강화',pkd_speed:'이동 속도 +12%',pk_armor:'두꺼운 장갑',pkd_armor:'최대 체력 +25%, 모두 회복',lv:'단계',roller:'자폭 굴렁쇠',tut1:'무기가 가까운 적을 알아서 쏩니다',tut2:'빛나는 고철을 주우세요',tut3:'고철을 먹으면 커집니다!',paused:'일시정지',resume:'계속하기',sndOn:'소리 켜짐',sndOff:'소리 꺼짐',quit:'그만두기',toTitle:'첫 화면',pauseKey:'Esc / P: 일시정지',fullR:'긴급 수리',fullRd:'체력 가득 + 방어막',tut4:'작은 적은 밟으면 부서져요!',grow:'커졌다!',toM:'중형까지',toC:'거인까지',heat:'위험도',heatnew:'위험도 {n} 열림!',daily:'오늘의 도전',dailyrw:'볼트 2배',dailydone:'오늘 완료',streak:'연속 {n}일',dm_saw:'톱날 군단',dm_glass:'유리 대포',dm_swarm:'벌레 폭풍',dm_brute:'전차 행렬',dm_rush:'요새 급습',dmd_saw:'톱날 2개로 시작',dmd_glass:'장갑 절반, 무기 2배',dmd_swarm:'잔챙이 2배, 고철 1.3배',dmd_brute:'전차만 몰려옴',dmd_rush:'보스가 4:30에',garage:'정비고',back:'돌아가기',canup:'강화 가능',start:'출격',
   newb:'새 기록!',bolts:'볼트',shop:'정비고',uphp:'장갑 강화',upmag:'자석 범위',uppow:'무기 출력',upstart:'시작 고철',max:'최대',warn:'경고: 철거 요새 접근',boss:'철거 요새',win:'철거 요새 격파!',winsub:'고철 왕이 되었다',shield:'방어막',cannon:'기관포',saw:'톱날',missile:'미사일',tesla:'전격 코일',full:'소켓 가득: 고철로',m:'m'
 }:{
   title:'JUNK COLOSSUS',sub:'GROW. STOMP. CONQUER.',tap:'Tap to start',click:'Click or press Enter',drag:'Drag to move',keys:'PC: WASD / Arrow keys',
-  t2:'MEDIUM CLASS!',t3:'COLOSSUS CLASS!',over:'Back to scrap',height:'Height',time:'Time',kills:'Smashed',best:'Best',again:'Play again',vac:'VACUUM MAGNET!',scrapN:'scrap',pick:'Pick an upgrade',newW:'Mount new weapon',mkW:'Harder and faster',pk_mag:'Magnet Coil',pkd_mag:'Scrap pull range +35%',pk_quake:'Quake Legs',pkd_quake:'Every step sends a shockwave',pk_regen:'Self Repair',pkd_regen:'+1.5 HP per second',pk_speed:'Leg Boost',pkd_speed:'Move speed +12%',pk_armor:'Thick Armor',pkd_armor:'Max HP +25%, full heal',lv:'Lv',roller:'Rolling Bomb',tut1:'Your weapons shoot nearby enemies by themselves',tut2:'Grab the glowing scrap',tut3:'Scrap makes you bigger!',tut4:'Small enemies: just stomp them!',grow:'BIGGER!',toM:'to MEDIUM',toC:'to COLOSSUS',heat:'Heat',heatnew:'Heat {n} unlocked!',daily:'Daily challenge',dailyrw:'2x Bolts',dailydone:'Done today',streak:'{n}-day streak',dm_saw:'Saw Legion',dm_glass:'Glass Cannon',dm_swarm:'Bug Storm',dm_brute:'Tank Parade',dm_rush:'Fortress Rush',dmd_saw:'Start with 2 saws',dmd_glass:'Half armor, 2x weapons',dmd_swarm:'2x swarms, 1.3x scrap',dmd_brute:'Tanks only',dmd_rush:'Boss at 4:30',garage:'Garage',back:'Back',canup:'Upgrade ready',start:'Deploy',
+  t2:'MEDIUM CLASS!',t3:'COLOSSUS CLASS!',over:'Back to scrap',height:'Height',time:'Time',kills:'Smashed',best:'Best',again:'Play again',vac:'VACUUM MAGNET!',scrapN:'scrap',pick:'Pick an upgrade',newW:'Mount new weapon',mkW:'Harder and faster',pk_mag:'Magnet Coil',pkd_mag:'Scrap pull range +35%',pk_quake:'Quake Legs',pkd_quake:'Every step sends a shockwave',pk_regen:'Self Repair',pkd_regen:'+1.5 HP per second',pk_speed:'Leg Boost',pkd_speed:'Move speed +12%',pk_armor:'Thick Armor',pkd_armor:'Max HP +25%, full heal',lv:'Lv',roller:'Rolling Bomb',tut1:'Your weapons shoot nearby enemies by themselves',tut2:'Grab the glowing scrap',tut3:'Scrap makes you bigger!',paused:'PAUSED',resume:'Resume',sndOn:'Sound on',sndOff:'Sound off',quit:'End run',toTitle:'Title',pauseKey:'Esc / P: pause',fullR:'Field Repair',fullRd:'Full HP + shield',tut4:'Small enemies: just stomp them!',grow:'BIGGER!',toM:'to MEDIUM',toC:'to COLOSSUS',heat:'Heat',heatnew:'Heat {n} unlocked!',daily:'Daily challenge',dailyrw:'2x Bolts',dailydone:'Done today',streak:'{n}-day streak',dm_saw:'Saw Legion',dm_glass:'Glass Cannon',dm_swarm:'Bug Storm',dm_brute:'Tank Parade',dm_rush:'Fortress Rush',dmd_saw:'Start with 2 saws',dmd_glass:'Half armor, 2x weapons',dmd_swarm:'2x swarms, 1.3x scrap',dmd_brute:'Tanks only',dmd_rush:'Boss at 4:30',garage:'Garage',back:'Back',canup:'Upgrade ready',start:'Deploy',
   newb:'New record!',bolts:'Bolts',shop:'Garage',uphp:'Armor',upmag:'Magnet range',uppow:'Weapon power',upstart:'Head-start scrap',max:'MAX',warn:'WARNING: WRECKING FORTRESS',boss:'Wrecking Fortress',win:'FORTRESS DESTROYED!',winsub:'You are the Junk King',shield:'Shield',cannon:'Autocannon',saw:'Buzzsaw',missile:'Missiles',tesla:'Tesla coil',full:'Sockets full: scrap',m:'m'
 };
 document.title=KO?'고철 거인':'Junk Colossus';
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
-let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;cv.style.width=W+'px';cv.style.height=H+'px';}
+let W=0,H=0,DPR=1,SAT=0,SAB=0;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;cv.style.width=W+'px';cv.style.height=H+'px';try{const q=getComputedStyle(document.documentElement);SAT=parseFloat(q.getPropertyValue('--sat'))||0;SAB=parseFloat(q.getPropertyValue('--sab'))||0;}catch(e){}}
 addEventListener('resize',resize);resize();
 
 // ---------- 도우미 ----------
@@ -120,7 +122,7 @@ function bgmTick(){if(!AC)return;bgmNodes();bgmLoad();MG.gain.value=BGM.on?.75:0
   const boss=mode==='play'&&G&&(G.boss||G.warn>0),tier=mode==='play'&&G?G.tier:0,now=AC.currentTime;
   const ta=mode==='play'?1:mode==='over'?.45:.6,tb=mode==='play'&&tier>=2||boss?1:0,tc=boss?1:0;
   BGM.st.a.gain.setTargetAtTime(ta,now,.3);BGM.st.b.gain.setTargetAtTime(tb*(tier>=3||boss?1:.75),now,.8);BGM.st.c.gain.setTargetAtTime(tc,now,.5);
-  BGM.g.gain.setTargetAtTime(BGM.on?.55:0,now,.1);BGM.lp.frequency.setTargetAtTime(mode==='play'?16000:mode==='over'?900:1400,now,.4);}
+  BGM.g.gain.setTargetAtTime(BGM.on?.55:0,now,.1);BGM.lp.frequency.setTargetAtTime(mode==='play'&&G&&G.paused?700:mode==='play'?16000:mode==='over'?900:1400,now,.4);}
 function toggleMute(){BGM.on=!BGM.on;try{localStorage.setItem('colossus.mute',BGM.on?'0':'1');}catch(e){}}
 
 // ---------- 상태 ----------
@@ -149,10 +151,17 @@ function tierOf(S){return S>=7?3:S>=3?2:1;}
 // ---------- 입력 ----------
 const keys={};let ptr=null;const JR=56;
 function vib(ms){try{if(navigator.vibrate&&ptr)navigator.vibrate(ms);}catch(e){}}
-addEventListener('keydown',e=>{keys[e.code]=1;if(mode==='play'&&G.choice&&/^Digit[123]$/.test(e.code)){takeChoice(+e.code[5]-1);return;}if(e.code==='KeyM'){toggleMute();}if(mode==='garage'){if(e.code==='Escape'||e.code==='Space'||e.code==='Enter')mode='title';}else if(mode!=='play'&&(e.code==='Space'||e.code==='Enter')&&!(mode==='over'&&G.over<1.2))startOrRetry();else if(mode==='title'&&e.code==='KeyG')mode='garage';audio();});
+addEventListener('keydown',e=>{keys[e.code]=1;if(mode==='play'&&!G.choice&&(e.code==='Escape'||e.code==='KeyP')&&!e.repeat){setPause(!G.paused);return;}if(mode==='play'&&G.paused){if(e.code==='Enter'||e.code==='Space')setPause(false);if(e.code==='KeyM')toggleMute();return;}if(mode==='over'&&e.code==='Escape'&&G.over>=1.2){toTitle();return;}if(mode==='play'&&G.choice&&/^Digit[123]$/.test(e.code)){takeChoice(+e.code[5]-1);return;}if(e.code==='KeyM'){toggleMute();}if(mode==='garage'){if(e.code==='Escape'||e.code==='Space'||e.code==='Enter')mode='title';}else if(mode!=='play'&&(e.code==='Space'||e.code==='Enter')&&!(mode==='over'&&G.over<1.2))startOrRetry();else if(mode==='title'&&e.code==='KeyG')mode='garage';audio();});
 addEventListener('keyup',e=>{keys[e.code]=0;});
+// 일시정지: Esc/P, 오른쪽 위 단추, 화면을 가리거나 다른 창으로 가면 자동
+function setPause(v){if(mode!=='play'||!G||G.titleDemo)return;G.paused=!!v;G.pauseT=0;ptr=null;for(const k in keys)keys[k]=0;if(v)sfx('clink');}
+function toTitle(){G=null;mode='title';ptr=null;}
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;ptr=null;if(mode==='play'&&G&&!G.choice)setPause(true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play'&&G&&!G.choice)setPause(true);if(AC&&AC.state==='running')AC.suspend();}else if(AC&&AC.state!=='running')AC.resume();});
+const PB={x:0,y:0,w:40,h:40};
+function inR(e,b){return e.clientX>=b.x&&e.clientX<=b.x+b.w&&e.clientY>=b.y&&e.clientY<=b.y+b.h;}
 let TOUCHED=false;addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TOUCHED=true;},true);
-cv.addEventListener('pointerdown',e=>{audio();if(mode==='play'&&G.choice){G.choice.rects.forEach((r,i)=>{if(e.clientX>=r.x&&e.clientX<=r.x+r.w&&e.clientY>=r.y&&e.clientY<=r.y+r.h)takeChoice(i);});return;}if(mode!=='play'&&e.clientX<MB.x+MB.w+6&&e.clientY<MB.y+MB.h+6){toggleMute();return;}if(mode==='over'){if(G.over<1.2)return;for(const b of G.btns)if(e.clientX>=b.x&&e.clientX<=b.x+b.w&&e.clientY>=b.y&&e.clientY<=b.y+b.h){b.fn();return;}return;}if(mode==='title'||mode==='garage'){for(const b of G.btns)if(e.clientX>=b.x&&e.clientX<=b.x+b.w&&e.clientY>=b.y&&e.clientY<=b.y+b.h){b.fn();return;}if(mode==='garage')return;startOrRetry();}
+cv.addEventListener('pointerdown',e=>{audio();if(!G)return;if(mode==='play'&&G.paused){if(G.pauseT>.15)for(const b of G.pbtns||[])if(inR(e,b)){b.fn();return;}return;}if(mode==='play'&&!G.choice&&inR(e,PB)){setPause(true);return;}if(mode==='play'&&G.choice){G.choice.rects.forEach((r,i)=>{if(e.clientX>=r.x&&e.clientX<=r.x+r.w&&e.clientY>=r.y&&e.clientY<=r.y+r.h)takeChoice(i);});return;}if(mode!=='play'&&e.clientX<MB.x+MB.w+6&&e.clientY<MB.y+MB.h+6){toggleMute();return;}if(mode==='over'){if(G.over<1.2)return;for(const b of G.btns)if(e.clientX>=b.x&&e.clientX<=b.x+b.w&&e.clientY>=b.y&&e.clientY<=b.y+b.h){b.fn();return;}return;}if(mode==='title'||mode==='garage'){for(const b of G.btns)if(e.clientX>=b.x&&e.clientX<=b.x+b.w&&e.clientY>=b.y&&e.clientY<=b.y+b.h){b.fn();return;}if(mode==='garage')return;startOrRetry();}
   ptr={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId);}catch(x){}});
 cv.addEventListener('pointermove',e=>{if(ptr&&ptr.id===e.pointerId){ptr.x=e.clientX;ptr.y=e.clientY;const dx=ptr.x-ptr.ox,dy=ptr.y-ptr.oy,d=Math.hypot(dx,dy),M=JR;if(d>M){ptr.ox=ptr.x-dx/d*M;ptr.oy=ptr.y-dy/d*M;}}});
 const up=e=>{if(ptr&&ptr.id===e.pointerId)ptr=null;};
@@ -166,27 +175,28 @@ function mkMod(daily){const h=daily?1:save.hs,m={heat:h,daily:daily?dailyMod():n
   if(m.daily==='glass'){m.hp=.5;m.dmg=2;}if(m.daily==='swarm'){m.swarm=2;m.mass=1.3;}if(m.daily==='brute')m.brute=true;if(m.daily==='rush')m.bossT=270;return m;}
 // ---------- 강화 고르기(카메라 계단 1,2,3,5,7..번째에) ----------
 const PKS=['mag','quake','regen','speed','armor'],ICO={cannon:'⁂',saw:'✹',missile:'➶',tesla:'ϟ'};
-function openChoice(){const ss=G.sockets,pool=[],free=ss.some(s=>!s);
+function openChoice(){const ss=G.sockets,pool=[],free=ss.some(s=>!s);G.lastPick=G.t;
   if(free)for(const w of WEAP)pool.push({k:'w',w,wt:ss.some(s=>s&&s.w===w)?1.2:2.2});
   ss.forEach((s,i)=>{if(s&&s.mk<3)pool.push({k:'mk',i,w:s.w,wt:1.6});});
   for(const k of PKS)if(G.pk[k]<3)pool.push({k:'pk',p:k,wt:1});
   const opts=[];while(opts.length<3&&pool.length){let tw=pool.reduce((a,o)=>a+o.wt,0),r=Math.random()*tw,j=0;for(;j<pool.length;j++){r-=pool[j].wt;if(r<=0)break;}const o=pool.splice(Math.min(j,pool.length-1),1)[0];
     if(o.k==='mk'&&opts.some(q=>q.k==='mk'&&q.w===o.w))continue;if(o.k==='w'&&opts.some(q=>q.k==='w'&&q.w===o.w))continue;opts.push(o);}
   if(!opts.some(o=>o.k!=='pk')){const wo=pool.find(o=>o.k!=='pk');if(wo)opts[0]=wo;}
-  G.choice={opts,t:0,rects:[]};ptr=null;sfx('merge');}
+  if(opts.length<3)opts.push({k:'fix'});
+  G.choice={opts,t:0,rects:[]};ptr=null;for(const k in keys)keys[k]=0;sfx('merge');}
 function takeChoice(i){const c=G.choice;if(!c||c.t<.35)return;const o=c.opts[i];if(!o)return;G.choice=null;
-  if(o.k==='w')pickPart(o.w);else if(o.k==='mk'){const s=G.sockets[o.i];if(s){s.mk++;s.fl=1;txt('Mk'+s.mk+' '+T[s.w],WCOL[s.w]);sfx('merge');}}
+  if(o.k==='fix'){G.hp=G.maxhp;G.shield=Math.max(G.shield,60);txt(T.fullR,'#7dff9a');sfx('part');}else if(o.k==='w')pickPart(o.w);else if(o.k==='mk'){const s=G.sockets[o.i];if(s){s.mk++;s.fl=1;txt('Mk'+s.mk+' '+T[s.w],WCOL[s.w]);sfx('merge');}}
   else{G.pk[o.p]++;if(o.p==='armor'){G.maxhp*=1.25;G.hp=G.maxhp;}txt(T['pk_'+o.p]+' '+T.lv+G.pk[o.p],'#ffd27a');sfx('part');}
   G.flash=.3;G.flashC='#fff';}
 function drawChoice(){const c=G.choice,k=clamp(c.t/.25,0,1);cx.fillStyle='rgba(8,10,14,'+(.62*k)+')';cx.fillRect(0,0,W,H);
   const n=c.opts.length,cw=Math.min(150,(Math.min(W,620)-16*(n+1))/n),ch=Math.min(190,H*.3),gap=(Math.min(W,620)-cw*n)/(n+1),x0=(W-Math.min(W,620))/2,y=H-ch-Math.max(26,H*.06)+(1-k)*60;
   txtC(T.pick,W/2,y-26,20,'#ffd27a',900);c.rects=[];
-  c.opts.forEach((o,i)=>{const x=x0+gap+i*(cw+gap),col=o.k==='pk'?'#ffd27a':WCOL[o.w];cx.globalAlpha=k;
+  c.opts.forEach((o,i)=>{const x=x0+gap+i*(cw+gap),col=o.k==='fix'?'#7dff9a':o.k==='pk'?'#ffd27a':WCOL[o.w];cx.globalAlpha=k;
     cx.fillStyle='rgba(28,32,38,.97)';cx.beginPath();cx.roundRect(x,y,cw,ch,14);cx.fill();cx.strokeStyle=col;cx.lineWidth=3;cx.stroke();
     cx.fillStyle=col;cx.globalAlpha=k*.16;cx.beginPath();cx.roundRect(x,y,cw,ch*.42,14);cx.fill();cx.globalAlpha=k;
-    const ic=o.k==='pk'?{mag:'◎',quake:'≋',regen:'✚',speed:'»',armor:'▣'}[o.p]:ICO[o.w];txtC(ic,x+cw/2,y+ch*.22,Math.min(40,cw*.3),col,900,0);
-    const name=o.k==='pk'?T['pk_'+o.p]+(G.pk[o.p]?' '+T.lv+(G.pk[o.p]+1):''):o.k==='mk'?T[o.w]+' Mk'+(G.sockets[o.i].mk+1):'+ '+T[o.w];
-    const desc=o.k==='pk'?T['pkd_'+o.p]:o.k==='mk'?T.mkW:T.newW;
+    const ic=o.k==='fix'?'✚':o.k==='pk'?{mag:'◎',quake:'≋',regen:'✚',speed:'»',armor:'▣'}[o.p]:ICO[o.w];txtC(ic,x+cw/2,y+ch*.22,Math.min(40,cw*.3),col,900,0);
+    const name=o.k==='fix'?T.fullR:o.k==='pk'?T['pk_'+o.p]+(G.pk[o.p]?' '+T.lv+(G.pk[o.p]+1):''):o.k==='mk'?T[o.w]+' Mk'+(G.sockets[o.i].mk+1):'+ '+T[o.w];
+    const desc=o.k==='fix'?T.fullRd:o.k==='pk'?T['pkd_'+o.p]:o.k==='mk'?T.mkW:T.newW;
     cx.font='900 15px sans-serif';txtC(name,x+cw/2,y+ch*.56,Math.min(15,15*(cw-12)/cx.measureText(name).width),'#fff',900,0);
     cx.font='800 12px sans-serif';const words=desc.split(' ');let line='',ly=y+ch*.72;for(const w of words){const t=line?line+' '+w:w;if(cx.measureText(t).width>cw-14&&line){txtC(line,x+cw/2,ly,12,'#c9ced6',800,0);ly+=15;line=w;}else line=t;}if(line)txtC(line,x+cw/2,ly,12,'#c9ced6',800,0);
     txtC(String(i+1),x+14,y+14,12,'rgba(255,255,255,.45)',900,0);cx.globalAlpha=1;c.rects.push({x,y,w:cw,h:ch});});}
@@ -296,6 +306,7 @@ function step(dt){
   if(!G)return;
   G.zc=(G.zc||0)+((G.tier-1)-(G.zc||0))*Math.min(1,dt*.4);
   if(mode==='over'){G.over+=dt;updFx(dt*.4);return;}
+  if(G.paused){G.pauseT+=dt;return;}
   if(G.choice){G.choice.t+=dt;return;}
   if(G.stop>0){G.stop-=dt;return;}
   G.t+=dt;const p=G.p,Rr=R();
@@ -317,6 +328,7 @@ function step(dt){
   let S2=Math.cbrt(1+G.mass/16);if(S2>8)S2=8+(S2-8)*.25;G.S=lerp(G.S,S2,Math.min(1,dt*3));
   const tr=tierOf(G.S);if(tr>G.tier){G.tier=tr;evolve();}
   if(G.pendPick>0){G.pendPick-=dt;if(G.pendPick<=0&&!G.boss){if(G.t<8)G.pendPick=.2;else openChoice();}}
+  else if(!G.boss&&!G.warn&&!G.win&&G.t>60&&G.t-(G.lastPick||0)>45&&G.t<G.bossT-6)openChoice();
   if(!G.camR)G.camR=R();if(R()>G.camR*((G.steps||0)<2?1.2:1.3)){G.camR=R();G.steps=(G.steps||0)+1;sfx('step',.55);if(G.steps%2===1||G.steps<=2)G.pendPick=.6;G.shake=Math.min(1,G.shake+.35);txt(T.grow+'  '+(G.S*3.2).toFixed(1)+T.m,'#ffd27a',1.3);if(!save.tut3){save.tut3=1;store();G.tipT=3;G.tip=T.tut3;}}
   G.zoom=lerp(G.zoom,targetZoom(),Math.min(1,dt*2.2));
   spawnLogic(dt);weapons(dt);enemies(dt);projectiles(dt);pickups(dt);updFx(dt);
@@ -698,7 +710,7 @@ function drawWorld(){const p=G.p,z=G.zoom;const p0=G.p;let sx=0,sy=0;if(G.shake>
 function txtC(s,x,y,size,col,w,stroke){cx.font=(w||900)+' '+size+'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';cx.textAlign='center';cx.textBaseline='middle';
   if(stroke!==0){cx.lineJoin='round';cx.lineWidth=size*.18;cx.strokeStyle='rgba(10,12,15,.85)';cx.strokeText(s,x,y);}cx.fillStyle=col;cx.fillText(s,x,y);}
 function slant(x,y,w,h,col){cx.fillStyle=col;cx.beginPath();cx.moveTo(x+h*.4,y);cx.lineTo(x+w,y);cx.lineTo(x+w-h*.4,y+h);cx.lineTo(x,y+h);cx.closePath();cx.fill();}
-function drawHud(){const top=Math.max(10,(window.visualViewport?0:0))+12,S=G.S,hm=S*3.2;
+function drawHud(){const top=22+SAT,S=G.S,hm=S*3.2;
   // 체력
   const bw=Math.min(W*.5,240),hs=(G.hpShake||0)*6;cx.save();cx.translate(rnd(-hs,hs),rnd(-hs,hs));slant(12,top,bw+8,20,'rgba(10,12,15,.75)');if(G.hpLag>G.hp)slant(16,top+3,bw*clamp(G.hpLag/G.maxhp,0,1),14,'#ffffff');slant(16,top+3,bw*clamp(G.hp/G.maxhp,0,1),14,G.hp<G.maxhp*.3||(G.hpShake||0)>.5?'#ff4d4d':'#ffb31a');
   if(G.shield>0)slant(16,top+15,bw*Math.min(1,G.shield/60),3,'#6ff3ff');cx.restore();
@@ -715,7 +727,7 @@ function drawHud(){const top=Math.max(10,(window.visualViewport?0:0))+12,S=G.S,h
   {const st=tutStage(),msg=st===1?T.tut1:st===2?T.tut2:(G.tipT>0?G.tip:null);if(msg&&G.t>1.2){const a=st?1:clamp(G.tipT/.4,0,1),y=H*.2;cx.globalAlpha=a;cx.font='900 17px sans-serif';const w=Math.min(W-24,cx.measureText(msg).width+40);
     slant(W/2-w/2,y-20,w,40,'rgba(10,12,15,.78)');txtC(msg,W/2,y,Math.min(17,17*(W-60)/cx.measureText(msg).width),st===1?'#ff8a70':'#ffd27a',900);cx.globalAlpha=1;}}
   // 소켓 아이콘
-  const sz=26,bx=W/2-(sz*6+5*5)/2,by=H-sz-14-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0);
+  const sz=26,bx=W/2-(sz*6+5*5)/2,by=H-sz-14-SAB;
   G.sockets.forEach((s,i)=>{const x=bx+i*(sz+5);cx.fillStyle='rgba(10,12,15,.7)';cx.beginPath();cx.roundRect(x,by,sz,sz,6);cx.fill();
     if(s){cx.strokeStyle=WCOL[s.w];cx.lineWidth=2;cx.stroke();txtC({cannon:'⁂',saw:'✹',missile:'➶',tesla:'ϟ'}[s.w],x+sz/2,by+sz/2,15,WCOL[s.w],900,0);
       for(let k=0;k<s.mk;k++){cx.fillStyle=WCOL[s.w];cx.fillRect(x+4+k*6,by+sz-5,4,3);}}
@@ -735,6 +747,14 @@ function drawHud(){const top=Math.max(10,(window.visualViewport?0:0))+12,S=G.S,h
     if(d>8){cx.strokeStyle='rgba(255,179,26,'+(.35+.5*k)+')';cx.lineWidth=4;cx.beginPath();cx.arc(ptr.ox,ptr.oy,JR+10,a-.45,a+.45);cx.stroke();}
     const kx=ptr.ox+(d>0?dx/d:0)*Math.min(d,JR),ky=ptr.oy+(d>0?dy/d:0)*Math.min(d,JR);cx.fillStyle='rgba(255,255,255,'+(.3+.25*k)+')';cx.beginPath();cx.arc(kx,ky,22,0,TAU);cx.fill();cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;cx.stroke();}
 }
+function drawPauseBtn(){if(G.choice||G.paused)return;PB.x=W-50;PB.y=22+SAT+46;const x=PB.x+20,y=PB.y+20;cx.fillStyle='rgba(10,12,15,.5)';cx.beginPath();cx.arc(x,y,17,0,TAU);cx.fill();cx.strokeStyle='rgba(255,255,255,.25)';cx.lineWidth=1.5;cx.stroke();cx.fillStyle='rgba(233,238,245,.85)';cx.fillRect(x-6,y-7,4,14);cx.fillRect(x+2,y-7,4,14);
+  if(!TOUCHED&&G.t<12&&G.t>2){cx.globalAlpha=clamp(Math.min(G.t-2,12-G.t),0,1)*.8;cx.font='700 11px sans-serif';txtC(T.pauseKey,W-14-cx.measureText(T.pauseKey).width/2,PB.y+52,11,'#c9ced6',700);cx.globalAlpha=1;}}
+function drawPause(){const k=clamp(G.pauseT/.18,0,1);cx.fillStyle='rgba(8,10,14,'+(.72*k)+')';cx.fillRect(0,0,W,H);cx.globalAlpha=k;const y0=H*.3;
+  txtC(T.paused,W/2,y0,34,'#ffb31a');const mm=Math.floor(G.t/60),ss=Math.floor(G.t%60);txtC((G.S*3.2).toFixed(1)+T.m+'   '+mm+':'+(ss<10?'0':'')+ss,W/2,y0+36,15,'#c9ced6',800);
+  G.pbtns=[];const bw=Math.min(260,W-60),bx=W/2-bw/2;let y=y0+70;
+  slant(bx,y,bw,56,'rgba(255,179,26,.95)');txtC(T.resume,W/2,y+28,22,'#16181b',900,0);G.pbtns.push({x:bx,y,w:bw,h:56,fn:()=>setPause(false)});y+=70;
+  for(const [lab,fn,col] of [[BGM.on?T.sndOn:T.sndOff,()=>{toggleMute();},BGM.on?'#e9eef5':'#ff8a8a'],[T.quit,()=>{G.paused=false;gameOver();},'#c9ced6']]){cx.fillStyle='rgba(30,34,40,.95)';cx.beginPath();cx.roundRect(bx,y,bw,48,10);cx.fill();cx.strokeStyle='rgba(255,255,255,.2)';cx.lineWidth=1.5;cx.stroke();txtC(lab,W/2,y+24,17,col,800,0);G.pbtns.push({x:bx,y,w:bw,h:48,fn});y+=58;}
+  cx.globalAlpha=1;}
 // 피격/위험: 화면 가장자리 붉은 빛(맞은 순간 + 체력 35% 아래 심장 박동)
 function dangerEdge(){const low=G.hp/G.maxhp<.35,pu=low?(.5+.5*Math.sin(G.t*7.5))*.55:0,k=Math.max(pu,(G.hurtFlash||0)*1.1);if(k<.02)return;
   const g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.32,W/2,H/2,Math.hypot(W,H)*.58);g.addColorStop(0,'rgba(255,30,40,0)');g.addColorStop(1,'rgba(255,30,40,'+Math.min(.7,k)+')');cx.fillStyle=g;cx.fillRect(0,0,W,H);
@@ -799,7 +819,8 @@ function drawOver(){const k=clamp(G.over/.6,0,1);cx.fillStyle='rgba(10,12,15,'+(
   slant(x0,y,cw,40,'rgba(255,179,26,.14)');txtC('+'+G.earn+' '+T.bolts,W/2-cw*.22,y+20,18,'#ffd27a');txtC(T.bolts+' '+save.bolts,W/2+cw*.24,y+20,16,'#fff',800);y+=54;
   y=drawShop(x0,y,cw);
 
-  if(G.over>1.2){const a=.75+.25*Math.sin(G.over*4),by=Math.min(H-74,y+14);slant(W/2-110,by,220,52,'rgba(255,179,26,'+a+')');txtC(T.again,W/2,by+26,21,'#16181b',900,0);G.btns.push({x:W/2-110,y:by,w:220,h:52,fn:startOrRetry});}}
+  if(G.over>1.2){const a=.75+.25*Math.sin(G.over*4),by=Math.min(H-74,y+14);slant(W/2-110,by,220,52,'rgba(255,179,26,'+a+')');txtC(T.again,W/2,by+26,21,'#16181b',900,0);G.btns.push({x:W/2-110,y:by,w:220,h:52,fn:startOrRetry});if(!TOUCHED)txtC('Enter: '+T.again+'   Esc: '+T.toTitle,W/2,Math.min(H-10,by+68),11,'#8a929c',700,0);
+    cx.fillStyle='rgba(30,34,40,.92)';cx.beginPath();cx.roundRect(W-104,10+SAT,92,36,9);cx.fill();cx.strokeStyle='rgba(255,255,255,.22)';cx.lineWidth=1.5;cx.stroke();txtC('‹ '+T.toTitle,W-58,28+SAT,14,'#e9eef5',800,0);G.btns.push({x:W-110,y:4+SAT,w:104,h:48,fn:()=>{sfx('clink');toTitle();}});}}
 
 // ---------- 고리 ----------
 let last=performance.now(),acc=0;const DT=1/60;
@@ -811,7 +832,7 @@ function frame(now){let el=(now-last)/1000;last=now;if(el>.25)el=.25;acc+=el;
   let n=0;while(acc>=DT&&n<8){step(DT);acc-=DT;n++;}
   cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#14181f';cx.fillRect(0,0,W,H);
   if(mode==='title'||mode==='garage')drawTitle();
-  else{drawWorld();vignette();if(G.flash>0){cx.globalAlpha=G.flash*.5;cx.fillStyle=G.flashC;cx.fillRect(0,0,W,H);cx.globalAlpha=1;}if(mode==='play')dangerEdge();if(mode==='play'&&G.choice){drawHud();drawChoice();}else if(!(mode==='over'&&G.over>.5))drawHud();if(mode==='over')drawOver();}
+  else{drawWorld();vignette();if(G.flash>0){cx.globalAlpha=G.flash*.5;cx.fillStyle=G.flashC;cx.fillRect(0,0,W,H);cx.globalAlpha=1;}if(mode==='play')dangerEdge();if(mode==='play'&&G.choice){drawHud();drawChoice();}else if(mode==='play'&&G.paused){drawHud();drawPause();}else if(!(mode==='over'&&G.over>.5)){drawHud();if(mode==='play')drawPauseBtn();}if(mode==='over')drawOver();}
   bgmTick();drawMute();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 
