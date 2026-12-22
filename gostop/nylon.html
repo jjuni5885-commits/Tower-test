@@ -74,6 +74,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #seats.two .seat .melds{display:none}
 .nbtn .big{font-size:19px;padding:10px 0;margin-top:4px}
 .nbtn .big.on{outline:4px solid #ffd23f;outline-offset:2px}
+#myHand.tight .cd.sel{transform:translateY(-12%)}#myHand.tight .newb{top:3px}#myJ.tight.selup small{visibility:hidden}
 .newb{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#1251a8;color:#fff;font-size:13px;font-weight:900;padding:2px 7px;border-radius:9px;white-space:nowrap;z-index:2}
 </style>
 <link rel="stylesheet" href="lux.css">
@@ -95,8 +96,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 <div id="toast" class="hide"></div>
 <script src="common.js"></script>
 <script src="nylon-engine.js"></script>
-<script src="net.js"></script>
-<script src="lobby.js"></script>
+<script src="net.js?v=2130"></script>
+<script src="lobby.js?v=2130"></script>
 <script>
 const stage = $('stage');
 const PER = 300, ME = 0;
@@ -122,7 +123,12 @@ function layout() {
   const actsH = Math.max(H < 700 ? 74 : 84, ($("acts") && $("acts").offsetHeight) || 0) + 6;
   const myTop = H - actsH - 32 - G.big * 1.631;
   $('myHand').style.top = myTop + 'px';
-  const myJ = myTop - 58; $('myJ').style.top = myJ + 'px';
+  // 올려 둔 추천 패(22% 떠오름)와 "받은 패" 딱지가 합계 글을 가리지 않게, 자리가 남는 만큼 합계 글을 위로 올림
+  const free = myTop - 58 - 10 - mh - 14 - y - th - 68;
+  const want = Math.round(G.big * 1.631 * 0.22) + 14, tight = free - 12 < want;
+  // 자리가 모자란 작은 화면: 패를 조금만 올리고, 딱지는 패 안쪽에, 고르는 동안 작은 설명 글은 숨김
+  $('myHand').classList.toggle('tight', tight); $('myJ').classList.toggle('tight', tight);
+  const myJ = myTop - 58 - (tight ? 0 : want); $('myJ').style.top = myJ + 'px';
   const myM = myJ - 10 - mh; $('myMeld').style.top = myM + 'px';
   const gap = Math.max(4, (myM - 14 - y - th - 28 - 40) / 3);
   const tTop = y + gap; $('table').style.top = tTop + 'px';
@@ -165,6 +171,7 @@ function drawHands() {
 }
 function updSum() {
   const h = st.hands[ME], s = NY.sum(h), cb = NY.combo(h, st.big);
+  $('myJ').classList.toggle('selup', sel != null);
   $('myJ').innerHTML = `내 패 합 ${s}점<small>${cb ? '여섯 장 완성: ' + cb.name : st.ppd && st.ppd[ME] && h.length <= 3 ? (s <= 10 && h.length === 2 ? '합이 10 이하면 스톱 할 수 있어요' : '뽕 했어요! 작은 패만 남겨요') : '점수가 낮을수록 이겨요'}</small>`;
 }
 function tapCard(id) {
@@ -224,8 +231,10 @@ async function play() {
   say2('패를 나눠요'); drawHands();
   for (let i = 0; i < 5; i++) for (let k = 0; k < N; k++) { const p = (first + k) % N; if (i < full[p].length) { st.hands[p].push(full[p][i]); sfx('deal'); drawHands(); await wait(90); } }
   st.hands = full; drawHands();
-  const it = NY.round(st); let x = it.next();
+  const it = NY.round(st), mySt = st; let x = it.next(); // mySt: 방이 닫혀 판이 버려지면(st가 바뀜) 이 흐름은 조용히 멈춤
+  try {
   while (!x.done) {
+    if (st !== mySt) return;
     const q = x.value; let ans;
     if (q.ev === 'draw') {
       drawHands(); const host = q.p === ME ? $('myHand') : seatHd(q.p); const last = [...host.children].find(e => +e.dataset.id === q.id) || host.lastChild;
@@ -243,7 +252,7 @@ async function play() {
     } else if (q.ev === 'ppong') {
       drawHands(); sfx('bomb'); say('뽕');
       await banner('뽕!', { color: q.p === ME ? '' : 'red', cards: [q.pair[0], q.pair[1], q.id], wobble: true, dur: 1100, confetti: q.p === ME ? 30 : 0 });
-      say2(q.p === ME ? '뽕! 한 장 더 버려요' : NM(q.p) + '가 뽕 했어요');
+      say2(q.p === ME ? '뽕! 한 장 더 버려요' : josa(NM(q.p), '이', '가') + ' 뽕 했어요');
     } else if (q.ask) {
       if (q.p !== ME) { if (N > 2) $('seat' + q.p).classList.add('turn'); if (ON) say2(NM(q.p) + ' 차례...');
         ans = await netAct(q.ask, q.p, N, null, async () => { await wait(q.ask === 'discard' ? (N > 2 ? 500 : 650) : 400); return NY.aiAnswer(q, st); }); $('seat' + q.p).classList.remove('turn');
@@ -255,21 +264,25 @@ async function play() {
       }
       sel = null;
     }
+    if (st !== mySt) return;
     x = it.next(ans);
   }
+  } catch (e) { if (st === mySt) throw e; return; }
   return finish(x.value);
 }
 async function finish(r) {
+  const mySt = st, once = netOnce('end'); // 가족방에서 다시 들어와 판을 다시 돌려도 돈과 승패는 한 번만
   setActs(null);
   // 컴퓨터 패 공개
-  st.reveal = true; drawHands(); sfx('flip'); await wait(700);
+  st.reveal = true; drawHands(); sfx('flip'); await wait(700); if (st !== mySt) return;
   const sc = r.score, mn = Math.min(...sc), winners = sc.map((v, p) => v === mn ? p : -1).filter(p => p >= 0);
   const w = winners.length === 1 ? winners[0] : -1;
   // 다른 사람마다 점수 차이 × 점당
   let gain = 0; for (let p = 1; p < N; p++) gain += (sc[p] - sc[ME]) * PER;
-  gain = Math.max(-save.money, Math.min(gain, 500000)); save.money += gain;
-  if (w === ME) { save.nyWin = (save.nyWin || 0) + 1; sfx('win'); say('이겼습니다'); confetti(60); window.react && react('loseS', 1.2); }
-  else if (gain < 0) { save.nyLose = (save.nyLose || 0) + 1; sfx('lose');  window.react && react('winT', 0.4); }
+  gain = Math.max(-save.money, Math.min(gain, 500000)); if (once) save.money += gain;
+  if (once) { if (w === ME) save.nyWin = (save.nyWin || 0) + 1; else if (gain < 0) save.nyLose = (save.nyLose || 0) + 1; }
+  if (w === ME) { sfx('win'); say('이겼습니다'); confetti(60); window.react && react('loseS', 1.2); }
+  else if (gain < 0) { sfx('lose');  window.react && react('winT', 0.4); }
   if (!ON) save.nyFirst = w === -1 ? (save.nyFirst || 0) : w; persist(); updMoney();
   const endTxt = { deck: '더미가 다 떨어졌어요', stop: '스톱으로 끝', combo: '여섯 장 완성으로 끝', out: '뽕으로 다 털었어요' }[r.end];
   let lines = ''; for (let p = 0; p < N; p++) lines += `<div class="res-line"><span>${p === ME ? '내 점수' : NM(p)}${p === w ? ' 👑' : ''}</span><span>${sc[p]}점 ${r.why[p] ? '(' + r.why[p] + ')' : ''}</span></div>`;
@@ -277,7 +290,8 @@ async function finish(r) {
     <div class="res-total" style="color:${gain > 0 ? '#1b6e20' : gain < 0 ? '#b71c1c' : '#1251a8'}">${gain > 0 ? '+' : gain < 0 ? '-' : ''}${won(Math.abs(gain))}원</div><p style="font-size:16px">${N > 2 ? '한 사람마다 ' : ''}점수 차이 × ${PER}원<br>내 돈 <b>${won(save.money)}원</b></p>`;
   if (save.money < 1000000) html += '<button class="big b-gold" id="rf">💰 돈 채우기 <small>100만원 더 받기(공짜)</small></button>';
   html += '<button class="big b-red" id="again">한 판 더!</button><div style="display:flex;gap:8px"><button class="big b-blue" id="rul" style="font-size:19px;padding:10px">규칙, 인원</button><button class="big b-gray" id="home" style="font-size:19px;padding:10px">다른 놀이</button></div>';
-  await wait(500);
+  await wait(500); if (st !== mySt) return;
+  if (ON) netGameEnd();
   $('panel').innerHTML = html; $('ov').classList.remove('hide');
   if ($('rf')) $('rf').onclick = () => { save.money += 1000000; persist(); updMoney(); sfx('coin'); confetti(40, ['#ffd23f', '#ffe08a']); toast('100만원 채웠어요!'); $('rf').remove(); };
   $('again').onclick = () => { $('ov').classList.add('hide'); play(); };
@@ -307,12 +321,14 @@ function rules(after) {
   document.querySelectorAll('.nbtn .big').forEach(b => b.onclick = () => { N = +b.dataset.n; save.nyN = N; persist(); sfx('tick'); buildSeats(); rules(after); });
   $('ok').onclick = () => { $('ov').classList.add('hide'); if (after) { sfx('slap', true); play(); } };
 }
-$('bBack').onclick = () => { location.href = 'index.html'; };
+$('bBack').onclick = () => { if (NET.code) { netForget(); NET.leave(); } location.href = 'index.html'; };
 $('bSound').onclick = () => { save.sound = save.sound ? 0 : 1; persist(); $('bSound').textContent = save.sound ? '🔊' : '🔇'; };
 $('bSound').textContent = save.sound ? '🔊' : '🔇';
 addEventListener('resize', () => { layout(); });
 buildSeats(); updMoney(); setActs(null);
-LOBBY = { game: 'nylon', max: 6, ns: [2, 3, 4, 5, 6], start: () => play(), title: () => { st = null; rules(true); }, playing: () => !!st };
+LOBBY = { game: 'nylon', max: 6, ns: [2, 3, 4, 5, 6], start: () => play(), title: () => { st = null; setActs(null); rules(true); }, playing: () => !!st,
+  cancelAsk: () => { G.wantDiscard = null; sel = null; setActs(null); if (st) drawHands(); }, // 내가 고르는 사이 컴퓨터가 대신 골랐으면 묻던 단추를 치움
+  names: () => { if (ON && st) { NMS = netNames(N, k => '컴퓨터' + k); drawHands(); } } }; // 늦게 들어온 사람 이름표
 window.__ny = { get st() { return st; }, NY, save };
 rules(true);
 </script>

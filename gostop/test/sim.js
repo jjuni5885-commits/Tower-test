@@ -40,6 +40,11 @@ eq(GS.withGo(7, 1), 8, '1고'); eq(GS.withGo(7, 2), 9, '2고'); eq(GS.withGo(7, 
   const st3 = { caps: [tenPi.concat([P(6), P(6, 1)]), [P(7), P(7, 1), P(8), P(8, 1), P(9), P(9, 1), P(10), P(10, 1)]], go: [0, 0], shakes: [0, 0], nagariMul: 1 };
   eq(GS.settle(st3, 0).points, 3, '피 8장이면 피박 아님');
   st3.caps[1].pop(); eq(GS.settle(st3, 0).points, 6, '피 7장이면 피박');
+  // 셋이서는 피 5장 이하가 피박(6장이면 아님). 규칙 설정으로 7장으로 바꾸면 7장
+  const mk3 = k => ({ n: 3, caps: [tenPi.concat([P(6), P(6, 1)]), tenPi.slice(0, 0).concat([P(7), P(7, 1), P(8), P(8, 1), P(9), P(9, 1), P(10)].slice(0, k)), [P(12, 0), G(11)]], go: [0, 0, 0], shakes: [0, 0, 0], nagariMul: 1 });
+  eq(GS.settle(mk3(6), 0).pay[1], 3, '3명: 피 6장이면 피박 아님'); eq(GS.settle(mk3(5), 0).pay[1], 6, '3명: 피 5장이면 피박');
+  const s7 = mk3(7); s7.rule = { pibak3: 7 }; eq(GS.settle(s7, 0).pay[1], 6, '3명: 규칙을 7장으로 바꾸면 7장도 피박');
+  const s0 = mk3(5); s0.rule = { pibak3: 0 }; eq(GS.settle(s0, 0).pay[1], 3, '3명: 피박 없음');
 })();
 // ---- 자동 대국 ----
 const N = +process.argv[2] || 20000;
@@ -48,7 +53,7 @@ const rnd = GS.rng(12345);
 for (let g = 0; g < N; g++) {
   const n = g % 2 ? 3 : 2; if (n === 3) stat.n3++;
   // 규칙 설정을 판마다 섞어서도 돌림(RULES=1)
-  const rule = process.env.RULES ? { goal2: [5, 7][g % 2], goal3: [3, 5][g % 2], bonus: g % 3 ? 1 : 0, pibak: [0, 5, 7][g % 3], gwangbak: g % 2, mung: (g >> 1) % 2, gobak: (g >> 2) % 2, shake: (g >> 1) % 2, steal: g % 4 ? 1 : 0, ppeok3: g % 5 ? 1 : 0, chong: g % 6 ? 1 : 0, guk: g % 7 ? 1 : 0 } : null;
+  const rule = process.env.RULES ? { goal2: [5, 7][g % 2], goal3: [3, 5][g % 2], bonus: g % 3 ? 1 : 0, pibak: [0, 5, 7][g % 3], pibak3: [5, 7, 0][g % 3], gwangbak: g % 2, mung: (g >> 1) % 2, gobak: (g >> 2) % 2, shake: (g >> 1) % 2, steal: g % 4 ? 1 : 0, ppeok3: g % 5 ? 1 : 0, chong: g % 6 ? 1 : 0, guk: g % 7 ? 1 : 0 } : null;
   const st = GS.newGame({ rnd, first: g % n, n, rule, month: g % 13 });
   stat.games++;
   if (st.over) { stat.chong++; continue; }

@@ -1,5 +1,5 @@
 // 고스톱(맞고, 2인) 규칙 엔진. 화면과 따로 동작하고, node로도 시험한다(test/sim.js).
-// 규칙 기준: 온라인 맞고 표준(7점 나기, 3고부터 배수, 피박 7장 이하, 광박, 고박, 흔들기/폭탄, 멍따, 뻑/자뻑/3뻑, 쪽, 따닥, 쓸)
+// 규칙 기준: 온라인 맞고 표준(7점 나기, 3고부터 배수, 피박 7장 이하(셋이서는 5장 이하), 광박, 고박, 흔들기/폭탄, 멍따, 뻑/자뻑/3뻑, 쪽, 따닥, 쓸)
 (function (root) {
 'use strict';
 // 카드: id = (월-1)*4 + i. kind: g 광, y 열끗, t 띠, p 피
@@ -30,7 +30,7 @@ var CARDS = SPEC.map(function (s, id) {
 CARDS.push({ id: 48, m: 0, k: 'p', pi: 2, tt: '', bird: false, rain: false, guk: false, bonus: true, file: '' });
 CARDS.push({ id: 49, m: 0, k: 'p', pi: 2, tt: '', bird: false, rain: false, guk: false, bonus: true, file: '' });
 // 집마다 다른 규칙(설정). 기본은 온라인 맞고 표준. st.rule에 담아 같이 하기면 방장 것을 모두 씀
-var RULE = { goal2: 7, goal3: 3, bonus: 1, pibak: 7, gwangbak: 1, mung: 1, gobak: 1, shake: 1, steal: 1, ppeok3: 1, chong: 1, guk: 1, firstPpeok: 1, nagari: 1 }; // firstPpeok, nagari는 화면이 씀
+var RULE = { goal2: 7, goal3: 3, bonus: 1, pibak: 7, pibak3: 5, gwangbak: 1, mung: 1, gobak: 1, shake: 1, steal: 1, ppeok3: 1, chong: 1, guk: 1, firstPpeok: 1, nagari: 1 }; // firstPpeok, nagari는 화면이 씀
 function R(st) { var r = (st && st.rule) || {}, o = {}; for (var k in RULE) o[k] = r[k] == null ? RULE[k] : r[k]; return o; }
 function isBonus(id) { return id !== 'X' && CARDS[id].bonus; }
 var BOMB = 'X'; // 폭탄 뒤 손에 들어오는 빈 패(내면 뒤집기만 한다)
@@ -85,7 +85,8 @@ function settleOne(st, w, l) {
   if (go >= 3) mul.push([go + '고', Math.pow(2, go - 2)]);
   if (st.shakes[w] && ru.shake) { m *= Math.pow(2, st.shakes[w]); mul.push(['흔들기/폭탄', Math.pow(2, st.shakes[w])]); }
   if (s.mung && ru.mung) { m *= 2; mul.push(['멍따', 2]); }
-  if (ru.pibak && s.pi > 0 && lc.piCount > 0 && lc.piCount <= ru.pibak) { m *= 2; mul.push(['피박', 2]); }
+  var pb = (st.n || 2) === 3 ? ru.pibak3 : ru.pibak; // 피박: 맞고는 피 7장 이하, 셋이서는 5장 이하가 표준
+  if (pb && s.pi > 0 && lc.piCount > 0 && lc.piCount <= pb) { m *= 2; mul.push(['피박', 2]); }
   if (ru.gwangbak && s.gwang > 0 && lc.gCount === 0) { m *= 2; mul.push(['광박', 2]); }
   if (ru.gobak && st.go[l] > 0) { m *= 2; mul.push(['고박', 2]); }
   if (st.nagariMul > 1) { m *= st.nagariMul; mul.push(['나가리', st.nagariMul]); }

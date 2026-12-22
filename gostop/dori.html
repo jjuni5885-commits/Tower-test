@@ -61,6 +61,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 .seat .nm{font-weight:900;font-size:min(18px,4.4vw);text-shadow:0 2px 3px #000;white-space:nowrap}
 .seat .hd{display:flex;justify-content:center;gap:5px;margin-top:4px}
 .seat.ov3 .hd{gap:0}.seat.ov3 .hd .cd+.cd{margin-left:calc(var(--w) * -0.42)}
+/* 3~4명: 패를 열어 짓기 세 장, 틈, 남은 두 장으로 나눌 때 옆자리로 넘치지 않게 세 장을 더 겹침 */
+.seat.ov3 .hd .gap{width:3px}.seat.ov3 .hd.ok .cd.three+.cd.three{margin-left:calc(var(--w) * -0.68)}
 .seat .hd .gap{width:6px}
 .seat .lb{font-weight:900;font-size:min(18px,4.4vw);color:#ffe08a;text-shadow:0 2px 0 #5a2a00,0 3px 8px rgba(0,0,0,.7);margin-top:4px;min-height:22px;white-space:nowrap}
 .seat .lb small{display:block;font-size:min(14px,3.6vw);color:#fff}
@@ -193,6 +195,7 @@ function arrange(host, res) {
   const els = [...host.children].filter(e => e.classList.contains('cd'));
   host.innerHTML = '';
   const put = id => { const e = els.find(x => +x.dataset.id === id); e.classList.remove('sel'); return e; };
+  host.classList.toggle('ok', !!res.ok);
   if (res.ok) {
     res.three.forEach(id => { const e = put(id); e.classList.add('three'); host.appendChild(e); });
     const g = document.createElement('div'); g.className = 'gap'; host.appendChild(g);
