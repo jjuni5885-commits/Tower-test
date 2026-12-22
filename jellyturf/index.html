@@ -14,7 +14,8 @@
 <title>젤리 땅따먹기</title>
 <!--
   젤리 땅따먹기 (JELLY TURF)
-  버전 v1.8.3 (2026-12-13)
+  버전 v1.9.0 (2026-12-22)
+  - v1.9.0: 출시 수준 점검. 움직임을 화면 주사율에 맞춰 이어 그림(60Hz 걸음 사이를 보간, 120/144Hz에서도 매끈), 화면이 젤리를 가운데 두고 따라감, 땅 다시 그리기 가볍게(바뀐 젤리 윤곽만 다시 계산), 땅을 먹으면 젤리에서 물결처럼 번쩍, 잡거나 터질 때 짧은 느린 화면, 내 꼬리 가까이 적이 오면 빨간 느낌표와 경고음(화면 밖이면 가장자리 화살표), 결과 창에 다음 목표(전장 열기, 젤리 사기), 키보드를 놓으면 마우스 쪽으로 되돌아가던 것, 첫 화면 선물 알림이 제목을 가리던 것(PC, 폰 가로), 폰에서 알림이 순위표를 가리던 것, 터진 뒤 0%로 바뀌던 숫자, 첫 화면 뒤 봇 이름표 뺌
   - v1.8.3: 세부 점검. 나라 전장(일본, 이탈리아, 영국 등)에서 봇이 바다 너머 목표를 노리다 벽에 붙어 맴돌던 것(땅으로 이어진 길 찾기, 물 위 목표 버림), 보호막 동안 봇이 지나가면 내 꼬리 표시가 덮여 끊기던 것, 이긴 뒤 결과 화면 전에 터지면 패배로 바뀌던 것, 별사탕이 멈춤/다음 판에도 시계로 생겨 늘어나던 것, 창을 벗어나면 키가 눌린 채 남던 것, 스페이스가 눌러 둔 단추를 또 누르던 것. 첫 화면 좌우 키로 전장 고르기, 멈춤에서 스페이스로 계속
   - v1.8.2: 젤리 표정(제미나이 그림): 적이 가까우면 놀란 얼굴, 땅을 먹으면 웃는 얼굴(art/jellies_shock.webp, jellies_happy.webp)
   - v1.8.1: 난이도 올림: 3판 뒤부터 보호막 8초, 봇이 내 꼬리를 피하지 않고 짧은 꼬리도 노림, 봇 공격성 .3~1/쫓는 범위 넓힘/도는 빠르기 14, 쫓다가도 꼬리가 위험하면 집으로, 1등이면 더 노림. 승리는 끝까지 살아남기 또는 75%(전 50%)
@@ -65,6 +66,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 #toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);font-weight:900;font-size:17px;
   background:rgba(255,255,255,.95);color:#5a2fd6;padding:7px 16px;border-radius:20px;box-shadow:0 4px 0 rgba(70,30,170,.3);
   opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.g{top:calc(env(safe-area-inset-top) + 92px)}
+@media (max-width:600px){#toast.g{left:12px;top:calc(env(safe-area-inset-top) + 104px);transform:none;white-space:normal;max-width:calc(100vw - 158px);font-size:15px;line-height:1.25;text-align:left;border-radius:16px}}
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14vh);transform:translateX(-50%);text-align:center;
   font-weight:800;font-size:15px;line-height:1.45;background:rgba(40,18,110,.55);padding:10px 18px;border-radius:18px;pointer-events:none;
   transition:opacity .6s;width:max-content;max-width:92vw}
@@ -104,6 +107,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 @media (min-width:900px) and (min-height:560px){.ov{zoom:1.1}#hud{zoom:1.2}#toast,#hint{zoom:1.2}}
 @media (min-width:900px) and (min-height:900px){.ov{zoom:1.35}}
 #goSub{font-size:15px;font-weight:800;margin-bottom:6px;color:#7a5ae0}
+#goNext{text-wrap:balance;margin-top:10px;font-size:14.5px;font-weight:900;line-height:1.3;color:#fff;background:linear-gradient(#9a7bff,#7653f5);border-radius:14px;padding:8px 12px;max-width:300px;margin-left:auto;margin-right:auto;box-shadow:inset 0 -3px 0 rgba(40,10,120,.25)}
+#goNext.new{background:linear-gradient(#ffd34d,#ff9f1c);box-shadow:inset 0 -3px 0 rgba(160,70,0,.3);text-shadow:0 1px 0 rgba(160,70,0,.5)}
 </style>
 </head>
 <body>
@@ -134,7 +139,7 @@ button{font-family:inherit;cursor:pointer;border:0}
   </div>
 </div>
 <div id="overOv" class="ov hide">
-  <div class="card"><h2 id="goT"></h2><div id="goSub"></div><div id="goStats"></div></div>
+  <div class="card"><h2 id="goT"></h2><div id="goSub"></div><div id="goStats"></div><div id="goNext"></div></div>
   <button class="big" id="againBtn"></button>
   <button class="mid" id="homeBtn2"></button>
 </div>
@@ -150,7 +155,7 @@ const T=KO?{
   over:'으앗, 터졌다!',win:'정복 성공!',again:'다시 하기',land:'최고 땅',rank:'순위',time:'버틴 시간',coins:'얻은 사탕',
   newBest:'새 최고 기록!',byWall:'',bySelf:'내 꼬리를 밟았어요',byOther:n=>n+'에게 꼬리를 밟혔어요',crash:n=>n+'와 부딪혔어요',lost:n=>n+'에게 땅을 다 뺏겼어요',
   ko:n=>n+' 잡았다!',crownKo:n=>'👑 1등 '+n+' 잡았다! +30',rush:'별사탕 질주!',select:'고르기',selected:'사용 중',buy:p=>'🍬 '+p+' 사기',need:p=>'🍬 '+p+' 필요',
-  gift:(c,s)=>'오늘의 선물 🍬 +'+c+(s>1?' ('+s+'일 연속)':''),you:'나',goal:'끝까지 살아남거나 75% 정복하면 승리',left:n=>'남은 상대 '+n+'!',alive:n=>'남은 젤리 '+n,mapLock:n=>'🔒 '+n+'에서 땅 10%',locked:'잠김',
+  gift:(c,s)=>'오늘의 선물 🍬 +'+c+(s>1?' ('+s+'일 연속)':''),nextMap:n=>'🗺 땅 10% 먹으면 '+n+' 전장 열림',mapOpen:n=>'🗺 새 전장 '+n+' 열림!',skinCan:n=>'🍬 '+n+' 젤리를 살 수 있어요!',skinNeed:(n,c)=>'🍬 '+c+'개 더 모으면 '+n+' 젤리',beat:b=>'⭐ 최고 '+b+'% 넘어 보기',you:'나',goal:'끝까지 살아남거나 75% 정복하면 승리',left:n=>'남은 상대 '+n+'!',alive:n=>'남은 젤리 '+n,mapLock:n=>'🔒 '+n+'에서 땅 10%',locked:'잠김',
   skins:['딸기','망고','라임','소다','포도','풍선껌','민트','복숭아','블루베리'],faces:['동글 눈','웃는 눈','반짝 눈','졸린 눈'],
   bots:['모찌','푸딩','버블','구미','토피','스프링클','말랑이','마시멜로','젤리빈','피즈','누가','퐁퐁','태피','봉봉','컵케이크'],
 }:{
@@ -160,7 +165,7 @@ const T=KO?{
   over:'Splat!',win:'Turf conquered!',again:'Play again',land:'Best land',rank:'Rank',time:'Time',coins:'Candy earned',
   newBest:'New best!',bySelf:'You touched your own tail',byOther:n=>n+' touched your tail',crash:n=>'You bumped into '+n,lost:n=>n+' took all your land',
   ko:n=>'You popped '+n+'!',crownKo:n=>'👑 Popped the leader '+n+'! +30',rush:'Star candy rush!',select:'Select',selected:'Selected',buy:p=>'Buy 🍬 '+p,need:p=>'Need 🍬 '+p,
-  gift:(c,s)=>'Daily gift 🍬 +'+c+(s>1?' ('+s+' day streak)':''),you:'You',goal:'Be the last jelly or claim 75% to win',left:n=>n+' rival'+(n>1?'s':'')+' left!',alive:n=>n+' left',mapLock:n=>'🔒 Claim 10% in '+n,locked:'Locked',
+  gift:(c,s)=>'Daily gift 🍬 +'+c+(s>1?' ('+s+' day streak)':''),nextMap:n=>'🗺 Claim 10% to unlock '+n,mapOpen:n=>'🗺 New map unlocked: '+n+'!',skinCan:n=>'🍬 You can get the '+n+' jelly now!',skinNeed:(n,c)=>'🍬 '+c+' more candy for the '+n+' jelly',beat:b=>'⭐ Beat your best '+b+'%',you:'You',goal:'Be the last jelly or claim 75% to win',left:n=>n+' rival'+(n>1?'s':'')+' left!',alive:n=>n+' left',mapLock:n=>'🔒 Claim 10% in '+n,locked:'Locked',
   skins:['Strawberry','Mango','Lime','Soda','Grape','Bubblegum','Mint','Peach','Blueberry'],faces:['Round eyes','Happy eyes','Sparkle eyes','Sleepy eyes'],
   bots:['Mochi','Pudding','Bubbles','Gummy','Toffee','Sprinkle','Wobble','Marsh','Jellybean','Fizz','Nougat','Puffy','Taffy','Bonbon','Cupcake'],
 };
@@ -364,7 +369,8 @@ function drawTerrain(){
   terrDirty=false;DEP=Math.round(S*.46);
   tctx.clearRect(0,0,G*S,G*S);
   const list=ents.filter(e=>e.owned>0);
-  const paths=list.map(e=>{const id=e.id;return smoothPath((i,j)=>i>=0&&j>=0&&i<G&&j<G&&owner[j*G+i]===id);});
+  // 윤곽은 땅이 바뀐 젤리만 다시 계산(e.td). 봇 10마리가 번갈아 먹을 때마다 모두 다시 만들던 것
+  const paths=list.map(e=>{if(e.td||!e.tp){const id=e.id;e.tp=smoothPath((i,j)=>i>=0&&j>=0&&i<G&&j<G&&owner[j*G+i]===id);e.td=0;}return e.tp;});
   tctx.lineJoin='round';tctx.lineCap='round';tctx.lineWidth=2;
   // 바닥에 지는 그림자
   tctx.save();tctx.shadowColor='rgba(60,25,150,.35)';tctx.shadowBlur=14;tctx.shadowOffsetY=DEP+6;
@@ -387,10 +393,16 @@ function drawTerrain(){
 // ---------- 캐릭터 ----------
 const SPD=8.4,TURN_P=60,TURN_B=14; // v1.7.1 1.5배 빠르게(꺾는 반경은 그대로)
 let ents=[],byId=[],player=null;
+// 말랑한 몸: 꺾으면 살짝 눌렸다가 튀어 오르고(sq), 기울기는 한 박자 늦게 따라와 출렁(lean). 걸음은 그대로 미끄러지듯
+function jiggle(e,dt){
+  let da=e.ang-e.pang;da=Math.atan2(Math.sin(da),Math.cos(da));e.pang=e.ang;
+  e.sv-=Math.min(1.2,Math.abs(da))*2;e.sv+=(-e.sq*260-e.sv*13)*dt;e.sq=Math.max(-.14,Math.min(.2,e.sq+e.sv*dt));
+  e.lv+=((Math.cos(e.ang)-e.lean)*220-e.lv*14)*dt;e.lean=Math.max(-1.35,Math.min(1.35,e.lean+e.lv*dt));
+}
 function makeEnt(id,color,name,bot,face,spr){
   return {id,color,deep:shade(color,-.48),dark:shade(color,-.3),rim:shade(color,.45),light:shade(color,.38),name,bot,face:face||0,spr:spr==null?-1:spr,
     x:0,y:0,ang:0,tang:0,alive:false,owned:0,trailCells:[],trailPts:[],ci:-1,rush:0,joy:0,smile:0,fear:0,kills:0,maxPct:0,phase:Math.random()*6,
-    respawn:0,think:0,b:bot?{mode:'plan',wps:[],agg:0,maxT:20,home:null,chase:null}:null,crown:false,spawnT:0};
+    px:0,py:0,rx:0,ry:0,td:1,tp:null,pang:0,lean:0,lv:0,sq:0,sv:0,respawn:0,think:0,b:bot?{mode:'plan',wps:[],agg:0,maxT:20,home:null,chase:null}:null,crown:false,spawnT:0};
 }
 function spawn(e){
   let best=null;
@@ -407,13 +419,13 @@ function spawn(e){
     const c0=spawnCells[(Math.random()*spawnCells.length)|0];best={x:c0%G+.5,y:Math.floor(c0/G)+.5};
   }
   const cx=Math.floor(best.x)+.5,cy=Math.floor(best.y)+.5;
-  e.x=cx;e.y=cy;e.alive=true;e.owned=0;e.trailCells=[];e.trailPts=[];e.rush=0;e.spawnT=0;
+  e.x=e.px=e.rx=cx;e.y=e.py=e.ry=cy;e.td=1;e.alive=true;e.owned=0;e.trailCells=[];e.trailPts=[];e.rush=0;e.spawnT=0;
   for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){
     if(di*di+dj*dj>7.5)continue;const c=cellAt(cx+di,cy+dj);if(c<0||wall[c])continue;
-    if(owner[c])byId[owner[c]].owned--;owner[c]=e.id;e.owned++;if(trail[c]&&trail[c]!==e.id){/*남의 꼬리 위엔 안 만듦*/}
+    if(owner[c]){const o=byId[owner[c]];o.owned--;o.td=1;}owner[c]=e.id;e.owned++;if(trail[c]&&trail[c]!==e.id){/*남의 꼬리 위엔 안 만듦*/}
   }
   e.ci=cellAt(e.x,e.y);
-  e.ang=e.tang=Math.atan2(MCY-cy,MCX-cx)+(Math.random()-.5);
+  e.ang=e.tang=e.pang=Math.atan2(MCY-cy,MCX-cx)+(Math.random()-.5);e.lean=Math.cos(e.ang);e.lv=e.sq=e.sv=0;
   if(e.b){e.b.mode='plan';e.b.wps=[];e.b.agg=.3+Math.random()*.7;e.b.maxT=12+Math.floor(Math.random()*28);e.think=.5+Math.random();}
   terrDirty=true;
 }
@@ -437,7 +449,8 @@ function enterCell(e,c){
   }
 }
 function capture(e){
-  for(const c of e.trailCells){if(trail[c]===e.id)trail[c]=0;if(owner[c]!==e.id){if(owner[c])byId[owner[c]].owned--;owner[c]=e.id;e.owned++;}}
+  e.td=1;
+  for(const c of e.trailCells){if(trail[c]===e.id)trail[c]=0;if(owner[c]!==e.id){if(owner[c]){const o=byId[owner[c]];o.owned--;o.td=1;}owner[c]=e.id;e.owned++;}}
   // 바깥에서 물 채우기: 닿지 않은 곳이 둘러싼 땅
   vis.fill(0);const st=[0];vis[0]=1;
   while(st.length){const c=st.pop();const i=c%G,j=(c-i)/G;
@@ -447,10 +460,10 @@ function capture(e){
     if(j<G-1){const n=c+G;if(!vis[n]&&owner[n]!==e.id){vis[n]=1;st.push(n);}}
   }
   const got=e.trailCells.slice();
-  for(let c=0;c<N2;c++){if(!vis[c]&&!wall[c]&&owner[c]!==e.id){if(owner[c])byId[owner[c]].owned--;owner[c]=e.id;e.owned++;got.push(c);}}
+  for(let c=0;c<N2;c++){if(!vis[c]&&!wall[c]&&owner[c]!==e.id){if(owner[c]){const o=byId[owner[c]];o.owned--;o.td=1;}owner[c]=e.id;e.owned++;got.push(c);}}
   e.trailCells=[];e.trailPts=[];e.joy=Math.min(.7,.35+got.length/600);e.smile=1.6;
   terrDirty=true;
-  flashes.push({cells:got,t:0,col:e.rim});
+  addFlash(got,e);
   for(const o of ents)if(o.alive&&o!==e&&o.owned<=0)kill(o,e,'land');
   if(e===player){
     const pc=got.length/TOTAL*100;
@@ -462,15 +475,24 @@ function capture(e){
       particles.push({x:c%G+.5,y:Math.floor(c/G)+.5,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,life:.7+Math.random()*.4,t:0,col:'#fff',r:.12+Math.random()*.1,star:1});}
   }
 }
+// 새로 먹은 땅: 한 번 환해지고, 젤리 자리에서 바깥으로 둥근 빛 물결이 지나감
+function addFlash(cells,e){
+  const cs=Int32Array.from(cells).sort(),n=cs.length,path=new Path2D();let mx=1,x0=G,y0=G,x1=0,y1=0;
+  for(let k=0;k<n;){const c=cs[k],i=c%G,j=(c-i)/G;let m=1;while(k+m<n&&cs[k+m]===c+m&&i+m<G)m++; // 가로로 이어진 칸은 한 덩어리로
+    path.rect(i,j,m,1);k+=m;
+    const d=Math.max(Math.hypot(i+.5-e.x,j+.5-e.y),Math.hypot(i+m-.5-e.x,j+.5-e.y));if(d>mx)mx=d;if(i<x0)x0=i;if(i+m-1>x1)x1=i+m-1;if(j<y0)y0=j;if(j>y1)y1=j;}
+  const span=Math.min(.5,.14+mx*.022);
+  flashes.push({path,t:0,span,life:span+.12,mx,ox:e.x,oy:e.y,e,x0,y0,x1,y1});
+}
 function kill(v,by,why){
   if(!v.alive)return;
   if(v===player&&won)return; // 이긴 뒤에는 터지지 않음
   v.alive=false;
   for(const c of v.trailCells)if(trail[c]===v.id)trail[c]=0;
   // 꼬리를 밟아 잡으면 그 땅을 통째로 가져감. 그 밖에는 땅이 사라짐
-  const take=why==='tail'&&by&&by!==v&&by.alive?by:null,got=[];
+  const take=why==='tail'&&by&&by!==v&&by.alive?by:null,got=[];v.td=1;if(take)take.td=1;
   for(let c=0;c<N2;c++)if(owner[c]===v.id){if(take){owner[c]=take.id;take.owned++;got.push(c);}else owner[c]=0;}
-  if(take&&got.length){flashes.push({cells:got,t:0,col:take.rim});if(take===player){const pc=got.length/TOTAL*100;floats.push({x:take.x,y:take.y-2,txt:'+'+(pc<1?pc.toFixed(1):Math.round(pc))+'%',t:0,big:pc>=3});take.joy=.6;}}
+  if(take&&got.length){addFlash(got,take);if(take===player){const pc=got.length/TOTAL*100;floats.push({x:take.x,y:take.y-2,txt:'+'+(pc<1?pc.toFixed(1):Math.round(pc))+'%',t:0,big:pc>=3});take.joy=.6;}}
   v.owned=0;v.trailCells=[];v.trailPts=[];terrDirty=true;
   for(let k=0;k<26;k++){const a=Math.random()*Math.PI*2,s=2+Math.random()*6;
     particles.push({x:v.x,y:v.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.6+Math.random()*.5,t:0,col:k%3?v.color:v.light,r:.18+Math.random()*.22,drop:1});}
@@ -478,14 +500,14 @@ function kill(v,by,why){
   const near=player&&Math.hypot(player.x-v.x,player.y-v.y)<14;
   if(near)sfx('pop');
   if(by&&by!==v){by.kills++;by.smile=2;
-    if(by===player){shake=8;vib(40);
+    if(by===player){shake=8;vib(40);slowT=.2;cam.z*=1.05;
       let bonus=v.crown?30:0;if(bonus)coinsRun+=bonus;
       toast(v.crown?T.crownKo(v.name):T.ko(v.name));
       floats.push({x:v.x,y:v.y-1,txt:'KO!',t:0,big:true,col:'#ff4766'});}
   }
   if(v===player){
-    shake=12;vib([60,40,80]);sfx('die');
-    overInfo={why,by:by&&by!==v?by.name:''};overT=1.3;
+    shake=12;vib([60,40,80]);sfx('die');slowT=.45;
+    overInfo={why,by:by&&by!==v?by.name:''};overT=1.15;
   }else{v.respawn=2.5+Math.random()*2; // 데모에서만 다시 나옴
     if(running&&player&&player.alive){const left=ents.filter(e=>e.alive&&e!==player).length;if(left>0&&left<=3)setTimeout(()=>{if(running)toast(T.left(left));},900);}}
 }
@@ -496,7 +518,7 @@ function headClash(){
       if(Math.hypot(A.x-B.x,A.y-B.y)>0.85)continue;
       // 머리끼리 부딪히면 언제나 통 튕김(탈락은 꼬리를 밟혔을 때만: 규칙을 하나로)
       {const dx=A.x-B.x,dy=A.y-B.y,l=Math.hypot(dx,dy)||1;A.ang=Math.atan2(dy,dx);B.ang=A.ang+Math.PI;A.tang=A.ang;B.tang=B.ang;
-        for(const [E,sg] of [[A,1],[B,-1]]){const nx=E.x+sg*dx/l*.25,ny=E.y+sg*dy/l*.25;if(!isWall(nx,ny)){E.x=nx;E.y=ny;}}
+        for(const [E,sg] of [[A,1],[B,-1]]){const nx=E.x+sg*dx/l*.25,ny=E.y+sg*dy/l*.25;if(!isWall(nx,ny)){E.x=nx;E.y=ny;}E.pang=E.ang;E.sv=-2.6;}
         if((A===player||B===player)&&!A._bt){sfx('btn');A._bt=1;setTimeout(()=>A._bt=0,300);}}
     }}
 }
@@ -617,7 +639,9 @@ function spawnPickup(){
 }
 
 // ---------- 진행 ----------
-let coinsRun=0,inputAng=null;
+let coinsRun=0,inputAng=null,slowT=0;
+// 내 꼬리 가까이 온 적(화면 밖에서 밟혀 영문 모르고 터지는 일을 줄임)
+let danger=null,dangerT=0,alertT=0;const DANGER_R=5.5;
 function newGame(){
   loadMap(save.map);ents=[];byId=[];particles=[];floats=[];flashes=[];pickups=[];pickQ=[];
   const used=new Set([save.skin]);
@@ -633,7 +657,7 @@ function newGame(){
   for(let k=0;k<3;k++)spawnPickup();
   gameT=0;coinsRun=0;overT=-1;overInfo=null;won=false;running=true;paused=false;
   cam.x=player.x;cam.y=player.y;cam.z=1;
-  terrDirty=true;inputAng=null;
+  terrDirty=true;inputAng=null;slowT=0;danger=null;dangerT=0;alertT=0;hudT=0;
   save.plays++;persist();
   ui.title.classList.add('hide');ui.over.classList.add('hide');ui.hud.classList.remove('hide');
   showHints();
@@ -643,25 +667,26 @@ function showHints(){
   hintTimers.forEach(clearTimeout);hintTimers=[];
   const h=ui.hint;h.classList.remove('hide');h.style.opacity=1;
   const first=save.plays<=3;
-  h.innerHTML=(usedTouch?T.hint1:T.hint1k)+'<br>'+T.hint2+'<br>🛡️ '+T.shield(graceT());
+  h.innerHTML=save.plays<=5?(usedTouch?T.hint1:T.hint1k)+'<br>'+T.hint2+'<br>🛡️ '+T.shield(graceT()):'🛡️ '+T.shield(graceT());
   if(first){hintTimers.push(setTimeout(()=>{h.innerHTML=T.hint3+'<br>'+T.goal;},6500));hintTimers.push(setTimeout(()=>h.style.opacity=0,13000));}
-  else hintTimers.push(setTimeout(()=>h.style.opacity=0,4500));
+  else hintTimers.push(setTimeout(()=>h.style.opacity=0,save.plays<=5?4500:2600));
 }
 function step(dt){
   gameT+=dt;
   // 플레이어 방향
   if(player.alive){
-    const kd=keyDir();if(kd!==null)player.tang=kd;else if(inputAng!==null)player.tang=inputAng;
+    const kd=keyDir();if(kd!==null)player.tang=inputAng=kd;else if(inputAng!==null)player.tang=inputAng; // 마지막에 쓴 조작이 방향(키를 놓아도 마우스 쪽으로 되돌아가지 않음)
   }
   for(const e of ents){
     if(!e.alive)continue; // 탈락하면 다시 나오지 않음(최후의 1인)
-    e.spawnT+=dt;
+    e.px=e.x;e.py=e.y;e.spawnT+=dt;
     if(e.bot){e.think-=dt;if(e.think<=0){e.think=.07+Math.random()*.04;botThink(e);}}
     let d=e.tang-e.ang;d=Math.atan2(Math.sin(d),Math.cos(d));
     const tr=(e.bot?TURN_B:TURN_P)*dt;e.ang+=Math.max(-tr,Math.min(tr,d));if(e.ang>Math.PI*4||e.ang<-Math.PI*4)e.ang=Math.atan2(Math.sin(e.ang),Math.cos(e.ang));
+    jiggle(e,dt);
     if(e.rush>0)e.rush-=dt;
     if(e.joy>0)e.joy-=dt;if(e.smile>0)e.smile-=dt;
-    {let f=0;if(e.trailCells.length){for(const o of ents)if(o!==e&&o.alive){const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<5)f=Math.max(f,1-dd/5);}}e.fear+=(f-e.fear)*Math.min(1,dt*6);}
+    {let f=0;if(e.trailCells.length){for(const o of ents)if(o!==e&&o.alive){const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<5)f=Math.max(f,1-dd/5);}if(e===player&&danger)f=Math.max(f,Math.min(1,danger.lv+.25));}e.fear+=(f-e.fear)*Math.min(1,dt*6);}
     const sp=SPD*(e.rush>0?1.45:1)*dt;
     let nx=e.x+Math.cos(e.ang)*sp,ny=e.y+Math.sin(e.ang)*sp;
     if(isWall(nx,ny)){
@@ -687,20 +712,27 @@ function step(dt){
   }
   headClash();
   for(const e of ents)if(e.alive&&e.trailCells.length===0&&e.trailPts.length)e.trailPts=[];
+  // 내 꼬리에서 가장 가까운 적(보호막 동안은 알리지 않음)
+  dangerT-=dt;if(dangerT<=0){dangerT=.1;danger=null;
+    if(player.alive&&!won&&player.trailPts.length>1&&gameT>=graceT()){let bd=DANGER_R,bp=null;const pts=player.trailPts;
+      for(const o of ents){if(o===player||!o.alive)continue;
+        for(let k=0;k<pts.length;k+=2){const d=Math.hypot(o.x-pts[k][0],o.y-pts[k][1]);if(d<bd){bd=d;bp=pts[k];}}}
+      if(bp)danger={x:bp[0],y:bp[1],lv:1-bd/DANGER_R};}
+    if(danger){alertT-=.1;if(alertT<=0){alertT=danger.lv>.5?.6:1.2;warnBeep(danger.lv);}}else alertT=0;}
   // 1등 왕관
   let lead=null;for(const e of ents)if(e.alive&&(!lead||e.owned>lead.owned))lead=e;
   aliveN=ents.filter(e=>e.alive).length;
   for(const e of ents)e.crown=e===lead&&e.owned>TOTAL*.04;
   // 진행
   if(player.alive){const pc=player.owned/TOTAL*100;if(pc>player.maxPct)player.maxPct=pc;
-    if((pc>=75||!ents.some(e=>e.alive&&e!==player))&&!won){won=true;overInfo={why:'win'};overT=1.2;sfx('win');shake=6;
+    if((pc>=75||!ents.some(e=>e.alive&&e!==player))&&!won){won=true;overInfo={why:'win'};overT=1.2;sfx('win');shake=6;slowT=.4;
       for(let k=0;k<60;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;particles.push({x:player.x,y:player.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1+Math.random(),t:0,col:SKINS[k%9].c,r:.2,star:1});}}}
   if(overT>0){overT-=dt;if(overT<=0)gameOver();}
   // 효과
   for(const p of particles){p.t+=dt;if(!p.ring){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.05,dt);p.vy*=Math.pow(.05,dt);}}
   particles=particles.filter(p=>p.t<p.life);
   for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
-  for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);
+  for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<f.life);
   tickPick(dt);
   shake*=Math.pow(.02,dt);
 }
@@ -710,7 +742,7 @@ function gameOver(){
   let rank=rankList.indexOf(player)+1;
   if(overInfo.why!=='win'){ // 터졌을 때 순위는 터지기 직전 최고 땅 기준
     rank=1+ents.filter(e=>e!==player&&e.alive&&e.owned/TOTAL*100>pc).length;}
-  const mid=MAP.id,nbm=pc>(save.mb[mid]||0);if(nbm)save.mb[mid]=pc;
+  const mid=MAP.id,pb=save.mb[mid]||0,nbm=pc>pb;if(nbm)save.mb[mid]=pc;
   const earned=Math.round(pc*3)+player.kills*10+coinsRun+(overInfo.why==='win'?150:0);
   save.coins+=earned;const nb=pc>save.best;if(nb)save.best=pc;if(overInfo.why==='win')save.wins++;persist();
   ui.goT.textContent=overInfo.why==='win'?T.win:T.over;
@@ -722,8 +754,15 @@ function gameOver(){
     `<div class="stat"><span>${T.rank}</span><b>#${rank}</b></div>`+
     `<div class="stat"><span>${T.kills}</span><b>${player.kills}</b></div>`+
     `<div class="stat"><span>${T.time}</span><b>${m}:${('0'+s).slice(-2)}</b></div>`+
-    `<div class="stat"><span>${T.coins}</span><b>🍬 +${earned}</b></div>`+
+    `<div class="stat"><span>${T.coins}</span><b>🍬 +${earned} <small style="color:#a898e0">(${save.coins})</small></b></div>`+
     (nb?`<div class="stat"><span style="margin:auto;color:#ff7a00">${T.newBest}</span></div>`:'');
+  // 다음 목표 한 줄(계속할 이유): 새 전장 열림 > 다음 전장까지 > 다음 젤리 > 최고 기록
+  {const mi=MAPS.indexOf(MAP),nx=MAPS[mi+1],un=SKINS.map((q,i)=>i).filter(i=>!save.owned.includes(i));let g,nw=false;
+    if(nx&&pb<10&&pc>=10){g=T.mapOpen(mapLabel(mi+1));nw=true;}
+    else if(nx&&pc<10&&pb<10)g=T.nextMap(mapLabel(mi+1));
+    else if(un.length){const i=un[0];if(save.coins>=SKINS[i].p){g=T.skinCan(T.skins[i]);nw=true;}else g=T.skinNeed(T.skins[i],SKINS[i].p-save.coins);}
+    else g=T.beat(save.best.toFixed(1));
+    ui.goNext.textContent=g;ui.goNext.classList.toggle('new',nw);}
   ui.over.classList.remove('hide');ui.hud.classList.add('hide');ui.hint.classList.add('hide');
 }
 
@@ -739,19 +778,21 @@ function fitOv(){for(const el of document.querySelectorAll('.ov')){if(el.classLi
 setInterval(fitOv,400);
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
 addEventListener('resize',()=>{resize();fitOv();});resize();
-const cam={x:G/2,y:G/2,z:1};let vig=null;
+const cam={x:G/2,y:G/2,z:1};let vig=null,vigR=null;
+const hb={l:1e9,b:0,r:0,t:0}; // 화면 위 HUD 자리(오른쪽 위 묶음의 왼쪽 끝, 아래 끝 / 왼쪽 위 묶음의 오른쪽 끝, 아래 끝)
 function cellPx(){const base=Math.sqrt(W*H/380);return Math.max(22,base)*cam.z;}
-function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t,spr,joy,fear,smile){
+function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t,spr,joy,fear,smile,lean,sq){
   if(jReady&&spr!=null&&spr>=0){
-    const wob=Math.sin(ph*.55)*.035,mx=Math.cos(ang),my=Math.sin(ang);
-    let sx=1+wob+Math.abs(mx)*.05,sy=1-wob-Math.abs(mx)*.04+my*.03;
+    const wob=Math.sin(ph*.55)*.035,mx=lean==null?Math.cos(ang):lean,my=Math.sin(ang),q=sq||0;
+    let sx=1+wob+Math.abs(mx)*.05-q*.6,sy=1-wob-Math.abs(mx)*.04+my*.03+q;
     if(joy>0){const k=Math.min(1,joy/.5),b=Math.sin((1-k)*Math.PI*3)*.2*k;sy+=b;sx-=b*.7;}
     if(fear>.05){x+=Math.sin(t*.09)*r*.05*fear;}
     const w=r*2.35,h=w*JCH/JCW;
     g.fillStyle='rgba(50,20,120,.25)';g.beginPath();g.ellipse(x,y+r*.5,r*1.05,r*.34,0,0,7);g.fill();
     g.save();g.translate(x,y+r*.62);g.transform(sx,0,-mx*.16,sy,0,0);
     if(rush){g.shadowColor='#fff27a';g.shadowBlur=r*1.4;}
-    g.drawImage(smile>0&&JHAP.complete&&JHAP.naturalWidth?JHAP:fear>.3&&JSHK.complete&&JSHK.naturalWidth?JSHK:JIMG,spr*JCW,0,JCW,JCH,-w/2,-h,w,h);g.shadowBlur=0;
+    const shk=JSHK.complete&&JSHK.naturalWidth; // 위험이 크면 웃다가도 놀란 얼굴 먼저
+    g.drawImage(fear>.5&&shk?JSHK:smile>0&&JHAP.complete&&JHAP.naturalWidth?JHAP:fear>.3&&shk?JSHK:JIMG,spr*JCW,0,JCW,JCH,-w/2,-h,w,h);g.shadowBlur=0;
     if(crown){g.translate(0,-h-r*.05);g.fillStyle='#ffd23c';g.strokeStyle='#c98400';g.lineWidth=r*.07;
       g.beginPath();g.moveTo(-r*.38,0);g.lineTo(-r*.42,-r*.4);g.lineTo(-r*.18,-r*.18);g.lineTo(0,-r*.5);g.lineTo(r*.18,-r*.18);g.lineTo(r*.42,-r*.4);g.lineTo(r*.38,0);g.closePath();g.fill();g.stroke();}
     g.restore();
@@ -802,7 +843,7 @@ function drawJelly(g,x,y,r,col,dark,light,ang,ph,face,crown,rush,t,spr,joy,fear,
 function drawTrail(e,cp){
   const pts=e.trailPts;if(!pts.length)return;
   ctx.lineCap='round';ctx.lineJoin='round';
-  const path=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)ctx.lineTo(pts[k][0],pts[k][1]);ctx.lineTo(e.x,e.y);};
+  const path=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)ctx.lineTo(pts[k][0],pts[k][1]);ctx.lineTo(e.rx,e.ry);};
   ctx.save();ctx.translate(0,.32);path();ctx.strokeStyle='rgba(60,25,150,.22)';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
   ctx.save();ctx.translate(0,.16);path();ctx.strokeStyle=e.dark;ctx.lineWidth=.74;ctx.stroke();ctx.restore();
   path();ctx.globalAlpha=1;const sh=e===player&&gameT<graceT();ctx.strokeStyle=e.rush>0?'#fff27a':e.light;ctx.lineWidth=.74;ctx.stroke();
@@ -825,10 +866,19 @@ function render(now){
     ctx.drawImage(terr,vx0*S,vy0*S,(vx1-vx0)*S,(vy1-vy0)*S,vx0,vy0,vx1-vx0,vy1-vy0);
   }
   // 새로 먹은 땅 번쩍
-  for(const f of flashes){const a=(1-f.t/.45);ctx.fillStyle='rgba(255,255,255,'+(.55*a)+')';
-    for(const c of f.cells){const i=c%G,j=(c-i)/G;if(i<vx0-1||i>vx1||j<vy0-1||j>vy1)continue;ctx.fillRect(i,j-.1*a,1,1);}}
+  for(const f of flashes){if(!f.e.alive||!f.e.tp||f.x1<vx0-1||f.x0>vx1||f.y1<vy0-1||f.y0>vy1)continue;
+    ctx.save();ctx.scale(1/S,1/S);ctx.clip(f.e.tp,'evenodd');ctx.scale(S,S); // 땅 윤곽 안에만(둥근 가장자리 밖으로 삐져나오지 않게)
+    const base=Math.max(0,1-f.t/.3)*.34;if(base>.01){ctx.globalAlpha=base;ctx.fillStyle='#fff';ctx.fill(f.path);}
+    const R=f.t/f.span*(f.mx+1.5),wv=ctx.createRadialGradient(f.ox,f.oy,Math.max(0,R-3.2),f.ox,f.oy,R+.8);
+    wv.addColorStop(0,'rgba(255,255,255,0)');wv.addColorStop(.8,'rgba(255,255,255,.7)');wv.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.globalAlpha=Math.min(1,(f.life-f.t)/.12);ctx.fillStyle=wv;ctx.fill(f.path);
+    ctx.restore();}
+  ctx.globalAlpha=1;
   for(const e of ents)if(e.alive)drawTrail(e,cp);
   ctx.globalAlpha=1;
+  if(danger&&running&&player&&player.alive){const pu=.5+.5*Math.sin(now/85);
+    ctx.strokeStyle='#ff2f55';ctx.lineWidth=.2;ctx.globalAlpha=.45+.45*pu;ctx.beginPath();ctx.arc(danger.x,danger.y,.75+pu*.4,0,7);ctx.stroke();
+    ctx.fillStyle='#ff2f55';ctx.globalAlpha=.18+.2*pu;ctx.beginPath();ctx.arc(danger.x,danger.y,.75+pu*.4,0,7);ctx.fill();ctx.globalAlpha=1;}
   // 별사탕
   for(const p of pickups){
     const b=Math.sin(p.t*4)*.12;ctx.save();ctx.translate(p.x,p.y-.2+b);ctx.rotate(p.t*1.5);
@@ -836,10 +886,10 @@ function render(now){
     ctx.fillStyle='#fff3a6';starPath(ctx,.3,.14);ctx.fill();ctx.restore();
   }
   // 캐릭터(아래쪽이 앞)
-  const al=ents.filter(e=>e.alive).sort((a,b)=>a.y-b.y);
+  const al=ents.filter(e=>e.alive).sort((a,b)=>a.ry-b.ry);
   for(const e of al){
     const pop=Math.min(1,e.spawnT*4);const r=.82*(pop<1?(1-Math.pow(1-pop,3))*1.1:1);
-    drawJelly(ctx,e.x,e.y,r,e.color,e.dark,e.light,e.ang,e.phase,e.face,e.crown,e.rush>0,now,e.spr,e.joy,e.fear,e.smile);
+    drawJelly(ctx,e.rx,e.ry,r,e.color,e.dark,e.light,e.ang,e.phase,e.face,e.crown,e.rush>0,now,e.spr,e.joy,e.fear,e.smile,e.lean,e.sq);
   }
   // 조각
   for(const p of particles){const k=p.t/p.life;
@@ -853,8 +903,8 @@ function render(now){
   // 이름표
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.textAlign='center';ctx.font='800 '+Math.round(Math.max(11,cp*.5))+'px sans-serif';
-  for(const e of al){if(e===player)continue;
-    const X=ox+e.x*cp,Y=oy+(e.y-1.35-(e.crown?.55:0))*cp;if(X<-50||X>W+50||Y<-30||Y>H+30)continue;
+  if(player)for(const e of al){if(e===player)continue; // 첫 화면 뒤 데모에서는 이름표 없음(제목, 단추를 가리지 않게)
+    const X=ox+e.rx*cp,Y=oy+(e.ry-1.35-(e.crown?.55:0))*cp;if(X<-50||X>W+50||Y<-30||Y>H+30)continue;
     ctx.lineWidth=3;ctx.strokeStyle='rgba(50,20,120,.6)';ctx.strokeText(e.name,X,Y);ctx.fillStyle='#fff';ctx.fillText(e.name,X,Y);}
   for(const f of floats){const k=f.t/1.2,X=ox+f.x*cp,Y=oy+(f.y-k*1.6)*cp;const sc=f.t<.15?f.t/.15*1.2:1+(.2*Math.max(0,1-(f.t-.15)*6));
     ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);ctx.globalAlpha=k>.7?(1-k)/.3:1;
@@ -863,15 +913,31 @@ function render(now){
   ctx.globalAlpha=1;
   if(!vig||vig.w!==W||vig.h!==H){vig=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vig.addColorStop(0,'rgba(60,20,150,0)');vig.addColorStop(1,'rgba(60,20,150,.28)');vig.w=W;vig.h=H;}
   ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+  if(danger&&running&&player&&player.alive){
+    const pu=.5+.5*Math.sin(now/85),X=ox+danger.x*cp,Y=oy+(danger.y-1.1)*cp,m=30;
+    if(!vigR||vigR.w!==W||vigR.h!==H){vigR=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.72);vigR.addColorStop(0,'rgba(255,40,80,0)');vigR.addColorStop(1,'rgba(255,40,80,.5)');vigR.w=W;vigR.h=H;}
+    ctx.globalAlpha=Math.min(1,.25+danger.lv)*(.45+.55*pu);ctx.fillStyle=vigR;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+    let bx=Math.max(m,Math.min(W-m,X)),by=Math.max(m,Math.min(H-m,Y));
+    // 순위표, 작은 지도, 점수 밑으로 숨지 않게
+    if(bx>hb.l-24&&by<hb.b+24){if(bx-(hb.l-24)<hb.b+24-by)bx=hb.l-24;else by=hb.b+24;}
+    if(bx<hb.r+24&&by<hb.t+24){if(hb.r+24-bx<hb.t+24-by)bx=hb.r+24;else by=hb.t+24;}
+    const off=Math.hypot(X-bx,Y-by)>6,sc=(1+pu*.14)*(W>=900&&H>=560?1.3:1);
+    ctx.save();ctx.translate(bx,by);
+    ctx.scale(sc,sc);
+    if(off){const a=Math.atan2(Y-by,X-bx);ctx.save();ctx.rotate(a);ctx.fillStyle='#ff2f55';ctx.beginPath();ctx.moveTo(27,0);ctx.lineTo(15,-9);ctx.lineTo(15,9);ctx.closePath();ctx.fill();ctx.restore();}
+    ctx.fillStyle='rgba(120,0,30,.3)';ctx.beginPath();ctx.arc(0,2.5,15,0,7);ctx.fill();
+    ctx.fillStyle='#ff2f55';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,1);ctx.textBaseline='alphabetic';
+    ctx.restore();}
   // 화면 밖 별사탕 방향 표시 없음(단순하게)
-  if(player){playerScreen.x=ox+player.x*cp;playerScreen.y=oy+player.y*cp;}
+  if(player){playerScreen.x=ox+player.rx*cp;playerScreen.y=oy+player.ry*cp;}
 }
 function starPath(g,R,r){g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k&1?r:R;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}g.closePath();}
 const playerScreen={x:0,y:0};
 
 // ---------- HUD ----------
 const ui={};
-['hud','pctNum','barFill','lb','kills','toast','hint','title','logo','coinT','bestT','skinName','skinAct','playBtn','keysT','pauseOv','pzT','resBtn','homeBtn1','sndBtn','overOv','goT','goSub','goStats','againBtn','homeBtn2','pause','skL','skR','skinCv','bar','mpL','mpR','mapName','mini','musBtn','musT'].forEach(k=>ui[k]=document.getElementById(k));
+['hud','pctNum','barFill','lb','kills','toast','hint','title','logo','coinT','bestT','skinName','skinAct','playBtn','keysT','pauseOv','pzT','resBtn','homeBtn1','sndBtn','overOv','goT','goSub','goStats','goNext','againBtn','homeBtn2','pause','skL','skR','skinCv','bar','mpL','mpR','mapName','mini','musBtn','musT'].forEach(k=>ui[k]=document.getElementById(k));
 ui.over=ui.overOv;
 [10,35,75].forEach(v=>{const s=document.createElement('div');s.className='star';s.style.left=(v/75*100)+'%';s.textContent='⭐';s.dataset.v=v;ui.bar.appendChild(s);});
 let hudT=0;const mmc=document.createElement('canvas');
@@ -912,6 +978,7 @@ function drawMiniLive(){
     g.fillStyle='#fff';g.beginPath();g.moveTo(x+Math.cos(player.ang)*16,y+Math.sin(player.ang)*16);g.arc(x,y,3,player.ang+1.6,player.ang-1.6);g.fill();}
 }
 function updHud(){
+  if(!player.alive)return; // 터진 뒤 결과 창까지 0%로 바뀌어 보이던 것
   const pc=player.owned/TOTAL*100;
   ui.pctNum.textContent=(pc<10?pc.toFixed(1):Math.floor(pc))+'%';
   ui.barFill.style.width=Math.min(100,pc/75*100)+'%';
@@ -922,10 +989,19 @@ function updHud(){
   L.slice(0,5).forEach((e,k)=>{h+=`<div class="${e===player?'me':''}"><b>${k+1}</b><i style="background:${e.color}"></i><span>${e.name}</span>${(e.owned/TOTAL*100).toFixed(1)}%</div>`;});
   if(myR>=5)h+=`<div class="me"><b>${myR+1}</b><i style="background:${player.color}"></i><span>${player.name}</span>${pc.toFixed(1)}%</div>`;
   ui.lb.innerHTML=h;
+  {const a=ui.lb.getBoundingClientRect(),b=ui.mini.getBoundingClientRect(),c=ui.kills.getBoundingClientRect(),d=ui.bar.getBoundingClientRect();
+    hb.l=Math.min(a.left,b.left);hb.b=Math.max(a.bottom,b.bottom);hb.r=Math.max(c.right,d.right);hb.t=c.bottom;}
   drawMini();
 }
 let toastT=0;
-function toast(s){ui.toast.style.top=running?'':'calc(env(safe-area-inset-top) + 50px)';ui.toast.textContent=s;ui.toast.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>ui.toast.style.opacity=0,1700);}
+function toast(s,ms){
+  const t=ui.toast,st=t.style;t.textContent=s;t.classList.toggle('g',running);st.left=st.top=st.transform=st.zoom='';
+  if(!running){ // 첫 화면: 사탕 칸 바로 위, 자리가 없으면(PC, 폰 가로) 그 왼쪽. 제목과 숫자를 가리지 않게
+    st.zoom=1;const r=ui.coinT.getBoundingClientRect();
+    if(r.top>=56)st.top=Math.round(r.top-46)+'px';
+    else if(r.left>t.offsetWidth+18){st.top=Math.round(r.top+r.height/2-t.offsetHeight/2)+'px';st.left=Math.round(r.left-10)+'px';st.transform='translateX(-100%)';}
+    else{const k=ui.keysT.getBoundingClientRect();st.top=Math.round(Math.min(innerHeight-t.offsetHeight-4,k.top+k.height/2-t.offsetHeight/2))+'px';}}
+  st.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>st.opacity=0,ms||1700);}
 
 // ---------- 입력 ----------
 const keys={};
@@ -1011,6 +1087,7 @@ function sfx(k,amt){
   else if(k==='win'){[0,4,7,12,16,19,24].forEach((n,i)=>tone(523*Math.pow(2,n/12),.3,'triangle',.2,0,i*.08));}
   else if(k==='btn')tone(700,.07,'sine',.15,1000);
 }
+function warnBeep(lv){tone(988,.07,'triangle',.2+lv*.1);tone(1319,.1,'triangle',.2+lv*.1,0,.08);if(lv>.5)vib(12);}
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 
 // ---------- 화면 ----------
@@ -1034,7 +1111,7 @@ ui.playBtn.textContent=T.play;ui.keysT.textContent=T.keys;ui.pzT.textContent=T.p
 ui.homeBtn1.textContent=T.home;ui.homeBtn2.textContent=T.home;ui.againBtn.textContent=T.again;ui.sndBtn.textContent=save.sound?T.snd1:T.snd0;
 let view=save.skin,viewFace=save.face;
 function refreshTitle(){
-  ui.coinT.textContent='🍬 '+save.coins;ui.bestT.textContent=T.best+' '+save.best.toFixed(1)+'%';
+  ui.coinT.textContent='🍬 '+save.coins;ui.bestT.textContent=T.best+' '+save.best.toFixed(1)+'%';ui.bestT.classList.toggle('hide',!save.best);
   const own=save.owned.includes(view);
   ui.skinName.textContent=T.skins[view];
   const b=ui.skinAct;b.classList.remove('hide');
@@ -1077,7 +1154,7 @@ function dailyGift(){
   const y=new Date(d.getTime()-864e5),yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
   save.streak=save.day===yk?save.streak+1:1;save.day=key;
   const c=40+Math.min(6,save.streak-1)*15;save.coins+=c;persist();
-  setTimeout(()=>{toast(T.gift(c,save.streak));sfx('coin');},600);
+  setTimeout(()=>{if(!running)toast(T.gift(c,save.streak),2600);sfx('coin');},600);
 }
 // 제목 뒤 배경: 봇끼리 노는 판
 function demo(){
@@ -1089,21 +1166,27 @@ function demo(){
 }
 
 // ---------- 고리 ----------
-const STEP=1/60;let acc=0,last=performance.now();
+const STEP=1/60,CAMK=7;let acc=0,last=performance.now();
+// 규칙은 60Hz 고정 걸음, 그림은 걸음 사이를 이어서(120/144Hz 화면에서도 끊겨 보이지 않게)
+function lerpEnts(a){for(const e of ents){e.rx=e.px+(e.x-e.px)*a;e.ry=e.py+(e.y-e.py)*a;}}
 function frame(now){
   let dt=(now-last)/1000;last=now;if(dt>.25)dt=.25;
   const inTitle=!ui.title.classList.contains('hide');
-  if(inTitle){acc+=dt;while(acc>=STEP){acc-=STEP;demoStep(STEP);}
+  if(inTitle){acc+=dt;while(acc>=STEP){acc-=STEP;demoStep(STEP);}lerpEnts(acc/STEP);
     // 데모 카메라: 1등 따라가기
     let lead=null;for(const e of ents)if(e.alive&&(!lead||e.owned>lead.owned))lead=e;
-    if(lead){cam.x+=(lead.x-cam.x)*Math.min(1,dt*.8);cam.y+=(lead.y-cam.y)*Math.min(1,dt*.8);}
+    if(lead){const k=1-Math.exp(-dt*.8);cam.x+=(lead.rx-cam.x)*k;cam.y+=(lead.ry-cam.y)*k;}
     render(now);drawSkinPreview(now);
   }else if(running&&!paused){
-    acc+=dt;while(acc>=STEP){acc-=STEP;step(STEP);}
+    const ts=slowT>0?.3:1;acc+=dt*ts;if(slowT>0)slowT-=dt; // 잡거나 터진 순간은 잠깐 느리게
+    while(acc>=STEP){acc-=STEP;step(STEP);}lerpEnts(acc/STEP);
     const tz=1-Math.min(.28,player.owned/TOTAL*.6);cam.z+=(tz-cam.z)*Math.min(1,dt*1.5);
-    if(player.alive){cam.x+=(player.x-cam.x)*Math.min(1,dt*7);cam.y+=(player.y-cam.y)*Math.min(1,dt*7);}
+    // 화면: 가는 쪽으로 조금 앞을 겨눠 부드럽게 따라가면 젤리가 늘 가운데(전에는 가는 쪽 앞이 덜 보였음)
+    if(player.alive){const k=1-Math.exp(-dt*CAMK),mv=SPD*1.45;let vx=(player.x-player.px)/STEP,vy=(player.y-player.py)/STEP;const vm=Math.hypot(vx,vy);
+      if(vm>mv){vx*=mv/vm;vy*=mv/vm;}
+      cam.x+=(player.rx+vx*ts/CAMK-cam.x)*k;cam.y+=(player.ry+vy*ts/CAMK-cam.y)*k;}
     render(now);hudT-=dt;if(hudT<=0){hudT=.25;updHud();}drawMiniLive();
-  }else{acc=0;render(now);}
+  }else render(now); // 멈춤, 결과 창: 걸음 사이 자리는 그대로 둠(다시 시작할 때 튀지 않게)
   requestAnimationFrame(frame);
 }
 function demoStep(dt){
@@ -1111,9 +1194,9 @@ function demoStep(dt){
   gameT+=dt;
   for(const e of ents){
     if(!e.alive){e.respawn-=dt;if(e.respawn<=0)spawn(e);continue;}
-    e.spawnT+=dt;e.think-=dt;if(e.think<=0){e.think=.12;botThink(e);}
+    e.px=e.x;e.py=e.y;e.spawnT+=dt;e.think-=dt;if(e.think<=0){e.think=.12;botThink(e);}
     if(e.joy>0)e.joy-=dt;if(e.smile>0)e.smile-=dt;
-    let d=e.tang-e.ang;d=Math.atan2(Math.sin(d),Math.cos(d));const tr=TURN_B*dt;e.ang+=Math.max(-tr,Math.min(tr,d));
+    let d=e.tang-e.ang;d=Math.atan2(Math.sin(d),Math.cos(d));const tr=TURN_B*dt;e.ang+=Math.max(-tr,Math.min(tr,d));jiggle(e,dt);
     if(e.rush>0)e.rush-=dt;
     const sp=SPD*(e.rush>0?1.45:1)*dt;let nx=e.x+Math.cos(e.ang)*sp,ny=e.y+Math.sin(e.ang)*sp;
     if(isWall(nx,ny)){if(!isWall(nx,e.y))ny=e.y;else if(!isWall(e.x,ny))nx=e.x;else{nx=e.x;ny=e.y;}}
@@ -1124,7 +1207,7 @@ function demoStep(dt){
   }
   headClash();
   for(const p of particles){p.t+=dt;if(!p.ring){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.05,dt);p.vy*=Math.pow(.05,dt);}}
-  particles=particles.filter(p=>p.t<p.life);for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);tickPick(dt);
+  particles=particles.filter(p=>p.t<p.life);for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<f.life);tickPick(dt);
   // 데모에서 땅을 너무 먹으면 초기화
   for(const e of ents)if(e.owned>TOTAL*.3){demo();break;}
 }
