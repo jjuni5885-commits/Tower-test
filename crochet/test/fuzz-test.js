@@ -7,7 +7,9 @@ for (const f of ['stitches.js', 'parser.js', 'model.js', 'layout.js', 'draw.js',
 const DM = globalThis.DM;
 const words = ['짧은뜨기', '늘려뜨기', '모아뜨기', '사슬', '빼뜨기', '기둥코', '한길긴뜨기', '긴뜨기', '두길긴뜨기', '건너뛰기', '끝까지', '구슬뜨기', '팝콘뜨기', '퍼프', '피코',
   '이랑뜨기(뒤)', '앞걸어뜨기', '매직링', '(', ')', ',', '*', 'x', '6', '2', '3코', '1', '12', '0', '번', '반복', '색:', '@빨강', 'sc', 'inc', 'dec', 'dc', 'ch', 'in next st',
-  '~', '단:', '#', '뭐지', 'abc', '99999', '(18코)', '=', '→', '2코 늘려뜨기', '3코 모아뜨기', 'sc2tog', 'BLO', '\n', '\n', '\n', ' '];
+  '~', '단:', '#', '뭐지', 'abc', '99999', '(18코)', '=', '→', '2코 늘려뜨기', '3코 모아뜨기', 'sc2tog', 'BLO', '\n', '\n', '\n', ' ',
+  '같은 코에', '한 코에', '모든 코에', '증감 없이', 'in same st', 'rep from *', 'repeat', 'around', 'across', '6번 반복', 'times', 'more', '(counts as dc)',
+  'Rnds 2-4:', '1R:', 'FV', 'in each st', 'as', 'to', 'first', 'x6', '5단', '(12 sc)', 'in next ch-2 sp', '6x', '\n'];
 let seed = 12345;
 function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
 function gen() { let s = '', n = 3 + Math.floor(rnd() * 60); for (let i = 0; i < n; i++) s += words[Math.floor(rnd() * words.length)] + (rnd() < 0.7 ? ' ' : ''); return s; }

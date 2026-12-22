@@ -85,8 +85,10 @@
       text: '사슬 14\n짧은뜨기 13\n기둥코 1, 짧은뜨기 13\n기둥코 3, 한길긴뜨기 12\n기둥코 3, (사슬 1, 건너뛰기 1, 한길긴뜨기)*6\n기둥코 1, 짧은뜨기 끝까지' },
     { name: '그래니 모티프', type: 'round', desc: '사슬 고리에서 시작하는 한길긴뜨기 3코 무늬',
       text: '사슬 4, 빼뜨기\n기둥코 3, 한길긴뜨기 2, 사슬 2, (한길긴뜨기 3, 사슬 2)*3, 빼뜨기\n(건너뛰기 3, 한길긴뜨기 3코 늘려뜨기, 사슬 2, 한길긴뜨기 3코 늘려뜨기, 사슬 1)*4', opt: { flat: 'off' } },
+    { name: '조개 무늬 꽃받침', type: 'round', desc: '기둥코와 같은 코에 뜨기, 한 코에 여러 코를 뜨는 조개 무늬',
+      text: '매직링에 기둥코 3, 한길긴뜨기 11, 빼뜨기\n기둥코 3, 같은 코에 한길긴뜨기, 한길긴뜨기 2코 늘려뜨기 끝까지, 빼뜨기\n(짧은뜨기, 건너뛰기 1, 한 코에 (한길긴뜨기 2, 사슬 1, 한길긴뜨기 2), 건너뛰기 1)*6', opt: { flat: 'off' } },
     { name: '영문 도안 그대로', type: 'round', desc: '영어 약어로 적어도 똑같이 그려집니다',
-      text: 'Rnd 1: 6 sc in MR (6)\nRnd 2: inc x6 (12)\nRnd 3: (sc, inc) x6 (18)\nRnd 4: (sc 2, inc) x6 (24)\nRnd 5: sc in each st around (24)\nRnd 6: (sc 2, dec) x6 (18)', opt: { written: true, lang: 'en' } },
+      text: 'Rnd 1: 6 sc in MR (6)\nRnd 2: 2 sc in each st around (12)\nRnd 3: *sc, inc; rep from * around (18)\nRnd 4: (sc 2, inc) x6 (24)\nRnds 5-6: sc in each st around (24)\nRnd 7: (sc 2, dec) x6 (18)', opt: { written: true, lang: 'en' } },
     { name: '하트 배색', type: 'color', desc: '칸에 색을 칠하는 배색 도안', grid: 'heart' },
     { name: '방안뜨기 하트', type: 'filet', desc: '채운 칸과 빈 칸으로 그리는 방안뜨기', grid: 'heart' }
   ];

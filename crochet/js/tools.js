@@ -46,7 +46,8 @@
     { g: '모아뜨기', items: [k('sc', 'dec', 2), k('sc', 'dec', 3), k('hdc', 'dec', 2), k('dc', 'dec', 2), k('dc', 'dec', 3)] },
     { g: '이랑뜨기, 걸어뜨기', items: [k('sc', 'one', 1, { loop: 'b' }), k('sc', 'one', 1, { loop: 'f' }), k('dc', 'one', 1, { loop: 'b' }), k('dc', 'one', 1, { post: 'f' }), k('dc', 'one', 1, { post: 'b' })] },
     { g: '무늬', items: [k('dc', 'cl', 3), k('dc', 'pc', 5), k('hdc', 'puff', 3), k('ch', 'picot', 3), k('sc', 'rsc', 1), { txt: '건너뛰기', ins: '건너뛰기 ' }] },
-    { g: '적는 법', items: [{ txt: '( )*6', ins: '', mode: 'wrap' }, { txt: '끝까지', ins: ' 끝까지', raw: true }, { txt: '색: 연노랑', ins: '색: 연노랑', line: true },
+    { g: '적는 법', items: [{ txt: '( )*6', ins: '', mode: 'wrap' }, { txt: '끝까지', ins: ' 끝까지', raw: true }, { txt: '같은 코에', ins: '같은 코에 ' }, { txt: '모든 코에', ins: '모든 코에 ' },
+      { txt: '색: 연노랑', ins: '색: 연노랑', line: true },
       { txt: '7~11단:', ins: '7~11단: ', line: true }, { txt: '5단 반복', ins: ', 5단 반복', raw: true }, { txt: '# 메모', ins: '# ', line: true }] }
   ];
   function iconSvg(kind) {
@@ -655,7 +656,7 @@
     initChips(); initPalette(); initView(); initList(); initExport(); initShapes(); initExamples(); initGrid(); initPhoto(); initSpeech();
   };
 
-  A.version = '1.1';
+  A.version = '1.2';
   A.boot();
   $('verInfo').textContent = '코바늘 도안 메이커 ' + A.version + ' · 도안은 이 기기에만 저장되고 서버로 보내지 않습니다.';
   openFromHash();

@@ -270,6 +270,16 @@
       li.onclick = function () { A.gotoLine(i, true); };
       ul.appendChild(li);
     });
+    // 코수는 맞지만 읽지 않고 넘어간 말이 있는 줄 (확인할 곳으로 세지 않는다)
+    m.info.forEach(function (x, i) {
+      if (!x || !x.hint || (cur.focused && i === cur.line) || ++shown > 4) return;
+      var li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
+      b.textContent = x.label + '단';
+      s.textContent = x.hint;
+      li.appendChild(b); li.appendChild(s);
+      li.onclick = function () { A.gotoLine(i, true); };
+      ul.appendChild(li);
+    });
   }
 
   function drawWritten() {
@@ -285,7 +295,7 @@
     var R = cur.model.rounds, r = R[S.pat.at];
     if (!r) { els.fNo.textContent = '단 없음'; els.fText.textContent = '먼저 도안을 적어 주세요.'; return; }
     els.fNo.textContent = r.no + '단 / ' + R.length + '단';
-    var body = DM.Model.fmtItems(r.items, S.ui.lang === 'en' ? 'en' : S.ui.lang === 'sh' ? 'sh' : 'ko');
+    var body = DM.Model.fmtItems(r.items, S.ui.lang === 'en' ? 'en' : S.ui.lang === 'sh' ? 'sh' : 'ko', cur.model.type === 'rows');
     els.fText.textContent = body + '  → ' + r.n + '코';
   }
 

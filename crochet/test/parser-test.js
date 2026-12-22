@@ -36,7 +36,8 @@ eq('written en', DM.Model.written(DM.Model.build('짧6\n늘6\n(짧1, 늘1)*6\n�
 eq('written sh', DM.Model.written(DM.Model.build('짧은뜨기 6\n(짧은뜨기 2, 짧은뜨기 2코 늘려뜨기)*2', 'round'), 'sh').join(' | '), '1단: 매직링에 짧6 (6코) | 2단: (짧2, 늘1)×2 (8코)');
 // 입력 중인 낱말은 오류가 아니다
 eq('typing', String(DM.Model.build('짧은뜨기 6\n짧은뜨', 'round', { cursorLine: 1 }).rounds.length), '2');
-eq('typing2', String((DM.Model.build('짧은뜨기 6\n(짧은뜨기, 늘ㄹ', 'round', { cursorLine: 1 }).info[1].msg || '').indexOf('알아듣지')), '-1');
+eq('typing2', DM.Model.build('짧은뜨기 6\n(짧은뜨기, 늘ㄹ', 'round', { cursorLine: 1 }).info[1].status === 'err' ? 'err' : 'no err', 'no err');
+eq('typing2 control', DM.Model.build('짧은뜨기 6\n(짧은뜨기, 늘ㄹ', 'round', {}).info[1].status, 'err');
 eq('not typing', String(DM.Model.build('짧은뜨기 6\n뭐지 6', 'round', { cursorLine: 1 }).problems), '1');
 console.log(fail ? fail + ' FAILED' : 'all passed');
 if (fail) process.exitCode = 1;

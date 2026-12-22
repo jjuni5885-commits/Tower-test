@@ -193,15 +193,24 @@
 
   function emitRound(out, hits, round, geom, B, H, cfg, ri) {
     var S = cfg.S, st = { color: cfg.ink, lw: cfg.lw, plus: cfg.plus };
+    // 한 코에 함께 뜬 코들(브이 무늬, 조개 무늬, 기둥코와 같은 코)은 발을 한 점에 모은다
+    // (짧은뜨기처럼 기둥이 없는 기호는 제자리에 둔다. 모으면 사이의 사슬과 겹친다)
+    var foot = {};
+    function fans(op) { return op.share != null && (op.kind.m === 'tch' || St.height(op.kind) > 1.2); }
+    round.ops.forEach(function (op) {
+      if (!fans(op) || !op.slots || !op.slots.length) return;
+      var f = foot[op.share] || (foot[op.share] = { s: 0, n: 0 });
+      op.slots.forEach(function (sl) { f.s += sl.pos; f.n++; });
+    });
     round.ops.forEach(function (op) {
       if (!op.slots || !op.slots.length) return;
-      var k = op.kind, hk = St.height(k) * S, topOff;
+      var k = op.kind, hk = St.height(k) * S, topOff, fc = fans(op) && foot[op.share] ? foot[op.share].s / foot[op.share].n : null;
       if ((k.m === 'one' && k.b === 'ch') || k.m === 'picot') topOff = B + H;   // 사슬은 단의 윗줄에
       else topOff = B + (hk || H);
       var g = { S: S, tops: [], feet: [], ups: [], spread: op.spread };
       op.slots.forEach(function (sl) {
         g.tops.push(geom.pt(sl.pos, topOff));
-        g.feet.push(geom.pt(sl.pos, B));
+        g.feet.push(geom.pt(fc != null ? fc : sl.pos, B));
         g.ups.push(geom.up(sl.pos));
         var c = geom.pt(sl.pos, B + (hk || H) / 2);
         hits.push({ x: c.x, y: c.y, r: ri });
