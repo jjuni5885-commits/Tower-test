@@ -14,8 +14,12 @@
 <title>네뷸라 브릭샷</title>
 <!--
   네뷸라 브릭샷 (Nebula Brickshot)
-  버전 v1.1.0 (2026-12-05)
+  버전 v1.2.0 (2026-12-22)
   변경 내역
+  - v1.2.0 출시 수준 점검: 배경 음악(Web Audio 합성, 설정에서 끄기), PC 마우스는 움직이기만 해도 조준선,
+    오래 걸리는 턴은 저절로 빨리 감기(7초 x2, 16초 x3), 물리 240Hz + 그리기 보간(144Hz 화면 떨림 없앰),
+    매일 선물(연속 출석 20~60코인), 판 중 신기록 알림, 영어 제목이 작은 화면에서 잘리던 것,
+    화면을 가리면 소리 멈춤, 무한 모드 내구도 오름세 완화(36+2.6r → 36+2.3r), 포털판 빌드(portal/build.py)
   - v1.1.0 성호님 의견: 시작 공 60개(강화 +5씩), 벽돌 내구도와 스테이지를 공 수에 맞춤, 공이 많을수록 더 촘촘히 발사,
     이어하기에 '공 x3(다음 한 번 세 배 발사, 맨 아래 2줄 제거)' 선택 추가,
     그래픽: 사탕 광택 벽돌(미리 그린 그림, 그림자, 테두리 빛), 움직이는 성운과 별, 유리판 필드, 공 빛 번짐과 긴 꼬리,
@@ -90,12 +94,15 @@ button{font-family:inherit;cursor:pointer}
 #title .gear{width:44px;height:44px;border-radius:15px;border:1.5px solid #a58bff66;background:#2a1d66cc;color:#fff;font-size:22px;font-weight:900}
 .logo{margin-top:6vh;text-align:center;line-height:.95;animation:float 3.2s ease-in-out infinite}
 .logo .a{font-size:24px;font-weight:900;letter-spacing:10px;color:#bfe9ff;text-shadow:0 0 14px #59c8ff}
+.logo .b.en{font-size:min(13vw,72px)}
 .logo .b{font-size:min(17vw,76px);font-weight:900;letter-spacing:-1px;background:linear-gradient(180deg,#fff 10%,#ffd6f2 45%,#b28bff 80%);
   -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4b2bb8) drop-shadow(0 0 22px #a37bff)}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 #title .menu{margin-top:auto;width:100%;max-width:400px}
 #title .play{font-size:24px;padding:18px 12px;animation:breath 1.8s ease-in-out infinite}
 @keyframes breath{0%,100%{box-shadow:0 5px 0 #0e7445,0 0 0 0 #5ff0a866}50%{box-shadow:0 5px 0 #0e7445,0 0 0 10px #5ff0a800}}
+.gift{border:0;border-radius:20px;padding:7px 14px;font-weight:900;font-size:15px;color:#4a2a00;background:linear-gradient(#ffe38a,#ffb62e);box-shadow:0 3px 0 #a86400,0 0 0 0 #ffd34d88;animation:giftp 1.4s ease-in-out infinite}
+@keyframes giftp{0%,100%{transform:scale(1);box-shadow:0 3px 0 #a86400,0 0 0 0 #ffd34d88}50%{transform:scale(1.07);box-shadow:0 3px 0 #a86400,0 0 0 9px #ffd34d00}}
 .today{text-align:center;font-weight:800;color:#ffe08a;font-size:15px;margin-top:4px}
 /* 스테이지 고르기 */
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
@@ -150,21 +157,23 @@ document.getElementById('rot').textContent=T('휴대폰을 세로로 돌려 주�
 
 /* ===== 저장 (localStorage, 키 고정) ===== */
 const SKEY='brickshot.v1';
-const DEF={coins:0,best:0,daily:{d:'',b:0},ballSkin:0,padSkin:0,ownB:[0],ownP:[0],up:0,stars:[],snd:1,vib:1,run:null,seen:0};
+const DEF={coins:0,best:0,daily:{d:'',b:0},ballSkin:0,padSkin:0,ownB:[0],ownP:[0],up:0,stars:[],snd:1,mus:1,vib:1,run:null,seen:0,gift:{n:0,s:0}};
 function loadS(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){s=null}
   const d=JSON.parse(JSON.stringify(DEF));if(s&&typeof s==='object')for(const k in d)if(k in s)d[k]=s[k];
-  if(!Array.isArray(d.ownB))d.ownB=[0];if(!Array.isArray(d.ownP))d.ownP=[0];if(!Array.isArray(d.stars))d.stars=[];return d}
+  if(!Array.isArray(d.ownB))d.ownB=[0];if(!Array.isArray(d.ownP))d.ownP=[0];if(!Array.isArray(d.stars))d.stars=[];if(!d.gift||typeof d.gift!=='object')d.gift={n:0,s:0};return d}
 let S=loadS();
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dailyBest(){return S.daily&&S.daily.d===today()?S.daily.b:0}
+function dayNo(){const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5)}
+function giftAmt(){const s=S.gift.n===dayNo()-1?S.gift.s+1:1;return 20+10*Math.min(4,s-1)}
 function totalStars(){let t=0;for(const v of S.stars)t+=v||0;return t}
 
 /* ===== 상수 ===== */
 const COLS=7,ROWS=10,FH=11;          // 필드 높이 11칸: 위 1칸 여백 + 벽돌 줄 10개(마지막 줄 = 바닥에 닿음)
 const R=0.13;                         // 공 반지름(칸 단위)
 const SPEED=15.5;                     // 칸/초
-const STEP=1/120;                     // 고정 물리 간격
+const STEP=1/240;                     // 고정 물리 간격(240Hz, 공은 한 걸음에 반지름 절반)
 const FIRE_GAP=0.072;
 const MIN_ANG=0.13;                   // 수평에서 최소 각도(약 7.4도)
 const SIN_MIN=Math.sin(MIN_ANG),COS_MIN=Math.cos(MIN_ANG);
@@ -195,7 +204,7 @@ const PAD_SKINS=[
   {n:T('하트','Heart'),p:150,c:'#ff74b8'},
   {n:T('왕관','Crown'),p:250,c:'#ffd23f'}];
 const upCost=l=>40+l*35, UP_MAX=10, START_BALLS=60, UP_STEP=5;
-const infHp=r=>Math.round(36+r*2.6);   // 무한 모드 벽돌 기본 내구도(공 60개 기준)
+const infHp=r=>Math.round(36+r*2.3);   // 무한 모드 벽돌 기본 내구도(공 60개 기준)
 // 내구도 단계 색(낮음 청록 → 높음 주황, 빨강). [윗면 밝은색, 윗면 기본, 옆면, 숫자]
 const BANDS=[
   ['#b9fff6','#7deee2','#38b3ad','#0b4747'],
@@ -301,12 +310,28 @@ function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l)
 function buildGrads(){gradCache=BANDS.map(b=>{const g=ctx.createLinearGradient(0,0,0,CS*DPR);g.addColorStop(0,b[0]);g.addColorStop(.55,b[1]);g.addColorStop(1,b[1]);return g})}
 
 /* ===== 소리 (Web Audio 합성, 파일 없음) ===== */
-let AC=null,MG=null,NB=null,sndT={};
+let AC=null,MG=null,NB=null,MUS=null,sndT={};
 function audio(){
-  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.55;const cp=AC.createDynamicsCompressor();
-    MG.connect(cp);cp.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.7;const cp=AC.createDynamicsCompressor();
+    MG.connect(cp);cp.connect(AC.destination);MUS=AC.createGain();MUS.gain.value=S.mus?.8:0;MUS.connect(cp);musNext=0;setInterval(musSched,150);NB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
   if(AC&&AC.state==='suspended')AC.resume();
 }
+/* 배경 음악: 네 마디 화음(Am7, Fmaj7, Cmaj7, G6)을 돌며 깔리는 음, 낮은 음, 잔잔한 분산 화음. 효과음(도 5음 음계)과 같은 조 */
+const CHD=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,64]],ARP=[0,2,1,3,2,3,1,-1,0,2,3,1,2,-1,3,-1];
+let musNext=0,musStep=0;
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function mNote(f,t,dur,type,vol,att){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(MUS);o.start(t);o.stop(t+dur+.05)}
+function musSched(){
+  if(!AC||!S.mus||AC.state!=='running')return;const sp=.27;if(musNext<AC.currentTime)musNext=AC.currentTime+.08;
+  while(musNext<AC.currentTime+.5){const i=musStep%16,bar=(musStep>>4)%4,ph=(musStep>>6)%4,ch=CHD[bar],t=musNext;
+    if(i===0){for(const n of ch)mNote(mf(n),t,sp*17,'sine',.05,.9);mNote(mf(ch[0]-12),t,sp*15,'sine',.13,.05);mNote(mf(ch[0]-12),t,sp*15,'triangle',.06,.3)}
+    if(i===8)mNote(mf(ch[0]-12),t,sp*7,'sine',.09,.05);
+    const a=ARP[(i+(ph%2?5:0))%16];if(a>=0&&ph!==3||a>=0&&i%2===0){const n=ch[a]+(ph>=2&&i%4===2?24:12);mNote(mf(n),t,.55,'triangle',.05,.01);mNote(mf(n),t+sp*1.5,.4,'sine',.018,.01)}
+    if(ph>=1&&(i===0||i===6||i===8||i===14)){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.0008,t+.22);o.connect(g);g.connect(MUS);o.start(t);o.stop(t+.25)}
+    if(ph>=1&&i%2===1){const src=AC.createBufferSource();src.buffer=NB;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=7500;const g=AC.createGain();g.gain.setValueAtTime(i%4===3?.035:.02,t);g.gain.exponentialRampToValueAtTime(.0008,t+.05);src.connect(f);f.connect(g);g.connect(MUS);src.start(t,Math.random()*.3,.07)}
+    musNext+=sp;musStep++}
+}
+function setMus(){if(MUS)MUS.gain.setTargetAtTime(S.mus?.8:0,AC.currentTime,.15)}
 function canSnd(k,gap){if(!AC||!S.snd||(G&&G.demo))return false;const t=AC.currentTime;if(sndT[k]&&t-sndT[k]<gap)return false;sndT[k]=t;return true}
 function tone(f,dur,type,vol,f2,delay){const t=AC.currentTime+(delay||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
@@ -328,6 +353,7 @@ const SFX={
   over(){if(!AC||!S.snd||(G&&G.demo))return;[523,415,330,262].forEach((f,i)=>tone(f,.3,'triangle',.16,0,i*.16))},
   clear(){if(!AC||!S.snd||(G&&G.demo))return;[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.15,0,i*.09));tone(1568,.5,'sine',.1,0,.48)},
   click(){if(!AC||!S.snd)return;tone(900,.04,'sine',.08,1300)},
+  best(){if(!AC||!S.snd)return;[784,1047,1319,1568].forEach((f,i)=>tone(f,.22,'triangle',.13,0,i*.07))},
   combo(n){if(!canSnd('combo',.2))return;tone(1047,.12,'sine',.1,1568);noise(.12,.08,6000,3)}};
 let vibT=0;
 function vib(p){if(!S.vib||(G&&G.demo)||!navigator.vibrate)return;const n=performance.now();if(typeof p==='number'&&p<30&&n-vibT<55)return;vibT=n;try{navigator.vibrate(p)}catch(e){}}
@@ -485,7 +511,7 @@ function touchItem(it,r,c,b,ix,iy){
 /* ===== 턴 흐름 ===== */
 function fire(){
   if(G.st!=='aim'||!G.aimOK)return;
-  G.st='fire';G.mult=G.mult||1;G.toFire=G.balls*G.mult;G.fireTot=G.toFire;G.fired=0;G.fireT=0;G.firstLand=null;G.speed=1;G.turnT=0;G.pitch=0;G.chain=0;G.aimOK=false;G.aiming=false;
+  G.st='fire';G.mult=G.mult||1;G.toFire=G.balls*G.mult;G.fireTot=G.toFire;G.fired=0;G.fireT=0;G.firstLand=null;G.speed=1;G.ffMan=false;G.turnT=0;G.pitch=0;G.chain=0;G.aimOK=false;G.aiming=false;
   G.dir=[Math.cos(G.ang),-Math.sin(G.ang)];G.hintT=0;G.allClr=false;
   if(!G.demo&&!S.seen){S.seen=1;save()}
   setBot();
@@ -499,6 +525,7 @@ function recall(){
 function tick(dt){
   if(G.st==='fire'){
     G.turnT+=dt;
+    if(!G.ffMan&&!G.demo){const a=G.turnT>16?3:G.turnT>7?2:1;if(a>G.speed){G.speed=a;setBot()}}
     if(G.toFire>0){G.fireT-=dt;while(G.fireT<=0&&G.toFire>0){spawnBall(G.lx,FH-R-1e-3,G.dir[0]*SPEED,G.dir[1]*SPEED,G.fired>=G.balls);G.fired++;G.toFire--;G.muzzle=1;G.fireT+=Math.max(.03,FIRE_GAP*Math.sqrt(10/Math.max(10,G.fireTot)));SFX.fire()}}
     for(let i=G.act.length-1;i>=0;i--){const b=G.act[i];if(b)stepBall(b,dt)}
     const tx=G.firstLand;
@@ -522,7 +549,7 @@ function endTurn(){
   for(const row of G.grid)for(let c=0;c<COLS;c++){const it=row[c];if(it&&it.k==='i'&&it.used)row[c]=null}
   if(G.mode==='stage'&&boardBricks()===0&&G.queue.length===0)return stageClear();
   shiftDown();
-  if(G.mode==='inf'){G.round++;G.grid[0]=infRow(G.round);for(const c of G.grid[0])if(c)c.ap=0;calcRef();if(!G.demo)bumpRound()}
+  if(G.mode==='inf'){G.round++;G.grid[0]=infRow(G.round);for(const c of G.grid[0])if(c)c.ap=0;calcRef();if(!G.demo){bumpRound();if(S.best>0&&G.round===S.best+1&&!G.nb){G.nb=1;popText(COLS/2,FH*.4,T('신기록!','NEW BEST!'),'#ffd34d',false,1.6);G.scrFlash=.18;SFX.best()}}}
   else{const nr=G.queue.shift();if(nr){G.grid[0]=nr;for(const c of nr)if(c)c.ap=0}if(!G.demo)bumpRound()}
   G.st='shift';G.shiftT=0;SFX.shift();setBot();
 }
@@ -637,7 +664,7 @@ function render(){
   // 처음 안내
   if(G.st==='aim'&&!G.demo&&!G.aiming&&(G.turn===0||!S.seen)){G.hintT+=1/60;const a=.6+.4*Math.sin(time*4);
     ctx.globalAlpha=a;ctx.font=`900 ${CS*.4}px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif`;ctx.lineWidth=5;ctx.strokeStyle='#2a1460';
-    const t1=T('화면을 끌어서 조준, 손을 떼면 발사','Drag to aim, release to shoot');ctx.strokeText(t1,COLS*CS/2,FH*CS*.72);ctx.fillStyle='#fff';ctx.fillText(t1,COLS*CS/2,FH*CS*.72);
+    const t1=mouseSeen?T('마우스로 조준, 누르면 발사','Move to aim, click to shoot'):T('화면을 끌어서 조준, 손을 떼면 발사','Drag to aim, release to shoot');ctx.strokeText(t1,COLS*CS/2,FH*CS*.72);ctx.fillStyle='#fff';ctx.fillText(t1,COLS*CS/2,FH*CS*.72);
     ctx.font=`800 ${CS*.3}px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif`;const t2=T('키보드: ← → 조준, 스페이스 발사','Keyboard: ← → aim, Space shoot');ctx.strokeText(t2,COLS*CS/2,FH*CS*.72+CS*.55);ctx.fillStyle='#c9e8ff';ctx.fillText(t2,COLS*CS/2,FH*CS*.72+CS*.55);
     const hx=COLS*CS/2+Math.sin(time*2)*CS*1.5,hy=FH*CS*.55;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,hy,CS*.18,0,7);ctx.fill();ctx.strokeStyle='#ffffff88';ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx,hy,CS*.3+Math.sin(time*6)*3,0,7);ctx.stroke();ctx.globalAlpha=1}
 }
@@ -677,15 +704,18 @@ function drawItem(it,px,py){
 function ballSprite(b){const sk=BALL_SKINS[S.ballSkin]||BALL_SKINS[0];if(sk.rb)return rbSpr[(b?b.id:0)%12];return ballSpr[S.ballSkin]||ballSpr[0]}
 function drawBalls(){
   const sk=BALL_SKINS[S.ballSkin]||BALL_SKINS[0];
+  const k1=1-Math.pow(.55,fdt*60),k2=1-Math.pow(.8,fdt*60),lo=R,hi=COLS-R;
+  // 남은 시간만큼 앞으로 밀어 그림(144Hz 화면에서 떨림 없게). 벽 밖으로는 안 나가게
+  for(const b of G.act){let ex=b.x+b.vx*lerpT,ey=b.y+b.vy*lerpT;b.ex=ex<lo?lo:ex>hi?hi:ex;b.ey=ey<R?R:ey>FH-R?FH-R:ey}
   ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
   ctx.strokeStyle=sk.g+'2a';ctx.lineWidth=R*CS*1.7;ctx.beginPath();
-  for(const b of G.act){if(b.t2x===undefined){b.t2x=b.x;b.t2y=b.y}b.tx+=(b.x-b.tx)*.45;b.ty+=(b.y-b.ty)*.45;b.t2x+=(b.x-b.t2x)*.2;b.t2y+=(b.y-b.t2y)*.2;
-    if(Math.abs(b.t2x-b.x)+Math.abs(b.t2y-b.y)>2.5){b.tx=b.t2x=b.x;b.ty=b.t2y=b.y}ctx.moveTo(b.t2x*CS,b.t2y*CS);ctx.lineTo(b.x*CS,b.y*CS)}
+  for(const b of G.act){if(b.t2x===undefined){b.t2x=b.x;b.t2y=b.y}b.tx+=(b.x-b.tx)*k1;b.ty+=(b.y-b.ty)*k1;b.t2x+=(b.x-b.t2x)*k2;b.t2y+=(b.y-b.t2y)*k2;
+    if(Math.abs(b.t2x-b.x)+Math.abs(b.t2y-b.y)>2.5){b.tx=b.t2x=b.x;b.ty=b.t2y=b.y}ctx.moveTo(b.t2x*CS,b.t2y*CS);ctx.lineTo(b.ex*CS,b.ey*CS)}
   ctx.stroke();
   ctx.strokeStyle=sk.g+'66';ctx.lineWidth=R*CS*1.2;ctx.beginPath();
-  for(const b of G.act){ctx.moveTo(b.tx*CS,b.ty*CS);ctx.lineTo(b.x*CS,b.y*CS)}ctx.stroke();
+  for(const b of G.act){ctx.moveTo(b.tx*CS,b.ty*CS);ctx.lineTo(b.ex*CS,b.ey*CS)}ctx.stroke();
   const spr0=ballSprite(null),hs=spr0.width/DPR/2;
-  for(const b of G.act){const sp=sk.rb?rbSpr[b.id%12]:spr0;ctx.drawImage(sp,b.x*CS-hs,b.y*CS-hs,hs*2,hs*2)}
+  for(const b of G.act){const sp=sk.rb?rbSpr[b.id%12]:spr0;ctx.drawImage(sp,b.ex*CS-hs,b.ey*CS-hs,hs*2,hs*2)}
   for(const r of G.ret){ctx.drawImage(spr0,r.x*CS-hs,(r.y||FH-R)*CS-hs,hs*2,hs*2)}
   ctx.globalCompositeOperation='source-over';
 }
@@ -722,7 +752,7 @@ function castGuide(x,y,dx,dy){
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const cell=G.grid[r][c];if(cell&&cell.k==='b'&&polyHit(px,py,cell.sh,c,r+1))return [px,py]}}
   return [px,py]}
 function drawAim(){
-  if(G.st!=='aim'||G.demo||!G.aimOK||!(G.aiming||G.kbAim))return;
+  if(G.st!=='aim'||G.demo||!G.aimOK||!(G.aiming||G.kbAim||G.hover))return;
   const dx=Math.cos(G.ang),dy=-Math.sin(G.ang),x0=G.lx,y0=FH-R;const [ex,ey]=castGuide(x0,y0,dx,dy);
   const len=Math.hypot(ex-x0,ey-y0),gap=.36,off=(time*2.2)%gap;
   for(let d=off+.3;d<len;d+=gap){const k=1-d/len*.5;ctx.fillStyle=`rgba(255,255,255,${.95*k})`;ctx.beginPath();ctx.arc((x0+dx*d)*CS,(y0+dy*d)*CS,CS*.055,0,7);ctx.fill()}
@@ -734,10 +764,11 @@ function toField(e){return [(e.clientX-FX)/CS,(e.clientY-FY)/CS]}
 function aimAt(e){const [x,y]=toField(e);const dx=x-G.lx,dy=y-(FH-R);
   if(dy>-.45){G.aimOK=false;return}let a=Math.atan2(-dy,dx);a=Math.max(MIN_ANG,Math.min(Math.PI-MIN_ANG,a));G.ang=a;G.aimOK=true;G.kbAim=false}
 cv.addEventListener('pointerdown',e=>{audio();if(!G||G.demo||G.paused||G.st!=='aim'||ovOpen())return;G.aiming=true;aimAt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-cv.addEventListener('pointermove',e=>{if(G&&G.aiming)aimAt(e)});
+cv.addEventListener('pointermove',e=>{if(!G)return;if(G.aiming)aimAt(e);else if(e.pointerType==='mouse'&&(mouseSeen=true)&&!G.demo&&!G.paused&&G.st==='aim'&&!ovOpen()){aimAt(e);G.hover=G.aimOK}});
+cv.addEventListener('pointerleave',()=>{if(G)G.hover=false});
 cv.addEventListener('pointerup',e=>{if(G&&G.aiming){G.aiming=false;if(G.aimOK)fire()}});
 cv.addEventListener('pointercancel',()=>{if(G){G.aiming=false;G.aimOK=false}});
-const keys={};
+const keys={};let mouseSeen=false;
 addEventListener('keydown',e=>{audio();keys[e.key]=1;
   /* PC: 첫 화면, 결과 창에서도 Enter/Space로 큰 단추 */
   if((e.key==='Enter'||e.key===' ')&&!e.repeat){const box=ovOpen()?ov:(title.style.display!=='none'?title:null);if(box){const b=box.querySelector('.btn.g')||box.querySelector('.play')||box.querySelector('button.btn');if(b){b.click();e.preventDefault();return}}}
@@ -747,7 +778,7 @@ addEventListener('keydown',e=>{audio();keys[e.key]=1;
   if((e.key===' '||e.key==='Enter'||e.key==='ArrowUp')&&G.st==='aim'){G.aimOK=true;fire();e.preventDefault()}
   if((e.key==='f'||e.key==='F')&&G.st==='fire')ffPress();
   if((e.key==='r'||e.key==='R')&&G.st==='fire')recall();
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){G.kbAim=true;G.aimOK=true;e.preventDefault()}});
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){G.kbAim=true;G.hover=false;G.aimOK=true;e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.key]=0});
 function kbUpdate(dt){if(!G||G.demo||G.st!=='aim'||G.paused)return;const sp=(keys.Shift?.35:1.1)*dt;
   if(keys.ArrowLeft)G.ang=Math.min(Math.PI-MIN_ANG,G.ang+sp);if(keys.ArrowRight)G.ang=Math.max(MIN_ANG,G.ang-sp)}
@@ -771,7 +802,7 @@ function setBot(){const ff=$('ffBtn'),rc=$('recallBtn');const on=G&&!G.demo&&G.s
   ff.classList.toggle('on',on&&G.turnT>1.0);rc.classList.toggle('on',on&&G.turnT>.6);
   ff.className=(on&&G.turnT>1.0?'on ':'')+(G&&G.speed===2?'x2':G&&G.speed>=3?'x3':'');
   ff.textContent=T('빨리 감기 ','Fast ')+(G&&G.speed>1?'x'+G.speed+' ▶▶':'▶▶');rc.textContent=T('전부 회수 ⤓','Recall all ⤓')}
-function ffPress(){if(!G||G.st!=='fire')return;G.speed=G.speed>=3?1:G.speed+1;SFX.click();setBot()}
+function ffPress(){if(!G||G.st!=='fire')return;G.speed=G.speed>=3?1:G.speed+1;G.ffMan=true;SFX.click();setBot()}
 $('ffBtn').onclick=()=>{audio();ffPress()};
 $('recallBtn').onclick=()=>{audio();recall();setBot()};
 $('pauseBtn').onclick=()=>{audio();SFX.click();pause()};
@@ -786,8 +817,9 @@ function pause(){if(!G||G.demo||G.st==='over'||G.st==='clear')return;G.paused=tr
   $('bHome').onclick=()=>{SFX.click();if(G.mode==='inf'&&G.st==='aim')saveRun();closeOv();goTitle()}}
 function resume(){SFX.click();closeOv();if(G)G.paused=false}
 function togHTML(){return `<div class="tog">${T('소리','Sound')}<button id="tS" class="${S.snd?'on':''}">${S.snd?T('켜짐','ON'):T('꺼짐','OFF')}</button></div>
+  <div class="tog">${T('음악','Music')}<button id="tM" class="${S.mus?'on':''}">${S.mus?T('켜짐','ON'):T('꺼짐','OFF')}</button></div>
   <div class="tog">${T('진동','Vibration')}<button id="tV" class="${S.vib?'on':''}">${S.vib?T('켜짐','ON'):T('꺼짐','OFF')}</button></div>`}
-function bindTog(){const f=(id,k)=>{$(id).onclick=()=>{S[k]=S[k]?0:1;save();const b=$(id);b.className=S[k]?'on':'';b.textContent=S[k]?T('켜짐','ON'):T('꺼짐','OFF');if(S.snd)SFX.click();if(k==='vib'&&S.vib)vib(30)}};f('tS','snd');f('tV','vib')}
+function bindTog(){const f=(id,k)=>{$(id).onclick=()=>{S[k]=S[k]?0:1;save();const b=$(id);b.className=S[k]?'on':'';b.textContent=S[k]?T('켜짐','ON'):T('꺼짐','OFF');if(S.snd)SFX.click();if(k==='vib'&&S.vib)vib(30);if(k==='mus')setMus()}};f('tS','snd');f('tM','mus');f('tV','vib')}
 function startMode(mode,n,fresh){
   audio();closeOv();title.style.display='none';
   if(mode==='inf'&&!fresh&&S.run)resumeRun();else{if(mode==='inf')S.run=null;newGame(mode,n)}
@@ -796,8 +828,8 @@ function startMode(mode,n,fresh){
 function goTitle(){
   showHUD(false);newGame('inf',0,true);G.speed=1;parts=[];pops=[];
   const run=S.run;const ts=totalStars();
-  title.innerHTML=`<div class="top"><span class="coinpill"><span class="coin"></span><span class="coinN">${S.coins}</span></span><button class="gear" id="bSet" aria-label="settings">⚙</button></div>
-  <div class="logo"><div class="a">NEBULA</div><div class="b">${T('브릭샷','BRICKSHOT')}</div></div>
+  title.innerHTML=`<div class="top"><span class="coinpill"><span class="coin"></span><span class="coinN">${S.coins}</span></span>${S.gift.n!==dayNo()?`<button class="gift" id="bGift">${T('오늘의 선물','Daily gift')} +${giftAmt()}</button>`:''}<button class="gear" id="bSet" aria-label="settings">⚙</button></div>
+  <div class="logo"><div class="a">NEBULA</div><div class="b${KO?'':' en'}">${T('브릭샷','BRICKSHOT')}</div></div>
   <div class="menu">
    ${run?`<button class="btn g play" id="bCont">${T('이어서 하기','Continue')}<small>${T('무한 모드 라운드 ','Endless, round ')+run.round}</small></button>
    <button class="btn" id="bInf">${T('무한 모드 새로 시작','New endless run')}<small>${T('최고 라운드 ','Best round ')+S.best}</small></button>`
@@ -811,10 +843,12 @@ function goTitle(){
   $('bStage').onclick=()=>{audio();SFX.click();showStages()};
   $('bShop').onclick=()=>{audio();SFX.click();showShop(0)};
   $('bSet').onclick=()=>{audio();SFX.click();showSettings()};
+  if($('bGift'))$('bGift').onclick=()=>{audio();const a=giftAmt(),st=S.gift.n===dayNo()-1?S.gift.s+1:1;S.gift={n:dayNo(),s:st};S.coins+=a;updCoins();SFX.coin();SFX.best();vib([20,30,40]);
+    const b=$('bGift');b.disabled=true;b.style.animation='none';b.textContent=T(`+${a} 코인! ${st}일째`,`+${a} coins! Day ${st}`);setTimeout(()=>{if(b.parentNode)b.remove()},1600)};
 }
 function showSettings(){openOv(`<div class="panel"><h2>${T('설정','Settings')}</h2>${togHTML()}
   <p style="font-size:13px;margin-top:12px">${T('홈 화면에 추가: 크롬 메뉴(⋮) → 홈 화면에 추가','Add to Home screen from the browser menu to play like an app')}</p>
-  <p style="font-size:12px;color:#b9a3ff">v1.1.0</p>
+  <p style="font-size:12px;color:#b9a3ff">v1.2.0</p>
   <button class="btn s" id="bX">${T('닫기','Close')}</button></div>`);bindTog();$('bX').onclick=()=>{SFX.click();closeOv()}}
 function showStages(){
   let h='';for(let i=1;i<=30;i++){const st=S.stars[i-1]||0,open=i===1||(S.stars[i-2]||0)>0;
@@ -873,21 +907,22 @@ function showClear(st,earned){
   $('bLs').onclick=()=>{SFX.click();goTitle();showStages()}}
 
 /* ===== 반복 ===== */
-let last=performance.now(),acc=0,botT=0;
+let last=performance.now(),acc=0,botT=0,lerpT=0,fdt=1/60;
 function frame(now){
   requestAnimationFrame(frame);
   let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;time+=dt;
   if(G&&!G.paused){
     kbUpdate(dt);
     const mul=(G.st==='fire'?G.speed:1)*(G.demo?1.5:1);acc+=dt*mul;let n=0;
-    while(acc>=STEP&&n<48){tick(STEP);acc-=STEP;n++}if(n>=48)acc=0;
+    while(acc>=STEP&&n<96){tick(STEP);acc-=STEP;n++}if(n>=96)acc=0;
+    lerpT=G.st==='fire'?acc:0;fdt=dt;
     updFx(dt*Math.min(2,mul));
     botT+=dt;if(botT>.25){botT=0;if(!G.demo)setBot()}
   }
   sparkBudget=40;render();
 }
 addEventListener('resize',()=>{layout()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&!G.demo){if(G.st==='aim'&&G.mode==='inf')saveRun();if(!G.paused&&!ovOpen())pause()}save()}});
+document.addEventListener('visibilitychange',()=>{if(AC){if(document.hidden)AC.suspend();else AC.resume()}if(document.hidden){if(G&&!G.demo){if(G.st==='aim'&&G.mode==='inf')saveRun();if(!G.paused&&!ovOpen())pause()}save()}});
 addEventListener('pagehide',()=>{if(G&&!G.demo&&G.st==='aim')saveRun();save()});
 try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
