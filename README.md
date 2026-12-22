@@ -30,6 +30,7 @@
 | `brickshot/` | 네뷸라 브릭샷 원본(index.html 한 파일, 빌드 없음, 소리는 Web Audio 합성). 저장 키 `brickshot.v1` |
 | `gostop/` | 한판 고스톱(어르신도 쉬운 맞고, 별도 링크 https://jjuni5885-commits.github.io/Tower-test/gostop/ ). index.html(고스톱) + sutda.html, dori.html, nylon.html(섯다, 도리짓고땡, 나이롱뽕) + engine.js, 그림 `cards/`(CC BY-SA 4.0, 출처 `cards/README.md`). 저장 키 `gostop.v1` |
 | `chordguitar/` | 코드 기타(게임 아님, 별도 링크 https://jjuni5885-commits.github.io/Tower-test/chordguitar/ , 첫 화면 목록에 넣지 않음). index.html 한 파일, 기타 소리 `snd/`(CC BY 3.0, 출처 `snd/README.md`). 저장 키 `chordguitar.v1` |
+| `crochet/` | 코바늘 도안 메이커(게임 아님, 별도 링크 https://jjuni5885-commits.github.io/Tower-test/crochet/ , 첫 화면 목록에 넣지 않음). 글로 적은 뜨개 도안을 기호도안으로 그리는 도구. 빌드 없음(`index.html` + `css/app.css` + `js/*.js`), 고치는 법과 파일 설명은 `crochet/README.md`. 저장 키 `crochet.v1` |
 | `knockalley/portal/` | KNOCK ALLEY 포털(CrazyGames) 제출용: 빌드, 요건 점검, 표지, 영상, 제출 문구. `portal/README.md` |
 
 ## 앱처럼 열기
@@ -60,6 +61,7 @@
 
 ## 버전
 
+- 코바늘 도안 메이커 v1.0 (2026-12-22): 첫 판. 글 도안(한글, 줄임말, 영문 약어)을 원형, 타원, 왕복 기호도안으로 자동 배치, 코수 검산, 평면 펼침, 배색 도안과 방안뜨기(사진에서 만들기, 기호로 보기), 모양 만들기, 글 도안 한글/영문 변환, 따라 뜨기, PDF/PNG/SVG, 도안 링크, 표지 사진
 - KNOCK ALLEY v0.2 (2026-11-29): 그림을 제미나이 원화로 만든 도트 스프라이트(주인공, 불량배 각 8동작, 적 5종은 색 바꿈)와 뒷골목 배경으로 바꿈(`knockalley/art/`), 볼링 문구 뺌, 병 던지는 적이 계속 도망가던 문제 고침
 - KNOCK ALLEY v0.3 (2026-11-29): 적 4종과 보스를 각자 그린 도트로 바꿈(이름, 체력바 표시), 주인공 동작 32컷(달리기, 연타, 어퍼컷, 잡기, 던지기, 일어서기, 승리), 판마다 다른 배경 5장(뒷골목, 네온 거리, 부두, 지하철, 폐공장), 아케이드식 체력바와 타이틀, 타격 이펙트와 소리 손봄
 - KNOCK ALLEY v0.4 (2026-11-29): 주인공 컷마다 다르던 옷 색과 몸 크기 맞춤, 지하철 배경 새로(정면 옆모습), 세로 폰에서 싸움판 1.7배 확대와 화면 밖 적 화살표, 겹치던 타격 글자 줄임

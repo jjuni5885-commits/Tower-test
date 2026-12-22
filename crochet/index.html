@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script>(function(){var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h);}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER|Line\/|DaumApps|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코바늘 도안 메이커</title>
+<meta name="description" content="글로 적으면 코바늘 기호도안이 바로 그려집니다. 짧은뜨기 6, (짧은뜨기 2, 늘려뜨기)*6 처럼 한 줄에 한 단씩 적으면 원형, 타원, 왕복 차트와 기호 설명이 자동으로 만들어지고 PDF로 저장됩니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="코바늘 도안 메이커">
+<meta property="og:description" content="글로 적으면 기호도안이 바로 그려집니다. 코수 검산, PDF 저장, 영문 도안 변환, 배색 도안까지.">
+<meta property="og:image" content="https://jjuni5885-commits.github.io/Tower-test/crochet/og.png">
+<meta name="theme-color" content="#2c6a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12l-2-2.5H4.5A1.5 1.5 0 0 0 3 7z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 14v5.5h14V14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9M12 16.6v.2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-sym" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 5.5v-1h-11v11h1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3.2"/><path d="M12 4v16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M15 4.5 19.5 9 10 18.5l-5 .5.5-5z"/></symbol>
+    <symbol id="i-fill" viewBox="0 0 24 24"><path d="M5 13 12 6l6 6-6.5 6.5a1.5 1.5 0 0 1-2 0L5 14a.7.7 0 0 1 0-1zM10 4l2 2M19.5 16.5c1 1.4 1 2.6 0 3s-1.8-.6-1-2z"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="brand" title="코바늘 도안 메이커">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5"/><circle cx="16" cy="16" r="7.5"/><path d="M13.5 13.5l5 5M18.5 13.5l-5 5M16 2.5v3M16 26.5v3M2.5 16h3M26.5 16h3"/></svg>
+    <span class="brand-t">도안 메이커</span>
+  </div>
+  <input id="name" class="name" type="text" placeholder="도안 이름을 적어 주세요" maxlength="60" aria-label="도안 이름" autocomplete="off">
+  <div class="top-act">
+    <button id="btnList" class="btn" type="button"><svg class="ic"><use href="#i-folder"/></svg><span>내 도안</span></button>
+    <button id="btnSave" class="btn" type="button"><svg class="ic"><use href="#i-save"/></svg><span>저장</span></button>
+    <button id="btnExport" class="btn solid" type="button"><svg class="ic"><use href="#i-export"/></svg><span>내보내기</span></button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- 무대: 도안지 미리보기 -->
+  <section id="stage" aria-label="도안 미리보기">
+    <div class="stage-top">
+      <div class="seg" role="tablist" aria-label="보기">
+        <button id="tabChart" type="button" role="tab" aria-selected="true" class="on">기호도안</button>
+        <button id="tabText" type="button" role="tab" aria-selected="false">글 도안</button>
+      </div>
+      <div class="stage-act">
+        <button id="btnFollow" class="pill" type="button" aria-pressed="false"><svg class="ic"><use href="#i-step"/></svg><span>따라 뜨기</span></button>
+        <button id="btnView" class="pill" type="button"><svg class="ic"><use href="#i-sliders"/></svg><span>보기 설정</span></button>
+        <button id="btnPal" class="pill" type="button"><svg class="ic"><use href="#i-sym"/></svg><span>기호</span></button>
+      </div>
+    </div>
+    <canvas id="cv" role="img" aria-label="기호도안 미리보기"></canvas>
+    <div class="zoom" role="group" aria-label="확대와 축소">
+      <button id="zoomOut" type="button" aria-label="축소"><svg class="ic"><use href="#i-minus"/></svg></button>
+      <output id="zoomPct">100%</output>
+      <button id="zoomIn" type="button" aria-label="확대"><svg class="ic"><use href="#i-plus"/></svg></button>
+      <button id="zoomFit" type="button" aria-label="화면에 맞춤"><svg class="ic"><use href="#i-fit"/></svg></button>
+    </div>
+    <div id="followBar" class="follow" hidden>
+      <button id="fPrev" type="button" aria-label="앞 단"><svg class="ic"><use href="#i-left"/></svg></button>
+      <div class="follow-mid"><b id="fNo">1단</b><span id="fText"></span></div>
+      <button id="fNext" type="button" aria-label="다음 단"><svg class="ic"><use href="#i-right"/></svg></button>
+    </div>
+    <div id="textPane" class="textpane" hidden>
+      <div class="textpane-top">
+        <div class="seg small" role="group" aria-label="표기">
+          <button type="button" data-lang="ko" class="on">한글</button>
+          <button type="button" data-lang="sh">줄임말</button>
+          <button type="button" data-lang="en">English</button>
+        </div>
+        <button id="btnCopy" class="btn" type="button"><svg class="ic"><use href="#i-copy"/></svg><span>복사</span></button>
+      </div>
+      <pre id="written" tabindex="0"></pre>
+    </div>
+  </section>
+
+  <!-- 입력 -->
+  <section id="side" aria-label="도안 입력">
+    <div class="seg types" id="types" role="group" aria-label="도안 종류">
+      <button type="button" data-type="round" class="on">원형</button>
+      <button type="button" data-type="oval">타원</button>
+      <button type="button" data-type="rows">왕복</button>
+      <button type="button" data-type="color">배색</button>
+      <button type="button" data-type="filet">방안</button>
+    </div>
+
+    <div id="textPanel">
+      <div class="row tools">
+        <button id="btnShape" class="btn" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>모양 만들기</span></button>
+        <button id="btnEx" class="btn" type="button"><svg class="ic"><use href="#i-book"/></svg><span>예시</span></button>
+        <button id="btnHelp" class="btn" type="button"><svg class="ic"><use href="#i-help"/></svg><span>쓰는 법</span></button>
+        <button id="btnMic" class="btn icon" type="button" aria-label="말로 입력" hidden><svg class="ic"><use href="#i-mic"/></svg></button>
+      </div>
+      <div class="ed" id="ed">
+        <div class="ed-hl" id="edHl"></div>
+        <div class="ed-gut" id="edGut" aria-hidden="true"></div>
+        <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="도안 입력. 한 줄에 한 단씩 적습니다" placeholder="한 줄에 한 단씩 적어 보세요&#10;짧은뜨기 6&#10;짧은뜨기 2코 늘려뜨기 6&#10;(짧은뜨기, 짧은뜨기 2코 늘려뜨기)*6"></textarea>
+        <div class="ed-cnt" id="edCnt" aria-hidden="true"></div>
+        <div class="ed-mirror" id="edMirror" aria-hidden="true"></div>
+      </div>
+      <div class="chips" id="chips" aria-label="빠른 입력"></div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <ul class="msgs" id="msgs"></ul>
+    </div>
+
+    <div id="gridPanel" hidden>
+      <div class="row tools">
+        <button id="gUndo" class="btn icon" type="button" aria-label="되돌리기"><svg class="ic"><use href="#i-undo"/></svg></button>
+        <button id="gRedo" class="btn icon" type="button" aria-label="다시 하기"><svg class="ic"><use href="#i-redo"/></svg></button>
+        <div class="seg small" id="gTools" role="group" aria-label="도구">
+          <button type="button" data-tool="brush" class="on"><svg class="ic"><use href="#i-brush"/></svg><span>칠하기</span></button>
+          <button type="button" data-tool="fill"><svg class="ic"><use href="#i-fill"/></svg><span>채우기</span></button>
+          <button type="button" data-tool="pan"><svg class="ic"><use href="#i-hand"/></svg><span>이동</span></button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lab">색</span>
+        <div class="swatches" id="gPal"></div>
+      </div>
+      <div class="row gsize">
+        <label class="num"><span>가로</span><input id="gW" type="number" min="2" max="150" inputmode="numeric" value="24"></label>
+        <label class="num"><span>세로</span><input id="gH" type="number" min="2" max="150" inputmode="numeric" value="24"></label>
+        <button id="gResize" class="btn" type="button">크기 바꾸기</button>
+      </div>
+      <div class="row wrap">
+        <button id="gPhoto" class="btn" type="button"><svg class="ic"><use href="#i-photo"/></svg><span>사진으로 만들기</span></button>
+        <button id="gFlipH" class="btn" type="button">좌우 뒤집기</button>
+        <button id="gFlipV" class="btn" type="button">위아래 뒤집기</button>
+        <button id="gClear" class="btn" type="button">모두 지우기</button>
+      </div>
+      <div class="field">
+        <span class="lab">뜨는 방향</span>
+        <div class="seg small" id="gDir" role="group" aria-label="뜨는 방향">
+          <button type="button" data-dir="rows" class="on">왕복 (단마다 방향 바꿈)</button>
+          <button type="button" data-dir="tube">원통 (한 방향)</button>
+        </div>
+      </div>
+      <div class="field" id="gViewField" hidden>
+        <span class="lab">방안뜨기 그림</span>
+        <div class="seg small" id="gView" role="group" aria-label="방안뜨기 그림">
+          <button type="button" data-view="grid" class="on">칸으로 보기</button>
+          <button type="button" data-view="sym">기호로 보기</button>
+        </div>
+      </div>
+      <div class="status" id="gStatus" aria-live="polite"></div>
+      <input id="gFile" type="file" accept="image/*" hidden>
+    </div>
+
+    <label class="field" for="notes">
+      <span class="lab">메모 (도안 아래에 들어갑니다)</span>
+      <textarea id="notes" rows="2" placeholder="예: 솜을 채운 뒤 남은 코를 꿰어 조입니다."></textarea>
+    </label>
+    <div class="field">
+      <span class="lab">표지 사진 (제목 아래에 들어갑니다)</span>
+      <div class="row wrap photo-row">
+        <img id="photoThumb" class="photo-thumb" alt="표지 사진" hidden>
+        <button id="btnPhoto" class="btn" type="button"><svg class="ic"><use href="#i-photo"/></svg><span>사진 고르기</span></button>
+        <button id="btnPhotoDel" class="btn" type="button" hidden>사진 빼기</button>
+        <input id="photoFile" type="file" accept="image/*" hidden>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기호 목록 -->
+  <aside id="pal" aria-label="기호 목록">
+    <div class="pal-top">
+      <b>기호 목록</b>
+      <button id="palClose" class="btn icon" type="button" aria-label="기호 목록 닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <input id="palSearch" type="search" placeholder="찾기 (예: 구슬, 한길, dc)" aria-label="기호 찾기" autocomplete="off">
+    <p class="pal-hint">누르면 입력 칸의 커서 자리에 이름이 들어갑니다.</p>
+    <div id="palList"></div>
+  </aside>
+</main>
+
+<!-- 보기 설정 -->
+<dialog id="dlgView" class="dlg sheet" aria-labelledby="dlgViewT">
+  <form method="dialog" class="dlg-in">
+    <header><h2 id="dlgViewT">보기 설정</h2><button class="btn icon" value="x" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="dlg-body form">
+      <div class="field"><span class="lab">단 표시</span>
+        <div class="seg small" id="vLabel" role="group" aria-label="단 표시">
+          <button type="button" data-v="none">없음</button><button type="button" data-v="num">번호</button><button type="button" data-v="count" class="on">번호(코수)</button><button type="button" data-v="box">상자</button>
+        </div>
+      </div>
+      <div class="field" id="vFlatField"><span class="lab">평면으로 펼쳐 그리기</span>
+        <div class="row">
+          <div class="seg small" id="vFlat" role="group" aria-label="평면으로 펼쳐 그리기">
+            <button type="button" data-v="auto" class="on">자동</button><button type="button" data-v="off">안 함</button><button type="button" data-v="num">단 지정</button>
+          </div>
+          <label class="num" id="vFlatNWrap" hidden><input id="vFlatN" type="number" min="0" max="200" inputmode="numeric" value="6"><span>단 뒤부터</span></label>
+        </div>
+        <p class="hint">자동은 코가 더 늘지 않는 단부터 줄 맞춰 펼칩니다. 공이나 몸통처럼 입체로 뜨는 도안에 좋습니다.</p>
+      </div>
+      <label class="field range"><span class="lab">기호 크기 <output id="vSymO">100%</output></span><input id="vSym" type="range" min="60" max="170" step="5" value="100"></label>
+      <label class="field range"><span class="lab">선 굵기 <output id="vStrokeO">100%</output></span><input id="vStroke" type="range" min="60" max="220" step="10" value="100"></label>
+      <label class="field range"><span class="lab">번호 크기 <output id="vLabO">100%</output></span><input id="vLab" type="range" min="70" max="180" step="10" value="100"></label>
+      <div class="field inline"><span class="lab">기호 색</span><input id="vInk" type="color" value="#1d2321" aria-label="기호 색"></div>
+      <div class="field"><span class="lab">짧은뜨기 모양</span>
+        <div class="seg small" id="vSc" role="group" aria-label="짧은뜨기 모양"><button type="button" data-v="x" class="on">× 모양</button><button type="button" data-v="plus">+ 모양</button></div>
+      </div>
+      <label class="check"><input id="vGuides" type="checkbox" checked><span>단 사이 안내선</span></label>
+      <label class="check"><input id="vCollapse" type="checkbox" checked><span>똑같은 단이 이어지면 접어서 그리기</span></label>
+      <label class="check"><input id="vLegend" type="checkbox" checked><span>기호 설명 넣기</span></label>
+      <label class="check"><input id="vWritten" type="checkbox"><span>글 도안도 같이 넣기</span></label>
+      <div class="field" id="vLangField"><span class="lab">글 도안 표기</span>
+        <div class="seg small" id="vLang" role="group" aria-label="글 도안 표기"><button type="button" data-v="ko" class="on">한글</button><button type="button" data-v="sh">줄임말</button><button type="button" data-v="en">English</button></div>
+      </div>
+      <label class="field" for="vSign"><span class="lab">서명 (도안 맨 아래)</span><input id="vSign" type="text" maxlength="80" placeholder="예: ⓒ 뜨개하는 곰"></label>
+      <label class="field" for="vMark"><span class="lab">워터마크 (도안 전체에 옅게)</span><input id="vMark" type="text" maxlength="40" placeholder="예: 판매용 견본"></label>
+    </div>
+  </form>
+</dialog>
+
+<!-- 내 도안 -->
+<dialog id="dlgList" class="dlg" aria-labelledby="dlgListT">
+  <form method="dialog" class="dlg-in">
+    <header><h2 id="dlgListT">내 도안</h2><button class="btn icon" value="x" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="dlg-body">
+      <div class="row wrap">
+        <button id="btnNew" class="btn solid" type="button"><svg class="ic"><use href="#i-plus"/></svg><span>새 도안</span></button>
+        <button id="btnImport" class="btn" type="button">도안 파일 불러오기</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" id="storeHint"></p>
+      <ul class="plist" id="plist"></ul>
+      <p class="empty" id="plistEmpty" hidden>아직 저장한 도안이 없습니다. 위쪽 저장 단추를 누르면 여기에 모입니다.</p>
+    </div>
+  </form>
+</dialog>
+
+<!-- 내보내기 -->
+<dialog id="dlgExport" class="dlg" aria-labelledby="dlgExportT">
+  <form method="dialog" class="dlg-in">
+    <header><h2 id="dlgExportT">내보내기</h2><button class="btn icon" value="x" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="dlg-body">
+      <div class="xgrid">
+        <button class="xopt" type="button" data-x="pdf"><b>PDF</b><span>A4 인쇄용. 판매 도안 파일로 알맞습니다.</span></button>
+        <button class="xopt" type="button" data-x="png"><b>PNG 그림</b><span>블로그, 인스타그램에 올리기 좋습니다.</span></button>
+        <button class="xopt" type="button" data-x="svg"><b>SVG</b><span>확대해도 깨지지 않는 선 그림. 편집 프로그램용.</span></button>
+        <button class="xopt" type="button" data-x="link"><b>도안 링크</b><span>받는 사람이 누르면 이 도안이 바로 열립니다.</span></button>
+        <button class="xopt" type="button" data-x="txt"><b>글 도안 복사</b><span>단별 설명을 글로 복사합니다.</span></button>
+        <button class="xopt" type="button" data-x="json"><b>도안 파일</b><span>나중에 다시 불러와 고칠 수 있는 원본.</span></button>
+      </div>
+      <div class="field" id="bundleField" hidden>
+        <span class="lab">여러 도안을 한 PDF로 묶기</span>
+        <ul class="bundle" id="bundle"></ul>
+        <button class="btn solid" type="button" id="btnBundle">고른 도안을 한 PDF로 저장</button>
+      </div>
+      <p class="hint" id="exportHint"></p>
+    </div>
+  </form>
+</dialog>
+
+<!-- 모양 만들기 -->
+<dialog id="dlgShape" class="dlg" aria-labelledby="dlgShapeT">
+  <form method="dialog" class="dlg-in">
+    <header><h2 id="dlgShapeT">모양 만들기</h2><button class="btn icon" value="x" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="dlg-body form">
+      <p class="hint">숫자만 고르면 단별 도안을 대신 적어 드립니다.</p>
+      <div class="field"><span class="lab">모양</span>
+        <div class="seg small wrapseg" id="shKind" role="group" aria-label="모양">
+          <button type="button" data-v="disc" class="on">원판</button><button type="button" data-v="ball">공</button><button type="button" data-v="tube">원통</button><button type="button" data-v="cone">원뿔</button><button type="button" data-v="oval">타원 바닥</button>
+        </div>
+      </div>
+      <div class="row wrap">
+        <label class="num" id="shStartW"><span>첫 단 코수</span><input id="shStart" type="number" min="4" max="12" inputmode="numeric" value="6"></label>
+        <label class="num" id="shIncW"><span>늘리는 단수</span><input id="shInc" type="number" min="1" max="20" inputmode="numeric" value="6"></label>
+        <label class="num" id="shEvenW"><span>그대로 뜨는 단수</span><input id="shEven" type="number" min="0" max="60" inputmode="numeric" value="5"></label>
+        <label class="num" id="shChainW" hidden><span>시작 사슬</span><input id="shChain" type="number" min="3" max="60" inputmode="numeric" value="8"></label>
+      </div>
+      <label class="check"><input id="shStagger" type="checkbox"><span>늘리는 자리를 단마다 엇갈리게 (모서리가 덜 생깁니다)</span></label>
+      <div class="field"><span class="lab">만들어질 도안 <output id="shInfo"></output></span><pre class="preview" id="shPreview"></pre></div>
+      <div class="row end">
+        <button class="btn" type="button" id="shAppend">지금 도안 뒤에 붙이기</button>
+        <button class="btn solid" type="button" id="shReplace">이 도안으로 바꾸기</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- 예시 -->
+<dialog id="dlgEx" class="dlg" aria-labelledby="dlgExT">
+  <form method="dialog" class="dlg-in">
+    <header><h2 id="dlgExT">예시 도안</h2><button class="btn icon" value="x" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="dlg-body"><p class="hint">고르면 지금 적은 내용이 예시로 바뀝니다.</p><ul class="exlist" id="exlist"></ul></div>
+  </form>
+</dialog>
+
+<!-- 쓰는 법 -->
+<dialog id="dlgHelp" class="dlg" aria-labelledby="dlgHelpT">
+  <form method="dialog" class="dlg-in">
+    <header><h2 id="dlgHelpT">쓰는 법</h2><button class="btn icon" value="x" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="dlg-body help">
+      <p>한 줄이 한 단입니다. 뜨는 순서대로 적으면 그림이 바로 그려지고, 줄 오른쪽에 그 단의 코수가 나옵니다.</p>
+      <table>
+        <tr><th>이렇게 적으면</th><th>이렇게 읽습니다</th></tr>
+        <tr><td><code>짧은뜨기 6</code></td><td>짧은뜨기 6코. <code>짧 6</code>, <code>sc 6</code>, <code>x6</code>도 같습니다.</td></tr>
+        <tr><td><code>짧은뜨기 2코 늘려뜨기 6</code></td><td>한 코에 2코씩, 6번. <code>늘 6</code>, <code>inc 6</code>, <code>v6</code></td></tr>
+        <tr><td><code>짧은뜨기 2코 모아뜨기</code></td><td>2코를 한 코로. <code>줄</code>, <code>dec</code>, <code>sc2tog</code></td></tr>
+        <tr><td><code>(짧은뜨기 2, 늘려뜨기)*6</code></td><td>괄호 안을 6번 반복. <code>×6</code>, <code>x6</code>, <code>6번</code>도 됩니다.</td></tr>
+        <tr><td><code>짧은뜨기 끝까지</code></td><td>앞 단 코가 끝날 때까지. 괄호 뒤에도 쓸 수 있습니다.</td></tr>
+        <tr><td><code>7~11단: 짧은뜨기 36</code></td><td>같은 단을 여러 번. 한 줄로 5단이 됩니다.</td></tr>
+        <tr><td><code>사슬 3</code>, <code>기둥코 1</code>, <code>빼뜨기</code></td><td>사슬, 단 첫머리 기둥코, 빼뜨기</td></tr>
+        <tr><td><code>한길긴뜨기 3코 늘려뜨기</code></td><td>긴뜨기, 한길긴뜨기, 두길긴뜨기도 같은 방식</td></tr>
+        <tr><td><code>짧은뜨기 이랑뜨기(뒤) 12</code></td><td>뒤쪽 고리만 뜨기. <code>BLO sc 12</code></td></tr>
+        <tr><td><code>사슬 1, 건너뛰기 1</code></td><td>앞 단 코를 건너뜁니다. 방안뜨기 구멍에 씁니다.</td></tr>
+        <tr><td><code>색: 연노랑</code></td><td>그다음 단부터 실 색을 바꿉니다. 줄 끝에 <code>@빨강</code>도 됩니다.</td></tr>
+        <tr><td><code># 머리</code></td><td>메모 줄. 단으로 세지 않습니다.</td></tr>
+      </table>
+      <p>원형은 매직링에서 시작합니다. 첫 줄에 <code>사슬 6</code>만 적으면 사슬 고리에서 시작합니다. 타원과 왕복은 첫 줄에 시작 사슬을 적습니다.</p>
+      <p>줄 끝에 <code>(18코)</code>처럼 코수를 적어 두면 계산한 코수와 다를 때 알려 줍니다. 그림에서 단을 누르면 그 줄로 이동합니다.</p>
+      <p class="hint" id="verInfo"></p>
+    </div>
+  </form>
+</dialog>
+
+<!-- 사진으로 배색 도안 만들기 -->
+<dialog id="dlgImg" class="dlg" aria-labelledby="dlgImgT">
+  <form method="dialog" class="dlg-in">
+    <header><h2 id="dlgImgT">사진으로 배색 도안 만들기</h2><button class="btn icon" value="x" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="dlg-body form">
+      <div class="row wrap">
+        <label class="num"><span>가로 코수</span><input id="imW" type="number" min="8" max="120" inputmode="numeric" value="40"></label>
+        <label class="num"><span>색 수</span><input id="imN" type="number" min="2" max="10" inputmode="numeric" value="5"></label>
+      </div>
+      <canvas id="imPrev" class="imprev" width="240" height="240" role="img" aria-label="만들어질 배색 도안 미리보기"></canvas>
+      <p class="hint" id="imInfo"></p>
+      <div class="row end"><button class="btn solid" type="button" id="imApply">이 도안으로 만들기</button></div>
+    </div>
+  </form>
+</dialog>
+
+<!-- 확인 -->
+<dialog id="dlgAsk" class="dlg small" aria-labelledby="askT">
+  <form method="dialog" class="dlg-in">
+    <div class="dlg-body"><p id="askT"></p><div class="row end"><button class="btn" value="no">취소</button><button class="btn solid" value="yes" id="askYes">확인</button></div></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/stitches.js?v=1"></script>
+<script src="js/parser.js?v=1"></script>
+<script src="js/model.js?v=1"></script>
+<script src="js/layout.js?v=1"></script>
+<script src="js/draw.js?v=1"></script>
+<script src="js/sheet.js?v=1"></script>
+<script src="js/grid.js?v=1"></script>
+<script src="js/shapes.js?v=1"></script>
+<script src="js/pdf.js?v=1"></script>
+<script src="js/store.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script src="js/tools.js?v=1"></script>
+</body>
+</html>
