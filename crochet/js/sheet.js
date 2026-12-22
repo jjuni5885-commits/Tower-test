@@ -131,7 +131,11 @@
       pw = Math.round(pw); ph = Math.round(ph);
       blocks.push({ kind: 'photo', w: pw, h: ph, gap: 18, items: [{ t: 'i', src: pat.photo.data, x: 0, y: 0, w: pw, h: ph }] });
     }
-    blocks.push({ kind: 'chart', w: chart.w, h: chart.h, gap: 20, items: chart.items });
+    // 차트는 부분(평면, 원형)마다 한 블록. 칸 도안은 통째로 한 블록
+    var cparts = chart.parts || [{ items: chart.items, hits: chart.hits || [], marks: chart.marks || {}, w: chart.w, h: chart.h }];
+    cparts.forEach(function (cp, i) {
+      blocks.push({ kind: 'chart', w: cp.w, h: cp.h, gap: i === cparts.length - 1 ? 20 : (chart.gap || 20), items: cp.items, hits: cp.hits, marks: cp.marks });
+    });
     if (pat.notes && pat.notes.trim()) {
       var nl = DM.Draw.wrap(pat.notes.trim(), textW, 13, 400);
       blocks = blocks.concat(textLines('note', nl, 13, 21, 'c', 400, 20));
@@ -164,8 +168,8 @@
       b.x = Math.round((W - b.w) / 2); b.y = y;
       items = items.concat(placed(b.items, b.x, b.y));
       if (b.kind === 'chart') {
-        chart.hits.forEach(function (h) { hits.push({ x: h.x + b.x, y: h.y + b.y, r: h.r }); });
-        for (k in chart.marks) marks[k] = placed([chart.marks[k]], b.x, b.y)[0];
+        (b.hits || []).forEach(function (h) { hits.push({ x: h.x + b.x, y: h.y + b.y, r: h.r }); });
+        for (k in b.marks) marks[k] = placed([b.marks[k]], b.x, b.y)[0];
       }
       y += b.h + (i < blocks.length - 1 ? b.gap : 0);
     });

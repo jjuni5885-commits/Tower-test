@@ -171,6 +171,11 @@
         }
       }
 
+      // 단 첫머리에 적은 사슬 1~4코는 기둥코로 본다 ("사슬 1, 짧은뜨기 12", "ch 3, dc 11")
+      var i0 = items[0];
+      if (items.length > 1 && i0.type === 'st' && i0.kind.m === 'one' && i0.kind.b === 'ch' && !i0.kind.loop && i0.count >= 1 && i0.count <= 4) {
+        items = [{ type: 'st', kind: { b: 'ch', m: 'tch', n: i0.count }, count: 1 }].concat(items.slice(1));
+      }
       var copies = L.range ? (L.range[1] - L.range[0] + 1) : 1, firstNo = roundNo + 1, lastN = 0, lineStatus = status, softOnly = false;
       for (var c = 0; c < copies && model.rounds.length < MAX_ROUNDS; c++) {
         roundNo++;
@@ -228,6 +233,9 @@
       if (last && last[1] === r.no - 1) last[1] = r.no; else e.ranges.push([r.no, r.no]);
     });
     model.total = model.rounds.length ? model.rounds[model.rounds.length - 1].n : 0;
+    if (model.start && model.start.auto && model.rounds.length) {
+      model.notice = (type === 'oval' ? '타원은' : '왕복은') + ' 첫 줄에 시작 사슬을 적습니다 (예: 사슬 ' + model.start.n + '). 지금은 사슬 ' + model.start.n + '코로 보고 그렸습니다.';
+    }
     return model;
   }
 
@@ -261,7 +269,7 @@
     while (i < R.length) {
       var r = R[i], j = i;
       while (j + 1 < R.length && R[j + 1].ln === r.ln) j++;
-      if (r.color !== lastColor && r.color) { out.push(en ? ('[' + r.colorName + ']') : ('[실 색: ' + r.colorName + ']')); }
+      if (r.color !== lastColor && r.color) out.push((en ? 'Color: ' : '색: ') + r.colorName);   // 다시 붙여 넣어도 읽히는 꼴
       lastColor = r.color;
       var no = i === j ? String(r.no) : r.no + '~' + R[j].no;
       var head = en ? ((rows ? 'Row ' : 'Rnd ') + no + ': ') : (no + '단: ');

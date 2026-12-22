@@ -655,7 +655,7 @@
     initChips(); initPalette(); initView(); initList(); initExport(); initShapes(); initExamples(); initGrid(); initPhoto(); initSpeech();
   };
 
-  A.version = '1.0';
+  A.version = '1.1';
   A.boot();
   $('verInfo').textContent = '코바늘 도안 메이커 ' + A.version + ' · 도안은 이 기기에만 저장되고 서버로 보내지 않습니다.';
   openFromHash();

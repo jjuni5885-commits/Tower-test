@@ -27,7 +27,7 @@
 ## 고칠 때
 
 1. `js`나 `css`를 고치면 `index.html`의 `?v=` 숫자를 모두 같은 값으로 올린다(브라우저에 남은 옛 파일과 섞이지 않게). `js/tools.js`의 `A.version`도 올린다
-2. `node crochet/test/parser-test.js`, `node crochet/test/fuzz-test.js`가 통과하는지 본다
+2. `node crochet/test/parser-test.js`, `node crochet/test/roundtrip-test.js`, `node crochet/test/fuzz-test.js`가 통과하는지 본다(roundtrip은 만들어 준 글 도안을 다시 붙여 넣어도 같은 코수로 읽히는지)
 3. main에 커밋, 푸시하면 1~3분 뒤 링크에 반영된다. `sw.js`가 열 때마다 서버에 새 판을 확인한다
 
 ## 일부러 넣지 않은 것

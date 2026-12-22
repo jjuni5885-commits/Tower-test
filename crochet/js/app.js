@@ -253,6 +253,11 @@
     }
     ul.textContent = '';
     var shown = 0;
+    if (m.notice) {
+      var nl = document.createElement('li'), ns = document.createElement('span');
+      ns.textContent = m.notice; nl.appendChild(ns); nl.style.cursor = 'default';
+      ul.appendChild(nl);
+    }
     m.info.forEach(function (x, i) {
       if (!x || !x.msg || (x.status !== 'warn' && x.status !== 'err')) return;
       if (x.soft && cur.focused && i === cur.line) return;
@@ -342,13 +347,16 @@
 
   // ════════ 미리보기 ════════
   function targetRect() {
-    var sh = cur.sheet, cb = null, tb = null;
+    var sh = cur.sheet, tb = null, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     if (view.whole) return { x: 0, y: 0, w: sh.w, h: sh.h };
-    sh.blocks.forEach(function (b) { if (b.kind === 'chart') cb = b; if (b.kind === 'title' && !tb) tb = b; });
-    if (!cb) return { x: 0, y: 0, w: sh.w, h: sh.h };
-    var x0 = Math.min(cb.x, tb ? tb.x : cb.x) - 12, x1 = Math.max(cb.x + cb.w, tb ? tb.x + tb.w : 0) + 12;
-    var y0 = (tb ? tb.y : cb.y) - 10, y1 = cb.y + cb.h + 10;
-    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    sh.blocks.forEach(function (b) {
+      if (b.kind === 'title' && !tb) tb = b;
+      if (b.kind !== 'chart') return;
+      x0 = Math.min(x0, b.x); x1 = Math.max(x1, b.x + b.w); y0 = Math.min(y0, b.y); y1 = Math.max(y1, b.y + b.h);
+    });
+    if (x0 === Infinity) return { x: 0, y: 0, w: sh.w, h: sh.h };
+    if (tb) { x0 = Math.min(x0, tb.x); x1 = Math.max(x1, tb.x + tb.w); y0 = tb.y; }
+    return { x: x0 - 12, y: y0 - 10, w: x1 - x0 + 24, h: y1 - y0 + 20 };
   }
   A.fit = function () {
     var cv = els.cv, cw = cv.clientWidth, ch = cv.clientHeight, t = targetRect();

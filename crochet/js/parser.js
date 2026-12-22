@@ -36,7 +36,7 @@
   KO.sort(function (a, b) { return b[0].length - a[0].length; });
 
   // 뜻 없이 지나가는 말
-  var KO_IGNORE = ['그리고', '그다음', '다음', '뜨고', '뜨기', '뜬다', '뜹니다', '합니다', '한다', '해요', '하기', '마다',
+  var KO_IGNORE = ['그리고', '그다음', '다음', '뜨고', '뜨기', '뜬다', '뜹니다', '합니다', '한다', '해요', '하기', '마다', '만들기', '고리',
     '시작', '단', '줄', '행', '후', '각', '첫', '안에', '안', '에', '를', '을', '로'];
   KO_IGNORE.sort(function (a, b) { return b.length - a.length; });
 
@@ -51,6 +51,7 @@
     [/^fp(?=sc|hdc|dc|tr)/i, 'POST', 'f'], [/^bp(?=sc|hdc|dc|tr)/i, 'POST', 'b'],
     [/^hdc(?![a-z])/i, 'BASE', 'hdc'], [/^dtr(?![a-z])/i, 'BASE', 'dtr'], [/^(trtr|ttr)(?![a-z])/i, 'BASE', 'ttr'],
     [/^sc(?![a-z])/i, 'BASE', 'sc'], [/^dc(?![a-z])/i, 'BASE', 'dc'], [/^(tr|tc)(?![a-z])/i, 'BASE', 'tr'],
+    [/^(turning[\s-]*ch(ains?)?|t-?ch)(?![a-z])/i, 'TCH'],
     [/^(chains?|ch)(?![a-z])/i, 'BASE', 'ch'],
     [/^(inv\s*dec|decrease|dec)(?![a-z])/i, 'DEC'], [/^(increase|inc)(?![a-z])/i, 'INC'],
     [/^tog(ether)?\b/i, 'TOG'],
@@ -60,7 +61,7 @@
     [/^picot\b/i, 'PICOT'], [/^(rsc|crab(\s+stitch)?)\b/i, 'RSC'],
     [/^(around|to\s+(the\s+)?end)\b/i, 'ALL'], [/^times?\b/i, 'UNIT_REP'], [/^(sts?|stitch(es)?)\b/i, 'UNIT_ST'],
     [/^(in|into)\b/i, 'IN'], [/^(next|same)\b/i, 'NEXT'], [/^each\b/i, 'EACH'], [/^(rep|repeat)\b/i, 'REPWORD'],
-    [/^(of|the|and|then|a|an|from|turn|join|with|work|make|fo|fasten\s+off|rnd|round|row|r)\b/i, 'IGN']
+    [/^(of|the|and|then|a|an|from|turn|join|with|work|make|to|form|ring|fo|fasten\s+off|rnd|round|row|r)\b/i, 'IGN']
   ];
   var EN_WORDS = ['sc', 'hdc', 'dc', 'tr', 'dtr', 'ch', 'sl st', 'inc', 'dec', 'skip', 'blo', 'flo', 'around', 'popcorn', 'bobble', 'puff', 'picot', 'magic ring'];
 

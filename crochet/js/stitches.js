@@ -93,9 +93,9 @@
         case 'pc': s = 'popcorn'; break;
         case 'puff': s = 'puff'; break;
         case 'skip': s = 'sk'; break;
-        case 'tch': s = 'ch ' + k.n; break;
+        case 'tch': s = 'turning ch ' + k.n; break;
         case 'picot': s = 'picot'; break;
-        case 'rsc': s = 'rev sc'; break;
+        case 'rsc': s = 'rsc'; break;
         case 'join': s = 'sl st'; break;
         default: s = B.en;
       }
@@ -106,8 +106,8 @@
     if (lang === 'sh') {
       switch (k.m) {
         case 'one': s = B.sh; break;
-        case 'inc': s = (k.b === 'sc' && k.n === 2) ? '늘' : B.sh + k.n + '늘'; break;
-        case 'dec': s = (k.b === 'sc' && k.n === 2) ? '줄' : B.sh + k.n + '줄'; break;
+        case 'inc': s = (k.b === 'sc' ? '' : B.sh) + (k.b === 'sc' && k.n === 2 ? '' : k.n + '코') + '늘'; break;    // 늘, 3코늘, 한길2코늘
+        case 'dec': s = (k.b === 'sc' ? '' : B.sh) + (k.b === 'sc' && k.n === 2 ? '' : k.n + '코') + '줄'; break;
         case 'cl': s = '구슬'; break;
         case 'pc': s = '팝콘'; break;
         case 'puff': s = '퍼프'; break;
@@ -118,8 +118,8 @@
         case 'join': s = '빼'; break;
         default: s = B.sh;
       }
-      if (k.post) s += (k.post === 'f' ? '(앞걸)' : '(뒤걸)');
-      if (k.loop) s += (k.loop === 'b' ? '(뒤이랑)' : '(앞이랑)');
+      if (k.post) s = (k.post === 'f' ? '앞걸어' : '뒤걸어') + s;      // 다시 붙여 넣어도 읽히게 앞에 붙인다
+      if (k.loop) s = (k.loop === 'b' ? '뒤이랑' : '앞이랑') + s;
       return s;
     }
     switch (k.m) {

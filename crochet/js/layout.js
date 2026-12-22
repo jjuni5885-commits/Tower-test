@@ -443,18 +443,18 @@
       if (ff < R.length) parts.push(flatChart(model, R.slice(ff), ff, cfg, true));
       if (ff > 0 || !R.length) parts.push(ringChart(model, R.slice(0, ff), 0, cfg));
     }
-    // 위에서 아래로 쌓고 가운데 맞춤
-    var w = 0, h = 0, vgap = 1.1 * S, items = [], hits = [], marks = {};
-    parts.forEach(function (p) { w = Math.max(w, p.x1 - p.x0); });
+    // 부분(평면, 원형)마다 따로 돌려준다. 화면에서는 위에서 아래로 쌓고, PDF에서는 부분별로 크기를 맞춰 쪽에 담는다
+    var w = 0, h = 0, vgap = 1.1 * S, out = [];
     parts.forEach(function (p, i) {
-      var pw = p.x1 - p.x0, dx = (w - pw) / 2 - p.x0, dy = h - p.y0, k;
-      shift(p.items, dx, dy);
-      for (k in p.marks) { var m = clonePath(p.marks[k]); shift([m], dx, dy); marks[k] = m; }
-      p.hits.forEach(function (ht) { hits.push({ x: ht.x + dx, y: ht.y + dy, r: ht.r }); });
-      items = items.concat(p.items);
-      h += (p.y1 - p.y0) + (i < parts.length - 1 ? vgap : 0);
+      var pw = p.x1 - p.x0, ph = p.y1 - p.y0, marks = {}, k;
+      shift(p.items, -p.x0, -p.y0);
+      for (k in p.marks) { var m = clonePath(p.marks[k]); shift([m], -p.x0, -p.y0); marks[k] = m; }
+      out.push({ items: p.items, marks: marks, w: Math.ceil(pw), h: Math.ceil(ph),
+        hits: p.hits.map(function (ht) { return { x: ht.x - p.x0, y: ht.y - p.y0, r: ht.r }; }) });
+      w = Math.max(w, pw);
+      h += ph + (i < parts.length - 1 ? vgap : 0);
     });
-    return { items: items, hits: hits, marks: marks, w: Math.ceil(w), h: Math.ceil(h), flatFrom: ff, S: S };
+    return { parts: out, gap: Math.round(vgap), w: Math.ceil(w), h: Math.ceil(h), flatFrom: ff, S: S };
   }
 
   DM.Layout = { chart: chart, shift: shift, flatFrom: flatFrom, spread: spread, isotonic: isotonic };
