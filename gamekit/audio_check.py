@@ -13,10 +13,27 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 
+def channels(path):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=channels', '-of', 'csv=p=0', path],
+                       capture_output=True, text=True).stdout.strip()
+    try: return max(1, int(r.split(',')[0]))
+    except ValueError: return 1
+
+
 def load(path, sr=22050):
-    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', path, '-ac', '1', '-ar', str(sr), '-f', 'f32le', '-'],
+    # 채널은 평균으로 합친다. ffmpeg -ac 1 은 좌우가 같은 소리를 1.41배로 키워서, 깨지지 않은 소리도 클리핑으로 세었다
+    ch = channels(path)
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', path, '-ar', str(sr), '-f', 'f32le', '-'],
                          capture_output=True, check=True).stdout
-    return np.frombuffer(raw, np.float32), sr
+    x = np.frombuffer(raw, np.float32)
+    if ch > 1: x = x[:len(x) // ch * ch].reshape(-1, ch).mean(axis=1).astype(np.float32)
+    return x, sr
+
+
+def clipped(path):
+    # 클리핑은 원래 채널, 원래 표본 그대로 센다
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', path, '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return int((np.abs(np.frombuffer(raw, np.float32)) >= 0.999).sum())
 
 
 def lufs(path):
@@ -75,7 +92,7 @@ def main():
         x, sr = load(f)
         if len(x) == 0: print(f, ': 소리 없음'); continue
         L, TP = lufs(f)
-        clip = int((np.abs(x) >= 0.999).sum())
+        clip = clipped(f)
         nz = np.where(np.abs(x) > 10 ** (-50 / 20))[0]
         lead = nz[0] / sr if len(nz) else len(x) / sr; tail = (len(x) - nz[-1]) / sr if len(nz) else 0
         on = onsets(x, sr)
