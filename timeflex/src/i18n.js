@@ -13,7 +13,7 @@ var I18N_MOUSE = (function () { try { return matchMedia('(hover: hover) and (poi
 var I18N_HAN =/[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]/;
 var I18N_NUM = '([+-]?\\d+(?:\\.\\d+)?만?|[\\u2160-\\u216B]+)';
 // 좁은 자리용 짧은 번역: 사전의 '원문@자리'를 이 선택자 안 글자에 먼저 씀
-var I18N_CTX = [['상단', '#mTitle'], ['기술', '.sk em'], ['도감칸', '.ci span'], ['타일', '.mbot .btn.tile span'], ['편성', '.loT span']];
+var I18N_CTX = [['상단', '#mTitle'], ['기술', '.sk em'], ['도감칸', '.ci span'], ['타일', '.mbot .btn.tile span'], ['편성', '.loT span'], ['편성', '.tfsT span'], ['딱지', '.loT .loEra']];
 // 시스템 글꼴로 그리는 언어: 귀염판 글꼴에 없는 글자를 이 글꼴들로(굵게)
 var I18N_SYS = {
   zh: "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC'",
@@ -33,14 +33,14 @@ var I18N_FIX_ALL =
   '.mbot .btn.tile span{max-width:100%;font-size:12px;line-height:1.1;text-align:center;overflow-wrap:normal;word-break:keep-all}' + // 지도 아래 타일 단추(화면 맞춤 작업의 5칸): 낱말 중간에서 안 끊고 넘치면 i18nFit 이 줄임
   '.tap{max-width:calc(100% - 24px);letter-spacing:1px;padding-left:16px;padding-right:16px;white-space:nowrap;font-size:17px}' + // 시작 단추
   '.mtop .mtt{font-size:18px;white-space:nowrap}' + // 지도 위 제목
-  '#bWave .wl{font-size:13px;flex-wrap:wrap;white-space:normal;column-gap:3px;row-gap:0}#bWave .wl b{line-height:1}#bWave.pulse .wl b{font-size:16px}#bWave .wi .wi1 img{width:22px;height:22px}' + // 웨이브 단추: 길면 두 줄
+  '#bWave .wl{font-size:13px;column-gap:3px}#bWave .wl b{line-height:1}#bWave.pulse .wl b{font-size:16px}#bWave .wi .wi1 img{width:22px;height:22px}' + // 웨이브 단추(줄바꿈과 글자 맞춤은 style_v131.css, tfWaveLbl)
   '.sk em{white-space:normal;width:max-content;max-width:64px;line-height:13px;padding:1px 3px;top:calc(100% + 2px);bottom:auto;text-align:center;overflow-wrap:normal}' + // 기술 이름표: 길면 두 줄(이웃과 안 겹치게)
   '.mbtns .btn{min-width:0;padding-left:6px;padding-right:6px}' + // 결과, 지역 창 아래 단추: 길면 두 줄
   '.cgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.ci span{max-width:100%;text-align:center;font-size:11px;line-height:1.15;overflow-wrap:normal;word-break:keep-all}.tc .nm{max-width:100%;text-align:center;overflow-wrap:normal;word-break:keep-all}' + // 도감 칸, 탑 카드 이름: 낱말 중간에서 안 끊고 넘치면 i18nFit 이 줄임
   '.enl .en.new::after{font-size:9px;padding:0 3px}' + // '새' 딱지
   '.res.win .rt{font-size:44px}.mh>div{min-width:0;flex:1}' +
   '.node .nn{width:max-content;max-width:132px;white-space:normal;line-height:12px;padding:2px 8px;text-align:center}.node .nn>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal;word-break:keep-all}' + // v1.30 지도 판 이름표: 말줄임 대신 두 줄
-  '.loT span{white-space:normal;font-size:10px;line-height:10px;text-align:center;overflow-wrap:normal;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.loT .loEra{font-size:8px;line-height:9px;padding:1px 3px;max-width:calc(100% - 4px);text-align:center;white-space:normal}' + // v1.30 편성 탑 이름 두 줄, 시대 딱지
+  '.loT span{white-space:normal;font-size:10px;line-height:10px;text-align:center;overflow-wrap:normal;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.loT .loEra{font-size:8px;line-height:9px;padding:1px 2px;left:1px;max-width:calc(100% - 2px);text-align:center;white-space:normal}' + // v1.30 편성 탑 이름 두 줄, 시대 딱지
   '.stSk .skS em{display:none}' + // v1.30 판 창 특수 기술: 이름이 들어갈 자리가 없어 그림만(고르기 창에는 이름이 다 나옴)
   '.res .rt,.pt,.mt,#banner .b1,.ecard .enm{white-space:nowrap}\n'; // 큰 제목은 한 줄로, 넘치면 i18nFit 이 글자를 줄임
 var I18N_FIX = {
@@ -48,7 +48,7 @@ var I18N_FIX = {
   es: '.sk em,.ci span{font-size:10px}\n', vi: '.sk em,.ci span{font-size:10px}\n' // Pretendard 굵게는 Jua보다 넓음
 };
 // 칸보다 긴 글자: 글자 크기를 정수 px로 줄임(20px 넘으면 2px씩, 아니면 1px씩). 가장 작게 해도 넘치면 줄바꿈 허용. [선택자, 최소 크기]
-var I18N_FIT = [['.chCard .ccT b', 15], ['.logo .l1', 34], ['.th .tt b', 12], ['.trow .btn.sm', 11], ['.res .rt', 22], ['.pt', 16], ['.mt', 16], ['#banner .b1', 18], ['.ecard .enm', 16], ['.ci span', 9], ['.tc .nm', 10], ['.mbot .btn.tile span', 9], ['.loT span', 8]];
+var I18N_FIT = [['.chCard .ccT b', 15], ['.logo .l1', 34], ['.th .tt b', 12], ['.trow .btn.sm', 11], ['.res .rt', 22], ['.pt', 16], ['.mt', 16], ['#banner .b1', 18], ['.ecard .enm', 16], ['.ci span', 9], ['.tc .nm', 10], ['.mbot .btn.tile span', 9], ['.loT span', 7], ['.tfsT span', 10], ['.mbtns .btn', 13]];   // v1.31: 창 아래 단추의 긴 한 낱말('Recommended')이 단추 안쪽 여백까지 꽉 차던 것
 var I18N_FIT_SEL = I18N_FIT.map(function (f) { return f[0]; }).join(',');
 
 function i18nInfo(c) { for (var i = 0; i < I18N_LANGS.length; i++) if (I18N_LANGS[i][0] === c) return I18N_LANGS[i]; return null; }
@@ -193,7 +193,7 @@ function i18nOnMut(list) {
 }
 // v1.30: 글자가 칸보다 1px 안쪽으로만 넘쳐도(소수점 폭) 말줄임이 그려지는데 scrollWidth는 정수라 같게 나옴 → 글자 실제 폭을 Range로 잼
 function i18nOverX(el) {
-  var sw = el.scrollWidth, cw = el.clientWidth; if (sw > cw) return true; if (sw < cw) return false;
+  var sw = el.scrollWidth, cw = el.clientWidth; if (sw > cw + 1) return true; if (sw < cw) return false;   // v1.31: 1px 차이는 소수점 폭의 반올림(scrollWidth 올림, clientWidth 내림)이라 아래에서 실제 글자 폭으로 잰다. 전에는 딱 맞는 한 줄 이름이 가장 작은 글자로 줄었다(도감 Mammoth 9px, 두 줄 이름은 11px)
   try { var rg = document.createRange(), cs = getComputedStyle(el); rg.selectNodeContents(el); return rg.getBoundingClientRect().width > el.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) + 0.25; } catch (e) { return false; }
 }
 function i18nFit(el) {
@@ -205,14 +205,26 @@ function i18nFit(el) {
   while (fs > min && i18nOverX(el)) { fs -= fs > 20 ? 2 : 1; el.style.fontSize = fs + 'px'; }
   if (i18nOverX(el) && !el.matches('.chCard .ccT b')) el.style.whiteSpace = 'normal'; // 가장 작게 해도 넘치면 줄바꿈 허용(한 줄 제목은 말줄임)
 }
-// 웨이브 단추: 글자가 두 줄이 되어 단추 높이를 넘으면 글자를 1px씩 줄임(11px까지)
-function i18nFitWave() {
-  var b = document.getElementById('bWave'), l = document.getElementById('waveLbl'), t, fs;
-  if (!b || !l || !b.clientHeight) return;
-  t = l.querySelectorAll('b, em'); t.forEach(function (e) { e.style.fontSize = ''; });
-  if (b.scrollHeight <= b.clientHeight && l.scrollWidth <= l.clientWidth) return;
-  fs = t.length ? Math.round(parseFloat(getComputedStyle(t[0]).fontSize)) : 14;
-  while (fs > 11 && (b.scrollHeight > b.clientHeight || l.scrollWidth > l.clientWidth)) { fs--; t.forEach(function (e) { e.style.fontSize = fs + 'px'; }); }
+// 웨이브 단추: 번역된 글자를 단추 폭에 맞춤. v1.31부터 모든 언어가 tfWaveLbl(tf_v131.js)을 같이 씀(전에는 여기서 11px까지만 줄여 얇은 막대에서 두 줄이 잘렸다)
+function i18nFitWave() { if (typeof tfWaveLbl === 'function') tfWaveLbl(); }
+// v1.31: 낱말 맞춤. 두 줄이 되는 작은 딱지(편성 창의 시대 딱지)에서 가장 긴 낱말이 칸보다 넓으면 낱말 가운데가 끊겼다('Medie/val', 'Kingdo/ms'). 가장 긴 낱말이 들어갈 때까지 0.5px씩 줄인다
+var I18N_WFIT = [['.loT .loEra', 6.5]];
+var I18N_WFIT_SEL = I18N_WFIT.map(function (f) { return f[0]; }).join(',');
+var i18nWCtx = null;
+function i18nWordFit(el) {
+  var min = 6.5, i, ws, mx = 0;
+  for (i = 0; i < I18N_WFIT.length; i++) if (el.matches(I18N_WFIT[i][0])) { min = I18N_WFIT[i][1]; break; }
+  el.style.fontSize = '';
+  if (!el.parentElement || !el.parentElement.clientWidth) return;
+  try {
+    var cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 8;
+    var avail = el.parentElement.clientWidth - 2 * el.offsetLeft - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (!i18nWCtx) i18nWCtx = document.createElement('canvas').getContext('2d');
+    i18nWCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+    ws = el.textContent.split(/\s+/);
+    for (i = 0; i < ws.length; i++) mx = Math.max(mx, i18nWCtx.measureText(ws[i]).width);
+    if (mx > avail && avail > 8) el.style.fontSize = Math.max(min, Math.floor(fs * avail / mx * 2) / 2) + 'px';
+  } catch (e) { }
 }
 function i18nRefit() { if (!I18N.on) return; try { requestAnimationFrame(function () { i18nFitIn(document.body); }); } catch (e) { } } // 화면이 바뀐 뒤(숨어 있을 때는 폭이 0이라 못 맞춤)
 function i18nFitIn(root) {
@@ -220,6 +232,8 @@ function i18nFitIn(root) {
   var up = root.closest(I18N_FIT_SEL);
   if (up) i18nFit(up);
   root.querySelectorAll(I18N_FIT_SEL).forEach(i18nFit);
+  var upW = root.closest(I18N_WFIT_SEL); if (upW) i18nWordFit(upW);
+  root.querySelectorAll(I18N_WFIT_SEL).forEach(i18nWordFit);
   if (root.closest('#bWave')) i18nFitWave();
 }
 
@@ -336,7 +350,7 @@ function i18nAudit(code) {
     } catch (e) { bad['점검 오류(' + k + '): ' + e] = 1; } });
     chk('화력 +35%'); chk('웨이브 금화 30 → 55'); chk('처치 12');
     ENEMY_ORDER.forEach(function (k) {
-      var E = ENEMIES[k]; chk(E.name); chk(E.desc); chk(E.name.replace(/^.* /, ''));
+      var E = ENEMIES[k]; chk(E.name); chk(E.desc);
       chk('체력 ' + Math.round(E.hp * HPK) + (E.armor ? ', 갑옷 ' + Math.round(E.armor * 100) + '%' : '') + (E.mres ? ', 마법 ' + (E.mres > 0 ? '저항 ' : '약점 ') + Math.round(Math.abs(E.mres) * 100) + '%' : '') + ', 속도 ' + E.spd + ', 성문 피해 ' + E.leak);
     });
     MAPS.forEach(function (M, i) {

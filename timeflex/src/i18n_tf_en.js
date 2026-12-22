@@ -1116,7 +1116,36 @@ I18N_ROWS.push.apply(I18N_ROWS, [
   ["현금 결제는 없습니다. 보석은 게임 안에서만 모읍니다.", "There are no cash payments. Gems are earned only in the game."],
   ["보기", "View"],
   ["가기", "Go"],
-  ["기관포@편성", "Auto-cannon"]
+  ["기관포@편성", "Auto-cannon"],
+  // v1.31 탑 상세(편성 → 상세, 도감 → 탑): 코드에서 이어 붙이는 글자라 틀로 옮김
+  ["{0}단계 {s} (궁극)", "Lv. {0} {s} (Ultimate)"],
+  ["{0}단계 {s}", "Lv. {0} {s}"],
+  ["A {s}", "A: {s}"],
+  ["B {s}", "B: {s}"],
+  ["궁극: {s}", "Ultimate: {s}"],
+  ["{s} (아직 없는 탑)", "{s} (not owned yet)"],
+  ["땅 공격", "Hits ground"],
+  ["하늘 공격", "Hits air"],
+  ["바다 공격", "Hits sea"],
+  ["땅, 하늘 공격", "Hits ground, air"],
+  ["땅, 바다 공격", "Hits ground, sea"],
+  ["하늘, 바다 공격", "Hits air, sea"],
+  ["땅, 하늘, 바다 공격", "Hits ground, air, sea"],
+  ["갈래 변신(4, 5단계)은 {s} 판, 궁극(6단계)은 {t} 판을 이기면 열립니다", "Path evolution (Lv. 4, 5) unlocks after winning stage {s}, the Ultimate (Lv. 6) after stage {t}"],
+  ["궁극(6단계)은 {s} 판을 이기면 열립니다", "The Ultimate (Lv. 6) unlocks after winning stage {s}"],
+  ["합체는 {s} 판을 이기면 열립니다", "Fusion unlocks after winning stage {s}"],
+  // v1.31 옛 사전의 다른 뜻이 붙던 적 이름(5장 약탈자가 Goblin으로 나옴)
+  ["약탈자", "Raider"],
+  ["헬기", "Helicopter"],
+  // v1.31 도감 적 설명의 수치 줄(체력, 속도는 있었는데 이 조각이 없어 줄 전체가 한글로 남았다)
+  ["생명 피해 {0}", "Life damage {0}"],
+  ["남은 적을 모두 막으면 승리", "Stop the last enemies to win"],
+  ["정예", "Elite"],
+  ["정예 부족", "Elite Tribe"],
+  ["원시@딱지", "Stone Age"],
+  ["소리가 안 나면 휴대폰 미디어 볼륨을 올려 주세요.", "No sound? Turn up your device's media volume."],
+  // v1.31 편성 창 안내: 두 줄 칸에서 잘리던 긴 문장을 줄임
+  ["탑을 누르면 편성에 넣거나 뺍니다. 물 칸이 있는 판은 수상 탑, 하늘 적이 오는 판은 대공 탑을 챙기세요.", "Tap a tower to add or remove it. Bring water towers for stages with water, anti-air towers for flying enemies."]
 ]);
 // v1.28 이야기 다시 쓰기(tf_story.js): 새 대사 영어
 if (typeof TF_STORY_EN !== 'undefined') I18N_ROWS.push.apply(I18N_ROWS, TF_STORY_EN);

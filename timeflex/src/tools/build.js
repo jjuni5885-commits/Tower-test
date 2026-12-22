@@ -34,14 +34,18 @@ const planned = ['util.js', 'data.js', '?data_towers2.js', '?data_enemies2.js', 
   'art_core.js', 'art_map.js', '?art_map2.js', '?art_map3.js', 'art_tower.js', '?art_tower2.js', '?art_tower3.js', '?art_tower4.js',
   'art_enemy.js', '?art_enemy_ch2.js', '?art_enemy_ch3.js', '?art_enemy_ch4.js', '?tf_art_enemy.js', '?tf_art_enemy2.js', '?tf_art_v3.js', '?tf_art_v3_cfg.js', '?tf_spr.js', '?tf_art_tower.js', '?tf_art_tower2.js', '?tf_art_map.js', 'art_fx.js', '?art_fx2.js', 'render.js', '?render_tw.js', '?render_units.js',
   'audio.js', '?audio2.js', 'ui_art.js', '?ui_art2.js', 'ui.js', 'meta.js', 'gacha.js', '?chapters.js', '?loadout.js', '?admin.js', '?bonus.js', '?ui_v22.js', '?tf_audio.js', '?tf_music.js', '?tf_sfx2.js', '?tf_bgm_data.js', '?tf_bgm.js', '?tf_ui.js', '?tf_v17.js', '?tf_art18_data.js', '?tf_v18.js', '?tf_wheel.js', '?tf_deco_data.js', '?tf_deco.js', '?tf_walk_data.js', '?tf_walk.js', '?tf_map_data.js', '?tf_map.js', '?tf_feel.js', '?tf_wpn.js', '?tf_lm_data.js', '?tf_lm.js', '?tf_punch.js', '?tf_ult.js', '?tf_ultart_data.js', '?tf_ult2.js', '?tf_soldier.js', '?tf_trait.js', '?tf_chal.js', '?tf_daily.js', '?tf_newtw.js', '?tf_syn.js', '?tf_sky.js', '?tf_twread.js', '?tf_polish.js', '?tf_story.js',
-  'i18n_data.js', 'i18n_v13_ui.js', 'i18n_v13_maps.js', '?i18n_v20.js', '?i18n_tf_en.js', 'i18n.js', 'main.js', '?portal.js', '?tf_side.js', '?tf_v130.js', '?tf_obmark.js'];
+  'i18n_data.js', 'i18n_v13_ui.js', 'i18n_v13_maps.js', '?i18n_v20.js', '?i18n_tf_en.js', 'i18n.js', 'main.js', '?portal.js', '?tf_side.js', '?tf_v130.js', '?tf_obmark.js', '?tf_v131.js'];
 const order = planned.filter(f => f[0] !== '?' || fs.existsSync(path.join(SRC, f.slice(1)))).map(f => f.replace(/^\?/, '')).filter(f => !(PORTAL && f === 'admin.js'));
 // 최상위 이름 겹침 검사 (한 함수 안에 이어 붙이면 뒤의 것이 앞의 것을 덮어씀)
 const seen = {}; let dup = 0;
 order.forEach(f => { const src = S(f); const re = /^(?:function\s+([A-Za-z_$][\w$]*)|var\s+([A-Za-z_$][\w$]*))/gm; let m; while ((m = re.exec(src))) { const n = m[1] || m[2]; if (seen[n] && seen[n] !== f) { console.error('겹친 이름', n, seen[n], f); dup++; } else if (seen[n] === f && m[1]) { console.error('같은 파일 안 겹친 함수', n, f); dup++; } seen[n] = f; } });
 if (dup) { console.error('이름 겹침', dup, '건 → 빌드 중단'); process.exit(1); }
 for (const f of order) { try { new (require('vm').Script)(S(f), { filename: f }); } catch (e) { console.error('문법 오류', f, e.message); process.exit(1); } }
-let js = '(function(){"use strict";\n' + order.map(f => '// ---- ' + f + ' ----\n' + S(f)).join('\n') + '\n})();';
+// v1.31 용량: 줄 전체가 주석(//)인 줄은 빌드본에서 뺀다(약 320KB. 포털 한도 20MB까지 남은 자리가 20KB대였음). 줄 끝 주석과 코드는 그대로.
+// 원본에 백틱 문자열이나 여러 줄 문자열이 없어 안전하고(2026-12-22 acorn으로 115개 파일의 구문 나무가 같음을 확인), 뺀 뒤 문법 검사를 한 번 더 한다. 주석을 남기려면 KEEP_COMMENTS=1
+const KEEP = !!process.env.KEEP_COMMENTS;
+const strip = (f, t) => { if (KEEP) return t; const o = t.replace(/^[ \t]*\/\/[^\n]*\n/gm, ''); try { new (require('vm').Script)(o, { filename: f }); } catch (e) { console.error('주석을 뺀 뒤 문법 오류', f, e.message); process.exit(1); } return o; };
+let js = '(function(){"use strict";\n' + order.map(f => '// ---- ' + f + ' ----\n' + strip(f, S(f))).join('\n') + '\n})();';
 js = js.replace(/<\/script/gi, '<\\/script');
 let html = S(PORTAL ? 'template_portal.html' : 'template.html');
 const fp = fs.existsSync(path.join(OUT, 'font.css')) ? path.join(OUT, 'font.css') : path.join(SRC, 'font.css');   // 저장소에는 src/font.css(글꼴 잘라 둔 것)

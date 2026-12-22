@@ -132,7 +132,7 @@ function tfsTick(force) {
         h2 += '<div class="tfsE' + (E.boss ? ' boss' : '') + '"><img src="' + enemyIcon(k, 64) + '" alt=""><span>' + esc(E.name) + (typeof tfTraitHtml === 'function' ? tfTraitHtml(k) : '') + (E.boss ? '<em>우두머리</em>' : d === 'a' ? '<em class="a">하늘</em>' : d === 's' ? '<em class="s">바다</em>' : '') + tfsWeak(g, k) + '</span><b>×' + info.types[k] + '</b></div>';
       });
       if (ks.length > 6) h2 += '<div class="tfsMore">+' + (ks.length - 6) + '</div>';
-    } else h2 = '<div class="tfsDone">마지막 웨이브</div>';
+    } else h2 = '<div class="tfsDone">남은 적을 모두 막으면 승리</div>';   // v1.31: 제목과 내용이 둘 다 '마지막 웨이브'였다
     $('tfsEnemies').innerHTML = h2;
     $('tfsNextT').textContent = info ? '다음 웨이브' : '마지막 웨이브';
   }

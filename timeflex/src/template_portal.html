@@ -7,8 +7,8 @@
 <title>Time Flex: Time War</title>
 <style>/*FONTS*/</style>
 <style>/*STYLE*/</style>
-<script>/* 처음 온 사람(저장 없음): 글을 읽는 동안 타이틀이 비치지 않게 가림. portal.js portalFirstRun이 1-1 전투를 연 뒤 푼다 */try{if(!localStorage.getItem('timeflex.v1')){document.documentElement.className+=' tfFirst';setTimeout(function(){document.documentElement.classList.remove('tfFirst');},15000);}}catch(e){}</script>
-<style>html.tfFirst #sTitle{visibility:hidden}html.tfFirst body{background:#0a0c24!important}html.tfFirst body::after{content:'';position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:5px solid rgba(255,255,255,.18);border-top-color:#ffc83d;border-radius:50%;animation:tfSpin .8s linear infinite;z-index:999;pointer-events:none}@keyframes tfSpin{to{transform:rotate(360deg)}}</style>
+<script>/* 불러오는 중 표시(v1.31): 20MB 파일이 다 올 때까지(느린 휴대폰은 20초쯤) 타이틀에 죽은 시작 단추 대신 불러오는 막대를 보인다. html.tfLd는 tf_v131.js가 준비되면 푼다. 한국어가 아니면 제목도 영어(html.tfEn). 언어 고르는 순서는 i18n.js i18nDetect와 같다 */(function(){var d=document.documentElement,l='',a,i;try{l=(/[?&#]lang=(ko|en)\b/.exec(location.search+location.hash)||[])[1]||''}catch(e){}try{if(!l){l=localStorage.getItem('lastarrow.lang')||'';if(l!=='ko'&&l!=='en')l=''}}catch(e){l=''}if(!l){try{a=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']}catch(e){a=[]}for(i=0;i<a.length&&!l;i++){if(/^ko([-_]|$)/i.test(a[i]))l='ko';else if(/^en([-_]|$)/i.test(a[i]))l='en'}}d.className+=' tfLd'+(l==='ko'?'':' tfEn');d.lang=l==='ko'?'ko':'en';setTimeout(function(){d.classList.remove('tfLd')},120000)})();</script>
+<script>/* 처음 온 사람(저장 없음): 불러온 뒤 타이틀의 시작 단추가 잠깐 비치지 않게 html.tfFirst를 건다. portal.js portalFirstRun이 1-1 전투를 연 뒤 푼다. v1.31: 빈 화면에 도는 고리 대신 제목과 불러오는 막대(style_v131.css) */try{if(!localStorage.getItem('timeflex.v1')){document.documentElement.className+=' tfFirst';setTimeout(function(){document.documentElement.classList.remove('tfFirst');},120000);}}catch(e){}</script>
 </head>
 <body>
 <div id="app">
@@ -48,6 +48,8 @@
     </div>
     <div class="tgem stat gem"><img data-uic="gem" alt=""><b class="gemN">0</b></div>
     <div class="tap">화면을 눌러 시작</div>
+    <div class="tld" translate="no"><i><u></u></i><b class="tldK">불러오는 중</b><b class="tldE">Loading</b></div>
+    <script>/* 영어 사용자: 내려받는 동안에도 제목이 영어로 보이게(불러온 뒤 i18n.js는 한글이 있는 글자만 옮기므로 그대로 둔다. 사전의 같은 줄과 맞출 것) */if(/\btfEn\b/.test(document.documentElement.className))(function(q,t){for(var i=0;i<q.length;i++){var e=document.querySelector('#sTitle .logo .'+q[i]);if(e)e.textContent=t[i]}})(['l0','l1','l3'],['Time Defense Strategy','Time Flex','Time War']);</script>
     <div class="ver" id="ver"></div>
   </section>
 

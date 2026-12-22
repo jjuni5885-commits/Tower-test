@@ -205,12 +205,17 @@ var UL = [];
   var fitW = -1;
   function fit() {
     var bt = $('bottom'); if (!bt) return; var nv = 0; [].forEach.call(bt.querySelectorAll('.sk'), function (e) { if (e.offsetWidth) nv++; });
-    var w = bt.clientWidth + ':' + nv + ':' + ($('bWave') ? $('bWave').textContent.length : 0); if (w === fitW) return;
-    var cl = document.body.classList, nx = $('bWave');
+    // v1.31: 단계를 웨이브 단추의 글자 길이가 아니라 단추에 남는 폭으로 정한다. 전에는 '다음 웨이브 +30'처럼 글자가 길어질 때마다 단계가 바뀌어 웨이브마다 기술 단추 크기와 필살기 자리가 바뀌었다
+    // 순서: 그대로 → 작게(skT1) → 필살기를 막대 위로(ultUp) → 위로 + 작게 → 위로 + 가장 작게(skT2). 남는 폭에 글자를 맞추는 일은 tfWaveLbl(tf_v131.js)
+    var cl = document.body.classList, nx = $('bWave'), cmp = cl.contains('uibC');
+    var w = bt.clientWidth + ':' + nv + ':' + (cmp ? 'c' : 't'); if (w === fitW) return;
+    var was = (cl.contains('skT1') ? 1 : 0) + (cl.contains('skT2') ? 2 : 0) + (cl.contains('ultUp') ? 4 : 0), need = cmp ? 118 : 132;
     cl.remove('skT1', 'skT2', 'ultUp');
-    function ok() { var R = bt.getBoundingClientRect(), S = btn.getBoundingClientRect(); return S.right <= R.right + 0.5 && (!nx || !nx.offsetWidth || nx.scrollWidth <= nx.clientWidth + 1); }
-    if (!ok()) { cl.add('skT1'); if (!ok()) { cl.remove('skT1'); cl.add('ultUp'); if (!ok()) cl.add('skT2'); } }
+    function ok() { var R = bt.getBoundingClientRect(), S = btn.getBoundingClientRect(); return S.right <= R.right + 0.5 && (!nx || !nx.offsetWidth || nx.getBoundingClientRect().width >= need - 0.5); }
+    if (!ok()) { cl.add('skT1'); if (!ok()) { cl.remove('skT1'); cl.add('ultUp'); if (!ok()) { cl.add('skT1'); if (!ok()) { cl.remove('skT1'); cl.add('skT2'); } } } }
     fitW = w;
+    var now = (cl.contains('skT1') ? 1 : 0) + (cl.contains('skT2') ? 2 : 0) + (cl.contains('ultUp') ? 4 : 0);
+    try { if (now !== was && typeof updateWaveBtn === 'function') updateWaveBtn(true); else if (typeof tfWaveLbl === 'function') tfWaveLbl(); } catch (e) { }   // 폭이 바뀌었으면 적 그림 수와 글자를 새 폭에 맞춤
   }
   window.addEventListener('resize', function () { fitW = -1; });
   function fire() {

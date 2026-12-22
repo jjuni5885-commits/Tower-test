@@ -305,6 +305,7 @@ function updateWaveBtn(force) {
   else if (state.indexOf('auto') === 0) f = Math.min(1, g.clearT / AUTO_GAP);
   else if (state.indexOf('ready') === 0) f = 1;
   $('waveRing').style.strokeDashoffset = (138 * (1 - f)) + '';
+  if (typeof tfWaveLbl === 'function') tfWaveLbl();   // v1.31 글자를 단추 폭에 맞춤(다른 언어는 번역된 뒤 i18n.js가 한 번 더 부름)
 }
 function hudSkills() {
   ['rain', 'wall', 'last'].forEach(function (k) { var b = $('sk_' + k); b.classList.toggle('lock', !G.unlockedSkills[k]); b.classList.remove('finale'); });

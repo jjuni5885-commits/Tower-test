@@ -19,6 +19,12 @@ document.addEventListener('keydown', function (e) {
   var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   if (!$('story').classList.contains('hide')) return;   // 이야기 장면은 tf_story.js가 받음
   var key = e.key, M = $('modal');
+  // v1.31 새 탑 획득 창(#rwLayer)이 떠 있으면 그 창의 확인만 누른다. 전에는 Enter가 밑에 깔린 결과 창의 '다음 지역'을 눌러 판 창이 획득 창 밑에 겹쳐 떴다
+  if ($('rwLayer')) {
+    e.stopImmediatePropagation();
+    if (key === 'Enter' || key === ' ' || key === 'Escape') { e.preventDefault(); var ok = $('rwOk'); if (ok) ok.click(); }
+    return;
+  }
   if (!UI.modalOpen) {
     // 탑 창 닫기 (PC 옆 상점에서 탑을 고른 중이면 tf_side.js가 고르기를 취소)
     if (key === 'Escape' && UI.scr === 'battle' && UI.tray && !(typeof TFS !== 'undefined' && TFS.pick)) { e.preventDefault(); trayClose(); }

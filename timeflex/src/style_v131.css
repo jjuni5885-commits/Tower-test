@@ -1,0 +1,61 @@
+/* ===== v1.31 출시 점검 손질 ===== */
+/* 웨이브 단추: 폭은 기술 단추가 쓰고 남은 만큼(글자 길이로 늘어나지 않음 → 웨이브마다 기술 단추 크기가 바뀌지 않음). 글자는 조각(이름, 보너스)마다 한 줄.
+   넉넉한 막대에서는 보너스가 둘째 줄로 내려갈 수 있고, 얇은 막대(uibC)에서는 한 줄에서 tfWaveLbl(tf_v131.js)이 글자를 줄이거나 이름을 숨긴다 */
+#bWave { min-width: 0; }
+#bWave .wl { flex-wrap: wrap; row-gap: 0; }
+#bWave .wl b, #bWave .wl em { flex: none; white-space: nowrap; }
+body.uibC #bWave .wl { flex-wrap: nowrap; white-space: nowrap; }
+#bWave.wlNoLb .wl b { display: none; }
+/* 편성 창 안내 글(고른 탑이 없을 때): 그림과 단추가 없어 세 줄까지 */
+.loInfo .loIT:only-child p { -webkit-line-clamp: 3; }
+/* PC 옆 판: 낮은 화면(작은 창, 휴대폰 가로)에서 아래로 넘쳐 시작 단추와 다음 웨이브가 잘리던 것, 좁은 옆에서 탑 칸 셋째 줄이 잘리던 것 */
+.tfsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tfsNarrow .tfsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tfsSide > .tfsCard { flex: none; }
+.tfsSide > .tfsCard.tfsNext { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }   /* 남는 높이만큼만: 목록이 잘리고 시작 단추는 늘 보임 */
+.tfsNext > h4, .tfsGo { flex: none; }
+#tfsEnemies { flex: 0 1 auto; min-height: 0; overflow: hidden; flex-wrap: wrap; align-content: flex-start; }   /* 줄바꿈: 높이에 안 들어가는 줄은 옆 열로 넘어가 통째로 가려짐(반쯤 잘린 줄이 안 보이게) */
+#tfsEnemies > * { flex: none; width: 100%; box-sizing: border-box; }
+.tfsGo { white-space: nowrap; }
+.tfsNarrow .tfsGo { gap: 6px; padding-left: 6px; padding-right: 6px; } .tfsNarrow .tfsGo b { font-size: 16px; }
+@media (max-height: 600px) {
+  .tfsSide { top: 10px; max-height: calc(100vh - 20px); gap: 8px; }
+  .tfsStage { padding: 7px 10px 8px; } .tfsStage em, .tfsBest { display: none; } .tfsStage b { font-size: 17px; margin: 0 0 4px; }
+  .tfsStats { padding: 6px 10px; } .tfsSt img { width: 24px; height: 24px; } .tfsSt b { font-size: 19px; } .tfsSt span { display: none; }
+  .tfsCard h4 { font-size: 16px; margin-bottom: 5px; }
+  .tfsGo { margin-top: 7px; padding: 7px; }
+  .tfsKeys, .tfsPor { display: none; }
+  .tfsT { padding: 3px 2px; } .tfsT > img { width: 38px; height: 38px; } .tfsHint { margin-top: 5px; font-size: 12px; }
+}
+/* 불러오는 중(html.tfLd: 틀의 머리 스크립트가 걸고 tf_v131.js가 준비되면 푼다. html.tfFirst: 포털판 처음 온 사람, 1-1 전투가 열릴 때까지): 시작 단추와 보석 칸을 숨기고 그 자리에 막대 */
+.tld { display: none; position: absolute; left: 0; right: 0; bottom: calc(13% + var(--sab, 0px)); text-align: center; pointer-events: none; }
+html.tfLd .tld, html.tfFirst .tld { display: block; }
+html.tfLd .tap, html.tfLd .tgem, html.tfFirst .tap, html.tfFirst .tgem { visibility: hidden; }
+.tld i { display: block; position: relative; width: min(220px, 60%); height: 12px; margin: 0 auto 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 2px rgba(255, 233, 168, 0.4); overflow: hidden; }
+.tld u { position: absolute; top: 3px; bottom: 3px; left: 0; width: 36%; border-radius: 4px; background: linear-gradient(90deg, #ffe9a8, #ffb52e); animation: tldRun 1.2s ease-in-out infinite; }
+@keyframes tldRun { 0% { transform: translateX(-105%); } 100% { transform: translateX(285%); } }
+.tld b { font-family: 'BHS', 'CUTE', sans-serif; font-weight: 400; font-size: 15px; letter-spacing: 3px; padding-left: 3px; color: #ffe9a8; text-shadow: 0 2px 6px #000; }
+.tld .tldE, html.tfEn .tld .tldK { display: none; } html.tfEn .tld .tldE { display: inline; }
+/* 영어 제목: 내려받는 동안에도 불러온 뒤와 같은 모양(i18n.js I18N_FIX_ALL, I18N_FIX.en의 제목 규칙과 같은 값) */
+html.tfEn .logo .l1 { white-space: nowrap; } html.tfEn .logo .l3 { font-size: 24px; letter-spacing: 2px; padding-left: 2px; white-space: nowrap; } html.tfEn .logo .l3::before, html.tfEn .logo .l3::after { width: 22px; } html.tfEn .logo .l2 { display: none; }
+
+/* ---------- 보상 단추(도감 보석 받기) ----------
+   2장부터의 테마 단추 규칙(body:not([data-ch="1"]) .btn, style_ch.css)이 금빛 바탕을 흰 바탕으로 덮어, 흰 글자에 갈색 테두리만 남아 안 읽혔다 */
+body:not([data-ch="1"]) .btn.reward { color: #fff; background: linear-gradient(180deg, #fff3a6 0%, #ffd23a 46%, #ffae00 100%); background-origin: border-box; border-color: transparent; box-shadow: 0 4px 0 #d98a00, 0 8px 14px rgba(217, 138, 0, 0.3); }
+body:not([data-ch="1"]) .btn.reward:active { box-shadow: 0 2px 0 #d98a00; }
+
+/* ---------- PC 옆 판 탑 격자: 긴 영어 이름 ----------
+   'Chariot …'처럼 말줄임으로 잘리던 것. i18n.js가 10px까지 줄이고 그래도 넘치면 두 줄로 바꾼다(I18N_FIT '.tfsT span'). 두 줄 이름이 섞여도 값은 칸 아래에 나란히 */
+.tfsT span { text-align: center; word-break: normal; overflow-wrap: normal; }
+.tfsT i { margin-top: auto; }
+
+/* ---------- 편성 창 탑 칸의 물방울, 별 딱지 ----------
+   칸 아래에서 15px 위에 두어, 이름이 두 줄인 칸이 섞인 줄(영어)에서는 이름 글자를 덮었다('Turtl💧', 'Battlesh💧'). 그림(40px) 아래 모서리에 고정. 한국어 한 줄 이름일 때의 자리와 같다 */
+.loT .loW { bottom: auto; top: 29px; }
+.loT .loSt { bottom: auto; top: 30px; }
+/* 폭 360 폰에서 한국어 '오벨리스크'가 말줄임으로 잘렸다(46px 글자, 44px 칸) */
+@media (max-width: 380px) { .loT span { font-size: 10px; letter-spacing: -0.2px; } }
+
+/* ---------- 알림(토스트)이 막대 위 필살기 단추를 덮던 것 ---------- (tf_v131.js가 전투 화면에서 필살기 단추가 위로 올라가 있을 때만 tfUp을 붙임) */
+#toast.tfUp { bottom: calc(176px + var(--gb)); }
+#toast { text-wrap: balance; }   /* 두 줄이 될 때 마지막 줄에 낱말 하나만 남지 않게(지원하는 브라우저만) */
