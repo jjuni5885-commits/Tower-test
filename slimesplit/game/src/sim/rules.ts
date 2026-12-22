@@ -42,7 +42,7 @@ export type Ev =
   | { t: 'hit'; src: number; dst: number; dir: number }
   | { t: 'split'; id: number; dir: number }
   | { t: 'piece'; id: number; from: number; to: number; size: number; side: Side }
-  | { t: 'gone'; id: number; at: number; why: 'pop' | 'crush' | 'fall' | 'evap'; size: number; side: Side }
+  | { t: 'gone'; id: number; at: number; why: 'pop' | 'crush' | 'fall' | 'evap'; size: number; side: Side; from?: number; dir?: number } // from, dir: 날아가다 사라진 조각의 출발 칸과 방향(화면용)
   | { t: 'merge'; into: number; from: number; size: number }
   | { t: 'grow'; id: number; size: number }
   | { t: 'intent'; id: number; dir: number }
@@ -150,7 +150,7 @@ function fly(s: State, side: Side, size: number, x: number, y: number, dir: numb
       if (side === 1) s.stats.crush++;
       if (RULES.edge === 'crush' || size <= 1) {
         lose(s, side, size);
-        s.ev?.push({ t: 'gone', id: -1, at: y * s.w + x, why: 'crush', size, side });
+        s.ev?.push({ t: 'gone', id: -1, at: y * s.w + x, why: 'crush', size, side, from, dir });
         return;
       }
       lose(s, side, 1);
@@ -160,7 +160,7 @@ function fly(s: State, side: Side, size: number, x: number, y: number, dir: numb
     if (s.tiles[ny * s.w + nx] === T_PIT) {
       if (side === 1) s.stats.fall++;
       lose(s, side, size);
-      s.ev?.push({ t: 'gone', id: -1, at: ny * s.w + nx, why: 'fall', size, side });
+      s.ev?.push({ t: 'gone', id: -1, at: ny * s.w + nx, why: 'fall', size, side, from, dir });
       return;
     }
     const o = unitAt(s, nx, ny);
@@ -169,7 +169,7 @@ function fly(s: State, side: Side, size: number, x: number, y: number, dir: numb
       if (RULES.unitHit === 'crush') {
         if (side === 1) s.stats.crush++;
         lose(s, side, size);
-        s.ev?.push({ t: 'gone', id: -1, at: y * s.w + x, why: 'crush', size, side });
+        s.ev?.push({ t: 'gone', id: -1, at: y * s.w + x, why: 'crush', size, side, from, dir });
         return;
       }
       placePiece(s, side, size, x, y, from);

@@ -1,4 +1,4 @@
-// 도형으로 그리는 임시 그림(Gemini 그림이 오기 전). 아트 가이드 색과 모양을 따른다
+// 그림: 슬라임 몸은 Gemini 그림, 판과 마디와 효과는 코드. 아트 가이드 색과 모양을 따른다
 // 아군: 청록 젤 + 둥근 코어, 적: 주황 젤 + 마름모 코어. 크기 = 몸 크기 + 코어 둘레 굵은 마디 수. 눈 없음
 import { T_WALL, T_PIT, T_CAT } from '../sim/rules';
 import { SPRITES } from './sprites_data';
@@ -22,64 +22,97 @@ export const COL = {
   metal: '#8a7a5a', metalHi: '#d8c08a', text: '#e8ecf4', dim: '#8b93a7', danger: '#ff4d5e',
 };
 
-export function slimeRadius(cell: number, size: number) { return cell * (0.2 + 0.065 * size); }
+export function slimeRadius(cell: number, size: number) { return cell * (0.225 + 0.06 * size); }
 
-// 판 칸 하나
+// 제목, 단추용 글꼴(없는 글자와 글꼴을 못 읽은 때는 기기 글꼴)
+export const HF = (px: number) => `${Math.round(px)}px SSD, system-ui, sans-serif`;
+
+// 판 색(퍼즐 10판마다, 섬 2개마다 바뀜): [밝은 칸, 어두운 칸, 줄눈, 룬 빛]
+export const THEMES: [string, string, string, string][] = [
+  ['#343d55', '#2b3348', '#0b0e16', '216,192,138'],
+  ['#2c4a4a', '#243d40', '#081214', '140,230,200'],
+  ['#41365c', '#362d4e', '#0d0a16', '200,160,255'],
+  ['#523a36', '#44302e', '#140b0a', '255,180,120'],
+  ['#2c4468', '#253a5a', '#080e18', '150,200,255'],
+];
+let theme = 0;
+export function setTheme(i: number) { theme = ((i % THEMES.length) + THEMES.length) % THEMES.length; }
+
+// 글꼴을 다 읽으면 번호가 오른다(글자를 미리 그려 둔 그림을 다시 그리게)
+export let fontEpoch = 0;
+export function bumpFont() { fontEpoch++; }
+
+// 판 칸 하나 = 안 움직이는 부분(drawTileBase, 한 번 그려 두고 씀) + 움직이는 부분(drawTileLive, 매 화면)
 export function drawTile(ctx: CanvasRenderingContext2D, t: number, x: number, y: number, c: number, seed: number, time: number) {
+  drawTileBase(ctx, t, x, y, c, seed); drawTileLive(ctx, t, x, y, c, seed, time);
+}
+export function drawTileLive(ctx: CanvasRenderingContext2D, t: number, x: number, y: number, c: number, seed: number, time: number) {
+  if (t === T_PIT) {
+    // 빨려 드는 소용돌이
+    ctx.save(); ctx.beginPath(); ctx.rect(x + 8, y + 8, c - 16, c - 16); ctx.clip();
+    ctx.strokeStyle = 'rgba(170,130,255,0.30)'; ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      for (let j = 0; j <= 16; j++) { const tt = j / 16, an = time * 1.6 + k * 2.1 + tt * 5, rr = c * 0.42 * (1 - tt); const px = x + c / 2 + Math.cos(an) * rr, py = y + c / 2 + Math.sin(an) * rr * 0.8; if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (t === T_CAT) {
+    const cx = x + c / 2, cy = y + c / 2, p = 0.8 + 0.2 * Math.sin(time * 3 + seed);
+    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, c * 0.45);
+    g.addColorStop(0, `rgba(190,140,255,${0.45 * p})`); g.addColorStop(1, 'rgba(190,140,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, c, c);
+    const bob = Math.sin(time * 2.2 + seed) * c * 0.025;
+    ctx.fillStyle = '#c9a6ff';
+    ctx.beginPath(); ctx.moveTo(cx, cy - c * 0.22 + bob); ctx.lineTo(cx + c * 0.12, cy + bob); ctx.lineTo(cx, cy + c * 0.22 + bob); ctx.lineTo(cx - c * 0.12, cy + bob); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.beginPath(); ctx.moveTo(cx, cy - c * 0.22 + bob); ctx.lineTo(cx + c * 0.04, cy - c * 0.02 + bob); ctx.lineTo(cx - c * 0.06, cy + bob); ctx.closePath(); ctx.fill();
+  }
+}
+export function drawTileBase(ctx: CanvasRenderingContext2D, t: number, x: number, y: number, c: number, seed: number) {
   const r = ((seed * 9301 + 49297) % 233280) / 233280;
-  ctx.fillStyle = r < 0.5 ? COL.slate : COL.slate2;
-  ctx.fillRect(x + 1, y + 1, c - 2, c - 2);
-  // 판암 결
-  ctx.strokeStyle = 'rgba(255,255,255,0.035)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(x + c * r, y + 3); ctx.lineTo(x + c * (1 - r) * 0.8 + 4, y + c - 3);
-  ctx.stroke();
-  if (r > 0.82) { // 룬 각인
-    ctx.strokeStyle = 'rgba(216,192,138,0.10)';
+  const T = THEMES[theme], odd = (Math.round(x / c) + Math.round(y / c)) % 2 === 0;
+  // 돌 타일: 줄눈 위에 살짝 둥근 판, 왼쪽 위가 밝고 오른쪽 아래가 어둡다
+  ctx.fillStyle = T[2]; ctx.fillRect(x, y, c, c);
+  ctx.fillStyle = odd ? T[0] : T[1];
+  ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, c - 3, c - 3, c * 0.07); ctx.fill();
+  const sg = ctx.createLinearGradient(x, y, x + c, y + c);
+  sg.addColorStop(0, 'rgba(255,255,255,0.10)'); sg.addColorStop(0.5, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, c - 3, c - 3, c * 0.07); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x + 3, y + c - 5); ctx.lineTo(x + 3, y + 3); ctx.lineTo(x + c - 5, y + 3); ctx.stroke();
+  // 돌 결
+  ctx.strokeStyle = 'rgba(0,0,0,0.16)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x + c * (0.15 + r * 0.7), y + 4); ctx.lineTo(x + c * (0.3 + (1 - r) * 0.5), y + c * 0.5); ctx.lineTo(x + c * (0.1 + r * 0.6), y + c - 4); ctx.stroke();
+  if (r > 0.8 && t === 0) { // 룬 각인(가끔)
+    ctx.strokeStyle = `rgba(${T[3]},0.18)`; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x + c / 2, y + c / 2, c * 0.22, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + c / 2, y + c * 0.22); ctx.lineTo(x + c / 2, y + c * 0.78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + c / 2, y + c * 0.22); ctx.lineTo(x + c / 2, y + c * 0.78); ctx.moveTo(x + c * 0.36, y + c * 0.4); ctx.lineTo(x + c * 0.64, y + c * 0.6); ctx.stroke();
   }
   if (t === T_PIT) {
     const g = ctx.createRadialGradient(x + c / 2, y + c / 2, 2, x + c / 2, y + c / 2, c * 0.5);
     g.addColorStop(0, '#000'); g.addColorStop(0.75, '#05070b'); g.addColorStop(1, '#1b2130');
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.roundRect(x + 5, y + 5, c - 10, c - 10, c * 0.18); ctx.fill();
-    // 빨려 드는 소용돌이
-    ctx.save(); ctx.beginPath(); ctx.roundRect(x + 5, y + 5, c - 10, c - 10, c * 0.18); ctx.clip();
-    ctx.strokeStyle = 'rgba(150,120,255,0.14)'; ctx.lineWidth = 2;
-    for (let k = 0; k < 3; k++) {
-      ctx.beginPath();
-      for (let j = 0; j <= 24; j++) { const tt = j / 24, an = time * 1.6 + k * 2.1 + tt * 5, rr = c * 0.42 * (1 - tt); const px = x + c / 2 + Math.cos(an) * rr, py = y + c / 2 + Math.sin(an) * rr * 0.8; if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
-      ctx.stroke();
-    }
-    ctx.restore();
-    ctx.strokeStyle = COL.metal; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(x + 5, y + 5, c - 10, c - 10, c * 0.18); ctx.stroke();
+    ctx.save(); ctx.shadowColor = 'rgba(160,110,255,0.9)'; ctx.shadowBlur = 11;
+    ctx.strokeStyle = COL.metalHi; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(x + 5, y + 5, c - 10, c - 10, c * 0.18); ctx.stroke(); ctx.restore();
   } else if (t === T_WALL) {
-    // 흑요석 기둥
+    // 흑요석 기둥(왼쪽 면이 빛을 받음)
     const cx = x + c / 2, cy = y + c / 2;
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(cx + 4, cy + c * 0.3, c * 0.34, c * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#10121a';
-    ctx.beginPath();
-    ctx.moveTo(cx - c * 0.3, cy + c * 0.3); ctx.lineTo(cx - c * 0.26, cy - c * 0.28); ctx.lineTo(cx - c * 0.05, cy - c * 0.42);
-    ctx.lineTo(cx + c * 0.24, cy - c * 0.3); ctx.lineTo(cx + c * 0.3, cy + c * 0.3); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#2a2f44';
-    ctx.beginPath();
-    ctx.moveTo(cx - c * 0.26, cy - c * 0.28); ctx.lineTo(cx - c * 0.05, cy - c * 0.42); ctx.lineTo(cx - c * 0.02, cy + c * 0.3); ctx.lineTo(cx - c * 0.3, cy + c * 0.3);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(150,170,255,0.25)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(cx - c * 0.05, cy - c * 0.42); ctx.lineTo(cx - c * 0.02, cy + c * 0.3); ctx.stroke();
-  } else if (t === T_CAT) {
-    const cx = x + c / 2, cy = y + c / 2, p = 0.8 + 0.2 * Math.sin(time * 3 + seed);
-    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, c * 0.45);
-    g.addColorStop(0, `rgba(190,140,255,${0.45 * p})`); g.addColorStop(1, 'rgba(190,140,255,0)');
-    ctx.fillStyle = g; ctx.fillRect(x, y, c, c);
-    ctx.fillStyle = '#c9a6ff';
-    ctx.beginPath(); ctx.moveTo(cx, cy - c * 0.22); ctx.lineTo(cx + c * 0.12, cy); ctx.lineTo(cx, cy + c * 0.22); ctx.lineTo(cx - c * 0.12, cy); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    ctx.beginPath(); ctx.moveTo(cx, cy - c * 0.22); ctx.lineTo(cx + c * 0.04, cy - c * 0.02); ctx.lineTo(cx - c * 0.06, cy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(cx + 5, cy + c * 0.31, c * 0.38, c * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+    const P = (ax: number, ay: number) => [cx + c * ax, cy + c * ay] as const;
+    const poly = (pts: (readonly [number, number])[], fill: string | CanvasGradient) => { ctx.fillStyle = fill; ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.fill(); };
+    const bl = P(-0.33, 0.32), br = P(0.33, 0.32), tl = P(-0.27, -0.26), tm = P(-0.04, -0.44), tr = P(0.26, -0.3), bm = P(-0.02, 0.36);
+    const g1 = ctx.createLinearGradient(cx, cy - c * 0.4, cx, cy + c * 0.36); g1.addColorStop(0, '#2a3048'); g1.addColorStop(1, '#0c0e16');
+    poly([bm, tm, tr, br], g1);
+    const g2 = ctx.createLinearGradient(cx - c * 0.3, cy - c * 0.4, cx, cy + c * 0.36); g2.addColorStop(0, '#6a76a8'); g2.addColorStop(1, '#2b3150');
+    poly([bl, tl, tm, bm], g2);
+    ctx.strokeStyle = 'rgba(190,205,255,0.75)'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(tl[0], tl[1]); ctx.lineTo(tm[0], tm[1]); ctx.lineTo(tr[0], tr[1]); ctx.moveTo(tm[0], tm[1]); ctx.lineTo(bm[0], bm[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(5,6,10,0.9)'; ctx.lineWidth = 2;
+    ctx.beginPath(); [bl, tl, tm, tr, br, bm].forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.stroke();
   }
 }
 
@@ -89,8 +122,11 @@ export function drawSlime(ctx: CanvasRenderingContext2D, x: number, y: number, c
   const a = o.alpha ?? 1;
   if (a <= 0.01) return;
   const R = slimeRadius(cell, size) * (o.scale ?? 1);
-  const wob = Math.sin(o.time * 2.6 + o.phase) * 0.035;
-  const sq = (o.squash ?? 1) + wob;
+  const wob = Math.sin(o.time * 2.6 + o.phase) * 0.045;
+  // 가만히 있어도 살아 있게: 숨쉬듯 출렁, 몇 초마다 한 번씩 부르르
+  const per = 4.2 + (Math.abs(o.phase) % 1.9), jt = (o.time + Math.abs(o.phase) * 0.77) % per;
+  const jig = jt < 0.9 ? 0.1 * Math.exp(-4.5 * jt) * Math.sin(19 * jt) : 0;
+  const sq = Math.max(0.74, Math.min(1.36, (o.squash ?? 1) + wob + jig));
   const rx = R * sq, ry = R / sq;
   const base = side === 0 ? COL.ally : COL.enemy, deep = side === 0 ? COL.allyDeep : COL.enemyDeep;
   ctx.save();

@@ -4,6 +4,9 @@ import { State, Unit, newStats, apply, endTurn, mergeAll, hit, unitAt, legalActi
 import { genIsland } from '../src/sim/gen';
 import { playGame, greedyBot } from '../src/sim/bot';
 import { RULES } from '../src/sim/config';
+import { PUZZLES } from '../src/game/levels';
+import { fromRows } from '../src/game/run';
+import { puzzleApply } from '../src/sim/rules';
 
 const BASE = { ...RULES };
 function withRules(o: Partial<typeof RULES>, f: () => void) { Object.assign(RULES, BASE, o); try { f(); } finally { Object.assign(RULES, BASE); } }
@@ -178,6 +181,18 @@ t('생성기: 코어 겹침 없음, 시작 때 이웃한 같은 편 없음', () 
     for (const u of s.units) assert.notEqual(s.tiles[u.y * s.w + u.x], T_WALL);
     for (const u of s.units) assert.notEqual(s.tiles[u.y * s.w + u.x], T_PIT);
   }
+});
+
+t('퍼즐: 판마다 정답(힌트)이 최소 수 안에 깬다, 앞 25판은 그대로', () => {
+  assert.ok(PUZZLES.length >= 50);
+  for (const [i, P] of PUZZLES.entries()) {
+    const s = fromRows(P.rows, 1); s.actionsLeft = 99;
+    assert.ok(P.sol && P.sol.length === P.par, `퍼즐 ${i + 1} 정답 길이`);
+    for (const a of P.sol!) assert.ok(puzzleApply(s, a), `퍼즐 ${i + 1} 둘 수 없는 수`);
+    assert.equal(s.result, 1, `퍼즐 ${i + 1} 정답으로 안 깨짐`);
+  }
+  assert.equal(PUZZLES[0].rows[2], '..A.a...');
+  assert.equal(PUZZLES[24].rows.join(''), '....b.o..B..#.b.....oao....B.........#..A..+.#..'); // 저장된 별이 판 번호에 붙어 있다
 });
 
 console.log(`\n${n}개 통과`);

@@ -3,12 +3,13 @@ let ac: AudioContext | null = null;
 let master: GainNode | null = null;
 let verb: ConvolverNode | null = null;
 export let muted = false;
+const VOL = 0.9; // 전체 음량(배경음은 bgm.ts에서 따로 낮춤)
 try { muted = localStorage.getItem('slimesplit.mute') === '1'; } catch { /* 저장 불가 */ }
 
 export function setMuted(v: boolean) {
   muted = v;
   try { localStorage.setItem('slimesplit.mute', v ? '1' : '0'); } catch { /* 저장 불가 */ }
-  if (master) master.gain.value = v ? 0 : 0.55;
+  if (master) master.gain.value = v ? 0 : VOL;
 }
 
 // 첫 입력 때 부른다(iOS는 사용자 동작 안에서만 소리가 열림)
@@ -18,7 +19,7 @@ export function unlock() {
     const Ctor = C.AudioContext || C.webkitAudioContext;
     if (!Ctor) return;
     ac = new Ctor();
-    master = ac.createGain(); master.gain.value = muted ? 0 : 0.55;
+    master = ac.createGain(); master.gain.value = muted ? 0 : VOL;
     const comp = ac.createDynamicsCompressor();
     master.connect(comp); comp.connect(ac.destination);
     // 짧은 방 울림(돌 방)
@@ -31,6 +32,10 @@ export function unlock() {
   }
   if (ac.state === 'suspended') ac.resume();
 }
+
+export function audio() { return ac && master ? { ac, master } : null; }
+// 탭이 가려지면 소리를 멈춘다(포털 기준: 안 보일 때 소리 금지)
+export function audioHidden(hidden: boolean) { if (!ac) return; if (hidden) ac.suspend(); else ac.resume(); }
 
 function out(pan = 0, wet = true): AudioNode {
   const p = ac!.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan));
@@ -72,6 +77,8 @@ export const SFX = {
     tone('sine', big ? 120 : 160, 45, 0.22, 0.5, pan, 0, false);   // 쿵
     noise(0.12, 0.35, 1800, 0.8, pan, 0, 'lowpass', 300);           // 퍽
     tone('triangle', 520 * jit(), 260, 0.09, 0.12, pan);            // 젤 출렁
+    noise(0.05, big ? 0.34 : 0.26, 2600, 1.2, pan);                 // 찰싹(휴대폰 스피커에서도 들리는 가운데 소리)
+    tone('triangle', 900 * jit(), 300, 0.07, 0.16, pan);
     glass(620 * jit(), 0.05, 0.5, pan, 0.02);
   },
   pop(pan = 0) { if (!ok()) return; const j = jit(); tone('sine', 300 * j, 1400 * j, 0.07, 0.3, pan); noise(0.1, 0.2, 3000, 1.5, pan, 0.03); glass(1320 * j, 0.09, 0.7, pan, 0.04); },
@@ -84,5 +91,6 @@ export const SFX = {
   button() { if (!ok()) return; tone('triangle', 600, 400, 0.05, 0.08, 0, 0, false); },
   deny() { if (!ok()) return; tone('square', 160, 120, 0.1, 0.04, 0, 0, false); },
   win() { if (!ok()) return; [523, 659, 784, 1047].forEach((f, i) => { glass(f, 0.1, 1.4, (i - 1.5) * 0.3, i * 0.11); tone('triangle', f / 2, f / 2, 0.3, 0.05, 0, i * 0.11); }); },
+  star(i: number) { if (!ok()) return; const f = [784, 988, 1319][i] ?? 1319; glass(f, 0.12, 0.9, (i - 1) * 0.4); tone('triangle', f / 2, f, 0.12, 0.06, (i - 1) * 0.4); noise(0.08, 0.06, 5000, 2, (i - 1) * 0.4); },
   lose() { if (!ok()) return; [392, 330, 262, 196].forEach((f, i) => glass(f, 0.08, 1.2, 0, i * 0.18)); tone('sine', 80, 40, 1.2, 0.2, 0, 0.5, false); },
 };

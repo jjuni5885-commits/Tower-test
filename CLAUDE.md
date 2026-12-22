@@ -3,7 +3,7 @@
 - 원본: timeflex/src. 빌드는 README.md "고치는 방법", 포털판은 timeflex/portal/README.md
 - KNOCK ALLEY 원본: knockalley/index.html과 knockalley/art/(빌드 없음). 포털판은 knockalley/portal/README.md
 - BOOMARC 원본: boomarc/game/(TS + Vite). `cd boomarc/game && npm run build` → boomarc/index.html, boomarc/art/. 포털판은 `npm run portal`(out_portal, 커밋하지 않음). 저장 키 boomarc.v1
-- 슬라임 분열 전쟁(가제, 새 게임 4단계): slimesplit/game(TS + Vite). `cd slimesplit/game && npm run build` → slimesplit/index.html. 저장 키 slimesplit.v1. 규칙 균형 기록 docs/BALANCE.md
+- 슬라임 분열 전쟁(가제, 새 게임 4단계): slimesplit/game(TS + Vite). `cd slimesplit/game && npm run build` → slimesplit/index.html, slimesplit/snd/bgm.mp3. 포털판은 `npm run portal`(out_portal, 커밋하지 않음). 저장 키 slimesplit.v1(퍼즐 별이 판 번호에 붙어 있으니 판 순서를 바꾸지 않고 새 판은 뒤에만). 시험용 손잡이 window.__ss. 쓰는 법 slimesplit/game/README.md, 규칙 균형 기록 docs/BALANCE.md
 - 고철 거인(JUNK COLOSSUS, 새 대작, 모바일 세로 액션 로그라이트): colossus/index.html(빌드 없음, 한 파일). 포털판은 `python3 colossus/portal/build.py <출력>`. 저장 키 colossus.v1. 시험용 손잡이 window.__jc. 기획안 https://claude.ai/artifact/6fGWJWvn7kXtfS28js7TUf
 - 네뷸라 브릭샷(세로 공 쏘기 벽돌깨기): brickshot/index.html(빌드 없음, 한 파일). 저장 키 brickshot.v1. 시험용 손잡이 window.__bs. 포털판은 brickshot/portal/README.md
 - 젤리 땅따먹기(JELLY TURF, 선 그어 둘러싸는 땅따먹기, 봇 상대, 모바일 세로): jellyturf/index.html(빌드 없음, 한 파일). 저장 키 jellyturf.v1. 시험용 손잡이 window.__jt
@@ -60,7 +60,7 @@
 - 배경을 좌우로 뒤집어 이어 붙이면 간판 글자가 거꾸로 보인다. 글자 있는 배경은 뒤집지 않는다
 
 ### 수익사업 프로젝트와 맞출 것
-- 포털판은 원본에서 빌드만 한다: 타임플렉스 `node tools/build.js portal`, KNOCK ALLEY `python3 knockalley/portal/build.py <출력>`, BOOMARC `cd boomarc/game && npm run build && npm run portal`, 젤리 땅따먹기 `python3 jellyturf/portal/build.py <출력>`, 네뷸라 브릭샷 `python3 brickshot/portal/build.py <출력>`, 몽글목장 `portal/build.py`. 빌드 스크립트는 원본의 특정 줄(카카오 전환 스크립트, manifest, 서비스 워커 등록, 시험용 손잡이 등)을 찾아 뺀다. 그런 줄을 바꾸거나 옮기면 빌드 스크립트도 같이 고치고 한 번 돌려 확인한다
+- 포털판은 원본에서 빌드만 한다: 타임플렉스 `node tools/build.js portal`, KNOCK ALLEY `python3 knockalley/portal/build.py <출력>`, BOOMARC `cd boomarc/game && npm run build && npm run portal`, 슬라임 분열 전쟁 `cd slimesplit/game && npm run portal`, 젤리 땅따먹기 `python3 jellyturf/portal/build.py <출력>`, 네뷸라 브릭샷 `python3 brickshot/portal/build.py <출력>`, 몽글목장 `portal/build.py`. 빌드 스크립트는 원본의 특정 줄(카카오 전환 스크립트, manifest, 서비스 워커 등록, 시험용 손잡이 등)을 찾아 뺀다. 그런 줄을 바꾸거나 옮기면 빌드 스크립트도 같이 고치고 한 번 돌려 확인한다
 - 포털에 낼 만한 판이 되면 커밋 메시지 첫 줄 끝에 "(포털 후보)"를 붙인다. 수익사업 프로젝트는 이 표시가 붙은 판을 제출, 재제출한다
 - 새 게임은 이 기준으로 시작하고 첫 판부터 영어, PC 키보드, 저장을 넣는다
 - 포털 성적(플레이 시간, 재방문, 평점)에 따른 고칠 점은 수익사업 프로젝트가 "[게임이름] ... 고쳐서 올려" 요청문으로 넘긴다

@@ -2,7 +2,7 @@
 import type { State } from '../sim/rules';
 
 export interface RunSave { seed: number; island: number; roster: number[]; turns: number; state: State; muts?: Record<string, number>; offer?: string[] | null }
-export interface Save { v: 1; run: RunSave | null; best: number; clears: number; runs: number; pz?: number[] } // pz: 퍼즐별 별 수
+export interface Save { v: 1; run: RunSave | null; best: number; clears: number; runs: number; pz?: number[]; daily?: { day: number; stars: number; streak: number } } // pz: 퍼즐별 별 수, daily: 오늘의 퍼즐(날짜 번호, 별, 연속 일수)
 
 const KEY = 'slimesplit.v1';
 const fresh = (): Save => ({ v: 1, run: null, best: 0, clears: 0, runs: 0 });

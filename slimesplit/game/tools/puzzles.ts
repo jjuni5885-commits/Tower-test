@@ -1,8 +1,10 @@
 // 퍼즐 판 만들기: 손으로 만든 1~4판 + 무작위로 만들어 풀이기로 최소 수를 잰 판
 // 실행: npx tsx tools/puzzles.ts  → src/game/levels.ts
+// 이미 나간 판(앞 25판)은 그대로 둔다: 저장된 별이 판 번호로 붙어 있어서 순서가 바뀌면 안 된다. 새 판은 뒤에만 붙인다
 import { writeFileSync } from 'node:fs';
 import { State, legalActions, clone, puzzleApply, Action } from '../src/sim/rules';
 import { fromRows } from '../src/game/run';
+import { PUZZLES } from '../src/game/levels';
 
 const key = (s: State) => s.tiles.join('') + '|' + s.units.map((u) => `${u.side}${u.size}${u.x}${u.y}`).sort().join(',');
 const moves = (s: State) => legalActions(s).filter((a) => a.k !== 'end');
@@ -60,22 +62,70 @@ function randomRows(r: () => number, cfg: { allies: number[]; enemy: number[]; w
   return g.map((row) => row.join(''));
 }
 
-const out: { rows: string[]; par: number }[] = [];
-for (const rows of HAND) { const p = par(prep(rows), 4); console.log('hand', p); out.push({ rows, par: p }); }
+// 정답 한 가지(힌트용)
+function solve(s: State, d: number, memo: Map<string, number>): Action[] | null {
+  if (s.result === 1) return [];
+  if (s.result === 2 || d === 0) return null;
+  const k = key(s);
+  if ((memo.get(k) ?? -1) >= d) return null;
+  memo.set(k, d);
+  for (const a of moves(s)) {
+    const n = clone(s); n.ev = null;
+    if (!puzzleApply(n, a)) continue;
+    const r = solve(n, d - 1, memo);
+    if (r) return [a, ...r];
+  }
+  return null;
+}
 
-// 단계별 목표: [판 수, 최소 수, 설정, 어려움 상한]
-const PLAN: [number, number, () => { allies: number[]; enemy: number[]; walls: number; pits: number; cats: number }, number][] = [
-  [7, 2, () => ({ allies: [2, 1], enemy: [2, 1], walls: 2, pits: 2, cats: 0 }), 0.15],
-  [8, 2, () => ({ allies: [3, 1], enemy: [3, 1], walls: 3, pits: 3, cats: 1 }), 0.10],
-  [6, 3, () => ({ allies: [2, 2, 1], enemy: [2, 2, 1], walls: 3, pits: 3, cats: 1 }), 0.08],
-  [5, 3, () => ({ allies: [3, 1], enemy: [2, 2, 1], walls: 2, pits: 4, cats: 1 }), 0.06],
-];
-const r = rnd(20261205);
+type Lv = { rows: string[]; par: number; sol: Action[] };
+const out: Lv[] = [];
+for (const p of PUZZLES) out.push({ rows: p.rows, par: p.par, sol: p.sol ?? solve(prep(p.rows), p.par, new Map())! });
+void HAND; // 1~4판은 손으로 만든 판(위 HAND), 이미 levels.ts에 들어 있다
+
+type Cfg = { allies: number[]; enemy: number[]; walls: number; pits: number; cats: number };
+// 뒤에 붙일 새 판: [판 수, 최소 수, 설정, 어려움 상한, 시도 수]. 다 붙였으면 비워 둔다(다시 돌려도 판이 늘지 않게)
+// 지금까지: 5~25판 12/5(씨앗 20261205), 26~35판 12/22(아군 2,2,1 대 적 3,3 / 아군 2,1 대 적 2,2,1 4수), 36판~ 12/22 아래 설정
+const MAX = 50;
+const PLAN: [number, number, Cfg, number, number][] = process.env.ADD ? [
+  // 36~45판을 만든 설정(이미 붙음): 아군 3,1,1 대 적 2,2,2 / 아군 2,2 대 적 4,1 / 아군 2,2 대 적 3,2,1 4수
+  [5, 4, { allies: [2, 1, 1], enemy: [2, 2, 1], walls: 3, pits: 3, cats: 1 }, 0.07, 700],
+] : [];
+// 오늘의 퍼즐: DAILY=60 npx tsx tools/puzzles.ts → src/game/daily.ts (날짜로 돌려 쓰는 3수 퍼즐 묶음, 본편 판과 겹치지 않게)
+if (process.env.DAILY) {
+  const want = Number(process.env.DAILY), rd = rnd(771203), got: Lv[] = [];
+  const used = new Set(out.map((l) => l.rows.join('')));
+  const cfgs: Cfg[] = [
+    { allies: [2, 2, 1], enemy: [3, 3], walls: 2, pits: 4, cats: 1 },
+    { allies: [3, 1], enemy: [2, 2, 1], walls: 2, pits: 4, cats: 1 },
+    { allies: [2, 2, 1], enemy: [2, 2, 1], walls: 3, pits: 3, cats: 1 },
+  ];
+  for (let tries = 0; got.length < want && tries < 60000; tries++) {
+    const rows = randomRows(rd, cfgs[got.length % cfgs.length]);
+    if (used.has(rows.join(''))) continue;
+    const s = prep(rows);
+    if (s.units.filter((u) => u.side === 1).length < 2) continue;
+    if (par(s, 3) !== 3) continue;
+    const ratio = goodRatio(s, 3);
+    if (ratio > 0.07 || ratio === 0) continue;
+    used.add(rows.join('')); got.push({ rows, par: 3, sol: solve(prep(rows), 3, new Map())! });
+    if (got.length % 10 === 0) console.log('daily', got.length, tries);
+  }
+  writeFileSync(new URL('../src/game/daily.ts', import.meta.url),
+    '// 오늘의 퍼즐 묶음(tools/puzzles.ts DAILY=60 이 만듦, 손으로 고치지 않는다). 날짜 번호 % 개수로 고른다\n' +
+    "import type { Action } from '../sim/rules';\n" +
+    'export const DAILY: { rows: string[]; par: number; sol: Action[] }[] = ' + JSON.stringify(got, null, 0).replace(/\},\{"rows/g, '},\n  {"rows') + ';\n');
+  console.log('daily', got.length);
+  process.exit(0);
+}
+
+const r = rnd(20261222 + out.length);
 const seen = new Set(out.map((l) => l.rows.join('')));
-for (const [n, want, cfg, maxRatio] of PLAN) {
+for (const [n, want, cfg, maxRatio, cap] of PLAN) {
   const got: { rows: string[]; ratio: number }[] = [];
-  for (let tries = 0; got.length < n * 3 && tries < 6000; tries++) {
-    const rows = randomRows(r, cfg());
+  const t0 = Date.now();
+  for (let tries = 0; got.length < n * 2 && tries < cap; tries++) {
+    const rows = randomRows(r, cfg);
     if (seen.has(rows.join(''))) continue;
     const s = prep(rows);
     if (s.units.filter((u) => u.side === 1).length < 2) continue; // 시작부터 합쳐진 판 빼기
@@ -86,10 +136,12 @@ for (const [n, want, cfg, maxRatio] of PLAN) {
   }
   got.sort((a, b) => b.ratio - a.ratio); // 쉬운 것부터
   const pick = got.length <= n ? got : Array.from({ length: n }, (_, i) => got[Math.round((i * (got.length - 1)) / (n - 1))]);
-  for (const g of pick) { out.push({ rows: g.rows, par: want }); console.log('gen', want, g.ratio.toFixed(3)); }
+  for (const g of pick) { if (out.length >= MAX) break; out.push({ rows: g.rows, par: want, sol: solve(prep(g.rows), want, new Map())! }); console.log('gen', want, g.ratio.toFixed(3)); }
+  console.log('plan', want, got.length, ((Date.now() - t0) / 1000).toFixed(0) + 's');
 }
 
 writeFileSync(new URL('../src/game/levels.ts', import.meta.url),
-  '// 퍼즐 판(tools/puzzles.ts가 만듦, 손으로 고치지 않는다). par = 최소 수\n' +
-  'export const PUZZLES: { rows: string[]; par: number }[] = ' + JSON.stringify(out, null, 0).replace(/\},\{/g, '},\n  {') + ';\n');
+  '// 퍼즐 판(tools/puzzles.ts가 만듦, 손으로 고치지 않는다). par = 최소 수, sol = 정답 한 가지(힌트)\n' +
+  "import type { Action } from '../sim/rules';\n" +
+  'export const PUZZLES: { rows: string[]; par: number; sol?: Action[] }[] = ' + JSON.stringify(out, null, 0).replace(/\},\{"rows/g, '},\n  {"rows') + ';\n');
 console.log('levels', out.length);
