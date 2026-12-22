@@ -215,8 +215,9 @@ export class BattleScene implements Scene {
     this.pointerAim();
     if (m.phase !== 'over') this.drawHud(ctx, W, H);
     // 배너
-    let by = H * 0.34;
-    for (const b of this.view.banners) { drawBanner(ctx, b, W / 2, by, Math.min(1, W / 1280)); by += 120; }
+    // 배너는 화면 가운데(착탄 지점)를 가리지 않게 위쪽에, 작은 배너는 조금 작게
+    let by = H * 0.27;
+    for (const b of this.view.banners) { const bs = Math.min(1, W / 1280) * (b.big ? 1 : 0.82); drawBanner(ctx, b, W / 2, by, bs); by += b.big ? 118 : 96; }
     if (this.hotseatBanner > 0 && m.cur) outlineText(ctx, tr(`플레이어 ${m.cur.player} 차례`, `PLAYER ${m.cur.player} TURN`), W / 2, H * 0.22, 54, m.cur.player === 1 ? '#ffe14d' : '#ff8fa8', { lw: 10 });
     if (this.cfg.tutorial && m.phase !== 'over') this.drawTutorial(ctx, W, H);
     if (m.phase === 'intro' && !this.cfg.tutorial) {

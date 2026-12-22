@@ -26,7 +26,13 @@ export class Audio {
         this.comp.threshold.value = -14; this.comp.ratio.value = 5; this.comp.attack.value = 0.003; this.comp.release.value = 0.18;
         this.master = this.ctx.createGain();
         this.sfxBus = this.ctx.createGain(); this.musBus = this.ctx.createGain();
-        this.sfxBus.connect(this.comp); this.musBus.connect(this.comp); this.comp.connect(this.master); this.master.connect(this.ctx.destination);
+        // 압축기 뒤에서 살짝 낮추고 부드럽게 눌러, 큰 폭발이 겹쳐도 찢어지는 소리(클리핑)가 나지 않게
+        const trim = this.ctx.createGain(); trim.gain.value = 0.56;
+        const soft = this.ctx.createWaveShaper();
+        const cv = new Float32Array(1025);
+        for (let i = 0; i < 1025; i++) { const x = (i / 512 - 1) * 1.2; cv[i] = Math.tanh(x) / Math.tanh(1.2) * 0.9; }
+        soft.curve = cv; soft.oversample = '2x';
+        this.sfxBus.connect(this.comp); this.musBus.connect(this.master); this.comp.connect(trim); trim.connect(this.master); this.master.connect(soft); soft.connect(this.ctx.destination);
         const n = this.ctx.sampleRate * 1.5;
         this.noiseBuf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
         const d = this.noiseBuf.getChannelData(0);
@@ -42,7 +48,7 @@ export class Audio {
     if (!this.ctx) return;
     this.master.gain.value = this.vol.master;
     this.sfxBus.gain.value = this.vol.sfx;
-    this.musBus.gain.value = this.vol.music * 0.5;
+    this.musBus.gain.value = this.vol.music * 0.85;
   }
 
   private env(g: GainNode, t: number, a: number, peak: number, d: number) {

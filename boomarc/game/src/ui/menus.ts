@@ -62,6 +62,9 @@ function logo(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, t:
   ctx.restore();
 }
 
+/** 글자 안내용: 손가락이 주 입력인 기기인지(조작 단추를 띄우는 판단에는 쓰지 않는다) */
+const coarse = () => { try { return window.matchMedia('(pointer: coarse)').matches; } catch { return false; } };
+
 export class TitleScene implements Scene {
   t = 0;
   constructor(public app: App) { }
@@ -104,7 +107,7 @@ export class TitleScene implements Scene {
     const a = 0.6 + Math.sin(t * 4) * 0.4;
     ctx.fillStyle = 'rgba(26,20,35,0.55)'; rr(ctx, W / 2 - 300, H * 0.9 - 34, 600, 68, 34); ctx.fill();
     ctx.globalAlpha = a;
-    outlineText(ctx, app.ui.touchUI ? tr('화면을 눌러 시작', 'TAP TO PLAY') : tr('클릭하거나 Enter로 시작', 'CLICK OR PRESS ENTER'), W / 2, H * 0.9, 40, '#ffe14d', { lw: 9 });
+    outlineText(ctx, app.ui.touchUI || coarse() ? tr('화면을 눌러 시작', 'TAP TO PLAY') : tr('클릭하거나 Enter로 시작', 'CLICK OR PRESS ENTER'), W / 2, H * 0.9, 40, '#ffe14d', { lw: 9 });
     ctx.globalAlpha = 1;
   }
 }
@@ -625,30 +628,31 @@ export class MenuScene implements Scene {
     const app = this.app, ui = app.ui, s = app.save, st = s.settings;
     const px = W / 2 - 380, py = 86, pw = 760;
     ui.panel(px, py, pw, H - 180, { title: tr('설정', 'Settings'), color: '#8a7aa8' });
-    let y = py + 76;
+    let y = py + 70;
     const row = (label: string) => { ui.text(label, px + 40, y + 24, 20, INK, 'left', 800); };
     row(tr('언어', 'Language'));
     if (ui.button('lko', px + 330, y, 180, 48, '한국어', { color: app.lang === 'ko' ? '#ffa53a' : '#8a7aa8', selected: app.lang === 'ko', size: 18 })) app.setLanguage('ko');
     if (ui.button('len', px + 530, y, 180, 48, 'English', { color: app.lang === 'en' ? '#ffa53a' : '#8a7aa8', selected: app.lang === 'en', size: 18 })) app.setLanguage('en');
-    y += 64;
+    y += 56;
     const vol = (label: string, key: 'master' | 'sfx' | 'music') => {
       row(label);
       if (ui.button('vm' + key, px + 330, y, 60, 48, '-', { color: '#8a7aa8' })) st[key] = Math.max(0, Math.round((st[key] - 0.1) * 10) / 10);
       ui.bar(px + 410, y + 16, 220, 16, st[key], '#45b6ea');
       if (ui.button('vp' + key, px + 650, y, 60, 48, '+', { color: '#8a7aa8' })) st[key] = Math.min(1, Math.round((st[key] + 0.1) * 10) / 10);
       audio.vol = { master: st.master, sfx: st.sfx, music: st.music }; audio.applyVol();
-      y += 60;
+      y += 54;
     };
     vol(tr('전체 소리', 'Master volume'), 'master'); vol(tr('효과음', 'Sound effects'), 'sfx'); vol(tr('배경음', 'Music'), 'music');
     row(tr('턴 제한 시간', 'Turn timer'));
     [15, 20, 30, 45].forEach((n, i) => { if (ui.button('tt' + n, px + 330 + i * 96, y, 86, 48, `${n}s`, { color: st.turnTime === n ? '#ffa53a' : '#8a7aa8', selected: st.turnTime === n, size: 18 })) st.turnTime = n; });
-    y += 64;
+    y += 56;
     row(tr('화면 흔들림', 'Screen shake'));
     if (ui.button('shake', px + 330, y, 180, 48, st.shake ? 'ON' : 'OFF', { color: st.shake ? '#5fc04a' : '#8a7aa8', size: 18 })) st.shake = !st.shake;
-    y += 64;
+    if (ui.button('tut', px + 530, y, 180, 48, tr('튜토리얼 다시', 'Replay tutorial'), { color: '#8a7aa8', size: 15 })) app.startTutorial();
+    y += 56;
     row(tr('조준 보조선 길게', 'Longer aim guide'));
     if (ui.button('guide', px + 330, y, 180, 48, st.guide ? 'ON' : 'OFF', { color: st.guide ? '#5fc04a' : '#8a7aa8', size: 18 })) st.guide = !st.guide;
-    y += 70;
+    y += 56;
     row(tr('진행 백업', 'Save backup'));
     if (ui.button('exp', px + 330, y, 180, 48, tr('코드 복사', 'Copy code'), { color: '#45b6ea', size: 17 })) {
       const code = exportSave(s);
@@ -658,8 +662,6 @@ export class MenuScene implements Scene {
       const code = window.prompt(tr('백업 코드를 붙여 넣으세요', 'Paste your backup code')) ?? '';
       if (code) { const ns = importSave(code); if (ns) { Object.assign(s, ns); app.persist(); app.toast(tr('복구했어요', 'Progress restored')); } else app.toast(tr('코드가 올바르지 않아요', 'Invalid code'), '#ff8a8a'); }
     }
-    y += 64;
-    if (ui.button('tut', px + 40, y, 300, 48, tr('튜토리얼 다시 하기', 'Replay tutorial'), { color: '#8a7aa8', size: 17 })) app.startTutorial();
     app.persist();
     void ctx;
   }

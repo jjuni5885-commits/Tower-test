@@ -13,6 +13,7 @@ import { applyUnlocks, ensureQuests, stat } from './progress';
 import { todayStr, Rng } from '../core/rng';
 import { L, tr } from '../core/i18n';
 import type { MatchConfig } from '../sim/match';
+import { ACHIEVEMENTS } from '../data/progress';
 
 export interface Scene { update(dt: number): void; draw(ctx: CanvasRenderingContext2D): void }
 
@@ -115,7 +116,7 @@ export class App {
     window.addEventListener('wheel', (e) => { ui.wheel += e.deltaY; }, { passive: true });
   }
 
-  toast(text: string, color = '#ffcf3a') { this.toasts.push({ text, t: 0, color }); if (this.toasts.length > 4) this.toasts.shift(); }
+  toast(text: string, color = '#ffcf3a') { this.toasts.push({ text, t: 0, color }); if (this.toasts.length > 7) this.toasts.shift(); }
 
   private frame(t: number) {
     const dt = Math.min(0.1, Math.max(0, (t - (this.last || t)) / 1000));
@@ -140,15 +141,37 @@ export class App {
     }
     this.drawToasts(ctx, dt);
     ctx.restore();
+    if (this.portrait) this.rotateHint(ctx, w, oy + this.H * this.scale, h);
     this.ui.end();
     this.canvas.style.cursor = this.ui.cursor;
     requestAnimationFrame((tt) => this.frame(tt));
   }
 
+  /** 세로로 든 휴대폰: 아래 빈 곳에 가로로 돌리라는 안내(돌아가는 휴대폰 그림) */
+  private rotateHint(ctx: CanvasRenderingContext2D, w: number, top: number, h: number) {
+    if (h - top < 90) return;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const cx = w / 2, cy = top + Math.min(110, (h - top) / 2);
+    const k = (this.fpsAcc % 2.4) / 2.4;
+    const a = k < 0.2 ? 0 : k < 0.6 ? ((k - 0.2) / 0.4) : 1;
+    const e = a * a * (3 - 2 * a);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-e * Math.PI / 2);
+    ctx.fillStyle = '#1A1423'; ctx.beginPath(); ctx.roundRect(-21, -36, 42, 72, 9); ctx.fill();
+    ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#4aa3ff'; ctx.beginPath(); ctx.roundRect(-15, -27, 30, 50, 3); ctx.fill();
+    ctx.fillStyle = '#ffe14d'; ctx.beginPath(); ctx.arc(0, 29, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.font = '800 17px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffe9a8';
+    ctx.fillText(tr('휴대폰을 가로로 돌리면 크게 보여요', 'Rotate your phone for a bigger view'), cx, cy + 66, w - 24);
+  }
+
   private drawToasts(ctx: CanvasRenderingContext2D, dt: number) {
-    let y = 130;
-    for (const t of this.toasts) {
-      t.t += dt;
+    // 결과 창이 떠 있을 때는 창 위 빈 띠에 한 번에 하나씩(별, 보상 글자를 가리지 않게)
+    const queue = this.scene instanceof BattleScene && this.scene.settled;
+    let y = queue ? 27 : 130;
+    for (const t of queue ? this.toasts.slice(0, 1) : this.toasts) {
+      t.t += dt * (queue ? 1.7 : 1);
       const a = t.t < 0.2 ? t.t / 0.2 : t.t > 2.6 ? Math.max(0, 1 - (t.t - 2.6) / 0.4) : 1;
       ctx.globalAlpha = a;
       ctx.font = `800 20px system-ui`;
@@ -204,7 +227,10 @@ export class App {
       else if (k === 'gold') this.toast(tr(`패스 보상: 골드 ${v}`, `Pass reward: ${v} gold`));
       else this.toast(tr('패스 보상 획득!', 'Pass reward unlocked!'), '#c4a0ff');
     }
-    for (const a of r.achievements) void a, this.toast(tr('업적 달성! +100 골드', 'Achievement! +100 gold'), '#8fd8ff');
+    for (const a of r.achievements) {
+      const d = ACHIEVEMENTS.find((x) => x.id === a);
+      this.toast(d ? tr(`업적: ${d.name.ko} +100 골드`, `Achievement: ${d.name.en} +100 gold`) : tr('업적 달성! +100 골드', 'Achievement! +100 gold'), '#8fd8ff');
+    }
     if (r.questsDone.length) this.toast(tr('미션 완료! 퀘스트에서 받기', 'Mission complete! Claim in Quests'), '#ffcf3a');
   }
 

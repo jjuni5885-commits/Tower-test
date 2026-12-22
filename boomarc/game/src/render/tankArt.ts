@@ -21,6 +21,8 @@ export interface TankLook {
   hit?: number;      // 맞은 직후 흰 번쩍임
   skin?: string;     // 스킨 몸통 색(제미나이 그림에 색을 입힘)
   vector?: boolean;  // 그림 대신 벡터로 그리기
+  drive?: number;    // 0~1 달리는 중(차체가 통통 튀고 앞뒤로 끄덕임)
+  jolt?: number;     // 0~1 맞은 직후 휘청임
 }
 
 // ---- 제미나이 탱크 그림(없으면 아래 벡터 그림을 씀) ----
@@ -201,8 +203,15 @@ export function drawTank(ctx: CanvasRenderingContext2D, L: TankLook) {
   ctx.save();
   ctx.scale(L.scale, L.scale);
   ctx.rotate(L.tilt);
-  const squash = 1 - L.crouch * 0.12 + L.recoil * 0.05;
-  ctx.scale(L.facing * (1 + L.crouch * 0.06), squash);
+  // 살아 있는 움직임: 달릴 때 통통 튀며 끄덕이고, 서 있을 때는 엔진 떨림으로 숨 쉬듯, 쏘면 차체가 뒤로 밀리며 들리고, 맞으면 휘청인다
+  const dr = L.drive ?? 0, jo = L.jolt ?? 0, tt = L.time;
+  const idle = Math.sin(tt * 2.6) * 0.014 * (1 - dr);
+  const hop = Math.abs(Math.sin(tt * 17)) * 1.7 * dr;
+  ctx.translate(Math.sin(tt * 61) * 3 * jo, -hop - Math.abs(Math.sin(tt * 47)) * 2 * jo);
+  ctx.rotate(Math.sin(tt * 8.5) * 0.045 * dr + Math.sin(tt * 38) * 0.09 * jo);
+  const squash = 1 - L.crouch * 0.12 + L.recoil * 0.05 + idle - jo * 0.06;
+  ctx.scale(L.facing * (1 + L.crouch * 0.06 - idle * 0.6), squash);
+  if (L.recoil > 0) { ctx.translate(-L.recoil * 4.5, 0); ctx.rotate(-L.recoil * 0.09); }
   if (L.stealth) ctx.globalAlpha = 0.45;
   const t = L.time;
   const ang = (L.angle * Math.PI) / 180;

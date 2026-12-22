@@ -2,7 +2,7 @@
 import { INK, outlineText, shade } from './style';
 
 interface P {
-  kind: 'puff' | 'smoke' | 'spark' | 'chunk' | 'ring' | 'flash' | 'num' | 'star' | 'drop' | 'ice' | 'ember' | 'beam' | 'swirl' | 'confetti' | 'leaf';
+  kind: 'puff' | 'smoke' | 'spark' | 'chunk' | 'ring' | 'flash' | 'num' | 'star' | 'drop' | 'ice' | 'ember' | 'beam' | 'swirl' | 'confetti' | 'leaf' | 'burst' | 'glow';
   x: number; y: number; vx: number; vy: number;
   life: number; max: number;
   r: number; color: string; color2?: string;
@@ -19,7 +19,10 @@ export class Fx {
 
   explosion(x: number, y: number, r: number, color: string, kind: string, debris: string[]) {
     const big = r > 70;
+    const cold = kind === 'ice' || kind === 'smoke' || kind === 'laser' || kind === 'tele';
+    this.add({ kind: 'glow', x, y, r: r * 3.2, max: 0.45, color: cold ? '#bfeaff' : '#ffb347' });
     this.add({ kind: 'flash', x, y, r: r * 1.5, max: 0.12, color: '#fffbe0' });
+    if (kind !== 'pop') this.add({ kind: 'burst', x, y, r: r * 1.35, max: big ? 0.26 : 0.2, color: cold ? '#dff6ff' : '#ffe14d', color2: cold ? '#8fd0f4' : '#ff8a2e' });
     this.add({ kind: 'ring', x, y, r: r * 0.4, max: 0.38, color: '#fff' });
     if (big) this.add({ kind: 'ring', x, y, r: r * 0.6, max: 0.55, color: color });
     const n = Math.round(8 + r / 6);
@@ -127,6 +130,29 @@ export class Fx {
           ctx.globalAlpha = 1 - k;
           ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + k), 0, Math.PI * 2); ctx.fill();
           ctx.globalAlpha = 1;
+          break;
+        }
+        case 'glow': {
+          // 폭발 빛이 주변을 물들임
+          const r = p.r * (0.7 + k * 0.5);
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          g.addColorStop(0, p.color); g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - k) * 0.55;
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          break;
+        }
+        case 'burst': {
+          // 만화식 뾰족한 폭발 별(먹선 + 주황 + 노랑 + 흰 속)
+          const pop = k < 0.3 ? 0.45 + (k / 0.3) * 0.75 : 1.2 - (k - 0.3) * 0.35;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.globalAlpha = k > 0.6 ? (1 - k) / 0.4 : 1;
+          const star = (R: number) => { ctx.beginPath(); for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2; const rr = i % 2 ? R * 0.52 : R * (0.82 + ((i * 53) % 9) / 40); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); };
+          const R = p.r * pop;
+          ctx.lineJoin = 'round';
+          star(R); ctx.fillStyle = p.color2 ?? '#ff8a2e'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+          star(R * 0.72); ctx.fillStyle = p.color; ctx.fill();
+          star(R * 0.4); ctx.fillStyle = '#ffffff'; ctx.fill();
+          ctx.restore(); ctx.globalAlpha = 1;
           break;
         }
         case 'num': {

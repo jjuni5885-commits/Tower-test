@@ -29,6 +29,11 @@ export class BattleView {
   shakeOn = true;
   freeCam = 0;
   deadT: Record<number, number> = {};
+  private driveT: Record<number, number> = {};
+  private prevX: Record<number, number> = {};
+  private puffT = 0;
+  private softBg: HTMLCanvasElement | null = null;
+  private wrecks: Record<number, HTMLCanvasElement> = {};
 
   constructor(m: Match) {
     this.m = m;
@@ -90,6 +95,8 @@ export class BattleView {
           const u = m.units[e.unit];
           const [bx, by] = m.launchVec(u);
           this.fx.add({ kind: 'flash', x: bx, y: by, r: 30, max: 0.1, color: '#fff6c0' });
+          this.fx.add({ kind: 'burst', x: bx, y: by, r: 26 * u.scale, max: 0.12, color: '#fff2a0', color2: '#ff9a2e' });
+          this.fx.add({ kind: 'glow', x: bx, y: by, r: 90, max: 0.2, color: '#ffcf6a' });
           for (let i = 0; i < 6; i++) this.fx.add({ kind: 'smoke', x: bx, y: by, vx: (Math.random() - 0.5) * 60 + Math.cos(u.angle * Math.PI / 180) * u.facing * 80, vy: -30 - Math.random() * 40, r: 10 + Math.random() * 8, max: 0.8, color: '#d8d0c8' });
           break;
         }
@@ -141,8 +148,24 @@ export class BattleView {
     for (const k in this.hitT) { this.hitT[k] -= dt; }
     for (const k in this.deadT) this.deadT[k] += dt;
     this.tr.update();
-    // 카메라 대상
     const m = this.m;
+    // 달리는 탱크: 차체 흔들림 세기와 배기 연기, 흙먼지
+    this.puffT -= dt;
+    const puff = this.puffT <= 0;
+    if (puff) this.puffT = 0.07;
+    for (const u of m.units) {
+      const px = this.prevX[u.id] ?? u.x;
+      const moving = u.alive && u.onGround && Math.abs(u.x - px) > 0.02 && m.phase === 'aim';
+      this.prevX[u.id] = u.x;
+      const d = this.driveT[u.id] ?? 0;
+      this.driveT[u.id] = Math.max(0, Math.min(1, d + (moving ? dt * 9 : -dt * 5)));
+      if (moving && puff) {
+        const back = -u.facing;
+        this.fx.add({ kind: 'smoke', x: u.x + back * 24 * u.scale, y: u.y - 16 * u.scale, vx: back * (40 + Math.random() * 30), vy: -30 - Math.random() * 20, r: 5 + Math.random() * 3, max: 0.55, color: '#d8d0c8' });
+        this.fx.add({ kind: 'ember', x: u.x + back * (10 + Math.random() * 14) * u.scale, y: u.y - 2, vx: back * (30 + Math.random() * 50), vy: -50 - Math.random() * 50, g: 380, r: 3 + Math.random() * 2, max: 0.4, color: m.map.ground.dirt });
+      }
+    }
+    // 카메라 대상
     if (this.freeCam > 0) this.freeCam -= dt;
     else if (m.phase === 'flight' && m.projs.length) {
       const p = m.projs[0];
@@ -241,7 +264,16 @@ export class BattleView {
     const g = ctx.createLinearGradient(0, 0, 0, VH);
     g.addColorStop(0, map.sky[0]); g.addColorStop(0.6, map.sky[1]); g.addColorStop(1, map.sky[2]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-    const img = assets.bg(map.bg);
+    const raw = assets.bg(map.bg);
+    // 원경은 살짝 흐리고 하늘빛 안개를 입혀 뒤로 물러나 보이게(지형, 탱크와 헷갈리지 않게). 한 번만 만들어 둔다
+    if (raw && !this.softBg) {
+      const c = document.createElement('canvas'); c.width = Math.round(raw.naturalWidth * 0.42); c.height = Math.round(raw.naturalHeight * 0.42);
+      const g2 = c.getContext('2d')!; g2.imageSmoothingQuality = 'high';
+      g2.drawImage(raw, 0, 0, c.width, c.height);
+      g2.globalAlpha = 0.24; g2.fillStyle = map.sky[1]; g2.fillRect(0, 0, c.width, c.height);
+      this.softBg = c;
+    }
+    const img = raw && this.softBg ? { el: this.softBg, naturalWidth: this.softBg.width, naturalHeight: this.softBg.height } : null;
     if (img) {
       // 원경: 화면 높이를 덮고, 카메라를 아주 조금 따라감(패럴랙스 1층)
       const crop = map.bgCrop ?? 1, sh = img.naturalHeight * crop;
@@ -249,11 +281,11 @@ export class BattleView {
       const px = -((cam.x / m.t.w) - 0.5) * (w * 0.25) - (w - VW) / 2;
       const py = -((cam.y / m.t.h) - 0.5) * VH * 0.06 - VH * 0.06;
       // 화면이 더 넓으면 좌우를 뒤집어 이어 붙임(글자 없는 그림만)
-      ctx.drawImage(img, 0, 0, img.naturalWidth, sh, px, py, w, h);
-      if (px > 0) { ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, img.naturalWidth, sh, 0, py, w, h); ctx.restore(); }
-      if (px + w < VW) { ctx.save(); ctx.translate(px + w * 2, 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, img.naturalWidth, sh, 0, py, w, h); ctx.restore(); }
+      ctx.drawImage(img.el, 0, 0, img.naturalWidth, sh, px, py, w, h);
+      if (px > 0) { ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); ctx.drawImage(img.el, 0, 0, img.naturalWidth, sh, 0, py, w, h); ctx.restore(); }
+      if (px + w < VW) { ctx.save(); ctx.translate(px + w * 2, 0); ctx.scale(-1, 1); ctx.drawImage(img.el, 0, 0, img.naturalWidth, sh, 0, py, w, h); ctx.restore(); }
       // 원경을 살짝 눌러 지형과 탱크가 앞으로 나오게
-      ctx.fillStyle = 'rgba(26,20,35,0.16)'; ctx.fillRect(0, 0, VW, VH);
+      ctx.fillStyle = 'rgba(26,20,35,0.10)'; ctx.fillRect(0, 0, VW, VH);
     } else {
       this.fallbackHills(ctx, VW, VH, 0.12, map.far, 0.55, 90);
     }
@@ -353,6 +385,7 @@ export class BattleView {
     const sk = this.skins[u.id];
     return {
       shape: u.shape, colors: sk ? { ...u.colors, ...sk } : u.colors, facing: u.facing, angle: u.angle, tilt: u.tilt, recoil: u.recoil, crouch: u.crouch,
+      drive: this.driveT[u.id] ?? 0, jolt: u.face === 'hurt' ? Math.max(0, (u.faceT - 0.85) / 0.35) : 0,
       scale: u.scale, face: u.face, skin: sk?.body, frozen: u.frozen > 0, burn: u.burn > 0, shield: u.shield, stealth: u.stealth > 0, elite: u.elite, phase: u.phase, time: this.time + u.id,
     };
   }
@@ -363,8 +396,21 @@ export class BattleView {
       const dt = this.deadT[u.id];
       if (dt === undefined || dt > 2.5 || u.y > m.hazardY) return;
       // 잔해(연기 나는 차체)
-      ctx.save(); ctx.translate(u.x, u.y); ctx.globalAlpha = Math.max(0, 1 - dt / 2.5);
-      ctx.fillStyle = '#3a3040'; ctx.strokeStyle = INK; ctx.lineWidth = 3; rr(ctx, -22 * u.scale, -14 * u.scale, 44 * u.scale, 14 * u.scale, 5); ctx.fill(); ctx.stroke();
+      // 잔해: 그을린 차체가 주저앉아 기울어진 모습(한 번 그려 두고 씀)
+      let wk = this.wrecks[u.id];
+      if (!wk) {
+        const s = Math.min(3, u.scale);
+        wk = document.createElement('canvas'); wk.width = Math.ceil(170 * s); wk.height = Math.ceil(130 * s);
+        const g = wk.getContext('2d')!;
+        g.translate(wk.width / 2, wk.height - 8);
+        drawTank(g, { ...this.look(u), scale: s, tilt: 0, angle: -8, recoil: 0, crouch: 0, drive: 0, jolt: 0, face: 'sad', shield: 0, frozen: false, burn: false, stealth: false, time: 0 });
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(22,18,30,0.72)'; g.fillRect(0, 0, wk.width, wk.height);
+        this.wrecks[u.id] = wk;
+      }
+      const vs0 = this.unitVis(), s0 = Math.min(3, u.scale), kk = u.scale / s0;
+      ctx.save(); ctx.translate(u.x, u.y); ctx.globalAlpha = Math.max(0, Math.min(1, (2.5 - dt) / 0.6));
+      ctx.rotate(u.tilt + 0.16 * (u.id % 2 ? 1 : -1)); ctx.scale(vs0 * kk, vs0 * kk * (0.86 - Math.min(0.1, dt * 0.2)));
+      ctx.drawImage(wk, -wk.width / 2, -wk.height + 8);
       ctx.restore();
       if (Math.random() < 0.3) this.fx.add({ kind: 'smoke', x: u.x, y: u.y - 14, vx: 0, vy: -40, r: 10, max: 1.2, color: '#5a5060' });
       return;
