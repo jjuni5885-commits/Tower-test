@@ -1,9 +1,12 @@
 // 녹음처럼 만든 소리 덮어쓰기(모든 화투 놀이 공용). 페이지의 sfx(), say()보다 뒤에 불러온다.
 // snd/: 화투 "짝!"(모포 위 패 + 채찍 맺힘), 뒤집기, 쓸어 담기, 꽹과리/징/장구 가락(gostop 밖 /tmp 합성 스크립트로 만듦)
 // voice/g: 우리말 외침(Google Gemini 음성 합성으로 만든 파일). voice/r: 컴퓨터 상대의 얄미운 말(t*), 실망한 말(s*)
+// voice/h: 재촉하기. h0~h11, a0~a4는 Gemini 음성
 // snd/place*, deal*: 모포 덮은 상 두드림(870681), 천 위 손바닥(333516), 카드 돌리기(539274, 747561) CC0 녹음을 겹친 '모포에 던지는' 소리
 // snd/slap*, flip*: freesound.org CC0 실제 카드 녹음을 잘라 겹친 것(cards/README.md)
 // 파일이 없으면 원래 합성음, 기기 음성으로 돌아간다
+// 목소리가 있는 재촉하기 멘트 번호(내 말, 컴퓨터 대꾸)
+const HVH = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], HVA = [0, 1, 2, 3, 4];
 (function () {
   'use strict';
   const S = {}; // 이름 → AudioBuffer
@@ -23,12 +26,14 @@
   const RX = { taunt: TAUNT, sad: SAD, winT: ['tw'], loseS: ['sl'], myPpeok: ['tp'], aiPpeok: ['sp'] };
   const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8 tw tp s1 s2 s3 s4 s5 s6 s7 sl sp'.split(' '); // voice/r 에 있는 파일
   HAVE.forEach(k => FILES.push(['voice/r/' + k + '.mp3', 'r:' + k]));
-  // 재촉하기 목소리(구수하고 얄밉게, 아저씨 아줌마): voice/h/h0~h11 = 화면 HURRY 순서, a0~a4 = 컴퓨터 대꾸
-  const HV = [...Array(12).keys()].map(i => 'h' + i).concat([0, 1, 2, 3, 4].map(i => 'a' + i));
-  HV.forEach(k => FILES.push(['voice/h/' + k + '.mp3', 'h:' + k]));
-  FILES.forEach(([u, n]) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; if (typeof AC !== 'undefined' && AC) dec(n); } }).catch(() => {}));
+  const get = ([u, n], on) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; if (on) on(n); } }).catch(() => {});
+  FILES.forEach(f => get(f, n => { if (typeof AC !== 'undefined' && AC) dec(n); }));
+  // 재촉하기 목소리(구수하고 얄밉게, 아저씨 아줌마): voice/h/h번호 = 화면 HURRY 순서, a번호 = 컴퓨터 대꾸. 목소리가 없는 멘트는 글자로 뜸
+  // 수가 많아 다른 소리를 먼저 받고 몇 초 뒤에 받으며, 풀어 두면 메모리를 많이 먹으니 말할 때 풀어서 쓴다
+  const HVOICE = typeof HURRY === 'undefined' ? [] : HVH.map(i => 'h' + i).concat(HVA.map(i => 'a' + i));
+  if (HVOICE.length) addEventListener('load', () => setTimeout(() => HVOICE.forEach(k => get(['voice/h/' + k + '.mp3', 'h:' + k])), 3500));
   function dec(n) { const b = RAW[n]; if (!b || S[n] || b._d) return; b._d = 1; AC.decodeAudioData(b.slice(0)).then(x => S[n] = x).catch(() => {}); }
-  function decAll() { for (const n in RAW) dec(n); }
+  function decAll() { for (const n in RAW) if (n[1] !== ':' || n[0] !== 'h') dec(n); }
   function play(n, vol, rate, delay) {
     const ac = audio(); if (!ac) return false; decAll();
     const b = S[n]; if (!b) return false;
@@ -66,7 +71,15 @@
     const c = pool.filter(k => k !== lastK && S['r:' + k]); if (!c.length) return;
     const k = pick(c); if (play('r:' + k, 1.1, 1, delay == null ? 0.75 : delay)) { lastR = now; lastK = k; }
   };
-  window.hurryVoice = function (k, delay) { if (!save.sound) return false; return play('h:' + k, 1.2, 1, delay || 0); };
+  let hEnd = 0; // 앞말이 끝나는 때(겹치지 않게 그 뒤에 말함)
+  window.hurryVoice = function (k, delay) { // 말할 목소리가 있으면 true
+    const b = RAW['h:' + k], ac = save.sound && b && audio(); if (!ac) return false;
+    ac.decodeAudioData(b.slice(0)).then(x => {
+      const t = Math.max(ac.currentTime + (delay || 0), hEnd); if (t - ac.currentTime > 5) return; // 너무 밀렸으면 말하지 않음
+      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = x; g.gain.value = 1.2; s.connect(g); g.connect(master); s.start(t); hEnd = t + x.duration + .15;
+    }).catch(() => {});
+    return true;
+  };
   const _sfx = window.sfx;
   window.sfx = function (name, a) {
     if (!save.sound) return;

@@ -13,7 +13,7 @@
 var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 var q = /[?&]mq=([^&]+)/.exec(location.search); if (q) BROKERS = [decodeURIComponent(q[1])];
 var PREFIX = 'hanpan-hwatu/v1/';
-var VER = 6; // 같이 하기 약속 판. 바뀌면 옛 화면과 섞이지 않게 새로고침을 부탁한다
+var VER = 7; // 같이 하기 약속 판. 바뀌면 옛 화면과 섞이지 않게 새로고침을 부탁한다
 var HB = 4000, QUIET = 32000, HOSTQUIET = 26000; // 소식 간격, 이만큼 소식이 없으면 자리를 컴퓨터에게, 방장이 이만큼 조용하면 손님에게 알림
 var enc = new TextEncoder(), dec = new TextDecoder();
 function now() { return Date.now(); }

@@ -45,6 +45,16 @@ eq(GS.withGo(7, 1), 8, '1고'); eq(GS.withGo(7, 2), 9, '2고'); eq(GS.withGo(7, 
   eq(GS.settle(mk3(6), 0).pay[1], 3, '3명: 피 6장이면 피박 아님'); eq(GS.settle(mk3(5), 0).pay[1], 6, '3명: 피 5장이면 피박');
   const s7 = mk3(7); s7.rule = { pibak3: 7 }; eq(GS.settle(s7, 0).pay[1], 6, '3명: 규칙을 7장으로 바꾸면 7장도 피박');
   const s0 = mk3(5); s0.rule = { pibak3: 0 }; eq(GS.settle(s0, 0).pay[1], 3, '3명: 피박 없음');
+  // 국진과 피박: 피가 한 장도 없으면 국진을 갖고 있어도 피박 아님(국진은 열끗으로 두면 되니까). 국진을 쌍피로 치면 벗어나는 경우도 피박 아님
+  const pb2 = (loser, fix) => GS.settle({ caps: [tenPi.concat([P(6), P(6, 1)]), loser], go: [0, 0], shakes: [0, 0], nagariMul: 1, gukFix: !!fix }, 0).points;
+  const p6 = [P(7), P(7, 1), P(8), P(8, 1), P(9), P(9, 1)];
+  eq(pb2([Y(9), T(1), G(11)]), 3, '피 0장 + 국진이면 피박 아님');
+  eq(pb2([Y(9)].concat(p6)), 3, '피 6장 + 국진(쌍피로 치면 8장)이면 피박 아님');
+  eq(pb2([Y(9)].concat(p6.slice(0, 5))), 6, '피 5장 + 국진(쌍피로 쳐도 7장)이면 피박');
+  eq(pb2([Y(9)].concat(p6), true), 6, '국진을 열끗으로 묶은 규칙이면 피 6장은 피박');
+  // 셋이서는 진 사람마다 따로: 피 0장인 사람에게는 피박이 안 붙음
+  const r3 = GS.settle(mk3(5), 0), names = l => r3.per[l].mul.map(m => m[0]).join();
+  eq(names(1).includes('피박'), true, '3명: 피 5장인 사람만 피박'); eq(GS.settle({ n: 3, caps: [tenPi.concat([P(6), P(6, 1)]), [P(7)], [Y(9), G(11)]], go: [0, 0, 0], shakes: [0, 0, 0], nagariMul: 1 }, 0).per[2].mul.length, 0, '3명: 피 0장 + 국진이면 피박 아님');
 })();
 // ---- 자동 대국 ----
 const N = +process.argv[2] || 20000;

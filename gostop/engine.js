@@ -69,12 +69,14 @@ function score(caps, gukAsPi) {
 }
 // 국진(9월 열끗): 처음엔 열끗 자리. 쌍피로 치는 쪽이 더 높아지면 turn()이 물어 보고 st.guk[p]를 바꾼다(st.guk가 없으면 늘 유리한 쪽)
 function sc(st, p) { return score(st.caps[p], st.gukFix ? false : st.guk ? st.guk[p] : null); }
-// 지는 쪽은 국진을 자기에게 유리하게(박을 피하게) 센다
+// 지는 쪽 장수. 국진은 열끗으로 둘 수도 쌍피로 칠 수도 있어 피 장수를 둘 다 잰다(규칙에서 국진을 열끗으로 묶었으면 하나뿐)
 function loserCounts(caps, fixed) {
-  var a = score(caps, false), b = score(caps, true);
-  if (fixed) b = a;
-  return { gCount: a.gCount, piCount: Math.max(a.piCount, b.piCount), yCount: a.yCount };
+  var a = score(caps, false), b = fixed ? a : score(caps, true);
+  return { gCount: a.gCount, yCount: a.yCount, pis: [a.piCount, b.piCount] };
 }
+// 피박: 피가 limit장 이하일 때. 한 장도 없으면 면제. 국진은 지는 쪽에 유리하게 봐서, 어느 쪽으로 쳐도 피박일 때만 피박이다
+// (피 0장에 국진만 있으면 국진을 열끗으로 두면 되니 피박 아님)
+function isPibak(lc, limit) { return limit > 0 && lc.pis.every(function (n) { return n > 0 && n <= limit; }); }
 // 고 점수: 1고 +1, 2고 +2, 3고부터 +고 수 그리고 2배씩
 function withGo(base, go) { var t = base + go; if (go >= 3) t *= Math.pow(2, go - 2); return t; }
 
@@ -86,7 +88,7 @@ function settleOne(st, w, l) {
   if (st.shakes[w] && ru.shake) { m *= Math.pow(2, st.shakes[w]); mul.push(['흔들기/폭탄', Math.pow(2, st.shakes[w])]); }
   if (s.mung && ru.mung) { m *= 2; mul.push(['멍따', 2]); }
   var pb = (st.n || 2) === 3 ? ru.pibak3 : ru.pibak; // 피박: 맞고는 피 7장 이하, 셋이서는 5장 이하가 표준
-  if (pb && s.pi > 0 && lc.piCount > 0 && lc.piCount <= pb) { m *= 2; mul.push(['피박', 2]); }
+  if (s.pi > 0 && isPibak(lc, pb)) { m *= 2; mul.push(['피박', 2, '피 ' + sc(st, l).piCount + '장']); } // 셋째 칸: 결과 창에 보여 줄 까닭
   if (ru.gwangbak && s.gwang > 0 && lc.gCount === 0) { m *= 2; mul.push(['광박', 2]); }
   if (ru.gobak && st.go[l] > 0) { m *= 2; mul.push(['고박', 2]); }
   if (st.nagariMul > 1) { m *= st.nagariMul; mul.push(['나가리', st.nagariMul]); }
@@ -411,6 +413,6 @@ function rotate(st, k) {
   return st;
 }
 var api = { RULE: RULE, rule: R, sc: sc, rotate: rotate, goal: goal, others: others, isBonus: isBonus, CARDS: CARDS, MK: MK, BOMB: BOMB, rng: rng, score: score, settle: settle, withGo: withGo, newGame: newGame, handInfo: handInfo,
-  turn: turn, decideGo: decideGo, runTurn: runTurn, aiPick: aiPick, aiChoose: aiChoose, aiGo: aiGo, ofMonth: ofMonth, monthCount: monthCount, monthHave: monthHave, loserCounts: loserCounts };
+  turn: turn, decideGo: decideGo, runTurn: runTurn, aiPick: aiPick, aiChoose: aiChoose, aiGo: aiGo, ofMonth: ofMonth, monthCount: monthCount, monthHave: monthHave, loserCounts: loserCounts, isPibak: isPibak };
 if (typeof module !== 'undefined') module.exports = api; else root.GS = api;
 })(this);
