@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.14.0 (2026-12-24)
+  버전 v2.14.1 (2026-12-24)
+  - v2.14.1: 재촉하기 새 멘트에도 구수한 아저씨, 아줌마 목소리(공개 음성 AI Qwen3-TTS로 만듦)
   - v2.14.0: 피가 한 장도 없을 때 국진 때문에 피박이 붙던 것 고침, 셋이 칠 때 결과 창 박은 진 사람마다 따로, 뒤집은 패는 늘 빈자리에(방금 낸 패 위에 떨어져 싼 것처럼 보이던 것 고침), 겹친 패는 펼치고 밑에 깔린 패에 열끗/띠/피/광 표시,
     고/스톱, 어느 패, 흔들기, 국진은 화면 아래 작은 칸에서 물음(내 패, 바닥, 모두의 먹은 패가 다 보임), 비상 알림은 먹은 패 아래에 족보 색 알약과 남은 패 그림으로(글자 안 잘림, 내 손이나 바닥에 있으면 패에도 표시), 재촉하기 60가지(판 형편에 맞는 말, 요즘 한 말은 안 함)
   - v2.13.0: 출시 수준 점검. 가족방 끊김 대비(죽은 방은 건너뛰고 바로 새로 엶, 새로고침하거나 화면을 닫았다 와도 손님과 방장 모두 하던 판으로 다시 들어옴, 소식이 끊긴 사람 자리는 컴퓨터가 대신 치다가 돌아오면 돌려줌,
@@ -616,14 +617,18 @@ function freshLine(k, keep, ...pools) {
   const used = save[k] || [], c = pools.map(a => a.filter(i => !used.includes(i))).find(a => a.length) || pools[pools.length - 1];
   const i = c[Math.floor(Math.random() * c.length)]; save[k] = used.concat(i).slice(-keep); persist(); return i;
 }
-// 목소리 파일이 있으면 말로 하고 말풍선은 누가 재촉했는지만(📣), 없으면 글자로
+// 목소리 파일이 있으면 말로 하고 말풍선은 누가 재촉했는지만(📣, 그 말이 나오는 동안), 없으면 글자로
 function bubble(p, text, vkey) {
-  const voiced = vkey && window.hurryVoice && hurryVoice(vkey);
-  const b = document.createElement('div'); b.className = 'hbub' + (p === ME ? ' me' : '') + (voiced ? ' v' : '');
-  b.textContent = voiced ? (p === ME ? '📣' : NM(p) + ' 📣') : (p === ME ? '' : NM(p) + ': ') + text;
-  if (p === ME) { b.style.right = '10px'; b.style.top = (L.capTop - 58) + 'px'; }
-  else { b.style.left = (L.tileW + 10) + 'px'; b.style.top = (L.TOPH + (p - 1) * L.orow + 6) + 'px'; }
-  stage.appendChild(b); setTimeout(() => b.classList.add('out'), 2600); setTimeout(() => b.remove(), 3000);
+  const v = vkey && window.hurryVoice && hurryVoice(vkey), stay = v ? Math.max(1600, v[1] * 1000) : 2600;
+  const show = () => {
+    if (!st) return;
+    const b = document.createElement('div'); b.className = 'hbub' + (p === ME ? ' me' : '') + (v ? ' v' : '');
+    b.textContent = v ? (p === ME ? '📣' : NM(p) + ' 📣') : (p === ME ? '' : NM(p) + ': ') + text;
+    if (p === ME) { b.style.right = '10px'; b.style.top = (L.capTop - 58) + 'px'; }
+    else { b.style.left = (L.tileW + 10) + 'px'; b.style.top = (L.TOPH + (p - 1) * L.orow + 6) + 'px'; }
+    stage.appendChild(b); setTimeout(() => b.classList.add('out'), stay); setTimeout(() => b.remove(), stay + 400);
+  };
+  if (v && v[0] > .1) setTimeout(show, v[0] * 1000); else show();
 }
 $('bHurry').onclick = () => {
   if (!st || st.over || st.turn === ME || Date.now() - hurryT < 3000) return;
@@ -1409,6 +1414,6 @@ window.__gs = { GS, get st() { return st; }, set st(v) {}, render, startGame, sa
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 <script src="lux.js"></script>
-<script src="snd.js?v=2140"></script>
+<script src="snd.js?v=2141"></script>
 </body>
 </html>

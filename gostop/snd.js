@@ -1,12 +1,12 @@
 // 녹음처럼 만든 소리 덮어쓰기(모든 화투 놀이 공용). 페이지의 sfx(), say()보다 뒤에 불러온다.
 // snd/: 화투 "짝!"(모포 위 패 + 채찍 맺힘), 뒤집기, 쓸어 담기, 꽹과리/징/장구 가락(gostop 밖 /tmp 합성 스크립트로 만듦)
 // voice/g: 우리말 외침(Google Gemini 음성 합성으로 만든 파일). voice/r: 컴퓨터 상대의 얄미운 말(t*), 실망한 말(s*)
-// voice/h: 재촉하기. h0~h11, a0~a4는 Gemini 음성
+// voice/h: 재촉하기. h0~h11, a0~a4는 Gemini 음성, h12부터와 a5부터는 공개 음성 AI Qwen3-TTS 1.7B VoiceDesign(Apache-2.0)으로 만들고 받아쓰기로 확인한 것
 // snd/place*, deal*: 모포 덮은 상 두드림(870681), 천 위 손바닥(333516), 카드 돌리기(539274, 747561) CC0 녹음을 겹친 '모포에 던지는' 소리
 // snd/slap*, flip*: freesound.org CC0 실제 카드 녹음을 잘라 겹친 것(cards/README.md)
 // 파일이 없으면 원래 합성음, 기기 음성으로 돌아간다
-// 목소리가 있는 재촉하기 멘트 번호(내 말, 컴퓨터 대꾸)
-const HVH = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], HVA = [0, 1, 2, 3, 4];
+// 목소리가 있는 재촉하기 멘트 번호(내 말 h0~h59, 컴퓨터 대꾸 a0~a14). 파일이 없는 번호는 빼 두면 글자로 뜬다
+const HVH = [...Array(60).keys()], HVA = [...Array(15).keys()];
 (function () {
   'use strict';
   const S = {}; // 이름 → AudioBuffer
@@ -72,13 +72,14 @@ const HVH = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], HVA = [0, 1, 2, 3, 4];
     const k = pick(c); if (play('r:' + k, 1.1, 1, delay == null ? 0.75 : delay)) { lastR = now; lastK = k; }
   };
   let hEnd = 0; // 앞말이 끝나는 때(겹치지 않게 그 뒤에 말함)
-  window.hurryVoice = function (k, delay) { // 말할 목소리가 있으면 true
-    const b = RAW['h:' + k], ac = save.sound && b && audio(); if (!ac) return false;
+  window.hurryVoice = function (k) { // 말할 목소리가 있으면 [몇 초 뒤에 시작하는지, 몇 초 동안 말하는지], 없거나 너무 밀렸으면 null(글자로 뜸)
+    const b = RAW['h:' + k], ac = save.sound && b && audio(); if (!ac) return null;
+    const now = ac.currentTime, t = Math.max(now, hEnd), len = b.byteLength / 7000; if (t - now > 5) return null; // 56kbps라 크기로 길이를 앎
+    hEnd = t + len + .15;
     ac.decodeAudioData(b.slice(0)).then(x => {
-      const t = Math.max(ac.currentTime + (delay || 0), hEnd); if (t - ac.currentTime > 5) return; // 너무 밀렸으면 말하지 않음
-      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = x; g.gain.value = 1.2; s.connect(g); g.connect(master); s.start(t); hEnd = t + x.duration + .15;
+      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = x; g.gain.value = 1.2; s.connect(g); g.connect(master); s.start(Math.max(ac.currentTime, t));
     }).catch(() => {});
-    return true;
+    return [t - now, len];
   };
   const _sfx = window.sfx;
   window.sfx = function (name, a) {

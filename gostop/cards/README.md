@@ -12,6 +12,8 @@
 - snd/ 나머지(꽹과리, 징, 장구, 쓸어 담기): 직접 합성
 - voice/g/*.mp3: Google Gemini 음성 합성(AI Studio, 목소리 Mako)으로 만든 외침
 - voice/r/*.mp3: Google Gemini 음성 합성(목소리 Cleo)으로 만든 컴퓨터 상대의 얄미운 말, 실망한 말
+- voice/h/h0~h11, a0~a4.mp3: Google Gemini 음성 합성으로 만든 재촉하기와 대꾸
+- voice/h/h12부터, a5부터: 공개 음성 AI Qwen3-TTS-12Hz-1.7B-VoiceDesign(Alibaba Qwen, Apache-2.0)으로 만든 재촉하기와 대꾸(실제 사람 목소리를 흉내 낸 것이 아니라 글로 설명해 만든 목소리)
 - 다른 게임(한게임, 세이 등)의 소리 파일은 쓰지 않음
 
 
