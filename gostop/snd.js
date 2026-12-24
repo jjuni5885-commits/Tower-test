@@ -26,12 +26,15 @@ const HVH = [...Array(60).keys()], HVA = [...Array(15).keys()];
   const RX = { taunt: TAUNT, sad: SAD, winT: ['tw'], loseS: ['sl'], myPpeok: ['tp'], aiPpeok: ['sp'] };
   const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8 tw tp s1 s2 s3 s4 s5 s6 s7 sl sp'.split(' '); // voice/r 에 있는 파일
   HAVE.forEach(k => FILES.push(['voice/r/' + k + '.mp3', 'r:' + k]));
-  const get = ([u, n], on) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; if (on) on(n); } }).catch(() => {});
-  FILES.forEach(f => get(f, n => { if (typeof AC !== 'undefined' && AC) dec(n); }));
+  // 한꺼번에 부르면 서버가 몇 개를 거절(503)할 때가 있어 k개씩 나눠 받고, 못 받은 것은 잠시 뒤 두 번까지 다시 받는다
+  const get = ([u, n], on, left = 2) => fetch(u).then(r => { if (r.ok) return r.arrayBuffer(); throw r.status; }).then(b => { RAW[n] = b; if (on) on(n); })
+    .catch(e => e === 404 || !left ? 0 : new Promise(r => setTimeout(r, 1500)).then(() => get([u, n], on, left - 1)));
+  const getAll = (list, k, on) => { let i = 0; const next = () => i < list.length ? get(list[i++], on).then(next) : 0; while (k--) next(); };
+  getAll(FILES, 8, n => { if (typeof AC !== 'undefined' && AC) dec(n); });
   // 재촉하기 목소리(구수하고 얄밉게, 아저씨 아줌마): voice/h/h번호 = 화면 HURRY 순서, a번호 = 컴퓨터 대꾸. 목소리가 없는 멘트는 글자로 뜸
   // 수가 많아 다른 소리를 먼저 받고 몇 초 뒤에 받으며, 풀어 두면 메모리를 많이 먹으니 말할 때 풀어서 쓴다
   const HVOICE = typeof HURRY === 'undefined' ? [] : HVH.map(i => 'h' + i).concat(HVA.map(i => 'a' + i));
-  if (HVOICE.length) addEventListener('load', () => setTimeout(() => HVOICE.forEach(k => get(['voice/h/' + k + '.mp3', 'h:' + k])), 3500));
+  if (HVOICE.length) addEventListener('load', () => setTimeout(() => getAll(HVOICE.map(k => ['voice/h/' + k + '.mp3', 'h:' + k]), 4), 3500));
   function dec(n) { const b = RAW[n]; if (!b || S[n] || b._d) return; b._d = 1; AC.decodeAudioData(b.slice(0)).then(x => S[n] = x).catch(() => {}); }
   function decAll() { for (const n in RAW) if (n[1] !== ':' || n[0] !== 'h') dec(n); }
   function play(n, vol, rate, delay) {
