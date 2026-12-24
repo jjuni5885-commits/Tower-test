@@ -60,6 +60,7 @@ eq(GS.withGo(7, 1), 8, '1고'); eq(GS.withGo(7, 2), 9, '2고'); eq(GS.withGo(7, 
 const N = +process.argv[2] || 20000;
 const stat = { games: 0, nagari: 0, chong: 0, ppeok3: 0, ev: {}, go: 0, maxPts: 0, wins: [0, 0, 0], choose: 0, n3: 0, pay3max: 0, goBak3: 0 };
 const rnd = GS.rng(12345);
+const piN = c => c.filter(x => C[x].k === 'p').length;
 for (let g = 0; g < N; g++) {
   const n = g % 2 ? 3 : 2; if (n === 3) stat.n3++;
   // 규칙 설정을 판마다 섞어서도 돌림(RULES=1)
@@ -73,8 +74,12 @@ for (let g = 0; g < N; g++) {
     const p = st.turn;
     const hand = st.hands[p];
     const pick = (g % 3 === 0) ? hand[Math.floor(rnd() * hand.length)] : GS.aiPick(st, 1);
-    const { res, evs } = GS.runTurn(st, pick, o => { stat.choose++; return o.choose[Math.floor(rnd() * o.choose.length)]; });
+    const piWas = st.caps.map(piN), { res, evs } = GS.runTurn(st, pick, o => { stat.choose++; return o.choose[Math.floor(rnd() * o.choose.length)]; });
     evs.forEach(e => stat.ev[e.t] = (stat.ev[e.t] || 0) + 1);
+    // 피는 까닭(쪽, 보너스패 등)이 있을 때만, 알린 만큼만 움직임. 초단 같은 족보만으로는 상대 피가 줄지 않음
+    const stl = evs.filter(e => e.t === 'steal'), due = evs.reduce((s, e) => s + (e.pi || 0), 0);
+    if (stl.some(e => !e.why) || stl.length > due * (n - 1) || st.caps.some((c, q) => q !== p && piWas[q] - piN(c) !== stl.filter(e => e.from === q).length)) { fails++; console.log('FAIL 까닭 없이 피가 움직임', evs.map(e => e.t).join()); }
+    const cb = evs.find(e => e.t === 'combo'); if (cb) { stat.combo = (stat.combo || 0) + 1; if (stl.length) stat.comboWithSteal = (stat.comboWithSteal || 0) + 1; else if (due === 0) stat.comboAlone = (stat.comboAlone || 0) + 1; }
     // 불변식: 카드 48장 보존, 중복 없음
     const all = [].concat(st.deck, st.floor, ...st.caps, ...st.hands.map(h => h.filter(x => x !== 'X')));
     const NC = st.deck.concat([]).length >= 0 && GS.rule(st).bonus ? 50 : 48;

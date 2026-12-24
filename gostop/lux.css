@@ -257,9 +257,7 @@ b,strong{font-weight:900}
 .ptile .score{justify-self:start;margin-left:0}.ptile.roomy .score{font-size:14px!important;padding:1px 10px!important}.ptile.roomy .score b{font-size:22px!important}
 .ptile.tight{row-gap:2px!important}.ptile.tight .nm{font-size:13.5px}.ptile.tight .hc i{width:8px;height:11px}.ptile.tight .score b{font-size:16px!important}
 #toast{word-break:keep-all;text-wrap:balance}
-/* v2.14 바닥: 겹친 패는 펼치고 밑에 깔린 패 왼쪽 위에 무슨 패인지(광, 열끗, 띠, 피) */
-.card .kd{position:absolute;left:3px;top:4px;min-width:25px;padding:3px 3px 4px;border-radius:7px;font:900 21px/1.02 'Pre',sans-serif;font-style:normal;text-align:center;color:#fff;background:#1b8a4a;box-shadow:0 0 0 2px #fff,0 2px 4px rgba(0,0,0,.45);letter-spacing:0}
-.card .k-g{background:#ffd43b;color:#5a2a00}.card .k-y{background:#1c6fe0}.card .k-t{background:#e02424}
+/* v2.14 바닥: 겹친 패는 밑의 패가 넉넉히 보이게 옆으로 펼침(index.html FAN) */
 .card.pair .f{box-shadow:0 0 0 4px var(--sun),0 0 18px 6px rgba(255,212,59,.75),0 4px 8px rgba(0,40,25,.5)!important}
 #deckCnt{transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
 .ppk{width:auto!important;min-width:40px;padding:0 7px;transform:translateX(0)}
@@ -280,7 +278,7 @@ b,strong{font-weight:900}
 /* 그 한 장이 내 손이나 바닥에 있을 때 */
 .card .nm{position:absolute;right:3px;top:4px;padding:3px 7px 4px;border-radius:9px;font:900 20px/1.05 'Pre',sans-serif;font-style:normal;white-space:nowrap;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.5);letter-spacing:-.5px}
 .card .c-hong,.card .c-cheong,.card .c-cho{color:#fff}
-.card .kd~.nm{right:auto;left:3px;top:auto;bottom:6px;writing-mode:vertical-rl;text-orientation:upright;padding:4px 3px;font-size:17px;letter-spacing:-3px}
+.card.under .nm{right:auto;left:3px;top:auto;bottom:6px;writing-mode:vertical-rl;text-orientation:upright;padding:4px 3px;font-size:17px;letter-spacing:-3px}
 .card.nearC .f{animation:nring 1.15s ease-in-out infinite}
 @keyframes nring{0%,100%{outline:3px solid rgba(255,70,60,.95);outline-offset:0}50%{outline:7px solid rgba(255,70,60,.55);outline-offset:0}}
 /* 한 장 남은 순간 */
@@ -305,10 +303,8 @@ b,strong{font-weight:900}
 #dock .db{display:flex;gap:9px;margin-top:6px}
 #dock .db .big{flex:1 1 0;min-width:0;margin:0;font-size:25px;line-height:1.08;padding:8px 4px 10px;white-space:nowrap}
 #dock .db .big small{font-size:14px;margin-top:3px}
-#dock .db .pk{display:flex;align-items:center;justify-content:center;gap:10px;font-size:21px;padding:6px 4px 8px}
-#dock .db .pk img{height:54px;border-radius:5px;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.4)}
-@media (max-height:700px){.np{font-size:12.5px;padding:0 7px}.cnt{min-width:21px;height:20px;line-height:16px;font-size:13px}#dock{padding:5px 8px 7px}#dock .dt{min-height:22px}#dock .dt b{font-size:17px}#dock .db{margin-top:4px}#dock .db .big{font-size:21px;padding:5px 4px 7px}#dock .db .big small{font-size:12.5px;margin-top:1px}#dock .db .pk img{height:44px}#dock .dt img{height:24px}.nalert b{font-size:19px}.nalert span{font-size:12px}}
+@media (max-height:700px){.np{font-size:12.5px;padding:0 7px}.cnt{min-width:21px;height:20px;line-height:16px;font-size:13px}#dock{padding:5px 8px 7px}#dock .dt{min-height:22px}#dock .dt b{font-size:17px}#dock .db{margin-top:4px}#dock .db .big{font-size:21px;padding:5px 4px 7px}#dock .db .big small{font-size:12.5px;margin-top:1px}#dock .dt img{height:24px}.nalert b{font-size:19px}.nalert span{font-size:12px}}
 /* 손패 자리가 낮을 때(작은 폰, 셋이 칠 때, 메신저 안 브라우저): 단추를 한 줄로 낮춰 손패가 더 크게 보이게 */
 #dock.low{padding:4px 7px 6px;border-radius:14px}#dock.low .dt{min-height:19px}#dock.low .dt b{font-size:15px}#dock.low .dt span{font-size:11.5px;padding:2px 6px}#dock.low .db{margin-top:3px;gap:7px}
-#dock.low .db .big{display:flex;align-items:center;justify-content:center;gap:7px;font-size:19px;padding:5px 3px 7px}#dock.low .db .big small{display:inline;font-size:12px;margin:0}#dock.low .db .pk{padding:3px 3px 5px}#dock.low .db .pk img{height:32px}#dock.low .dt img{height:20px}
+#dock.low .db .big{display:flex;align-items:center;justify-content:center;gap:7px;font-size:19px;padding:5px 3px 7px}#dock.low .db .big small{display:inline;font-size:12px;margin:0}#dock.low .dt img{height:20px}
 #dock.mini{padding:4px 6px 6px}#dock.mini .dt{display:none}#dock.mini .db{margin-top:0}#dock.mini .db .big{padding:3px 3px 5px;font-size:18px}

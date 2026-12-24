@@ -180,16 +180,18 @@ function* turn(st, cardId, shakeOK) {
   var p = st.turn, os = others(st, p), o = os[0], hand = st.hands[p];
   if (hand.indexOf(cardId) < 0) throw new Error('not in hand');
   var last = st.deck.length === 1; // 이 판 마지막 뒤집기(보너스패가 나오면 아래에서 다시 잼)
-  var ru = R(st), taken = [], steal = 0, playedMonth = 0, floorMatchesH = 0, Hpend = null, Hmatch = null;
+  var ru = R(st), taken = [], why = [], playedMonth = 0, floorMatchesH = 0, Hpend = null, Hmatch = null;
   var before = sc(st, p);
+  // 피를 받는 일(까닭 w, n장). 마지막 차례에는 쪽, 따닥, 쓸, 뻑 먹기로 피를 못 받음. 화면 사건에는 받을 장수를 pi로 적어 줌
+  var pi = function (w, n, always) { n = ru.steal && (always || !last) ? n || 1 : 0; for (var z = 0; z < n; z++) why.push(w); return n; };
   if (CARDS[cardId] && CARDS[cardId].bonus) {
     // 손의 보너스패: 바로 먹고 상대 피 1장, 더미에서 한 장 손으로. 차례는 계속
     remove(hand, cardId); st.caps[p].push(cardId);
     var drawn = st.deck.length ? st.deck.shift() : null;
     if (drawn != null) hand.push(drawn);
-    yield { ev: { t: 'bonus', p: p, card: cardId, drawn: drawn } };
+    yield { ev: { t: 'bonus', p: p, card: cardId, drawn: drawn, pi: 1 } };
     for (var oi = 0; oi < os.length; oi++) { var sb = stealPi(st, os[oi], p);
-      if (sb != null) yield { ev: { t: 'steal', from: os[oi], to: p, card: sb } }; }
+      if (sb != null) yield { ev: { t: 'steal', from: os[oi], to: p, card: sb, why: '보너스패' } }; }
     if (hand.length === 0) { st.turn = o; return { next: true }; }
     return { again: true };
   }
@@ -203,10 +205,10 @@ function* turn(st, cardId, shakeOK) {
     if (hm.length === 3 && fl.length === 1) {
       // 폭탄: 손의 3장을 한꺼번에 내고 바닥 1장까지 4장을 먹는다. 피 1장 뺏고 2배, 빈 패 2장
       hm.forEach(function (id) { remove(hand, id); });
-      yield { ev: { t: 'bomb', p: p, cards: hm, target: fl[0] } };
+      yield { ev: { t: 'bomb', p: p, cards: hm, target: fl[0], pi: pi('폭탄', 1, true) } };
       remove(st.floor, fl[0]); taken.push.apply(taken, hm); taken.push(fl[0]);
       delete st.piles[m];
-      st.shakes[p]++; steal++;
+      st.shakes[p]++;
       hand.push(BOMB, BOMB);
       playedMonth = -1; // 뒤집은 패와 짝 맞출 일 없음
     } else {
@@ -224,8 +226,8 @@ function* turn(st, cardId, shakeOK) {
         var owner = st.piles[m];
         fl.forEach(function (id) { remove(st.floor, id); }); taken.push(cardId); taken.push.apply(taken, fl);
         delete st.piles[m];
-        if (owner === p) { if (!last) steal += 2; yield { ev: { t: 'jappeok', p: p } }; }
-        else if (owner >= 0 && owner !== p) { if (!last) steal += 1; yield { ev: { t: 'eatppeok', p: p } }; }
+        if (owner === p) yield { ev: { t: 'jappeok', p: p, pi: pi('자뻑', 2) } };
+        else if (owner >= 0 && owner !== p) yield { ev: { t: 'eatppeok', p: p, pi: pi('뻑 먹기') } };
         playedMonth = -1;
       } else {
         var tgt = fl[0];
@@ -241,20 +243,19 @@ function* turn(st, cardId, shakeOK) {
   yield { ev: { t: 'flip', p: p, card: d } };
   while (CARDS[d].bonus && st.deck.length) {
     // 뒤집은 보너스패: 가져가고 상대 피 1장, 한 장 더 뒤집기
-    st.caps[p].push(d); steal++;
-    yield { ev: { t: 'flipbonus', p: p, card: d } };
+    st.caps[p].push(d);
+    yield { ev: { t: 'flipbonus', p: p, card: d, pi: pi('보너스패', 1, true), more: true } };
     last = st.deck.length === 1;
     d = st.deck.shift();
     yield { ev: { t: 'flip', p: p, card: d } };
   }
-  if (CARDS[d].bonus) { st.caps[p].push(d); steal++; yield { ev: { t: 'flipbonus', p: p, card: d } }; d = null; }
+  if (CARDS[d].bonus) { st.caps[p].push(d); yield { ev: { t: 'flipbonus', p: p, card: d, pi: pi('보너스패', 1, true) } }; d = null; }
   var dm = d == null ? -2 : CARDS[d].m;
   if (dm === playedMonth) {
     if (floorMatchesH === 0) {
       // 쪽
       remove(st.floor, cardId); taken.push(cardId, d);
-      if (!last) steal++;
-      yield { ev: { t: 'jjok', p: p, card: d, target: cardId } };
+      yield { ev: { t: 'jjok', p: p, card: d, target: cardId, pi: pi('쪽') } };
     } else if (floorMatchesH === 1) {
       // 뻑: 3장이 바닥에 남는다(마지막 차례면 뒤집은 패만 남기고 2장 먹음)
       if (last) {
@@ -269,9 +270,8 @@ function* turn(st, cardId, shakeOK) {
       // 따닥: 4장 모두
       var all = ofMonth(st.floor, dm);
       all.forEach(function (id) { remove(st.floor, id); }); taken.push(d); taken.push.apply(taken, all);
-      if (!last) steal++;
       Hpend = null;
-      yield { ev: { t: 'ttadak', p: p, card: d, target: cardId } };
+      yield { ev: { t: 'ttadak', p: p, card: d, target: cardId, pi: pi('따닥') } };
     }
   } else {
     // 손패 짝 먼저 확정
@@ -284,8 +284,8 @@ function* turn(st, cardId, shakeOK) {
       fd.forEach(function (id) { remove(st.floor, id); }); taken.push(d); taken.push.apply(taken, fd);
       delete st.piles[dm];
       yield { ev: { t: 'place', p: p, card: d, target: fd[0] } };
-      if (ow === p) { if (!last) steal += 2; yield { ev: { t: 'jappeok', p: p } }; }
-      else if (ow >= 0 && ow !== p) { if (!last) steal += 1; yield { ev: { t: 'eatppeok', p: p } }; }
+      if (ow === p) yield { ev: { t: 'jappeok', p: p, pi: pi('자뻑', 2) } };
+      else if (ow >= 0 && ow !== p) yield { ev: { t: 'eatppeok', p: p, pi: pi('뻑 먹기') } };
     } else {
       var t2 = fd[0];
       if (fd.length === 2 && !sameKind(fd[0], fd[1])) { t2 = yield { choose: fd.slice(), why: 'flip', card: d }; if (fd.indexOf(t2) < 0) t2 = fd[0]; }
@@ -299,11 +299,10 @@ function* turn(st, cardId, shakeOK) {
     yield { ev: { t: 'take', p: p, cards: taken.slice() } };
   }
   // 쓸
-  if (taken.length && st.floor.length === 0 && !last) { steal++; yield { ev: { t: 'sseul', p: p } }; }
-  if (!ru.steal) steal = 0;
-  for (var i = 0; i < steal; i++) for (var oj = 0; oj < os.length; oj++) {
+  if (taken.length && st.floor.length === 0 && !last) yield { ev: { t: 'sseul', p: p, pi: pi('싹쓸이') } };
+  for (var i = 0; i < why.length; i++) for (var oj = 0; oj < os.length; oj++) {
     var sid = stealPi(st, os[oj], p);
-    if (sid != null) yield { ev: { t: 'steal', from: os[oj], to: p, card: sid } };
+    if (sid != null) yield { ev: { t: 'steal', from: os[oj], to: p, card: sid, why: why[i] } };
   }
   // 새로 생긴 족보 알림
   // 국진을 쌍피로 옮기면 점수가 더 높아질 때만 묻는다(싫다고 하면 차이가 더 벌어질 때 다시 물음)

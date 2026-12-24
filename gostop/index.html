@@ -14,7 +14,9 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.14.3 (2026-12-24)
+  버전 v2.15.0 (2026-12-24)
+  - v2.15.0: 바닥 두 장 중에 고르기는 다시 큰 화면으로, 겹친 패는 글자 없이 밑의 패가 거의 다 보이게 더 벌림, 상대가 초단만 했는데도 "피 한 장 잘 먹을게요"라고 하던 것 고침
+    (피 이야기는 정말로 피를 가져갈 때만 하고, 가져갈 때마다 쪽, 보너스패 같은 까닭을 적음), 내가 이겼을 때 상대의 "졌다 졌어" 뺌
   - v2.14.3: 상대가 대꾸할 때 뜨는 📣이 비상 알림을 가리던 것 고침(이름표 모서리로 옮김)
   - v2.14.2: 소리 파일을 몇 개씩 나눠 받고, 못 받은 것은 다시 받음(지인 링크에서 목소리 하나가 안 받아지던 것)
   - v2.14.1: 재촉하기 새 멘트에도 구수한 아저씨, 아줌마 목소리(공개 음성 AI Qwen3-TTS로 만듦)
@@ -169,7 +171,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #topbtns{display:flex;gap:5px}
 #topbtns button{pointer-events:auto;font-size:14px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:4px 9px}
 </style>
-<link rel="stylesheet" href="lux.css?v=2143">
+<link rel="stylesheet" href="lux.css?v=2150">
 </head>
 <body>
 <div id="felt"></div>
@@ -202,7 +204,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 <div id="toast" class="hide"></div>
 <div id="rot" class="ov hide" style="z-index:9500"><div class="panel"><h2>휴대폰을 세로로</h2><p>세로로 세워서 하시면<br>패가 크게 보여요</p></div></div>
 <!-- ?v=: 같이 고쳐야 맞물리는 파일이라, 새 화면이 브라우저에 남은 옛 파일과 섞이지 않게 고칠 때마다 숫자를 올림 -->
-<script src="engine.js?v=2140"></script>
+<script src="engine.js?v=2150"></script>
 <script src="net.js?v=2140"></script>
 <script src="lobby.js?v=2140"></script>
 <script>
@@ -385,7 +387,7 @@ function setPos(e, x, y, w, r, ms, ease) {
 function faceUp(e, up) { e.classList.toggle('down', !up); }
 // ---------- 게임 상태 ----------
 let st = null, busy = false, slotOf = {}, revealId = null, speed = 1;
-let DOCK = 0, PICK = null, wide = null; // 아래쪽에서 묻는 칸의 높이(0이면 없음), 바닥에서 고르는 중인 패, 고르기 쉽게 넓게 펼친 칸
+let DOCK = 0; // 아래쪽에서 묻는 칸의 높이(0이면 없음)
 function sp(ms) { return ms * (save.slow ? 1.45 : 1); }
 const wait = ms => new Promise(r => setTimeout(r, sp(ms)));
 // 바닥 월 → 칸. 바닥에서 사라진 월은 칸을 비운다
@@ -405,24 +407,16 @@ function freeSlot(away) {
   return c.sort((a, b) => d(b) - d(a))[0];
 }
 // 같은 월 묶음(n장)에서 i번째 패 자리: 옆으로 펼쳐서 밑에 깔린 패도 무슨 패인지 보이게
-const FAN = [0, 0, .46, .36, .3];
+const FAN = [0, 0, .74, .56, .42]; // 밑의 패가 보이는 폭(카드 폭에 대한 비율). 옆 칸에 닿을 만큼 넓어지면 줄임
 function stackPos(k, n, i) {
-  const w = L.fw, f = k === wide ? 1.07 * w : FAN[Math.min(n, 4)] * (k < 8 ? 1 : .85) * w, half = w / 2 + (n - 1) / 2 * f + 4, o = i - (n - 1) / 2;
+  const w = L.fw, f = n > 1 ? Math.min(FAN[Math.min(n, 4)] * w, (SW * .245 - w - 5) / (n - 1)) * (k < 8 ? 1 : .85) : 0, half = w / 2 + (n - 1) / 2 * f + 4, o = i - (n - 1) / 2;
   return { x: Math.max(half, Math.min(SW - half, L.slots[k][0])) + o * f, y: L.slots[k][1] + o * w * .04, r: o * 1.6 }; // 가장자리에서 잘리지 않게 안쪽으로
 }
 // 지금 판에 놓여 있는 그 월의 패(짝이 맞아 곧 가져갈 것까지)
 function onTable(m) { const off = new Set([].concat(st.deck, ...st.hands, ...st.caps)); return C.filter(c => c.m === m && !c.bonus && !off.has(c.id)).map(c => c.id); }
-// 밑에 깔린 패 왼쪽 위에 무슨 패인지 적어 줌(맨 위 패는 다 보이니 안 적음)
-const KIND = { g: ['광', 'g'], y: ['열끗', 'y'], t: ['띠', 't'], p: ['피', 'p'], pp: ['쌍피', 'p'] };
-function kindTag(id, on) {
-  const f = els[id].querySelector('.f'); let e = f.querySelector('.kd');
-  if (!on) { if (e) e.remove(); return; }
-  if (e) return; const c = C[id], [t, k] = KIND[c.k === 'p' && c.pi > 1 ? 'pp' : c.k];
-  e = document.createElement('i'); e.className = 'kd k-' + k; e.innerHTML = [...t].join('<br>'); f.prepend(e);
-}
 // 묶음 펼치기: ids 차례대로 왼쪽부터, 마지막이 맨 위
 function fan(k, ids, ms, skip) {
-  ids.forEach((id, i) => { kindTag(id, i < ids.length - 1); if (id === skip) return; const q = stackPos(k, ids.length, i); setPos(els[id], q.x, q.y, L.fw, q.r, ms); els[id].style.zIndex = 300 + i; });
+  ids.forEach((id, i) => { els[id].classList.toggle('under', i < ids.length - 1); if (id === skip) return; const q = stackPos(k, ids.length, i); setPos(els[id], q.x, q.y, L.fw, q.r, ms); els[id].style.zIndex = 300 + i; });
 }
 const pairUp = (ids, on) => ids.forEach(id => els[id].classList.toggle('pair', on));
 function sortHand(h) { return h.slice().sort((a, b) => (a === 'X') - (b === 'X') || (a === 'X' ? 0 : C[a].m - C[b].m || a - b)); }
@@ -456,7 +450,7 @@ function render(ms) {
     groups.forEach((g, gi) => {
       const G = gs[gi], n = g.length; const avail = G.x1 - G.x0 - G.cw;
       const step = n > 1 ? Math.min(G.cw * 0.62, avail / (n - 1)) : 0;
-      g.forEach((id, i) => { const e = els[id]; seen.add(id); faceUp(e, true); kindTag(id, false); e.classList.remove('pair');
+      g.forEach((id, i) => { const e = els[id]; seen.add(id); faceUp(e, true); e.classList.remove('pair', 'under');
         setPos(e, G.x0 + G.cw / 2 + i * step, G.y + G.ch / 2, G.cw, 0, ms); e.style.zIndex = 200 + i; });
       const cnt = cntEl(p, gi); const label = gi === 3 ? piLabel(p) : n;
       cnt.textContent = label; cnt.classList.toggle('zero', !n);
@@ -468,7 +462,7 @@ function render(ms) {
   myH.forEach((id, i) => {
     const key = id === 'X' ? dummyKey(ME, i) : id; const e = els[key] || makeCard(key, id);
     if (id === 'X') { e.classList.add('dummy'); e.querySelector('.f').innerHTML = '뒤집기<br><span style="font-size:15px">(폭탄 덕분)</span>'; }
-    seen.add(key); faceUp(e, true); if (id !== 'X') kindTag(id, false);
+    seen.add(key); faceUp(e, true); e.classList.remove('under');
     setPos(e, hp[i].x, hp[i].y, hp[i].w, 0, ms); e.style.zIndex = 600 + i; e._hand = id;
   });
   // 상대 손패(뒷면, 작게)
@@ -650,7 +644,7 @@ NET.onChat = o => {
 };
 // 낼 수 있는 패 표시
 function markPlayable() {
-  for (const k in els) els[k].classList.toggle('hint', !!PICK && PICK.ids.includes(+k)), els[k].classList.remove('can');
+  for (const k in els) els[k].classList.remove('hint', 'can');
   document.querySelectorAll('.card .tag').forEach(t => t.remove());
   if (!st || st.over || st.turn !== ME || busy) return;
   GS.handInfo(st, ME).forEach((h, i) => {
@@ -665,7 +659,7 @@ function addTag(e, t) { const d = document.createElement('div'); d.className = '
 // ---------- 메시지 ----------
 function msg(t, mine) { const m = $('msg'); m.textContent = t; m.classList.toggle('me', !!mine); m.style.opacity = t ? 1 : 0;
   m.style.removeProperty('font-size'); if (t && m.scrollWidth > m.clientWidth + 1) m.style.setProperty('font-size', Math.max(10, Math.floor(parseFloat(getComputedStyle(m).fontSize) * (m.clientWidth - 24) / (m.scrollWidth - 24) * 10) / 10) + 'px', 'important'); } // 길면 자르지 않고 글자를 줄임
-function toast(t, ms) { const e = $('toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(toast._t); toast._t = setTimeout(() => e.classList.add('hide'), ms || 1600); }
+function toast(t, ms) { const e = $('toast'); e.textContent = t; toast._at = performance.now(); e.classList.remove('hide'); clearTimeout(toast._t); toast._t = setTimeout(() => e.classList.add('hide'), ms || 1600); }
 // ---------- 연출 ----------
 // 진동(안드로이드는 vibrate, 아이폰은 스위치 딸깍 햅틱으로 대신)
 let hapL = null;
@@ -762,7 +756,12 @@ async function landOn(id, target, strong) {
 // 짝이 맞음: 가져갈 패에 금테를 두르고, 가져갈 때까지 그 칸을 비우지 않음
 function matched(id, target) { const m = C[id].m, all = onTable(m); held.add(slotOf[m]); pairUp(all.length === 4 ? all : [id, target], true); }
 // 이벤트 하나 연출
-const RE = (good, p) => window.react && react(good === (p === ME) ? 'sad' : 'taunt');
+// 컴퓨터 상대의 한마디. 피 이야기("피 한 장 잘 먹을게요", "내 피")는 정말로 피가 오갈 때만(pi)
+const hasPi = p => st.caps[p].some(id => C[id].k === 'p');
+const RE = (good, p, pi) => { if (!window.react) return; const mine = p === ME, v = pi && (mine ? OTH().some(hasPi) : hasPi(ME)); react((good === mine ? 'sad' : 'taunt') + (v ? 'Pi' : '')); };
+// 피를 몇 장 뺏는지 적는 글. 마지막 차례거나 상대에게 피가 없으면 그렇게 적음
+const P1 = k => '피 ' + (k || 1) + '장' + (GN === 3 ? '씩' : '');
+const PI = (ev, t, no) => ev.pi && [ME].concat(OTH()).some(q => q !== ev.p && hasPi(q)) ? t : no != null ? no : ev.pi ? '뺏을 피가 없어요' : GS.rule(st).steal ? '마지막 차례라 피는 그대로예요' : '';
 async function play(ev) {
   const nm = GA(ev.p);
   switch (ev.t) {
@@ -776,9 +775,9 @@ async function play(ev) {
       const m = C[ev.target].m, ids = [ev.target].concat(ev.cards), k = slotOf[m], tp = stackPos(k, 1, 0);
       fan(k, ids, sp(140), ev.cards[0]); // 바닥 패가 비켜 줌(손에 든 석 장은 아래에서 하나씩 내려침)
       for (let i = 0; i < ev.cards.length; i++) { const e = els[ev.cards[i]], q = stackPos(k, 4, i + 1); faceUp(e, true); slam(e, q.x, q.y, L.fw, true, q.r); await wait(110); }
-      await wait(380); sfx('bomb'); buzz(260); shakeScreen(12); puff(tp.x, tp.y, 16, 'rgba(255,170,60,.9)'); say('폭탄'); RE(true, ev.p);
+      await wait(380); sfx('bomb'); buzz(260); shakeScreen(12); puff(tp.x, tp.y, 16, 'rgba(255,170,60,.9)'); say('폭탄'); RE(true, ev.p, ev.pi);
       held.add(k); pairUp(ids, true); playedXY = [tp.x, tp.y];
-      await banner('폭탄!', { color: 'red', sub: '피 1장 뺏고 2배', confetti: 30 });
+      await banner('폭탄!', { color: 'red', sub: PI(ev, P1() + ' 뺏고 ', '') + '이기면 2배', confetti: 30 });
       break;
     }
     case 'guk': sfx('take'); render(sp(420)); toast((ev.p === ME ? '국진을' : NM(ev.p) + ' 국진을') + ' 쌍피로 옮겼어요', 1800); await wait(450); break;
@@ -787,7 +786,7 @@ async function play(ev) {
       const e = els[ev.card]; faceUp(e, true); e.style.zIndex = ++zc + 2600;
       await slam(e, SW / 2, L.floorTop + L.floorH * 0.5, L.fw * 1.6, true);
       sfx('fanfare'); say('보너스');
-      await banner('보너스!', { cards: [ev.card], sub: ev.t === 'bonus' ? (ev.p === ME ? '피 1장씩 뺏고, 한 장 더 받아서 또 내요' : GA(ev.p) + ' 보너스패를 냈어요') : '보너스패! 가져가고 한 장 더 뒤집어요', confetti: 30, dur: 1000 });
+      await banner('보너스!', { cards: [ev.card], sub: nm + PI(ev, ' ' + P1() + ' 뺏고', '') + (ev.t === 'bonus' ? ' 한 장 더 내요' : ev.more ? ' 한 장 더 뒤집어요' : ' 가져가요'), confetti: 30, dur: 1000 });
       revealId = null; render(sp(450)); await wait(450);
       break;
     }
@@ -818,13 +817,13 @@ async function play(ev) {
     }
     case 'jjok': {
       await landOn(ev.card, ev.target, true); matched(ev.card, ev.target);
-      sfx('jjok'); buzz(70); say('쪽'); RE(true, ev.p); await banner('쪽!', { color: 'red', sub: nm + ' 피 1장 받아요', wobble: true });
+      sfx('jjok'); buzz(70); say('쪽'); RE(true, ev.p, ev.pi); await banner('쪽!', { color: 'red', sub: PI(ev, nm + ' ' + P1() + ' 뺏어요'), wobble: true });
       break;
     }
     case 'ttadak': {
       await landOn(ev.card, ev.target, true); matched(ev.card, ev.target);
       sfx('slap', true); await wait(90); sfx('slap', true);
-      buzz([50, 40, 50, 40, 90]); say('따닥'); RE(true, ev.p); await banner('따닥!', { sub: '4장 모두! 피 1장 받아요', confetti: 24 });
+      buzz([50, 40, 50, 40, 90]); say('따닥'); RE(true, ev.p, ev.pi); await banner('따닥!', { sub: '4장 모두! ' + PI(ev, nm + ' ' + P1() + ' 뺏어요'), confetti: 24 });
       break;
     }
     case 'ppeok': {
@@ -838,33 +837,35 @@ async function play(ev) {
           if (ON) { const dd = {}; for (let l = 0; l < GN; l++) dd[l] = l === ev.p ? amt * (GN - 1) : -amt; tallyAdd(dd); }
         }
         updateScores();
-        await banner('첫뻑!', { color: 'brown', sub: ev.p === ME ? GS.goal(st) + '점 값 ' + won(Math.abs(d)) + '원 바로 받아요' : nm + ' 첫뻑! ' + won(amt) + '원 냈어요', wobble: true, confetti: ev.p === ME ? 30 : 0 });
+        await banner('첫뻑!', { color: 'brown', sub: ev.p === ME ? GS.goal(st) + '점 값 ' + won(Math.abs(d)) + '원 바로 받아요' : NM(ev.p) + ' 첫뻑, 내가 ' + won(amt) + '원 냈어요', wobble: true, confetti: ev.p === ME ? 30 : 0 });
         sfx('coin'); setTimeout(() => sfx('coin'), 150);
         break;
       }
       await banner('뻑!', { color: 'brown', sub: ev.count >= 2 ? nm + ' ' + ev.count + '번째 뻑' + (ev.count === 2 ? ' (3번이면 승리)' : '') : '3장이 바닥에 묶였어요', wobble: true });
       break;
     }
-    case 'eatppeok': buzz([60, 40, 60]); sfx('fanfare'); say('뻑 먹었다'); RE(true, ev.p); await banner('뻑 먹기!', { sub: '피 1장 받아요', confetti: 20 }); break;
-    case 'jappeok': buzz([60, 40, 60, 40, 140]); sfx('fanfare', 'big'); say('자뻑'); RE(true, ev.p); await banner('자뻑!', { sub: '내가 싼 걸 내가! 피 2장', confetti: 36, rays: true }); break;
+    case 'eatppeok': buzz([60, 40, 60]); sfx('fanfare'); say('뻑 먹었다'); RE(true, ev.p, ev.pi); await banner('뻑 먹기!', { sub: PI(ev, nm + ' ' + P1() + ' 뺏어요'), confetti: 20 }); break;
+    case 'jappeok': buzz([60, 40, 60, 40, 140]); sfx('fanfare', 'big'); say('자뻑'); RE(true, ev.p, ev.pi); await banner('자뻑!', { sub: (ev.p === ME ? '내가 싼 걸 내가! ' : '자기가 싼 걸 먹었어요! ') + PI(ev, P1(2) + ' 뺏어요'), confetti: 36, rays: true }); break;
     case 'take': {
       sfx('take');
       held.clear();
       render(sp(480)); await wait(500);
       break;
     }
-    case 'sseul': buzz([70, 50, 160]); sfx('sweep'); say('싹쓸이'); RE(true, ev.p); await banner('싹쓸이!', { sub: '바닥을 다 쓸었어요! 피 1장', confetti: 40, rays: true }); break;
+    case 'sseul': buzz([70, 50, 160]); sfx('sweep'); say('싹쓸이'); RE(true, ev.p, ev.pi); await banner('싹쓸이!', { sub: '바닥을 다 쓸었어요! ' + PI(ev, nm + ' ' + P1() + ' 뺏어요'), confetti: 40, rays: true }); break;
     case 'steal': {
       sfx('steal'); const e = els[ev.card]; e.style.zIndex = ++zc + 2000; render(sp(520));
-      if (ev.to === ME) toast(NM(ev.from) + ' 피 1장 가져왔어요'); else if (ev.from === ME) toast('내 피 1장 뺏겼어요');
+      if (ev.to === ME) toast(ev.why + '! ' + NM(ev.from) + ' 피 1장 가져왔어요'); else if (ev.from === ME) toast(ev.why + '! 내 피 1장 뺏겼어요');
       await wait(560); break;
     }
     case 'combo': {
+      // 같은 차례에 쪽, 보너스 등으로 피를 가져갔으면 그 글을 다 읽고 치운 뒤에 알림(족보가 피를 가져간 것처럼 보이지 않게)
+      const t = $('toast'); if (!t.classList.contains('hide')) { await wait(Math.max(0, 1150 - (performance.now() - toast._at))); t.classList.add('hide'); }
       for (const n of ev.names) {
         const cards = comboCards(ev.p, n);
         sfx('fanfare', 'big'); say(n); RE(true, ev.p);
         if (window.LUX) { if (n === '고도리') LUX.birds({ x: SW / 2 + (innerWidth - SW) / 2, y: ev.p === ME ? L.capTop : L.oppH }); else if (/단$/.test(n)) LUX.ribbons(n === '홍단' ? 'red' : n === '청단' ? 'blue' : 'cho'); else if (/광/.test(n)) LUX.gold(34); }
-        await banner(n + '!', { cards, color: n === '홍단' ? 'red' : n === '청단' ? 'blue' : '', rays: true, confetti: 50, dur: 1500, sub: ev.p === ME ? comboSub(n) : GA(ev.p) + ' ' + n + '을 했어요' });
+        await banner(n + '!', { cards, color: n === '홍단' ? 'red' : n === '청단' ? 'blue' : '', rays: true, confetti: 50, dur: 1500, sub: ev.p === ME ? comboSub(n) : NM(ev.p) + ' ' + n + ' ' + comboSub(n).slice(1) });
       }
       break;
     }
@@ -901,7 +902,7 @@ async function doTurn(cardId, logged) {
       let pick;
       const cv = r.value;
       if (cv.why === 'guk') pick = await getAct('guk', p, () => askGuk(cv), async () => true);
-      else pick = await getAct('pick', p, () => askPick(cv.choose, cv.card == null ? cardId : cv.card), async () => { await wait(400); return GS.aiChoose(cv.choose); });
+      else pick = await getAct('pick', p, () => askPick(cv.choose), async () => { await wait(400); return GS.aiChoose(cv.choose); });
       r = g.next(pick);
     } else { await play(r.value.ev); r = g.next(); }
   }
@@ -945,7 +946,7 @@ function nextTurn() {
 function getAct(kind, p, localFn, aiFn) { const gm = st; if (gm.dead) return new Promise(() => {}); // 방이 닫힌 판: 여기서 멈춤
   return netAct(kind, p, GN, localFn, aiFn, kind !== 'play').then(v => st === gm && !gm.dead ? v : new Promise(() => {})); }
 // ---------- 겹창 ----------
-// 판을 보면서 고르는 것(고/스톱, 어느 패, 흔들기, 국진)은 화면을 덮지 않고 아래 칸에서 묻는다.
+// 판을 보면서 고르는 것(고/스톱, 흔들기, 국진)은 화면을 덮지 않고 아래 칸에서 묻는다.
 // 그동안 손패는 한 줄로 모여 다 보이고, 바닥과 모두의 먹은 패도 그대로 보인다
 function openDock(html, tip) {
   const d = $('dock'), mini = L.handH < 125; d.innerHTML = html; d.classList.remove('hide'); d.classList.toggle('low', L.handH < 170); d.classList.toggle('mini', mini); d._t = performance.now();
@@ -954,23 +955,24 @@ function openDock(html, tip) {
   DOCK = d.offsetHeight + (mini ? 5 : 8); if (tip) msg(tip, true);
   render(sp(220)); GS.handInfo(st, ME).forEach(h => { if (h.match && els[h.id]) els[h.id].classList.add('can'); }); // 다음에 먹을 수 있는 패
 }
-function closeDock(quiet) { if (!DOCK) return; DOCK = 0; PICK = null; wide = null; $('dock').classList.add('hide'); if (!quiet) { msg(''); if (st) render(sp(200)); } }
+function closeDock(quiet) { if (!DOCK) return; DOCK = 0; $('dock').classList.add('hide'); if (!quiet) { msg(''); if (st) render(sp(200)); } }
 // 단추 하나 = 고른 값 하나. 막 뜬 순간에 손패를 누르던 손가락이 잘못 누르지 않게 잠깐은 안 받음
-function dockAsk(html, tip, vals, onOpen) {
+function dockAsk(html, tip, vals) {
   return new Promise(res => {
     const done = v => { if (performance.now() - $('dock')._t < 350) return; sfx('tick'); closeDock(); res(v); };
-    if (onOpen) onOpen(done);
     openDock(html, tip);
     $('dock').querySelectorAll('[data-v]').forEach(b => b.onclick = () => done(vals[+b.dataset.v]));
   });
 }
-const kindName = c => c.k === 'g' ? '광' : c.k === 'y' ? (c.guk ? '국진' : '열끗') : c.k === 't' ? ({ hong: '홍단 띠', cheong: '청단 띠', cho: '초단 띠' }[c.tt] || '띠') : c.pi === 2 ? '쌍피' : '피';
-function askPick(opts, card) {
-  // 낼 패는 더미 옆에 들고, 고를 두 장은 바닥에서 나란히 펼침. 바닥 패를 바로 눌러도 됨
-  const e = els[card]; faceUp(e, true); e.style.zIndex = ++zc + 2500; setPos(e, L.reveal[0], L.reveal[1], L.fw * 1.08, 0, sp(200)); e.classList.add('rev');
-  return dockAsk(`<div class="dt"><b>어느 패를 먹을까요?</b><span>바닥에서 눌러도 돼요</span></div><div class="db">` +
-    opts.map((id, i) => `<button class="big b-green pk" data-v="${i}"><img src="${IMG(id)}" alt="">${kindName(C[id])}</button>`).join('') + '</div>', '', opts,
-    done => { wide = slotOf[C[card].m]; PICK = { ids: opts, done }; }).then(v => { opts.forEach(id => els[id].classList.remove('hint')); e.classList.remove('rev'); return v; });
+// 바닥 두 장 가운데 고르기: 큰 그림으로 화면 가운데에서(성호님 12/24: 전과 같은 큰 화면이 좋음)
+function askPick(opts) {
+  return new Promise(res => {
+    const names = { g: '광', y: '열끗', t: '띠', p: '피' };
+    overlay('<h2>어느 패를 가져갈까요?</h2><p>누르는 패를 먹어요</p><div class="pick">' + opts.map(id => {
+      const c = C[id]; const nm = c.k === 'p' ? (c.pi === 2 ? '쌍피' : '피') : c.guk ? '국진(열끗/쌍피)' : names[c.k];
+      return `<button data-id="${id}"><img src="${IMG(id)}" alt=""><span>${nm}</span></button>`; }).join('') + '</div>');
+    $('panel').querySelectorAll('button').forEach(b => b.onclick = () => { sfx('tick'); closeOv(); res(+b.dataset.id); });
+  });
 }
 function askGuk(cv) {
   return dockAsk(`<div class="dt"><img src="${IMG(st.caps[ME].find(x => C[x].guk))}" alt=""><b>국진을 쌍피로 옮길까요?</b></div>
@@ -1017,7 +1019,7 @@ function showResult() {
     html = `<h2>${win ? '🎉 이겼어요!' : '아이고, 졌어요'}</h2>${who}${r.chongtong ? '<p>총통(같은 월 4장)!</p>' : ''}${r.threePpeok ? '<p>3번 뻑!</p>' : ''}${lines}
       <div class="res-total" style="color:${win ? '#1b6e20' : delta ? '#b71c1c' : '#1251a8'}">${Math.round(Math.abs(delta) / RATE())}점 × ${won(RATE())}원 = ${win ? '+' : delta ? '-' : ''}${won(Math.abs(delta))}원</div>`;
     if (once) { if (win) save.win++; else save.lose++; }
-    if (win) { sfx('win'); say('이겼습니다'); confetti(80); window.react && react('loseS', 1.3); } else { sfx('lose'); window.react && react('winT', 0.3); }
+    if (win) { sfx('win'); say('이겼습니다'); confetti(80); } else { sfx('lose'); window.react && react('winT', 0.3); }
     if (!ON) save.first = r.winner; // 이긴 사람이 다음 판 선
     if (!ON && (save.gsN || 2) === 4 && G4MAP) save.g4First = G4MAP[r.winner];
   }
@@ -1381,11 +1383,6 @@ function preview(id, on) {
   } else e.getAnimations().forEach(a => a.cancel());
 }
 stage.addEventListener('pointerdown', e => {
-  if (PICK) { // 바닥에 펼친 두 장 가운데 하나를 바로 누름
-    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    const hit = PICK.ids.filter(id => { const p = els[id]._p; return Math.abs(x - p.x) <= p.w / 2 + 3 && Math.abs(y - p.y) <= p.w * 0.8155 + 5; }).sort((a, b) => Math.abs(els[a]._p.x - x) - Math.abs(els[b]._p.x - x))[0];
-    if (hit != null) PICK.done(hit); return;
-  }
   if (!canAct()) return;
   const id = handAt(e.clientX, e.clientY); if (id == null) return;
   pressed = id; sfx('tick'); preview(id, true);
@@ -1418,6 +1415,6 @@ window.__gs = { GS, get st() { return st; }, set st(v) {}, render, startGame, sa
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 <script src="lux.js"></script>
-<script src="snd.js?v=2142"></script>
+<script src="snd.js?v=2150"></script>
 </body>
 </html>

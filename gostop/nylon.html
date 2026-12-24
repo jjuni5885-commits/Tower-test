@@ -281,7 +281,7 @@ async function finish(r) {
   let gain = 0; for (let p = 1; p < N; p++) gain += (sc[p] - sc[ME]) * PER;
   gain = Math.max(-save.money, Math.min(gain, 500000)); if (once) save.money += gain;
   if (once) { if (w === ME) save.nyWin = (save.nyWin || 0) + 1; else if (gain < 0) save.nyLose = (save.nyLose || 0) + 1; }
-  if (w === ME) { sfx('win'); say('이겼습니다'); confetti(60); window.react && react('loseS', 1.2); }
+  if (w === ME) { sfx('win'); say('이겼습니다'); confetti(60); }
   else if (gain < 0) { sfx('lose');  window.react && react('winT', 0.4); }
   if (!ON) save.nyFirst = w === -1 ? (save.nyFirst || 0) : w; persist(); updMoney();
   const endTxt = { deck: '더미가 다 떨어졌어요', stop: '스톱으로 끝', combo: '여섯 장 완성으로 끝', out: '뽕으로 다 털었어요' }[r.end];

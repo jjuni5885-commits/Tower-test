@@ -22,9 +22,12 @@ const HVH = [...Array(60).keys()], HVA = [...Array(15).keys()];
   const VKEYS = [...new Set(Object.values(VOICE).concat('ttaeng'))];
   const vset = ['g'];
   vset.forEach(v => VKEYS.forEach(k => FILES.push(['voice/' + v + '/' + k + '.mp3', v + ':' + k])));
-  const TAUNT = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'], SAD = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
-  const RX = { taunt: TAUNT, sad: SAD, winT: ['tw'], loseS: ['sl'], myPpeok: ['tp'], aiPpeok: ['sp'] };
-  const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8 tw tp s1 s2 s3 s4 s5 s6 s7 sl sp'.split(' '); // voice/r 에 있는 파일
+  // t1 메롱 내꺼지롱, t2 미안해서 어쩌나, t3 고맙습니다, t4 피 한 장 잘 먹을게요, t5 또 가져간다, t6 따라와 보시든가, t7 그것밖에 안 돼요, t8 오늘 운이 좋네
+  // s1 아이고야, s2 아깝다, s3 내 피, s4 망했네, s5 말도 안 돼, s6 이걸 또 먹어, s7 그만 좀 해요
+  // 피 이야기를 하는 말은 정말로 피를 가져갈 때(Pi)만. 내가 이겼을 때 하던 sl(졌다 졌어)은 쓰지 않음(성호님 12/24)
+  const RX = { taunt: ['t1', 't2', 't3', 't6', 't7', 't8'], sad: ['s1', 's2', 's4', 's5', 's7'], tauntPi: ['t4', 't4', 't5', 't1', 't2', 't3'], sadPi: ['s3', 's3', 's6', 's1', 's2', 's5'],
+    winT: ['tw'], myPpeok: ['tp'], aiPpeok: ['sp'] };
+  const HAVE = 't1 t2 t3 t4 t5 t6 t7 t8 tw tp s1 s2 s3 s4 s5 s6 s7 sp'.split(' '); // voice/r 에 있는 파일
   HAVE.forEach(k => FILES.push(['voice/r/' + k + '.mp3', 'r:' + k]));
   // 한꺼번에 부르면 서버가 몇 개를 거절(503)할 때가 있어 k개씩 나눠 받고, 못 받은 것은 잠시 뒤 두 번까지 다시 받는다
   const get = ([u, n], on, left = 2) => fetch(u).then(r => { if (r.ok) return r.arrayBuffer(); throw r.status; }).then(b => { RAW[n] = b; if (on) on(n); })
@@ -69,8 +72,8 @@ const HVH = [...Array(60).keys()], HVA = [...Array(15).keys()];
   window.react = function (kind, delay) {
     if (!save.sound) return;
     const pool = RX[kind]; if (!pool) return;
-    const now = performance.now(), once = kind === 'winT' || kind === 'loseS';
-    if (!once && (now - lastR < 5000 || ((kind === 'taunt' || kind === 'sad') && Math.random() < 0.3))) return;
+    const now = performance.now(), once = kind === 'winT';
+    if (!once && (now - lastR < 5000 || (/^(taunt|sad)/.test(kind) && Math.random() < 0.3))) return;
     const c = pool.filter(k => k !== lastK && S['r:' + k]); if (!c.length) return;
     const k = pick(c); if (play('r:' + k, 1.1, 1, delay == null ? 0.75 : delay)) { lastR = now; lastK = k; }
   };
