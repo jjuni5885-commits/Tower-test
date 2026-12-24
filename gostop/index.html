@@ -14,7 +14,8 @@
 <title>한판 고스톱</title>
 <!--
   한판 고스톱 (어르신도 쉬운 맞고, 컴퓨터와 2인)
-  버전 v2.14.2 (2026-12-24)
+  버전 v2.14.3 (2026-12-24)
+  - v2.14.3: 상대가 대꾸할 때 뜨는 📣이 비상 알림을 가리던 것 고침(이름표 모서리로 옮김)
   - v2.14.2: 소리 파일을 몇 개씩 나눠 받고, 못 받은 것은 다시 받음(지인 링크에서 목소리 하나가 안 받아지던 것)
   - v2.14.1: 재촉하기 새 멘트에도 구수한 아저씨, 아줌마 목소리(공개 음성 AI Qwen3-TTS로 만듦)
   - v2.14.0: 피가 한 장도 없을 때 국진 때문에 피박이 붙던 것 고침, 셋이 칠 때 결과 창 박은 진 사람마다 따로, 뒤집은 패는 늘 빈자리에(방금 낸 패 위에 떨어져 싼 것처럼 보이던 것 고침), 겹친 패는 펼치고 밑에 깔린 패에 열끗/띠/피/광 표시,
@@ -168,7 +169,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #topbtns{display:flex;gap:5px}
 #topbtns button{pointer-events:auto;font-size:14px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:4px 9px}
 </style>
-<link rel="stylesheet" href="lux.css?v=2140">
+<link rel="stylesheet" href="lux.css?v=2143">
 </head>
 <body>
 <div id="felt"></div>
@@ -550,7 +551,7 @@ function drawTags(p) {
 // 한 장 남은 순간 한 번 크게: 누구의 무엇인지와 남은 패. 판을 멈추지 않고 그 사람 먹은 패 위에 잠깐 뜬다
 function nearAlert(p, sets) {
   const me = p === ME, G = capGroups(p), e = document.createElement('div'), one = sets.length === 1 && sets[0].left.length === 1;
-  document.querySelectorAll('.nalert[data-p="' + p + '"]').forEach(x => x.remove());
+  document.querySelectorAll('.nalert[data-p="' + p + '"],.hbub.op[data-p="' + p + '"]:not(.v)').forEach(x => x.remove());
   e.className = 'nalert c-' + sets[0].k; e.dataset.p = p;
   const top = me ? L.capTop + 2 : L.TOPH + (p - 1) * L.orow + 2, h = me ? L.capH - 4 : L.orow - 3;
   e.style.cssText = `left:${G[0].x0 - 4}px;width:${G[3].x1 - G[0].x0 + 8}px;top:${top}px;height:${h}px`;
@@ -623,10 +624,12 @@ function bubble(p, text, vkey) {
   const v = vkey && window.hurryVoice && hurryVoice(vkey), stay = v ? Math.max(1600, v[1] * 1000) : 2600;
   const show = () => {
     if (!st) return;
-    const b = document.createElement('div'); b.className = 'hbub' + (p === ME ? ' me' : '') + (v ? ' v' : '');
-    b.textContent = v ? (p === ME ? '📣' : NM(p) + ' 📣') : (p === ME ? '' : NM(p) + ': ') + text;
+    // 비상 알림을 가리지 않게: 남의 말풍선은 이름표 모서리에 📣만, 글자는 알림이 사라진 뒤에
+    if (!v && p !== ME && document.querySelector('.nalert[data-p="' + p + '"]')) return setTimeout(show, 400);
+    const b = document.createElement('div'); b.className = 'hbub' + (p === ME ? ' me' : ' op') + (v ? ' v' : ''); b.dataset.p = p;
+    b.textContent = v ? '📣' : (p === ME ? '' : NM(p) + ': ') + text;
     if (p === ME) { b.style.right = '10px'; b.style.top = (L.capTop - 58) + 'px'; }
-    else { b.style.left = (L.tileW + 10) + 'px'; b.style.top = (L.TOPH + (p - 1) * L.orow + 6) + 'px'; }
+    else { b.style.left = (L.tileW + (v ? -22 : 10)) + 'px'; b.style.top = (L.TOPH + (p - 1) * L.orow + (v ? -3 : 6)) + 'px'; }
     stage.appendChild(b); setTimeout(() => b.classList.add('out'), stay); setTimeout(() => b.remove(), stay + 400);
   };
   if (v && v[0] > .1) setTimeout(show, v[0] * 1000); else show();

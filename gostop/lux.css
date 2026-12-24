@@ -242,6 +242,7 @@ b,strong{font-weight:900}
 #title.fit3 .big{padding-top:9px!important;padding-bottom:9px!important}#title.fit3{gap:6px!important}
 #title.fit3 h1{font-size:38px!important}
 .hbub.v{font-size:22px;padding:6px 12px}
+.hbub.v.op{font-size:19px;padding:5px 7px;border-radius:50%}.hbub.v.op::before{display:none}
 /* v2.12 열두 달 고스톱: 그 판의 달 패 금테와 달 표시, 결과 창 줄 */
 .card.mon .f{box-shadow:inset 0 0 0 5px #ffc61a}
 .card .f .mtag{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);background:#ffd23f;color:#7a1d00;font:900 21px/1.25 'Pretendard',sans-serif;font-style:normal;padding:1px 9px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap}
